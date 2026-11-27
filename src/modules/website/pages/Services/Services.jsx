@@ -1,13 +1,27 @@
-import React, { useState } from "react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
+import { Link, useLocation } from "react-router-dom";
+import {
+  Bandage,
+  HeartPulse,
+  HeartHandshake,
+  Activity,
+  Check,
+  X,
+  ArrowRight,
+  CalendarCheck,
+} from "lucide-react";
 import "./Services.css";
 
 const services = [
   {
     id: 1,
+    icon: Bandage,
+    tone: "teal",
     tag: "Post-operative care",
     title: "Post-Surgical & Wound Management",
     sub: "Wound & surgical recovery",
     img: "/assets/images/wound.jpg",
+    alt: "Nurse dressing a surgical wound for a recovering patient",
     points: [
       "Aseptic dressing changes & wound healing monitoring",
       "Surgical drain & catheter care (Foley, Ryle's tube)",
@@ -22,14 +36,17 @@ const services = [
       "Early mobilization & post-operative vital monitoring",
     ],
     suited: "Post-operative discharges, orthopedic recovery and complex surgical wounds.",
-    badge: "CRITICAL & POST-OPERATIVE CARE",
+    badge: "Critical & post-operative care",
   },
   {
     id: 2,
-    tag: "Post-operative care",
+    icon: Activity,
+    tone: "blue",
+    tag: "Critical care",
     title: "ICU & High-Dependency Home Care",
     sub: "Critical care at home",
     img: "/assets/images/icu.jpg",
+    alt: "Nurse monitoring a patient in a home ICU setup",
     points: [
       "Ventilator (BIPAP / CPAP) and oxygen therapy management",
       "Tracheostomy care & suctioning",
@@ -44,14 +61,17 @@ const services = [
       "Doctor coordination & emergency escalation",
     ],
     suited: "Patients discharged from ICU, ventilator-dependent patients and high-dependency cases.",
-    badge: "CRITICAL & ICU CARE",
+    badge: "Critical & ICU care",
   },
   {
     id: 3,
+    icon: HeartHandshake,
+    tone: "blue",
     tag: "Elderly & geriatric care",
     title: "Elderly & Geriatric Nursing Care",
     sub: "Dignity, mobility, comfort",
     img: "/assets/images/elderly.jpg",
+    alt: "Nurse supporting a smiling senior woman",
     points: [
       "24/7 or shift-based compassionate senior assistance",
       "Fall-prevention & mobility training",
@@ -66,14 +86,17 @@ const services = [
       "Medication reminders & daily routine support",
     ],
     suited: "Elderly parents living alone, post-stroke recovery and dementia / Parkinson's care.",
-    badge: "ELDERLY & GERIATRIC CARE",
+    badge: "Elderly & geriatric care",
   },
   {
     id: 4,
+    icon: HeartPulse,
+    tone: "teal",
     tag: "Specialized medical nursing",
     title: "Palliative & Hospice Nursing Care",
     sub: "Comfort & family support",
     img: "/assets/images/palliative.jpg",
+    alt: "Caregiver holding the hand of a patient receiving palliative care",
     points: [
       "Specialized oncological pain management & titration",
       "Symptom control: nausea, breathlessness, anxiety",
@@ -88,103 +111,188 @@ const services = [
       "Family counselling & end-of-life support",
     ],
     suited: "Cancer care, advanced illness, chronic pain and end-of-life comfort care.",
-    badge: "PALLIATIVE & HOSPICE CARE",
+    badge: "Palliative & hospice care",
   },
 ];
 
-export default function Services() {
-  const [selected, setSelected] = useState(null);
-
+/** One service card — photo on one side, details on the other. */
+function ServiceCard({ service, onView }) {
+  const Icon = service.icon;
   return (
-    <section className="cp-serv">
-      <div className="cp-serv-inner">
-        <span className="cp-pill">CLINICAL OFFERINGS</span>
-        <h2 className="cp-main-title">
-          Our <span className="cp-grad-text">Specialized Nursing Services</span>
-        </h2>
-        <p className="cp-sub">
-          Hospital-grade nursing delivered with precision and personal compassion in your familiar home environment.
-        </p>
-
-        <div className="cp-serv-row">
-          {services.map((s, i) => (
-            <article
-              key={s.id}
-              className="cp-row-card"
-              style={{ "--d": `${i * 0.1}s` }}
-              onClick={() => setSelected(s)}
-            >
-              <div className="cp-row-img">
-                <img src={s.img} alt={s.title} />
-                <span className="cp-row-tag">{s.tag}</span>
-              </div>
-
-              <div className="cp-row-body">
-                <div className="cp-row-head">
-                  <span className="cp-row-icon">
-                    {i === 0 ? "〰" : i === 1 ? "♥" : i === 2 ? "◉" : "◆"}
-                  </span>
-                  <div>
-                    <h3>{s.title}</h3>
-                    <p className="cp-row-sub">{s.sub}</p>
-                  </div>
-                </div>
-
-                <ul>
-                  {s.points.map((p) => (
-                    <li key={p}>
-                      <span>✓</span>
-                      {p}
-                    </li>
-                  ))}
-                </ul>
-
-                <button
-                  className="cp-row-btn"
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    setSelected(s);
-                  }}
-                >
-                  View Details →
-                </button>
-              </div>
-            </article>
-          ))}
-        </div>
+    <article className={`svc-card svc-card--${service.tone}`}>
+      <div className="svc-card-media">
+        <img src={service.img} alt={service.alt} loading="lazy" decoding="async" />
+        <span className="svc-card-tag">{service.tag}</span>
       </div>
 
-      {selected && (
-        <div className="cp-modal-backdrop" onClick={() => setSelected(null)}>
-          <div className="cp-modal" onClick={(e) => e.stopPropagation()}>
-            <button className="cp-modal-close" onClick={() => setSelected(null)}>
-              ✕
-            </button>
-            <h3 className="cp-modal-title">{selected.title}</h3>
-            <div className="cp-modal-badge">{selected.badge}</div>
-            <p className="cp-modal-desc">{selected.detail}</p>
-            <h4>Key Clinical Inclusions:</h4>
-            <ul className="cp-modal-list">
-              {selected.inclusions.map((p) => (
+      <div className="svc-card-body">
+        <div className="svc-card-head">
+          <span className="svc-card-icon">
+            <Icon size={22} aria-hidden="true" />
+          </span>
+          <div>
+            <h3 className="svc-card-title">{service.title}</h3>
+            <p className="svc-card-sub">{service.sub}</p>
+          </div>
+        </div>
+
+        <ul className="svc-card-points">
+          {service.points.map((p) => (
+            <li key={p}>
+              <Check size={16} aria-hidden="true" />
+              {p}
+            </li>
+          ))}
+        </ul>
+
+        <div className="svc-card-actions">
+          <button
+            type="button"
+            className="svc-btn svc-btn--ghost"
+            aria-haspopup="dialog"
+            onClick={(e) => onView(service, e.currentTarget)}
+          >
+            View Details
+          </button>
+          <Link to="/book-appointment" className="svc-btn svc-btn--solid">
+            Book Now <ArrowRight size={16} aria-hidden="true" />
+          </Link>
+        </div>
+      </div>
+    </article>
+  );
+}
+
+/**
+ * Service details popup on the native <dialog>: focus stays inside,
+ * Esc / backdrop click closes it, focus returns to the button that opened it.
+ */
+function ServiceModal({ service, onClose }) {
+  const dialogRef = useRef(null);
+
+  useEffect(() => {
+    const dialog = dialogRef.current;
+    if (!dialog) return;
+    if (service && !dialog.open) dialog.showModal();
+    if (!service && dialog.open) dialog.close();
+  }, [service]);
+
+  useEffect(() => {
+    if (!service) return undefined;
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.body.style.overflow = prev;
+    };
+  }, [service]);
+
+  return (
+    <dialog
+      ref={dialogRef}
+      className="svc-modal"
+      aria-labelledby="svc-modal-title"
+      onClose={onClose}
+      onCancel={(e) => {
+        e.preventDefault();
+        onClose();
+      }}
+      onClick={(e) => {
+        if (e.target === dialogRef.current) onClose();
+      }}
+    >
+      {service && (
+        <div className={`svc-modal-panel svc-card--${service.tone}`}>
+          <button type="button" className="svc-modal-close" aria-label="Close details" onClick={onClose}>
+            <X size={20} aria-hidden="true" />
+          </button>
+
+          <div className="svc-modal-media">
+            <img src={service.img} alt="" aria-hidden="true" />
+          </div>
+
+          <div className="svc-modal-body">
+            <span className="svc-modal-badge">{service.badge}</span>
+            <h3 id="svc-modal-title" className="svc-modal-title">{service.title}</h3>
+            <p className="svc-modal-desc">{service.detail}</p>
+
+            <h4 className="svc-modal-heading">Key clinical inclusions</h4>
+            <ul className="svc-modal-list">
+              {service.inclusions.map((p) => (
                 <li key={p}>
-                  <span>✓</span>
+                  <Check size={16} aria-hidden="true" />
                   {p}
                 </li>
               ))}
             </ul>
-            <div className="cp-modal-suited">
-              <b>Best Suited For:</b>
-              <p>{selected.suited}</p>
+
+            <div className="svc-modal-suited">
+              <strong>Best suited for</strong>
+              <p>{service.suited}</p>
             </div>
-            <div className="cp-modal-actions">
-              <button className="cp-modal-cancel" onClick={() => setSelected(null)}>
+
+            <div className="svc-modal-actions">
+              <Link to="/book-appointment" className="svc-btn svc-btn--solid">
+                <CalendarCheck size={17} aria-hidden="true" /> Book This Service
+              </Link>
+              <button type="button" className="svc-btn svc-btn--ghost" onClick={onClose}>
                 Close
               </button>
-              <button className="cp-modal-book">Book This Service</button>
             </div>
           </div>
         </div>
       )}
+    </dialog>
+  );
+}
+
+export default function Services() {
+  const [selected, setSelected] = useState(null);
+  const openerRef = useRef(null);
+  const { pathname } = useLocation();
+  // On the /services page this is the first section, so it must clear the floating navbar
+  const isStandalonePage = pathname === "/services";
+
+  const openDetails = useCallback((service, opener) => {
+    openerRef.current = opener;
+    setSelected(service);
+  }, []);
+
+  const closeDetails = useCallback(() => {
+    setSelected(null);
+    requestAnimationFrame(() => openerRef.current?.focus());
+  }, []);
+
+  return (
+    <section
+      className={`svc${isStandalonePage ? " svc--page" : ""}`}
+      aria-labelledby="svc-title"
+    >
+      <div className="svc-inner">
+        <header className="svc-head">
+          <div>
+            <span className="svc-pill">Clinical Offerings</span>
+            <h2 id="svc-title" className="svc-title">
+              Our Specialized <span>Nursing Services</span>
+            </h2>
+          </div>
+          <div className="svc-head-right">
+            <p>
+              Hospital-grade nursing delivered with precision and personal compassion in your familiar home environment.
+            </p>
+            <Link to="/book-appointment" className="svc-btn svc-btn--solid">
+              Book a Nurse <ArrowRight size={16} aria-hidden="true" />
+            </Link>
+          </div>
+        </header>
+
+        <div className="svc-grid">
+          {services.map((s) => (
+            <ServiceCard key={s.id} service={s} onView={openDetails} />
+          ))}
+        </div>
+      </div>
+
+      <ServiceModal service={selected} onClose={closeDetails} />
     </section>
   );
 }
