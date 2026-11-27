@@ -11,6 +11,7 @@ import {
   CalendarCheck,
 } from "lucide-react";
 import "./Services.css";
+import HomeServices from "./HomeServices";
 
 const services = [
   {
@@ -245,12 +246,22 @@ function ServiceModal({ service, onClose }) {
   );
 }
 
+/**
+ * Services entry point:
+ *  - /services page → the redesigned section below
+ *  - Home page (and anywhere else) → the original section, unchanged (HomeServices.jsx)
+ */
 export default function Services() {
+  const { pathname } = useLocation();
+  return pathname === "/services" ? <ServicesPageSection /> : <HomeServices />;
+}
+
+/** Redesigned services section — used only on the /services page. */
+function ServicesPageSection() {
   const [selected, setSelected] = useState(null);
   const openerRef = useRef(null);
-  const { pathname } = useLocation();
-  // On the /services page this is the first section, so it must clear the floating navbar
-  const isStandalonePage = pathname === "/services";
+  // This is the first section on /services, so it must clear the floating navbar
+  const isStandalonePage = true;
 
   const openDetails = useCallback((service, opener) => {
     openerRef.current = opener;
