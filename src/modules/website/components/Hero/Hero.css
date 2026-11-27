@@ -6,7 +6,7 @@
   width: 100%;
   min-height: 100vh;
   overflow: visible;
-  background: #ffffff;
+ 
   display: flex;
   align-items: center;
 }
@@ -42,6 +42,7 @@
 }
 
 .hero-container {
+  
   position: relative;
   z-index: 2;
   width: 100%;
@@ -51,6 +52,7 @@
 }
 
 .hero-content {
+  
   max-width: 720px;
   text-align: left;
 }
