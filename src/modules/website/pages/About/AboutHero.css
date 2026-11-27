@@ -1,0 +1,285 @@
+/* =========================================================
+   1. HERO — teal split panel + diagonal photo + floating strip
+   ========================================================= */
+.ath {
+  --ath-teal: #008C83;
+  --ath-teal-2: #008C83;
+  --ath-white: #FFFFFF;
+  --ath-ink: #0F2A3D;
+  --ath-blue: #2563EB;
+  --ath-display: 'Plus Jakarta Sans', 'Inter', system-ui, sans-serif;
+  --ath-ease: cubic-bezier(.2, .8, .2, 1);
+
+  /* header = utility bar (~32px) + navbar */
+  /* dev's navbar is a floating pill: position fixed, 18px from the top, 70px tall.
+     It overlays the page, so the hero runs full-screen behind it and its
+     content starts below it. */
+  --ath-nav: 104px; /* 18px offset + 70px pill + 16px breathing room */
+  --ath-strip-h: 100px;
+
+  position: relative;
+  width: 100%;
+  /* exactly one screen below the sticky header */
+  height: 100vh;
+  height: 100svh;
+  min-height: 640px;
+  display: flex;
+  flex-direction: column;
+  background: #fff;
+  color: var(--ath-ink);
+  overflow: hidden;
+}
+
+.ath-split {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-wrap: nowrap;
+}
+
+/* Teal panel */
+.ath-panel {
+  position: relative;
+  flex: 1 1 560px;
+  display: flex;
+  align-items: center;
+  overflow: hidden;
+  background: var(--ath-teal);
+  color: #fff;
+}
+
+.ath-ecg {
+  position: absolute;
+  left: 0;
+  top: 50%;
+  width: 100%;
+  height: 220px;
+  transform: translateY(-50%);
+  opacity: .14;
+  pointer-events: none;
+}
+.ath-ecg path {
+  stroke-dasharray: 1600;
+  animation: athEcg 4s linear infinite;
+}
+
+.ath-content {
+  position: relative;
+  width: 100%;
+  max-width: 640px;
+  margin-left: auto;
+  /* bottom padding leaves room for the overlapping strip */
+  padding: calc(var(--ath-nav) + clamp(8px, 3vh, 40px)) 56px calc(var(--ath-strip-h) / 2 + clamp(16px, 3vh, 40px)) 28px;
+  display: flex;
+  flex-direction: column;
+  gap: clamp(12px, 2.4vh, 24px);
+}
+
+.ath-badge {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  padding: 9px 16px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, .14);
+  border: 1px solid rgba(255, 255, 255, .28);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  color: #fff;
+}
+
+.ath-title {
+  margin: 0;
+  font-family: var(--ath-display);
+  /* scales with width AND height so it always fits one screen */
+  font-size: clamp(30px, min(4.4vw, 6.4vh), 56px);
+  line-height: 1.1;
+  font-weight: 800;
+  letter-spacing: -.025em;
+  color: #fff;
+}
+.ath-line { display: block; }
+.ath-accent { color: var(--ath-white); }
+
+.ath-sub {
+  margin: 0;
+  max-width: 560px;
+  font-size: clamp(15px, 2.1vh, 17.5px);
+  line-height: 1.7;
+  color: #FFFFFF;
+}
+
+/* Buttons */
+.ath-ctas { display: flex; flex-wrap: wrap; gap: 14px; }
+.ath-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 54px;
+  padding: 0 26px;
+  border-radius: 12px;
+  font-size: 16px;
+  text-decoration: none;
+}
+.ath-btn--solid {
+  background: #fff;
+  color: var(--ath-teal);
+  font-weight: 700;
+  transition: transform .25s, box-shadow .25s;
+}
+.ath-btn--solid svg { transition: transform .25s; }
+.ath-btn--solid:hover {
+  color: var(--ath-teal);
+  transform: translateY(-2px);
+  box-shadow: 0 16px 30px -14px rgba(0, 0, 0, .4);
+}
+.ath-btn--solid:hover svg { transform: translateX(3px); }
+.ath-btn--outline {
+  border: 1.5px solid rgba(255, 255, 255, .7);
+  color: #fff;
+  font-weight: 600;
+  transition: background .25s, color .25s;
+}
+.ath-btn--outline:hover { background: #fff; color: var(--ath-teal); }
+.ath-btn:focus-visible {
+  outline: 3px solid rgba(255, 255, 255, .85);
+  outline-offset: 3px;
+}
+
+/* Photo */
+.ath-media {
+  position: relative;
+  z-index: 1;
+  flex: 1 1 480px;
+  min-height: 0;
+  margin-left: -8%;
+}
+.ath-wipe {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  clip-path: polygon(0 0, 0 0, 0 100%, 0 100%);
+  animation: athWipe 1.3s .3s cubic-bezier(.7, 0, .2, 1) forwards;
+}
+.ath-img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 60% 30%;
+  animation: athKenBurns 9s ease-out both;
+}
+
+/* Floating service strip */
+.ath-strip-wrap {
+  position: relative;
+  z-index: 2;
+  flex: 0 0 auto;
+  width: 100%;
+  max-width: 1200px;
+  /* half the strip overlaps the split, half sits on white — all inside the screen */
+  margin: calc(var(--ath-strip-h) / -2) auto 0;
+  padding: 0 24px clamp(16px, 3vh, 32px);
+}
+.ath-strip {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  overflow: hidden;
+  background: #fff;
+  border-radius: 20px;
+  box-shadow: 0 30px 60px -30px rgba(15, 42, 61, .4);
+}
+.ath-item {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  min-height: var(--ath-strip-h);
+  padding: 0 28px;
+  border-right: 1px solid rgba(0, 140, 131, .14);
+  transition: background .25s;
+}
+.ath-item:last-child { border-right: 0; }
+.ath-item:hover { background: rgba(0, 140, 131, .06); }
+.ath-item-icon {
+  flex-shrink: 0;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform .3s var(--ath-ease);
+}
+.ath-item:hover .ath-item-icon { transform: scale(1.08) rotate(-6deg); }
+.ath-item-icon--teal { background: rgba(0, 140, 131, .1); color: var(--ath-teal-2); }
+.ath-item-icon--blue { background: rgba(37, 99, 235, .1); color: var(--ath-blue); }
+.ath-item-title {
+  font-family: var(--ath-display);
+  font-size: 16.5px;
+  font-weight: 700;
+  color: var(--ath-ink);
+}
+
+/* Entrance */
+.ath-up { opacity: 0; animation: athUp .8s var(--ath-ease) forwards; }
+
+@keyframes athUp { from { opacity: 0; transform: translateY(26px); } to { opacity: 1; transform: none; } }
+@keyframes athWipe {
+  from { clip-path: polygon(0 0, 0 0, 0 100%, 0 100%); }
+  to { clip-path: polygon(0 0, 100% 0, 100% 100%, 12% 100%); }
+}
+@keyframes athWipeFlat {
+  from { clip-path: polygon(0 0, 0 0, 0 100%, 0 100%); }
+  to { clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%); }
+}
+@keyframes athKenBurns { from { transform: scale(1.2) translateX(-3%); } to { transform: scale(1.04); } }
+@keyframes athEcg { from { stroke-dashoffset: 1600; } to { stroke-dashoffset: 0; } }
+
+/* Short laptop screens: tighten the strip */
+@media (max-height: 720px) and (min-width: 1041px) {
+  .ath { --ath-strip-h: 84px; }
+  .ath-item-icon { width: 42px; height: 42px; }
+  .ath-btn { min-height: 48px; }
+}
+
+/* Tablet / phone: stacked layout, natural height (can't fit one screen) */
+@media (max-width: 1040px) {
+  .ath { height: auto; min-height: 0; overflow: visible; }
+  .ath-split { flex-wrap: wrap; }
+  .ath-panel { flex-basis: 100%; }
+  .ath-content { max-width: none; margin: 0; padding: calc(var(--ath-nav) + 32px) 32px 72px; gap: 20px; }
+  .ath-title { font-size: clamp(32px, 6vw, 48px); }
+  .ath-sub { font-size: 16.5px; }
+  .ath-media { flex-basis: 100%; margin-left: 0; height: 380px; }
+  .ath-wipe { animation-name: athWipeFlat; }
+  .ath-strip-wrap { margin-top: -40px; padding-bottom: 48px; }
+}
+@media (max-width: 760px) {
+  .ath-item { border-right: 0; border-bottom: 1px solid rgba(0, 140, 131, .14); min-height: 76px; }
+  .ath-item:last-child { border-bottom: 0; }
+}
+@media (max-width: 640px) {
+  .ath-content { padding: calc(var(--ath-nav) + 20px) 16px 64px; }
+  .ath-sub { font-size: 16px; }
+  .ath-ctas .ath-btn { flex: 1 1 100%; }
+  .ath-media { height: 280px; }
+  .ath-strip-wrap { padding: 0 16px 40px; }
+  .ath-item { padding: 0 20px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ath *,
+  .ath *::before,
+  .ath *::after {
+    animation-duration: .01ms !important;
+    animation-delay: 0s !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+  }
+}

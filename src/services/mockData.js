@@ -142,7 +142,7 @@ export const HEALTHCARE_PROFESSIONALS = [
     qualification: "B.Sc Nursing, Critical Care Fellowship",
     experience: "9+ Years Experience",
     specialization: "ICU & High-Dependency Nursing",
-    photo: "https://images.unsplash.com/photo-1594824813576-96b613c3b018?auto=format&fit=crop&w=600&q=80",
+    photo: "https://images.unsplash.com/photo-1559839734-2b71ea197ec2?auto=format&fit=crop&w=600&q=80",
     description: "Former Senior ICU In-charge with extensive expertise in mechanical ventilation, tracheostomy management, and hemodynamic monitoring."
   },
   {
@@ -151,7 +151,7 @@ export const HEALTHCARE_PROFESSIONALS = [
     qualification: "M.Sc Nursing (Geriatric Care)",
     experience: "7+ Years Experience",
     specialization: "Geriatric & Dementia Care",
-    photo: "https://images.unsplash.com/photo-1579684385127-1ef15d508118?auto=format&fit=crop&w=600&q=80",
+    photo: "https://images.unsplash.com/photo-1594824476967-48c8b964273f?auto=format&fit=crop&w=600&q=80",
     description: "Dedicated geriatric specialist known for compassionate dementia care, fall prevention strategies, and personalized elder assistance."
   },
   {
