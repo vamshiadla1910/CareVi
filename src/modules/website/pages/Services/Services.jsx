@@ -1,201 +1,190 @@
-import React, { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
-import ServiceCard from '../../components/ServiceCard/ServiceCard';
-import Modal from '../../../../components/Shared/Modal/Modal';
-import Button from '../../../../components/Button/Button';
-import { NURSING_SERVICES, SERVICE_CATEGORIES } from '../../../../services/mockData';
-import { Stethoscope, Search, CheckCircle2, PhoneCall, ShieldCheck, ArrowRight } from 'lucide-react';
-import './Services.css';
+import React, { useState } from "react";
+import "./Services.css";
 
-export function Services() {
-  const navigate = useNavigate();
-  const [activeCategory, setActiveCategory] = useState('All');
-  const [searchQuery, setSearchQuery] = useState('');
-  const [selectedService, setSelectedService] = useState(null);
+const services = [
+  {
+    id: 1,
+    tag: "Post-operative care",
+    title: "Post-Surgical & Wound Management",
+    sub: "Wound & surgical recovery",
+    img: "/assets/images/wound.jpg",
+    points: [
+      "Aseptic dressing changes & wound healing monitoring",
+      "Surgical drain & catheter care (Foley, Ryle's tube)",
+      "Medication administration & IV antibiotic therapy",
+    ],
+    detail:
+      "Our certified surgical nurses provide clinical-grade wound debridement, dressing, suture removal, pain management and infection surveillance at home.",
+    inclusions: [
+      "Aseptic dressing changes & wound healing monitoring",
+      "Surgical drain & catheter care (Foley, Ryle's tube)",
+      "Medication administration & IV antibiotic therapy",
+      "Early mobilization & post-operative vital monitoring",
+    ],
+    suited: "Post-operative discharges, orthopedic recovery and complex surgical wounds.",
+    badge: "CRITICAL & POST-OPERATIVE CARE",
+  },
+  {
+    id: 2,
+    tag: "Post-operative care",
+    title: "ICU & High-Dependency Home Care",
+    sub: "Critical care at home",
+    img: "/assets/images/icu.jpg",
+    points: [
+      "Ventilator (BIPAP / CPAP) and oxygen therapy management",
+      "Tracheostomy care & suctioning",
+      "Continuous vitals, SpO2 & cardiac monitoring",
+    ],
+    detail:
+      "Hospital-level ICU care at home with trained critical-care nurses, ventilator management and 24/7 vitals monitoring.",
+    inclusions: [
+      "Ventilator (BIPAP / CPAP) and oxygen therapy management",
+      "Tracheostomy care & suctioning",
+      "Continuous vitals, SpO2 & cardiac monitoring",
+      "Doctor coordination & emergency escalation",
+    ],
+    suited: "Patients discharged from ICU, ventilator-dependent patients and high-dependency cases.",
+    badge: "CRITICAL & ICU CARE",
+  },
+  {
+    id: 3,
+    tag: "Elderly & geriatric care",
+    title: "Elderly & Geriatric Nursing Care",
+    sub: "Dignity, mobility, comfort",
+    img: "/assets/images/elderly.jpg",
+    points: [
+      "24/7 or shift-based compassionate senior assistance",
+      "Fall-prevention & mobility training",
+      "Diabetes, BP & chronic condition monitoring",
+    ],
+    detail:
+      "Compassionate, dignified care for elders — daily assistance, mobility support, chronic disease monitoring and companionship.",
+    inclusions: [
+      "24/7 or shift-based compassionate senior assistance",
+      "Fall-prevention & mobility training",
+      "Diabetes, BP & chronic condition monitoring",
+      "Medication reminders & daily routine support",
+    ],
+    suited: "Elderly parents living alone, post-stroke recovery and dementia / Parkinson's care.",
+    badge: "ELDERLY & GERIATRIC CARE",
+  },
+  {
+    id: 4,
+    tag: "Specialized medical nursing",
+    title: "Palliative & Hospice Nursing Care",
+    sub: "Comfort & family support",
+    img: "/assets/images/palliative.jpg",
+    points: [
+      "Specialized oncological pain management & titration",
+      "Symptom control: nausea, breathlessness, anxiety",
+      "Emotional & spiritual reassurance",
+    ],
+    detail:
+      "Gentle palliative care focused on pain relief, comfort, dignity and family support during serious illness.",
+    inclusions: [
+      "Specialized oncological pain management & titration",
+      "Symptom control: nausea, breathlessness, anxiety",
+      "Emotional & spiritual reassurance",
+      "Family counselling & end-of-life support",
+    ],
+    suited: "Cancer care, advanced illness, chronic pain and end-of-life comfort care.",
+    badge: "PALLIATIVE & HOSPICE CARE",
+  },
+];
 
-  const filteredServices = NURSING_SERVICES.filter((srv) => {
-    const matchesCategory = activeCategory === 'All' || srv.category === activeCategory;
-    const matchesSearch =
-      srv.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      srv.shortDescription.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      srv.fullDescription.toLowerCase().includes(searchQuery.toLowerCase());
-    return matchesCategory && matchesSearch;
-  });
+export default function Services() {
+  const [selected, setSelected] = useState(null);
 
   return (
-    <div className="services-page">
-      {/* 1. Services Hero Section */}
-      <section className="services-hero-section">
-        <div className="container services-hero-content">
-          <span className="section-badge">
-            <Stethoscope size={14} />
-            Comprehensive Clinical Portfolio
-          </span>
-          <h1 className="services-hero-title">Our Specialized Nursing Services</h1>
-          <p className="services-hero-sub">
-            From critical ICU respiratory support and post-operative surgical wound healing to compassionate elderly dementia care and neonatal nursing, discover our certified healthcare solutions.
-          </p>
+    <section className="cp-serv">
+      <div className="cp-serv-inner">
+        <span className="cp-pill">CLINICAL OFFERINGS</span>
+        <h2 className="cp-main-title">
+          Our <span className="cp-grad-text">Specialized Nursing Services</span>
+        </h2>
+        <p className="cp-sub">
+          Hospital-grade nursing delivered with precision and personal compassion in your familiar home environment.
+        </p>
 
-          <div className="services-hero-badges">
-            <div className="hero-badge-pill">
-              <ShieldCheck size={16} />
-              <span>Registered Nurses (RN & GNM)</span>
-            </div>
-            <div className="hero-badge-pill">
-              <CheckCircle2 size={16} />
-              <span>Doctor Treatment Plan Adherence</span>
-            </div>
-          </div>
-        </div>
-      </section>
+        <div className="cp-serv-row">
+          {services.map((s, i) => (
+            <article
+              key={s.id}
+              className="cp-row-card"
+              style={{ "--d": `${i * 0.1}s` }}
+              onClick={() => setSelected(s)}
+            >
+              <div className="cp-row-img">
+                <img src={s.img} alt={s.title} />
+                <span className="cp-row-tag">{s.tag}</span>
+              </div>
 
-      {/* 2. Services Filter & Search Bar */}
-      <section className="services-filter-section">
-        <div className="container">
-          <div className="filter-controls-card">
-            {/* Category Pills */}
-            <div className="category-pills">
-              {SERVICE_CATEGORIES.map((cat) => (
+              <div className="cp-row-body">
+                <div className="cp-row-head">
+                  <span className="cp-row-icon">
+                    {i === 0 ? "〰" : i === 1 ? "♥" : i === 2 ? "◉" : "◆"}
+                  </span>
+                  <div>
+                    <h3>{s.title}</h3>
+                    <p className="cp-row-sub">{s.sub}</p>
+                  </div>
+                </div>
+
+                <ul>
+                  {s.points.map((p) => (
+                    <li key={p}>
+                      <span>✓</span>
+                      {p}
+                    </li>
+                  ))}
+                </ul>
+
                 <button
-                  key={cat}
-                  className={`cat-pill ${activeCategory === cat ? 'cat-pill-active' : ''}`}
-                  onClick={() => setActiveCategory(cat)}
+                  className="cp-row-btn"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    setSelected(s);
+                  }}
                 >
-                  {cat}
+                  View Details →
                 </button>
-              ))}
-            </div>
-
-            {/* Search Input */}
-            <div className="search-box-wrap">
-              <Search size={18} className="search-box-icon" />
-              <input
-                type="text"
-                placeholder="Search services (e.g. ICU, Wound, Elderly)..."
-                className="search-box-input"
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-              />
-              {searchQuery && (
-                <button
-                  className="clear-search-btn"
-                  onClick={() => setSearchQuery('')}
-                >
-                  &times;
-                </button>
-              )}
-            </div>
-          </div>
-
-          <div className="services-count-bar">
-            <span>Showing <strong>{filteredServices.length}</strong> specialized nursing services</span>
-          </div>
-
-          {/* 3. Services Grid */}
-          {filteredServices.length > 0 ? (
-            <div className="all-services-grid">
-              {filteredServices.map((service) => (
-                <ServiceCard
-                  key={service.id}
-                  service={service}
-                  onSelectService={(srv) => setSelectedService(srv)}
-                />
-              ))}
-            </div>
-          ) : (
-            <div className="no-services-found">
-              <Stethoscope size={44} className="no-found-icon" />
-              <h3>No nursing services matched your filter</h3>
-              <p>Try resetting the category filter or searching for another clinical keyword.</p>
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={() => {
-                  setActiveCategory('All');
-                  setSearchQuery('');
-                }}
-              >
-                Reset All Filters
-              </Button>
-            </div>
-          )}
+              </div>
+            </article>
+          ))}
         </div>
-      </section>
+      </div>
 
-      {/* 4. Consultation Banner */}
-      <section className="services-consult-banner">
-        <div className="container">
-          <div className="consult-box">
-            <div className="consult-text">
-              <h3>Need a Custom Medical Nursing Plan?</h3>
-              <p>
-                Not sure which service fits your doctor’s discharge summary? Speak directly with our clinical administrator for a free case assessment.
-              </p>
-            </div>
-            <div className="consult-actions">
-              <Button
-                variant="primary"
-                size="lg"
-                onClick={() => navigate('/book-appointment')}
-                icon={ArrowRight}
-                iconPosition="right"
-              >
-                Submit Care Request
-              </Button>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* Service Details Modal */}
-      {selectedService && (
-        <Modal
-          isOpen={Boolean(selectedService)}
-          onClose={() => setSelectedService(null)}
-          title={selectedService.name}
-          maxWidth="640px"
-          footer={
-            <>
-              <Button variant="ghost" size="sm" onClick={() => setSelectedService(null)}>
-                Close
-              </Button>
-              <Button
-                variant="primary"
-                size="sm"
-                onClick={() => {
-                  const srv = selectedService;
-                  setSelectedService(null);
-                  navigate('/book-appointment', { state: { purpose: srv.name } });
-                }}
-              >
-                Request This Service Now
-              </Button>
-            </>
-          }
-        >
-          <div className="service-modal-content">
-            <span className="service-category-tag">{selectedService.category}</span>
-            <p className="modal-lead-desc">{selectedService.fullDescription}</p>
-
-            <h4 className="modal-subheading">Key Clinical Inclusions:</h4>
-            <ul className="modal-features-list">
-              {selectedService.features.map((feat, idx) => (
-                <li key={idx}>
-                  <CheckCircle2 size={16} className="modal-feat-icon" />
-                  <span>{feat}</span>
+      {selected && (
+        <div className="cp-modal-backdrop" onClick={() => setSelected(null)}>
+          <div className="cp-modal" onClick={(e) => e.stopPropagation()}>
+            <button className="cp-modal-close" onClick={() => setSelected(null)}>
+              ✕
+            </button>
+            <h3 className="cp-modal-title">{selected.title}</h3>
+            <div className="cp-modal-badge">{selected.badge}</div>
+            <p className="cp-modal-desc">{selected.detail}</p>
+            <h4>Key Clinical Inclusions:</h4>
+            <ul className="cp-modal-list">
+              {selected.inclusions.map((p) => (
+                <li key={p}>
+                  <span>✓</span>
+                  {p}
                 </li>
               ))}
             </ul>
-
-            <div className="modal-recommended-box">
-              <strong>Best Suited For:</strong>
-              <p>{selectedService.recommendedFor}</p>
+            <div className="cp-modal-suited">
+              <b>Best Suited For:</b>
+              <p>{selected.suited}</p>
+            </div>
+            <div className="cp-modal-actions">
+              <button className="cp-modal-cancel" onClick={() => setSelected(null)}>
+                Close
+              </button>
+              <button className="cp-modal-book">Book This Service</button>
             </div>
           </div>
-        </Modal>
+        </div>
       )}
-    </div>
+    </section>
   );
 }
-
-export default Services;

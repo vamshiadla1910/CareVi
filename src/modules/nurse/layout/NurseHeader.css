@@ -1,7 +1,7 @@
 .nurse-header {
   height: 72px;
   background-color: #ffffff;
-  border-bottom: 1px solid rgba(37, 99, 235, 0.16);
+  border-bottom: 1px solid rgba(41, 152, 216, 0.16);
   padding: 0 36px;
   display: flex;
   align-items: center;
@@ -77,7 +77,7 @@
   align-items: center;
   gap: 6px;
   background: #F8FBFE;
-  border: 1px solid #E9EFFD;
+  border: 1px solid #DFF3FF;
   padding: 6px 12px;
   border-radius: 20px;
   color: #123B5D;
@@ -86,7 +86,7 @@
 }
 
 .shift-clock-icon {
-  color: var(--color-primary-blue, #2563EB);
+  color: var(--color-primary-blue, #2998D8);
 }
 
 .nurse-header-profile-link {
@@ -108,7 +108,7 @@
   height: 38px;
   border-radius: 50%;
   object-fit: cover;
-  border: 2px solid #E9EFFD;
+  border: 2px solid #DFF3FF;
 }
 
 .nurse-header-meta {

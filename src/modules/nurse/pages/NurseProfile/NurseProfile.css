@@ -9,7 +9,7 @@
   background: #ffffff;
   border-radius: 16px;
   padding: 32px;
-  border: 1px solid rgba(37, 99, 235, 0.16);
+  border: 1px solid rgba(41, 152, 216, 0.16);
   box-shadow: 0 4px 20px rgba(18, 59, 93, 0.05);
 }
 
@@ -25,7 +25,7 @@
   height: 110px;
   border-radius: 50%;
   object-fit: cover;
-  border: 4px solid #E9EFFD;
+  border: 4px solid #DFF3FF;
   box-shadow: 0 4px 14px rgba(0, 0, 0, 0.1);
   flex-shrink: 0;
 }
@@ -47,8 +47,8 @@
   font-family: monospace;
   font-size: 0.8rem;
   font-weight: 700;
-  color: #2563EB;
-  background: #E9EFFD;
+  color: #2998D8;
+  background: #DFF3FF;
   padding: 3px 8px;
   border-radius: 6px;
 }
@@ -116,7 +116,7 @@
 }
 
 .award-icon {
-  color: #2563EB;
+  color: #2998D8;
 }
 
 .clock-icon {
@@ -192,7 +192,7 @@
 
 .cred-val.monospace {
   font-family: monospace;
-  color: #2563EB;
+  color: #2998D8;
 }
 
 /* Edit form */
@@ -229,7 +229,7 @@
 }
 
 .profile-input:focus {
-  border-color: #2563EB;
+  border-color: #2998D8;
 }
 
 .form-submit-row {

@@ -1,75 +1,59 @@
-import React from 'react';
-import Card from '../../../../components/Shared/Card/Card';
-import { Award, ShieldCheck, HeartPulse, HeadphonesIcon, Stethoscope, CheckCircle2 } from 'lucide-react';
-import './WhyChooseUs.css';
+import React from "react";
+import "./WhyChooseUs.css";
 
-export function WhyChooseUs() {
-  const points = [
-    {
-      icon: Award,
-      title: 'Professional Nurses',
-      description: 'Every nursing officer undergoes rigorous credential verification, background screening, and clinical competency training in hospital ICU and home care procedures.',
-      highlights: ['State Nursing Council Verified', 'ACLS/BLS Certified Staff', 'Continuous Medical Education']
-    },
-    {
-      icon: ShieldCheck,
-      title: 'Reliable Nursing Assistance',
-      description: 'Punctual, dependable 12-hour and 24-hour shift coverage with backup emergency replacements to ensure continuous, uninterrupted clinical patient care.',
-      highlights: ['Guaranteed Shift Attendance', 'Rapid Emergency Replacement', 'Sterile Medical Equipment Kit']
-    },
-    {
-      icon: HeartPulse,
-      title: 'Patient-Focused Care',
-      description: 'Custom care plans designed around each patient’s medical diagnosis, doctor’s prescription, psychological comfort, and daily living requirements.',
-      highlights: ['Tailored Care Protocols', 'Daily Vital Telemetry Logs', 'Family Counseling & Updates']
-    },
-    {
-      icon: HeadphonesIcon,
-      title: 'Dedicated Support',
-      description: '24/7 Clinical Care Coordination Desk managed by senior nursing supervisors who liaise with your primary physician to adjust treatments as healing progresses.',
-      highlights: ['24/7 Escalation Hotline', 'Physician Prescription Sync', 'Regular Quality Audits']
-    }
-  ];
+const data = [
+  {
+    icon: "◉",
+    title: "Professional Nurses",
+    desc: "Certified and highly trained nursing professionals delivering safe home healthcare.",
+    points: ["Council Verified", "ACLS / BLS Certified", "Continuous Education"],
+  },
+  {
+    icon: "◈",
+    title: "Reliable Assistance",
+    desc: "Dependable nursing coverage with emergency backup and punctual attendance.",
+    points: ["Guaranteed Attendance", "Rapid Replacement", "Equipment Ready"],
+  },
+  {
+    icon: "♥",
+    title: "Patient Care",
+    desc: "Personalized care plans focused on recovery, comfort and medical support.",
+    points: ["Custom Plans", "Daily Monitoring", "Family Updates"],
+    active: true,
+  },
+  {
+    icon: "☎",
+    title: "24/7 Support",
+    desc: "Round-the-clock coordination managed by experienced nursing supervisors.",
+    points: ["Instant Support", "Doctor Coordination", "Quality Audits"],
+  },
+];
 
+export default function WhyChooseUs() {
   return (
-    <section className="why-choose-us-section section-padding">
-      <div className="container">
-        <div className="section-header-center">
-          <span className="section-badge">
-            <Stethoscope size={14} />
-            Why Choose CarePulse
-          </span>
-          <h2 className="section-title">Setting the Benchmark in Clinical Nursing</h2>
-          <p className="section-subtitle">
-            We combine hospital-level clinical proficiency with empathetic personal care to provide your loved ones the safest healing environment at home.
-          </p>
-        </div>
+    <section className="cp-why">
+      <div className="cp-why-inner">
+        <span className="cp-pill">WHY CHOOSE CARE PULSE</span>
+        <h2 className="cp-main-title">
+          Setting the Benchmark in <span className="cp-grad-text">Clinical Nursing</span>
+        </h2>
+        <p className="cp-sub">We combine hospital-level clinical expertise with compassionate care to create a safer healing environment at home.</p>
 
-        <div className="why-grid">
-          {points.map((point, index) => {
-            const Icon = point.icon;
-            return (
-              <Card key={index} className="why-card" hoverable>
-                <div className="why-icon-wrap">
-                  <Icon size={28} className="why-icon" />
-                </div>
-                <h3 className="why-card-title">{point.title}</h3>
-                <p className="why-card-desc">{point.description}</p>
-                <ul className="why-highlights">
-                  {point.highlights.map((h, i) => (
-                    <li key={i}>
-                      <CheckCircle2 size={16} className="h-check-icon" />
-                      <span>{h}</span>
-                    </li>
-                  ))}
-                </ul>
-              </Card>
-            );
-          })}
+        <div className="cp-grid cp-grid-4">
+          {data.map((c, i) => (
+            <article className={`cp-card ${c.active ? "is-active" : ""}`} style={{ "--d": `${i * 0.12}s` }} key={c.title}>
+              <div className="cp-top-line"></div>
+              <div className="cp-icon">{c.icon}</div>
+              <h3><span className="cp-grad-text">{c.title}</span></h3>
+              <p>{c.desc}</p>
+              <ul>
+                {c.points.map((p) => <li key={p}><span>✓</span>{p}</li>)}
+              </ul>
+              <div className="cp-arrow">Explore →</div>
+            </article>
+          ))}
         </div>
       </div>
     </section>
   );
 }
-
-export default WhyChooseUs;

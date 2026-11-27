@@ -134,8 +134,8 @@
 .req-id-tag {
   font-family: monospace;
   font-weight: 700;
-  color: #2563EB;
-  background: #E9EFFD;
+  color: #2998D8;
+  background: #DFF3FF;
   padding: 3px 8px;
   border-radius: 4px;
   font-size: 0.82rem;
@@ -225,7 +225,7 @@
 }
 
 .status-resolved {
-  background: #E9EFFD;
+  background: #DFF3FF;
   color: #123B5D;
 }
 
@@ -256,7 +256,7 @@
   align-items: flex-start;
   padding: 16px 20px;
   background: #F8FBFE;
-  border: 1px solid #E9EFFD;
+  border: 1px solid #DFF3FF;
   border-radius: 12px;
 }
 
@@ -275,7 +275,7 @@
 
 .banner-phone {
   font-size: 0.85rem;
-  color: #2563EB;
+  color: #2998D8;
   font-weight: 600;
 }
 
@@ -323,7 +323,7 @@
 }
 
 .cell-highlight {
-  color: #2563EB;
+  color: #2998D8;
 }
 
 .modal-reason-box {
@@ -405,7 +405,7 @@
 
 .modal-select:focus,
 .modal-textarea:focus {
-  border-color: #2563EB;
+  border-color: #2998D8;
 }
 
 .status-buttons-row {

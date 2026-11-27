@@ -10,7 +10,7 @@
   grid-template-columns: repeat(3, 1fr);
   gap: 10px 14px;
   background-color: #F8FBFE;
-  border: 1px solid #E9EFFD;
+  border: 1px solid #DFF3FF;
   border-radius: 10px;
   padding: 14px 18px;
 }
@@ -35,7 +35,7 @@
 
 .meta-val.monospace {
   font-family: monospace;
-  color: #2563EB;
+  color: #2998D8;
 }
 
 .meta-val.text-green {
@@ -137,14 +137,14 @@
 }
 
 .agent-select-card:hover {
-  border-color: rgba(37, 99, 235, 0.4);
+  border-color: rgba(41, 152, 216, 0.4);
   background-color: #F8FBFE;
 }
 
 .agent-selected {
-  border-color: var(--color-primary-blue, #2563EB) !important;
+  border-color: var(--color-primary-blue, #2998D8) !important;
   background-color: #EFF6FF !important;
-  box-shadow: 0 2px 8px rgba(37, 99, 235, 0.15);
+  box-shadow: 0 2px 8px rgba(41, 152, 216, 0.15);
 }
 
 .agent-select-radio {
@@ -161,7 +161,7 @@
 }
 
 .radio-checked {
-  border-color: var(--color-primary-blue, #2563EB);
+  border-color: var(--color-primary-blue, #2998D8);
 }
 
 .radio-checked::after {
@@ -172,7 +172,7 @@
   width: 8px;
   height: 8px;
   border-radius: 50%;
-  background-color: var(--color-primary-blue, #2563EB);
+  background-color: var(--color-primary-blue, #2998D8);
 }
 
 .agent-card-info {
@@ -198,8 +198,8 @@
   font-size: 0.75rem;
   font-family: monospace;
   font-weight: 700;
-  color: var(--color-primary-blue, #2563EB);
-  background-color: #E9EFFD;
+  color: var(--color-primary-blue, #2998D8);
+  background-color: #DFF3FF;
   padding: 0.1rem 0.4rem;
   border-radius: 3px;
 }
@@ -281,7 +281,7 @@
   padding: 12px 16px;
   margin: 0;
   background-color: #F8FBFE;
-  border: 1px solid #E9EFFD;
+  border: 1px solid #DFF3FF;
   border-radius: 8px;
   display: flex;
   flex-direction: column;

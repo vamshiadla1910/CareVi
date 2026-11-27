@@ -16,7 +16,7 @@
   gap: 8px;
   font-size: 0.9rem;
   font-weight: 600;
-  color: var(--color-primary-blue, #2563EB);
+  color: var(--color-primary-blue, #2998D8);
   margin-bottom: 24px;
   text-decoration: none;
   transition: transform 0.2s ease;
@@ -32,7 +32,7 @@
   border-radius: 16px;
   padding: 28px 32px;
   box-shadow: 0 4px 20px rgba(18, 59, 93, 0.06);
-  border: 1px solid rgba(37, 99, 235, 0.15);
+  border: 1px solid rgba(41, 152, 216, 0.15);
   margin-bottom: 32px;
 }
 
@@ -42,7 +42,7 @@
   gap: 6px;
   padding: 6px 14px;
   border-radius: 20px;
-  background-color: #E9EFFD;
+  background-color: #DFF3FF;
   color: #123B5D;
   font-size: 0.8rem;
   font-weight: 700;
@@ -81,7 +81,7 @@
 }
 
 .empty-state-icon {
-  color: var(--color-primary-blue, #2563EB);
+  color: var(--color-primary-blue, #2998D8);
   margin-bottom: 16px;
 }
 
@@ -108,7 +108,7 @@
   border-radius: 16px;
   padding: 32px;
   box-shadow: 0 4px 20px rgba(18, 59, 93, 0.06);
-  border: 1px solid rgba(37, 99, 235, 0.12);
+  border: 1px solid rgba(41, 152, 216, 0.12);
 }
 
 .form-card-title {
@@ -127,7 +127,7 @@
   padding: 20px;
   background: #F8FBFE;
   border-radius: 12px;
-  border: 1px solid #E9EFFD;
+  border: 1px solid #DFF3FF;
   margin-bottom: 24px;
 }
 
@@ -155,7 +155,7 @@
 .patient-info-tag {
   display: inline-block;
   background: #E8F4FC;
-  color: #2563EB;
+  color: #2998D8;
   padding: 2px 8px;
   border-radius: 4px;
   font-size: 0.78rem;
@@ -193,9 +193,9 @@
 
 .field-textarea:focus {
   outline: none;
-  border-color: #2563EB;
+  border-color: #2998D8;
   background-color: #ffffff;
-  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+  box-shadow: 0 0 0 3px rgba(41, 152, 216, 0.15);
 }
 
 .field-hint {
@@ -287,7 +287,7 @@
 }
 
 .status-badge.resolved {
-  background: #E9EFFD;
+  background: #DFF3FF;
   color: #123B5D;
 }
 
@@ -303,7 +303,7 @@
   background: #F8FAFC;
   padding: 12px 16px;
   border-radius: 8px;
-  border-left: 3px solid #2563EB;
+  border-left: 3px solid #2998D8;
   margin-bottom: 12px;
   line-height: 1.5;
 }

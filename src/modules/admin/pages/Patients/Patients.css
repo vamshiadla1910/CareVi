@@ -63,7 +63,7 @@
   outline: none;
   background-color: var(--color-white);
   border-color: var(--color-primary-blue);
-  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+  box-shadow: 0 0 0 3px rgba(41, 152, 216, 0.15);
 }
 
 .status-filter-pills {
@@ -238,13 +238,13 @@
 }
 
 .payment-quick-btn {
-  background-color: #E9EFFD;
+  background-color: #DFF3FF;
   color: #123B5D;
   border: 1px solid #BAE6FD;
 }
 
 .payment-quick-btn:hover {
-  background-color: #2563EB;
+  background-color: #2998D8;
   color: #ffffff;
 }
 
@@ -254,7 +254,7 @@
 }
 
 .clickable-patient-link:hover {
-  color: var(--color-primary-blue, #2563EB);
+  color: var(--color-primary-blue, #2998D8);
   text-decoration: underline;
 }
 

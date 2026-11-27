@@ -1,99 +1,208 @@
-/* Nurse Card Styles */
-.nurse-card {
-  padding: 0;
-  overflow: hidden;
-  display: flex;
-  flex-direction: column;
-  height: 100%;
+:root {
+  --teal: #008C83;
+  --blue: #2563EB;
+  --grad: linear-gradient(135deg, #008C83, #2563EB);
 }
 
-.nurse-image-wrapper {
-  position: relative;
+.cp-team {
   width: 100%;
-  height: 250px;
+  padding: 48px 0 56px;
+  font-family: Inter, system-ui, sans-serif;
+  text-align: center;
+    background: #f0fcf1;
   overflow: hidden;
-  background-color: #E2EEF5;
 }
 
-.nurse-image {
+.cp-team-inner {
+  max-width: 1320px;
+  width: calc(100% - 40px);
+  margin: 0 auto;
+}
+
+.cp-team-pill {
+  display: inline-block;
+  background: #e6f2ff;
+  color: #0a2540;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 1.4px;
+  padding: 10px 20px;
+  border-radius: 999px;
+  animation: cpPop 0.6s ease both;
+}
+
+.cp-team-title {
+  font-size: 46px !important;
+  line-height: 1.1;
+  color: #0a2540;
+  margin: 18px 0 12px;
+  letter-spacing: -1px;
+  font-weight: 800;
+  animation: cpTitle 0.7s ease both;
+}
+
+.cp-grad-text {
+  background: linear-gradient(90deg, #008C83, #2563EB, #00b8ad, #2563EB, #008C83);
+  background-size: 300% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  animation: cpGradMove 4s linear infinite;
+}
+
+.cp-team-sub {
+  max-width: 760px;
+  margin: 0 auto 36px;
+  color: #667085;
+  font-size: 16px;
+  line-height: 1.65;
+}
+
+.cp-team-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  grid-auto-rows: 1fr;
+  gap: 20px;
+  text-align: left;
+  align-items: stretch;
+}
+
+.cp-team-card {
+  display: flex;
+  flex-direction: row;
+  align-items: stretch;
+  background: #fff;
+  border: 1px solid #eef2f7;
+  border-radius: 18px;
+  overflow: hidden;
+  box-shadow: 0 12px 28px rgba(10, 37, 64, 0.08);
+  animation: cpCardIn 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  animation-delay: var(--d);
+  transition: transform 0.4s ease, box-shadow 0.4s ease;
+  height: 100%;
+  min-height: 215px;
+}
+
+.cp-team-card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 22px 40px rgba(0, 140, 131, 0.18);
+}
+
+/* SMALL IMAGE - ONLY FACE */
+.cp-team-img {
+  position: relative;
+  width: 190px;
+  min-width: 190px;
+  max-width: 190px;
+  height: 215px;
+  flex-shrink: 0;
+  background: #e6f2ff;
+  overflow: hidden;
+  isolation: isolate;
+}
+
+.cp-team-img img {
   width: 100%;
   height: 100%;
   object-fit: cover;
-  object-position: top center;
-  transition: transform var(--transition-normal);
-}
-
-.nurse-card:hover .nurse-image {
-  transform: scale(1.04);
-}
-
-.nurse-specialty-badge {
-  position: absolute;
-  bottom: 12px;
-  left: 12px;
-  display: inline-flex;
-  align-items: center;
-  gap: 0.35rem;
-  padding: 0.3rem 0.75rem;
-  background-color: rgba(18, 59, 93, 0.85);
-  backdrop-filter: blur(6px);
-  color: var(--color-white);
-  border-radius: var(--radius-full);
-  font-size: 0.75rem;
-  font-weight: 600;
-}
-
-.nurse-info {
-  padding: 1.5rem;
-  display: flex;
-  flex-direction: column;
-  flex-grow: 1;
-}
-
-.nurse-name {
-  font-size: 1.2rem;
-  color: var(--color-dark-blue);
-  margin-bottom: 0.65rem;
-}
-
-.nurse-meta-row {
-  display: flex;
-  flex-direction: column;
-  gap: 0.4rem;
-  margin-bottom: 1rem;
-}
-
-.nurse-meta-item {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  font-size: 0.85rem;
-  color: var(--color-text-main);
-  font-weight: 500;
-}
-
-.meta-icon {
-  color: var(--color-primary-blue);
-  flex-shrink: 0;
-}
-
-.nurse-description {
-  font-size: 0.875rem;
-  color: var(--color-text-muted);
-  line-height: 1.5;
-  margin-bottom: 0;
-  margin-top: auto;
-  padding-top: 0.75rem;
-  border-top: 1px solid var(--border-color);
-}
-
-.desc-clamped {
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
-}
-
-.desc-full {
+  object-position: 50% 12%;
+  transform: scale(1.28);
+  transform-origin: top center;
   display: block;
+  transition: transform 0.6s ease;
+}
+
+.cp-team-card:hover .cp-team-img img {
+  transform: scale(1.34);
+}
+
+.cp-team-badge {
+  position: absolute;
+  left: 10px;
+  right: 10px;
+  bottom: 10px;
+  z-index: 2;
+  background: #0a2540 !important;
+  opacity: 1 !important;
+  color: #fff;
+  font-size: 11px;
+  font-weight: 700;
+  text-align: center;
+  padding: 9px 6px;
+  border-radius: 999px;
+  box-shadow: 0 8px 18px rgba(0, 0, 0, 0.28);
+  line-height: 1.3;
+  white-space: normal;
+}
+
+.cp-team-body {
+  flex: 1;
+  padding: 20px 20px 18px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.cp-team-body h3 {
+  font-size: 21px;
+  line-height: 1.25;
+  color: #0a2540;
+  margin: 0;
+  font-weight: 800;
+}
+
+.cp-team-qual {
+  color: #0a2540;
+  font-size: 13.5px;
+  font-weight: 600;
+  margin: 10px 0 4px;
+  line-height: 1.5;
+}
+
+.cp-team-exp {
+  color: #0a2540;
+  font-size: 13.5px;
+  font-weight: 600;
+  margin: 0;
+  line-height: 1.5;
+}
+
+.cp-team-desc {
+  color: #667085;
+  font-size: 14.5px;
+  line-height: 1.65;
+  margin: 0;
+  padding-top: 14px;
+  margin-top: 12px;
+  border-top: 1px solid #eef2f7;
+  flex: 1;
+}
+
+@keyframes cpCardIn {
+  from { opacity: 0; transform: translateY(28px) scale(0.98); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+@keyframes cpTitle {
+  from { opacity: 0; transform: translateY(20px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes cpPop {
+  from { opacity: 0; transform: scale(0.85); }
+  to { opacity: 1; transform: scale(1); }
+}
+@keyframes cpGradMove {
+  0% { background-position: 0% 50%; }
+  100% { background-position: 300% 50%; }
+}
+
+@media (max-width: 900px) {
+  .cp-team-grid { grid-template-columns: 1fr; }
+  .cp-team-title { font-size: 34px !important; }
+}
+
+@media (max-width: 560px) {
+  .cp-team-card { flex-direction: column; }
+  .cp-team-img { width: 100%; max-width: 100%; height: 240px; min-width: 0; }
+  .cp-team-inner { width: calc(100% - 32px); }
+  .cp-team-title { font-size: 30px !important; }
 }

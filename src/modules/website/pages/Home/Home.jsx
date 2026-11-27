@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import Hero from '../../components/Hero/Hero';
 import WhyChooseUs from '../../components/WhyChooseUs/WhyChooseUs';
+import Services from '../Services/Services';
 import HowItWorks from '../../components/HowItWorks/HowItWorks';
 import ServiceCard from '../../components/ServiceCard/ServiceCard';
 import NurseCard from '../../components/NurseCard/NurseCard';
@@ -37,86 +38,22 @@ export function Home() {
       <WhyChooseUs />
 
       {/* 3. Our Nursing Services Section */}
-      <section className="home-services-section section-padding">
-        <div className="container">
-          <div className="section-header-center">
-            <span className="section-badge">
-              <Stethoscope size={14} />
-              Clinical Offerings
-            </span>
-            <h2 className="section-title">Our Specialized Nursing Services</h2>
-            <p className="section-subtitle">
-              Hospital-grade nursing delivered with precision and personal compassion in your familiar home environment.
-            </p>
-          </div>
-
-          <div className="services-grid">
-            {featuredServices.map((service) => (
-              <ServiceCard
-                key={service.id}
-                service={service}
-                onSelectService={(srv) => setSelectedService(srv)}
-              />
-            ))}
-          </div>
-
-          <div className="text-center view-services-cta">
-            <Button
-              variant="outline"
-              size="md"
-              onClick={() => navigate('/services')}
-              icon={ArrowRight}
-              iconPosition="right"
-            >
-              View All Services
-            </Button>
-          </div>
-        </div>
-      </section>
+      <Services />
 
       {/* 4. Our Healthcare Professionals */}
-      <section className="home-nurses-section section-padding">
-        <div className="container">
-          <div className="section-header-center">
-            <span className="section-badge">
-              <Users size={14} />
-              Elite Medical Staff
-            </span>
-            <h2 className="section-title">Meet Our Healthcare Professionals</h2>
-            <p className="section-subtitle">
-              Every nurse in our team is a certified, background-verified clinician committed to patient dignity and medical precision.
-            </p>
-          </div>
-
-          <div className="nurses-grid">
-            {HEALTHCARE_PROFESSIONALS.map((nurse) => (
-              <NurseCard key={nurse.id} nurse={nurse} />
-            ))}
-          </div>
-
-          <div className="text-center view-team-cta">
-            <Button
-              variant="secondary"
-              size="md"
-              onClick={() => navigate('/about')}
-            >
-              Learn More About Our Team
-            </Button>
-          </div>
-        </div>
-      </section>
+      <NurseCard />
 
       {/* 5. How It Works */}
       <HowItWorks />
 
       {/* 6. Why Nursing Care Matters */}
-      <section className="why-care-matters-section section-padding">
-        <div className="container">
+      <section className="why-care-matters-section">
+        <div className="why-container">
           <div className="matters-layout">
             <div className="matters-image-col">
               <div className="matters-image-frame">
                 <img
-                  src="https://images.unsplash.com/photo-1579684385127-1ef15d508118?auto=format&fit=crop&w=800&q=80"
+                  src="/assets/images/why-nursing.jpg"
                   alt="Compassionate nurse caring for patient"
                   className="matters-img"
                   loading="lazy"
@@ -125,21 +62,25 @@ export function Home() {
                   <Heart size={20} className="matters-heart-icon" />
                   <div>
                     <strong>99.4%</strong>
-                    <span>Patient Recovery & Family Satisfaction Rate</span>
+                    <span>Patient Recovery &amp; Family Satisfaction Rate</span>
                   </div>
                 </div>
+                <span className="matters-float-dot dot-1"></span>
+                <span className="matters-float-dot dot-2"></span>
               </div>
             </div>
 
             <div className="matters-content-col">
-              <span className="section-badge">Clinical Insight</span>
-              <h2 className="section-title">Why Professional Nursing Care Matters</h2>
+              <span className="section-badge">● CLINICAL INSIGHT</span>
+              <h2 className="section-title">
+                Why Professional Nursing Care <span className="grad-text">Matters</span>
+              </h2>
               <p className="matters-intro">
                 Healing does not conclude at hospital discharge. The transitional period is critical to avoiding complications, preventing hospital readmissions, and promoting emotional well-being.
               </p>
 
               <div className="matters-points">
-                <div className="matters-point">
+                <div className="matters-point" style={{ "--d": "0s" }}>
                   <div className="matters-check">
                     <CheckCircle2 size={18} />
                   </div>
@@ -149,7 +90,7 @@ export function Home() {
                   </div>
                 </div>
 
-                <div className="matters-point">
+                <div className="matters-point" style={{ "--d": "0.15s" }}>
                   <div className="matters-check">
                     <CheckCircle2 size={18} />
                   </div>
@@ -159,12 +100,12 @@ export function Home() {
                   </div>
                 </div>
 
-                <div className="matters-point">
+                <div className="matters-point" style={{ "--d": "0.3s" }}>
                   <div className="matters-check">
                     <CheckCircle2 size={18} />
                   </div>
                   <div>
-                    <h4>Preserving Patient Dignity & Emotional Comfort</h4>
+                    <h4>Preserving Patient Dignity &amp; Emotional Comfort</h4>
                     <p>Being surrounded by family, familiar routines, and favorite meals accelerates neuro-rehabilitation and psychological resilience.</p>
                   </div>
                 </div>

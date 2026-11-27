@@ -136,7 +136,7 @@
 .settings-textarea:focus {
   outline: none;
   border-color: var(--color-primary-blue);
-  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+  box-shadow: 0 0 0 3px rgba(41, 152, 216, 0.15);
 }
 
 .settings-submit-row {

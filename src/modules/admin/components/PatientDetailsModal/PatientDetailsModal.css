@@ -22,7 +22,7 @@
 }
 
 .quick-tab-item.tab-highlight {
-  background: #E9EFFD;
+  background: #DFF3FF;
   color: #123B5D;
   border-color: #BAE6FD;
 }
@@ -40,7 +40,7 @@
 .payment-section-container {
   background: #ffffff;
   border: 2px solid #BAE6FD;
-  box-shadow: 0 4px 14px rgba(37, 99, 235, 0.08);
+  box-shadow: 0 4px 14px rgba(41, 152, 216, 0.08);
   padding: 14px;
 }
 

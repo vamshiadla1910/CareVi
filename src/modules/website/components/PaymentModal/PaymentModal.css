@@ -6,7 +6,7 @@
 
 .checkout-summary-box {
   background: #F8FBFE;
-  border: 1px solid #E9EFFD;
+  border: 1px solid #DFF3FF;
   border-radius: 12px;
   padding: 16px 20px;
   display: flex;
@@ -33,7 +33,7 @@
 
 .summary-val.monospace {
   font-family: monospace;
-  color: var(--color-primary-blue, #2563EB);
+  color: var(--color-primary-blue, #2998D8);
 }
 
 .highlight-line {
@@ -124,12 +124,12 @@
 
 .method-tab-btn:hover {
   background: #F8FBFE;
-  border-color: var(--color-primary-blue, #2563EB);
+  border-color: var(--color-primary-blue, #2998D8);
 }
 
 .method-tab-btn.tab-active {
-  background: #E9EFFD;
-  border-color: var(--color-primary-blue, #2563EB);
+  background: #DFF3FF;
+  border-color: var(--color-primary-blue, #2998D8);
   color: var(--color-dark-blue, #123B5D);
 }
 
@@ -183,7 +183,7 @@
 
 .checkout-input:focus,
 .checkout-select:focus {
-  border-color: var(--color-primary-blue, #2563EB);
+  border-color: var(--color-primary-blue, #2998D8);
 }
 
 .field-hint {

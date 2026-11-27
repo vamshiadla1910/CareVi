@@ -1,23 +1,14 @@
 /* Design Tokens & Theme Variables for CarePulse Nursing Consultancy */
 :root {
-  /* Brand Palette — Teal Green, Blue, White */
-  --brand-teal: #008C83;       /* rgb(0, 140, 131) */
-  --brand-blue: #2563EB;       /* rgb(37, 99, 235) */
-  --brand-white: #FFFFFF;      /* rgb(255, 255, 255) */
-
-  --color-teal: var(--brand-teal);
-  --color-teal-hover: #007A72;
-  --color-teal-light: #E6F4F3;  /* 10% teal on white */
-
-  /* Core Brand Colors (mapped to the palette) */
-  --color-primary-blue: var(--brand-blue);
-  --color-primary-hover: #1D4ED8;
-  --color-dark-blue: #123B5D;   /* heading ink — kept dark for readability */
+  /* Core Brand Colors */
+  --color-primary-blue: #2998D8;
+  --color-primary-hover: #1e83bc;
+  --color-dark-blue: #123B5D;
   --color-dark-blue-hover: #0c273e;
-  --color-light-blue: #E9EFFD;  /* 10% blue on white */
-  --color-light-blue-hover: #D3E0FB;
-  --color-light-bg: #F2F9F9;    /* 5% teal on white */
-  --color-white: var(--brand-white);
+  --color-light-blue: #DFF3FF;
+  --color-light-blue-hover: #c9ebff;
+  --color-light-bg: #F5FAFD;
+  --color-white: #FFFFFF;
   --color-text-main: #34495E;
   --color-text-muted: #6B7C8E;
   --color-text-light: #94A3B8;
