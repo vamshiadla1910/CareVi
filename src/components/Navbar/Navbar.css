@@ -115,7 +115,7 @@
 }
 
 .navbar__btn--book {
-  background: #2563EB;
+  background:linear-gradient(90deg, #008C83 0%, #2563EB 100%);
   color: #fff
 }
 
