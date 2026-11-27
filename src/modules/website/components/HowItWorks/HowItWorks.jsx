@@ -1,88 +1,81 @@
-import React from 'react';
-import { FileEdit, PhoneCall, CheckCircle, UserPlus, ArrowRight } from 'lucide-react';
-import { Link } from 'react-router-dom';
-import './HowItWorks.css';
+import React from "react";
+import "./HowItWorks.css";
 
-export function HowItWorks() {
-  const steps = [
-    {
-      number: '01',
-      title: 'Submit Your Request',
-      description: 'Fill our simple online contact form with patient condition, doctor recommendations, and requested shift timings.',
-      icon: FileEdit,
-      statusLabel: 'New Request'
-    },
-    {
-      number: '02',
-      title: 'Admin Contacts You',
-      description: 'Our clinical supervisor calls you within 30 minutes to review diagnosis, assess medical supplies, and understand home setup.',
-      icon: PhoneCall,
-      statusLabel: 'Contacted'
-    },
-    {
-      number: '03',
-      title: 'Confirmation',
-      description: 'Once clinical parameters and shift details are finalized, the consultation schedule is officially confirmed.',
-      icon: CheckCircle,
-      statusLabel: 'Confirmed'
-    },
-    {
-      number: '04',
-      title: 'Nurse Assignment',
-      description: 'A licensed, credentialed nursing officer matching the specific clinical specialty is allocated and dispatched to your residence.',
-      icon: UserPlus,
-      statusLabel: 'Assigned to Agent'
-    }
-  ];
+const steps = [
+  {
+    no: "01",
+    tag: "NEW REQUEST",
+    title: "Submit Your Request",
+    desc: "Fill our simple online contact form with patient condition, doctor recommendations, and requested shift timings.",
+    icon: "📋",
+  },
+  {
+    no: "02",
+    tag: "CONTACTED",
+    title: "Admin Contacts You",
+    desc: "Our clinical supervisor calls you within 30 minutes to review diagnosis, assess medical supplies, and understand home setup.",
+    icon: "📞",
+  },
+  {
+    no: "03",
+    tag: "CONFIRMED",
+    title: "Confirmation",
+    desc: "Once clinical parameters and shift details are finalized, the consultation schedule is officially confirmed.",
+    icon: "✅",
+  },
+  {
+    no: "04",
+    tag: "ASSIGNED TO AGENT",
+    title: "Nurse Assignment",
+    desc: "A licensed, credentialed nursing officer matching the specific clinical specialty is allocated and dispatched to your residence.",
+    icon: "👩‍⚕️",
+  },
+];
 
+export default function HowItWorks() {
   return (
-    <section className="how-it-works-section section-padding">
-      <div className="container">
-        <div className="section-header-center">
-          <span className="section-badge">Streamlined Process</span>
-          <h2 className="section-title">How Our Nursing Care Works</h2>
-          <p className="section-subtitle">
-            From initial enquiry to bedside care, our structured clinical protocol ensures safety, accuracy, and peace of mind at every step.
-          </p>
-        </div>
+    <section className="cp-how">
+      <div className="cp-how-inner">
+        <span className="cp-how-pill">● STREAMLINED PROCESS</span>
+        <h2 className="cp-how-title">
+          How Our Nursing Care <span className="cp-grad-text">Works</span>
+        </h2>
+        <p className="cp-how-sub">
+          From initial enquiry to bedside care, our structured clinical protocol ensures safety,
+          accuracy, and peace of mind at every step.
+        </p>
 
-        <div className="steps-container">
-          {steps.map((step, index) => {
-            const Icon = step.icon;
-            return (
-              <div key={index} className="step-card">
-                <div className="step-header">
-                  <div className="step-number-badge">{step.number}</div>
-                  <div className="step-icon-wrap">
-                    <Icon size={24} className="step-icon" />
-                  </div>
+        <div className="cp-how-wrap">
+          <svg className="cp-how-line" viewBox="0 0 1200 110" fill="none" preserveAspectRatio="none">
+            <path
+              d="M10 55 C 160 5, 280 105, 430 55 S 700 5, 860 55 S 1080 105, 1190 55"
+              stroke="#2563EB"
+              strokeWidth="2.2"
+              strokeDasharray="8 8"
+              strokeLinecap="round"
+            />
+          </svg>
+
+          <div className="cp-how-grid">
+            {steps.map((s, i) => (
+              <article
+                key={s.no}
+                className={`cp-how-card ${i % 2 === 1 ? "cp-down" : "cp-up"}`}
+                style={{ "--d": `${i * 0.15}s` }}
+              >
+                <div className="cp-how-top">
+                  <span className="cp-how-no">{s.no}</span>
+                  <span className="cp-how-icon">{s.icon}</span>
                 </div>
-
-                <div className="step-body">
-                  <span className="step-status-tag">{step.statusLabel}</span>
-                  <h3 className="step-title">{step.title}</h3>
-                  <p className="step-desc">{step.description}</p>
-                </div>
-
-                {index < steps.length - 1 && (
-                  <div className="step-arrow-divider" aria-hidden="true">
-                    <ArrowRight size={20} />
-                  </div>
-                )}
-              </div>
-            );
-          })}
-        </div>
-
-        <div className="how-it-works-cta text-center">
-          <p>Ready to arrange skilled nursing for yourself or a family member?</p>
-          <Link to="/contact" className="cta-link-btn">
-            Begin Your Care Request Now &rarr;
-          </Link>
+                <p className="cp-how-tag">{s.tag}</p>
+                <h3>{s.title}</h3>
+                <p className="cp-how-desc">{s.desc}</p>
+                <span className="cp-how-bar"></span>
+              </article>
+            ))}
+          </div>
         </div>
       </div>
     </section>
   );
 }
-
-export default HowItWorks;

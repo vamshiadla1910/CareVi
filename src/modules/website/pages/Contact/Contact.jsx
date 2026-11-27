@@ -1,209 +1,129 @@
-import React from 'react';
-import { COMPANY_INFO } from '../../../../app/config/navigation';
-import Card from '../../../../components/Shared/Card/Card';
+import React, { useState } from "react";
+import "./Contact.css";
 import {
-  Phone,
-  Mail,
-  MapPin,
-  Clock,
-  Compass,
-  PhoneCall,
-  ExternalLink,
-  ShieldCheck,
-  Building,
-  HeartHandshake
-} from 'lucide-react';
-import './Contact.css';
+  Phone, Mail, MapPin, Clock,
+  Send, User, MessageSquare, CheckCircle2, Navigation, ShieldCheck, Zap, HeartPulse
+} from "lucide-react";
 
-export function Contact() {
-  const phoneCallUrl = `tel:${COMPANY_INFO.phoneRaw || '+9102228549900'}`;
-  const emergencyCallUrl = `tel:${COMPANY_INFO.emergencyPhoneRaw || '+919845011999'}`;
-  const emailMailtoUrl = `mailto:${COMPANY_INFO.email}`;
-  const directionsUrl = COMPANY_INFO.directionsUrl || 'https://www.google.com/maps/search/?api=1&query=Medical+Horizon+Towers+Bandra+Kurla+Complex+Mumbai';
-  const mapEmbedUrl = COMPANY_INFO.mapEmbedUrl || 'https://maps.google.com/maps?q=Bandra%20Kurla%20Complex%2C%20Mumbai&t=&z=14&ie=UTF8&iwloc=&output=embed';
+const Contact = () => {
+  const [form, setForm] = useState({ name: "", phone: "", service: "Home Nursing", message: "" });
+  const [sent, setSent] = useState(false);
+  const handleChange = (e) => setForm({ ...form, [e.target.name]: e.target.value });
+  const handleSubmit = (e) => {
+    e.preventDefault();
+    if (!form.name || !form.phone || !form.message) return;
+    setSent(true);
+    setTimeout(() => setSent(false), 4000);
+    setForm({ name: "", phone: "", service: "Home Nursing", message: "" });
+  };
 
   return (
     <div className="contact-page">
-      {/* 1. Contact Hero Section */}
-      <section className="contact-hero-section">
-        <div className="container text-center">
-          <span className="section-badge">
-            <HeartHandshake size={14} />
-            Dedicated Clinical Assistance
-          </span>
-          <h1 className="contact-hero-title">Get in Touch</h1>
-          <p className="contact-hero-sub">
-            Have questions about our nursing care services? Our team is here to help you find the right care and provide the information you need.
-          </p>
-        </div>
-      </section>
-
-      {/* 2. Contact Information Cards */}
-      <section className="contact-cards-section section-padding">
-        <div className="container">
-          <div className="contact-cards-grid">
-            {/* Card 1: Phone Number */}
-            <Card className="contact-info-card" hoverable>
-              <div className="card-top-icon-box icon-phone">
-                <Phone size={26} />
-              </div>
-              <h3 className="card-info-title">Phone Number</h3>
-              <p className="card-info-desc">
-                Speak directly with our clinical coordinators for immediate inquiries and nursing consultations.
-              </p>
-              <div className="card-primary-value">
-                <strong>{COMPANY_INFO.phone}</strong>
-              </div>
-              <p className="card-sub-note">
-                Emergency Dispatch: <strong>{COMPANY_INFO.emergencyPhone}</strong>
-              </p>
-              <div className="card-action-wrap">
-                <a
-                  href={phoneCallUrl}
-                  className="contact-action-btn call-now-btn"
-                  aria-label="Call CarePulse consultancy phone number"
-                >
-                  <PhoneCall size={16} />
-                  <span>Call Now</span>
-                </a>
-              </div>
-            </Card>
-
-            {/* Card 2: Email Address */}
-            <Card className="contact-info-card" hoverable>
-              <div className="card-top-icon-box icon-email">
-                <Mail size={26} />
-              </div>
-              <h3 className="card-info-title">Email Address</h3>
-              <p className="card-info-desc">
-                Send us your clinical inquiries, medical prescriptions, or institutional partnership requests.
-              </p>
-              <div className="card-primary-value">
-                <strong>{COMPANY_INFO.email}</strong>
-              </div>
-              <p className="card-sub-note">
-                Response time: Within 15-30 minutes
-              </p>
-              <div className="card-action-wrap">
-                <a
-                  href={emailMailtoUrl}
-                  className="contact-action-btn send-email-btn"
-                  aria-label="Send email to CarePulse nursing care"
-                >
-                  <Mail size={16} />
-                  <span>Send Email</span>
-                </a>
-              </div>
-            </Card>
-
-            {/* Card 3: Office Address */}
-            <Card className="contact-info-card" hoverable>
-              <div className="card-top-icon-box icon-address">
-                <MapPin size={26} />
-              </div>
-              <h3 className="card-info-title">Office Address</h3>
-              <p className="card-info-desc">
-                Consultancy Headquarters & Registered Nursing Operations Management Center.
-              </p>
-              <div className="card-primary-value address-value">
-                <strong>{COMPANY_INFO.address}</strong>
-              </div>
-              <p className="card-sub-note">
-                Level 4 • Patient & Attendant Reception
-              </p>
-              <div className="card-action-wrap">
-                <a
-                  href={directionsUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="contact-action-btn directions-btn"
-                  aria-label="Get directions to CarePulse office address in Google Maps"
-                >
-                  <Compass size={16} />
-                  <span>Get Directions</span>
-                </a>
-              </div>
-            </Card>
-
-            {/* Card 4: Business Hours */}
-            <Card className="contact-info-card" hoverable>
-              <div className="card-top-icon-box icon-clock">
-                <Clock size={26} />
-              </div>
-              <h3 className="card-info-title">Business Hours</h3>
-              <p className="card-info-desc">
-                Round-the-clock emergency medical response and flexible shift coverage.
-              </p>
-              <div className="card-primary-value">
-                <strong className="text-highlight">24 Hours / 7 Days a Week</strong>
-              </div>
-              <p className="card-sub-note">
-                {COMPANY_INFO.hours}
-              </p>
-              <div className="business-hours-badge">
-                <ShieldCheck size={16} />
-                <span>Active 24/7 Shift Rotations</span>
-              </div>
-            </Card>
+      {/* ===== TOP HERO - SAME NAVBAR SIZE ===== */}
+      <section className="contact-hero">
+        <div className="hero-circle c1"></div>
+        <div className="hero-circle c2"></div>
+        <div className="hero-circle c3"></div>
+        <div className="container contact-hero-inner">
+          <span className="contact-badge"><span className="badge-dot"></span> We Reply Within 30 Minutes</span>
+          <h1>Contact <span>CarePulse</span></h1>
+          <p>Talk to our care team — 24/7 support for home nursing, ICU & elderly care.</p>
+          <div className="hero-stats">
+            <span><ShieldCheck size={17} /> 500+ Verified Nurses</span>
+            <span><Zap size={17} /> 30 Min Response</span>
+            <span><HeartPulse size={17} /> Available 24 / 7</span>
           </div>
         </div>
       </section>
 
-      {/* 3. Google Maps / Find Us Section */}
-      <section className="contact-maps-section">
+      {/* ===== INFO CARDS - SAME NAVBAR SIZE ===== */}
+      <section className="contact-info">
         <div className="container">
-          <div className="maps-section-header text-center">
-            <span className="section-badge">
-              <Building size={14} />
-              Headquarters Location
-            </span>
-            <h2 className="section-title">Find Us</h2>
-            <p className="section-subtitle">
-              Locate our operations center in Bandra Kurla Complex, Mumbai. We welcome scheduled family meetings and in-person consultations.
-            </p>
-          </div>
-
-          <div className="maps-wrapper-card">
-            <div className="responsive-map-embed">
-              <iframe
-                title="CarePulse Nursing Consultancy Office Location"
-                src={mapEmbedUrl}
-                width="100%"
-                height="420"
-                style={{ border: 0 }}
-                allowFullScreen=""
-                loading="lazy"
-                referrerPolicy="no-referrer-when-downgrade"
-              />
+          <div className="contact-info-grid">
+            <div className="contact-card phone">
+              <div className="contact-icon"><Phone size={26} /></div>
+              <h3>Call Us</h3>
+              <p>Speak directly with our care coordinator for instant help and booking.</p>
+              <div className="contact-body">
+                <div className="contact-main">+91 (022) 2854-9900</div>
+                <span className="contact-sub">Emergency: <b>+91 98450 11999</b></span>
+              </div>
+              <a href="tel:+9102228549900" className="contact-btn"><Phone size={17} /> Call Now</a>
             </div>
 
-            {/* 4. Get Directions Bar */}
-            <div className="map-directions-bar">
-              <div className="location-summary">
-                <MapPin size={22} className="map-pin-highlight" />
-                <div>
-                  <strong>{COMPANY_INFO.address}</strong>
-                  <span>Medical Horizon Towers, BKC, Mumbai - 400051</span>
-                </div>
+            <div className="contact-card email">
+              <div className="contact-icon"><Mail size={26} /></div>
+              <h3>Email Us</h3>
+              <p>Send your care requirement, reports or questions — we reply fast.</p>
+              <div className="contact-body">
+                <div className="contact-main">care@carepulsenursing.com</div>
+                <span className="contact-sub">Response within <b>30 minutes</b></span>
               </div>
+              <a href="mailto:care@carepulsenursing.com" className="contact-btn"><Mail size={17} /> Send Email</a>
+            </div>
 
-              <a
-                href={directionsUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="map-directions-btn"
-                aria-label="Open location in Google Maps"
-              >
-                <Compass size={18} />
-                <span>Get Directions</span>
-                <ExternalLink size={14} />
-              </a>
+            <div className="contact-card office">
+              <div className="contact-icon"><MapPin size={26} /></div>
+              <h3>Visit Office</h3>
+              <p>Meet our team in person for consultation and care planning.</p>
+              <div className="contact-body">
+                <div className="contact-main">Level 4, Medical Horizon Towers, Bandra Kurla Complex, Mumbai, MH - 400051</div>
+                <span className="contact-sub"><b>Bandra Kurla Complex</b> • Mumbai</span>
+              </div>
+              <a href="https://www.google.com/maps/search/?api=1&query=Bandra+Kurla+Complex+Mumbai" target="_blank" rel="noreferrer" className="contact-btn"><Navigation size={17} /> Get Directions</a>
+            </div>
+
+            <div className="contact-card hours">
+              <div className="contact-icon"><Clock size={26} /></div>
+              <h3>Working Hours</h3>
+              <p>Our nurses and support team are available round the clock.</p>
+              <div className="contact-body">
+                <div className="contact-main">Open 24 / 7</div>
+                <span className="contact-sub">Nurses available <b>Day & Night</b></span>
+              </div>
+              <div className="contact-pill"><span className="live-dot"></span> Available Now</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* ===== FORM + MAP - SAME NAVBAR SIZE ===== */}
+      <section className="contact-form-section">
+        <div className="container">
+          <div className="contact-form-grid">
+            <form className="contact-form" onSubmit={handleSubmit}>
+              <h2>Request a Callback</h2>
+              <p className="form-sub">Fill this form — our team will call you back within 30 minutes.</p>
+              <label>Full Name *</label>
+              <div className="input-box"><User size={18} /><input type="text" name="name" value={form.name} onChange={handleChange} placeholder="Enter your name" required /></div>
+              <label>Phone Number *</label>
+              <div className="input-box"><Phone size={18} /><input type="tel" name="phone" value={form.phone} onChange={handleChange} placeholder="Enter phone number" required /></div>
+              <label>Service Needed</label>
+              <select name="service" value={form.service} onChange={handleChange}>
+                <option>Home Nursing</option><option>ICU Care</option><option>Elderly Care</option><option>Palliative Care</option><option>Wound Care</option><option>Post-Surgery Care</option>
+              </select>
+              <label>Your Message *</label>
+              <div className="input-box"><MessageSquare size={18} /><textarea name="message" value={form.message} onChange={handleChange} placeholder="Tell us what care you need..." rows="4" required /></div>
+              <button type="submit" className="contact-submit"><Send size={18} /> Request Callback</button>
+              {sent && <div className="contact-success"><CheckCircle2 size={18} /> Request Sent! We will call you back soon.</div>}
+            </form>
+
+            <div className="contact-map-card">
+              <h3>Find Us Easily</h3>
+              <p>Located in the heart of Mumbai — easy to reach by metro & cab.</p>
+              <div className="map-wrap">
+                <iframe title="CarePulse Location" src="https://www.google.com/maps?q=Bandra%20Kurla%20Complex%20Mumbai&output=embed" loading="lazy" />
+              </div>
+              <div className="map-mini">
+                <span><MapPin size={17} /> Bandra Kurla Complex, Mumbai</span>
+                <span><Phone size={17} /> +91 (022) 2854-9900</span>
+                <span><Clock size={17} /> Open 24 / 7 — All Days</span>
+              </div>
             </div>
           </div>
         </div>
       </section>
     </div>
   );
-}
-
+};
 export default Contact;

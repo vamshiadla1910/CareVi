@@ -1,53 +1,36 @@
-import React, { useState } from 'react';
+import React from 'react';
 import { useNavigate } from 'react-router-dom';
 import Button from '../../../../components/Button/Button';
-import { ShieldCheck, HeartHandshake, Clock, Award, ArrowRight, Play, UserCheck } from 'lucide-react';
+import { ShieldCheck, HeartHandshake, Clock, Award, ArrowRight, UserCheck } from 'lucide-react';
 import './Hero.css';
 
 export function Hero() {
   const navigate = useNavigate();
-  const [videoError, setVideoError] = useState(false);
 
   return (
     <section className="hero-section">
-      {/* Background Media with overlay */}
+      {/* Background Image Only - Your Image */}
       <div className="hero-background-media">
-        {!videoError ? (
-          <video
-            autoPlay
-            muted
-            loop
-            playsInline
-            className="hero-video"
-            onError={() => setVideoError(true)}
-            poster="https://images.unsplash.com/photo-1576091160399-112ba8d25d1d?auto=format&fit=crop&w=1920&q=80"
-          >
-            {/* High quality healthcare video stream */}
-            <source
-              src="https://assets.mixkit.co/videos/preview/mixkit-doctor-explaining-a-treatment-to-a-patient-41400-large.mp4"
-              type="video/mp4"
-            />
-          </video>
-        ) : (
-          <div
-            className="hero-fallback-image"
-            style={{
-              backgroundImage: `url('https://images.unsplash.com/photo-1576091160399-112ba8d25d1d?auto=format&fit=crop&w=1920&q=80')`,
-            }}
-          />
-        )}
+        <img
+          src="/assets/images/hero.jpg"
+          alt="Certified nurse caring for elderly patient at home"
+          className="hero-image"
+        />
         <div className="hero-overlay" />
       </div>
 
       <div className="container hero-container">
         <div className="hero-content">
           <div className="hero-badge">
-            <ShieldCheck size={16} />
+            <span className="hero-badge-dot"></span>
             <span>Trusted Healthcare & Nursing Consultancy</span>
           </div>
 
           <h1 className="hero-title">
-            Compassionate, Certified & Dedicated <span>Nursing Care</span> at Your Doorstep
+            Compassionate,<br />
+            Certified &amp; Dedicated<br />
+            <span>Nursing Care</span> at Your<br />
+            Doorstep
           </h1>
 
           <p className="hero-description">
@@ -61,6 +44,7 @@ export function Hero() {
               onClick={() => navigate('/book-appointment')}
               icon={HeartHandshake}
               iconPosition="right"
+              className="hero-primary-btn"
             >
               Get Nursing Assistance
             </Button>
@@ -105,6 +89,8 @@ export function Hero() {
           </div>
         </div>
       </div>
+
+      <div className="hero-bottom-line"></div>
     </section>
   );
 }

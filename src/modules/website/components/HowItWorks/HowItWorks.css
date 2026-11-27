@@ -1,185 +1,282 @@
-/* How It Works Styles */
-.how-it-works-section {
-  background-color: var(--color-light-bg);
+:root {
+  --teal: #008C83;
+  --blue: #2563EB;
+
+  --grad: linear-gradient(135deg, #008C83, #2563EB);
 }
 
-.how-it-works-section .section-header-center {
-  text-align: center;
-  max-width: 780px;
-  margin: 0 auto 3.5rem auto;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  transform: translateX(75px);
-}
-
-@media (max-width: 1024px) {
-  .how-it-works-section .section-header-center {
-    transform: translateX(30px);
-  }
-}
-
-@media (max-width: 768px) {
-  .how-it-works-section .section-header-center {
-    transform: translateX(0);
-  }
-}
-
-.how-it-works-section .section-header-center .section-badge {
-  align-self: center;
-  margin-bottom: 0.85rem;
-}
-
-.how-it-works-section .section-header-center .section-title {
-  text-align: center;
+.cp-how {
   width: 100%;
-  margin-left: auto;
-  margin-right: auto;
-  margin-bottom: 0.85rem;
-}
-
-.how-it-works-section .section-header-center .section-subtitle {
+  padding: 48px 0 100px;
+  font-family: Inter, system-ui, sans-serif;
   text-align: center;
-  margin-left: auto;
-  margin-right: auto;
-  margin-bottom: 0;
+    background: #f0fcf1;
+  overflow: hidden;
 }
 
-.steps-container {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 1.5rem;
-  position: relative;
-  margin-bottom: 3.5rem;
+/* SAME AS NAVBAR */
+.cp-how-inner {
+  max-width: 1320px;
+  width: calc(100% - 40px);
+  margin: 0 auto;
+  box-sizing: border-box;
 }
 
-@media (max-width: 1024px) {
-  .steps-container {
-    grid-template-columns: repeat(2, 1fr);
-    gap: 2rem;
-  }
-}
-
-@media (max-width: 640px) {
-  .steps-container {
-    grid-template-columns: 1fr;
-    gap: 1.5rem;
-  }
-}
-
-.step-card {
-  background-color: var(--color-white);
-  border-radius: var(--radius-lg);
-  border: 1px solid var(--border-color);
-  padding: 1.75rem 1.5rem;
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  box-shadow: var(--shadow-sm);
-  transition: all var(--transition-normal);
-}
-
-.step-card:hover {
-  transform: translateY(-4px);
-  box-shadow: var(--shadow-md);
-  border-color: rgba(41, 152, 216, 0.4);
-}
-
-.step-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  margin-bottom: 1.25rem;
-}
-
-.step-number-badge {
-  font-family: var(--font-heading);
-  font-size: 1.5rem;
-  font-weight: 800;
-  color: #CBDCE7;
-  letter-spacing: -0.04em;
-}
-
-.step-icon-wrap {
-  width: 48px;
-  height: 48px;
-  border-radius: var(--radius-md);
-  background-color: var(--color-light-blue);
-  color: var(--color-primary-blue);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.step-card:hover .step-icon-wrap {
-  background-color: var(--color-primary-blue);
-  color: var(--color-white);
-}
-
-.step-status-tag {
+.cp-how-pill {
   display: inline-block;
-  font-size: 0.725rem;
-  font-weight: 700;
-  text-transform: uppercase;
-  color: var(--color-primary-blue);
-  letter-spacing: 0.05em;
-  margin-bottom: 0.5rem;
+  background: linear-gradient(90deg, #008C83, #2563EB);
+  color: #ffffff;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 1.5px;
+  padding: 8px 16px;
+  border-radius: 999px;
+  animation: cpPop 0.6s ease both;
+  box-shadow: 0 6px 16px rgba(0, 140, 131, 0.25);
 }
 
-.step-title {
-  font-size: 1.15rem;
-  color: var(--color-dark-blue);
-  margin-bottom: 0.65rem;
+.cp-how-title {
+  font-size: 44px !important;
+  line-height: 1.05;
+  margin: 14px 0 10px;
+  letter-spacing: -1px;
+  font-weight: 800;
+  background: linear-gradient(90deg, #008C83, #2563EB, #00b8ad, #2563EB, #008C83);
+  background-size: 300% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  color: transparent;
+  animation: cpGradMove 4s linear infinite, cpTitleUp 0.7s ease both;
 }
 
-.step-desc {
-  font-size: 0.885rem;
-  color: var(--color-text-muted);
-  line-height: 1.55;
-  margin-bottom: 0;
+.cp-grad-text {
+  background: linear-gradient(90deg, #008C83, #2563EB, #00b8ad, #2563EB, #008C83);
+  background-size: 300% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  animation: cpGradMove 4s linear infinite;
 }
 
-.step-arrow-divider {
+.cp-how-sub {
+  max-width: 660px;
+  margin: 0 auto 6px;
+  color: #667085;
+  font-size: 15px;
+  line-height: 1.6;
+  animation: cpTitleUp 0.7s 0.1s ease both;
+}
+
+.cp-how-wrap {
+  position: relative;
+  width: 100%;
+  margin-top: 14px;
+  padding: 34px 0 110px;
+  box-sizing: border-box;
+}
+
+.cp-how-line {
   position: absolute;
   top: 50%;
-  right: -1.25rem;
+  left: 0;
+  width: 100%;
+  height: 180px;
   transform: translateY(-50%);
-  color: #94A3B8;
-  z-index: 2;
-  display: none; /* hidden on small layouts */
+  z-index: 0;
+  opacity: 1;
+  pointer-events: none;
 }
 
-@media (min-width: 1025px) {
-  .step-arrow-divider {
-    display: flex;
-  }
+.cp-how-line path {
+  stroke: #2563EB;
+  stroke-width: 2.2;
+  stroke-dasharray: 8 8;
+  stroke-linecap: round;
+  opacity: 0.85;
+  animation: cpLineDraw 1.4s ease both;
 }
 
-.how-it-works-cta {
-  background-color: var(--color-white);
-  padding: 1.75rem;
-  border-radius: var(--radius-lg);
-  border: 1px solid var(--border-color);
-  max-width: 600px;
+.cp-how-grid {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 12px;
+  align-items: start;
+  text-align: center;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+/* CIRCLE CARD - BIGGER */
+.cp-how-card {
+  background: #ffffff;
+  border: 1px solid #e6edff;
+  border-radius: 50%;
+  aspect-ratio: 1 / 1;
+  width: 100%;
+  max-width: 360px;
   margin: 0 auto;
+  padding: 48px 44px;
+  box-shadow: 0 12px 28px rgba(37, 99, 235, 0.12);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  overflow: hidden;
+  opacity: 0;
+  animation: cpUpIn 0.8s cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
+  animation-delay: var(--d);
+  transition: transform 0.35s ease, box-shadow 0.35s ease;
+  box-sizing: border-box;
 }
 
-.how-it-works-cta p {
-  font-size: 1.05rem;
-  color: var(--color-dark-blue);
-  font-weight: 600;
-  margin-bottom: 0.75rem;
+.cp-how-card:hover {
+  box-shadow: 0 24px 44px rgba(0, 140, 131, 0.22), 0 10px 24px rgba(37, 99, 235, 0.15);
+  border-color: #c7d2fe;
 }
 
-.cta-link-btn {
-  display: inline-block;
-  font-weight: 700;
-  color: var(--color-primary-blue);
-  font-size: 0.95rem;
-  transition: all var(--transition-fast);
+.cp-how-card.cp-up {
+  transform: translateY(0);
+  margin-top: 0;
+  z-index: 1;
 }
 
-.cta-link-btn:hover {
-  color: var(--color-dark-blue);
-  transform: translateX(4px);
+.cp-how-card.cp-up:hover {
+  transform: translateY(-8px) !important;
+  z-index: 3;
+}
+
+.cp-how-card.cp-down {
+  transform: translateY(110px);
+  margin-top: 110px;
+  z-index: 2;
+}
+
+.cp-how-card.cp-down:hover {
+  transform: translateY(102px) !important;
+  z-index: 3;
+}
+
+.cp-how-icon {
+  width: 58px;
+  height: 58px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #008C83, #2563EB);
+  color: #fff;
+  display: grid;
+  place-items: center;
+  font-size: 24px;
+  flex-shrink: 0;
+  animation: cpFloat 3s ease-in-out infinite;
+  box-shadow: 0 8px 18px rgba(0, 140, 131, 0.25);
+}
+
+.cp-how-card:nth-child(2) .cp-how-icon { background: linear-gradient(135deg, #ec4899, #2563EB); }
+.cp-how-card:nth-child(3) .cp-how-icon { background: linear-gradient(135deg, #00b8ad, #008C83); }
+.cp-how-card:nth-child(4) .cp-how-icon { background: linear-gradient(135deg, #f59e0b, #2563EB); }
+
+.cp-how-no {
+  font-size: 34px;
+  font-weight: 800;
+  line-height: 1;
+  margin-top: 14px;
+  letter-spacing: -0.5px;
+  background: linear-gradient(90deg, #008C83, #2563EB);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  color: transparent;
+}
+
+.cp-how-tag {
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 1.4px;
+  margin: 12px 0 6px;
+  background: linear-gradient(90deg, #008C83, #2563EB);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  color: transparent;
+}
+
+.cp-how-card h3 {
+  font-size: 21px;
+  line-height: 1.25;
+  margin: 0;
+  font-weight: 800;
+  max-width: 230px;
+  background: linear-gradient(90deg, #0a2540 0%, #008C83 45%, #2563EB 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  color: transparent;
+}
+
+.cp-how-desc {
+  font-size: 14.5px;
+  line-height: 1.6;
+  margin: 10px 0 0;
+  max-width: 240px;
+  background: linear-gradient(90deg, #475569, #008C83 60%, #2563EB);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  color: transparent;
+}
+
+@keyframes cpUpIn {
+  from { opacity: 0; transform: translateY(60px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes cpTitleUp {
+  from { opacity: 0; transform: translateY(24px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes cpPop {
+  from { opacity: 0; transform: scale(0.85); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+@keyframes cpFloat {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-4px); }
+}
+
+@keyframes cpGradMove {
+  0% { background-position: 0% 50%; }
+  100% { background-position: 300% 50%; }
+}
+
+@keyframes cpLineDraw {
+  from { opacity: 0; }
+  to { opacity: 0.85; }
+}
+
+@media (max-width: 1000px) {
+  .cp-how-grid {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 28px;
+  }
+  .cp-how-line { display: none; }
+  .cp-how-card.cp-down { transform: none; margin-top: 0; }
+  .cp-how-card { max-width: 320px; }
+  .cp-how-title { font-size: 34px !important; }
+  .cp-how-wrap { padding-bottom: 20px; }
+}
+
+@media (max-width: 560px) {
+  .cp-how-grid {
+    grid-template-columns: 1fr;
+    gap: 22px;
+  }
+  .cp-how-inner { width: calc(100% - 32px); }
+  .cp-how-title { font-size: 28px !important; }
+  .cp-how-wrap { padding-bottom: 16px; }
+  .cp-how-card { max-width: 320px; }
 }

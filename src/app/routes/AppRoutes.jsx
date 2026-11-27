@@ -1,5 +1,5 @@
-import React from 'react';
-import { Routes, Route, Navigate, Outlet } from 'react-router-dom';
+import React, { useEffect } from 'react';
+import { Routes, Route, Navigate, Outlet, useLocation } from 'react-router-dom';
 import Navbar from '../../components/Navbar/Navbar';
 import Footer from '../../components/Footer/Footer';
 
@@ -42,6 +42,17 @@ import NurseProfile from '../../modules/nurse/pages/NurseProfile/NurseProfile';
 import './AppRoutes.css';
 
 /**
+ * Scroll To Top On Every Page Change
+ */
+function ScrollToTop() {
+  const { pathname } = useLocation();
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, [pathname]);
+  return null;
+}
+
+/**
  * Public Website Layout Wrapper
  */
 function PublicWebsiteLayout() {
@@ -58,97 +69,101 @@ function PublicWebsiteLayout() {
 
 export function AppRoutes() {
   return (
-    <Routes>
-      {/* Public Website Routes */}
-      <Route element={<PublicWebsiteLayout />}>
-        <Route path="/" element={<Home />} />
-        <Route path="/about" element={<About />} />
-        <Route path="/services" element={<Services />} />
-        <Route path="/contact" element={<Contact />} />
-        <Route path="/book-appointment" element={<BookAppointment />} />
-        <Route path="/appointment" element={<Navigate to="/book-appointment" replace />} />
-        <Route path="/jobs" element={<Jobs />} />
+    <>
+      <ScrollToTop />
+      <Routes>
+        {/* Public Website Routes */}
+        <Route element={<PublicWebsiteLayout />}>
+          <Route path="/" element={<Home />} />
+          <Route path="/home" element={<Home />} />
+          <Route path="/about" element={<About />} />
+          <Route path="/services" element={<Services />} />
+          <Route path="/contact" element={<Contact />} />
+          <Route path="/book-appointment" element={<BookAppointment />} />
+          <Route path="/appointment" element={<Navigate to="/book-appointment" replace />} />
+          <Route path="/jobs" element={<Jobs />} />
 
-        {/* User Registration & Login */}
-        <Route path="/register" element={<UserRegister />} />
-        <Route path="/login" element={<UserLogin />} />
+          {/* User Registration & Login */}
+          <Route path="/register" element={<UserRegister />} />
+          <Route path="/login" element={<UserLogin />} />
 
-        {/* User Authenticated Profile & Bookings */}
+          {/* User Authenticated Profile & Bookings */}
+          <Route
+            path="/profile"
+            element={
+              <ProtectedRoute allowedRoles={['user', 'nurse', 'admin']}>
+                <UserProfile />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/profile/requests"
+            element={<UserRequests />}
+          />
+          <Route
+            path="/track-request"
+            element={<UserRequests />}
+          />
+          <Route
+            path="/profile/booking-history"
+            element={
+              <ProtectedRoute allowedRoles={['user', 'nurse', 'admin']}>
+                <BookingHistory />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/profile/nurse-replacement"
+            element={
+              <ProtectedRoute allowedRoles={['user', 'nurse', 'admin']}>
+                <NurseReplacement />
+              </ProtectedRoute>
+            }
+          />
+        </Route>
+
+        {/* Admin Authentication Route */}
+        <Route path="/admin/login" element={<AdminLogin />} />
+
+        {/* Protected Admin Dashboard Routes */}
         <Route
-          path="/profile"
+          path="/admin"
           element={
-            <ProtectedRoute allowedRoles={['user', 'nurse', 'admin']}>
-              <UserProfile />
+            <ProtectedRoute allowedRoles={['admin']}>
+              <AdminLayout />
             </ProtectedRoute>
           }
-        />
+        >
+          <Route index element={<Navigate to="/admin/overview" replace />} />
+          <Route path="overview" element={<Overview />} />
+          <Route path="patients" element={<Patients />} />
+          <Route path="ratings" element={<Ratings />} />
+          <Route path="nurse-change-requests" element={<NurseChangeRequests />} />
+          <Route path="job-applications" element={<JobApplications />} />
+          <Route path="settings" element={<Settings />} />
+          <Route path="profile" element={<Profile />} />
+        </Route>
+
+        {/* Protected Nurse Dashboard Routes */}
         <Route
-          path="/profile/requests"
-          element={<UserRequests />}
-        />
-        <Route
-          path="/track-request"
-          element={<UserRequests />}
-        />
-        <Route
-          path="/profile/booking-history"
+          path="/nurse"
           element={
-            <ProtectedRoute allowedRoles={['user', 'nurse', 'admin']}>
-              <BookingHistory />
+            <ProtectedRoute allowedRoles={['nurse', 'admin']}>
+              <NurseLayout />
             </ProtectedRoute>
           }
-        />
-        <Route
-          path="/profile/nurse-replacement"
-          element={
-            <ProtectedRoute allowedRoles={['user', 'nurse', 'admin']}>
-              <NurseReplacement />
-            </ProtectedRoute>
-          }
-        />
-      </Route>
+        >
+          <Route index element={<Navigate to="/nurse/overview" replace />} />
+          <Route path="overview" element={<NurseOverview />} />
+          <Route path="assigned-patients" element={<AssignedPatients />} />
+          <Route path="assigned-patients/:patientId" element={<AssignedPatients />} />
+          <Route path="profile" element={<NurseProfile />} />
+        </Route>
 
-      {/* Admin Authentication Route */}
-      <Route path="/admin/login" element={<AdminLogin />} />
-
-      {/* Protected Admin Dashboard Routes */}
-      <Route
-        path="/admin"
-        element={
-          <ProtectedRoute allowedRoles={['admin']}>
-            <AdminLayout />
-          </ProtectedRoute>
-        }
-      >
-        <Route index element={<Navigate to="/admin/overview" replace />} />
-        <Route path="overview" element={<Overview />} />
-        <Route path="patients" element={<Patients />} />
-        <Route path="ratings" element={<Ratings />} />
-        <Route path="nurse-change-requests" element={<NurseChangeRequests />} />
-        <Route path="job-applications" element={<JobApplications />} />
-        <Route path="settings" element={<Settings />} />
-        <Route path="profile" element={<Profile />} />
-      </Route>
-
-      {/* Protected Nurse Dashboard Routes */}
-      <Route
-        path="/nurse"
-        element={
-          <ProtectedRoute allowedRoles={['nurse', 'admin']}>
-            <NurseLayout />
-          </ProtectedRoute>
-        }
-      >
-        <Route index element={<Navigate to="/nurse/overview" replace />} />
-        <Route path="overview" element={<NurseOverview />} />
-        <Route path="assigned-patients" element={<AssignedPatients />} />
-        <Route path="assigned-patients/:patientId" element={<AssignedPatients />} />
-        <Route path="profile" element={<NurseProfile />} />
-      </Route>
-
-      {/* Fallback to Home */}
-      <Route path="*" element={<Navigate to="/" replace />} />
-    </Routes>
+        {/* Fallback to Home */}
+        <Route path="*" element={<Navigate to="/" replace />} />
+      </Routes>
+    </>
   );
 }
 
