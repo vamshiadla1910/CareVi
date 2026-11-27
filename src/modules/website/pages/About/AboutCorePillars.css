@@ -1,8 +1,8 @@
 /* Core Pillars has its own section, continuing the Mission & Vision background */
-.cp-section {
+.acp-section {
   background-color: var(--color-light-bg);
 }
-.cp-section.section-padding {
+.acp-section.section-padding {
   padding-top: 0;
 }
 
@@ -10,7 +10,7 @@
    Core Pillars — intro left, 2×2 numbered cards right
    Cream cards, no shadows, no motion. Palette: #008C83 · #2563EB · white
    ========================================================= */
-.cp {
+.acp {
   display: grid;
   grid-template-columns: minmax(280px, .85fr) 1.4fr;
   gap: 3.5rem;
@@ -18,12 +18,12 @@
 }
 
 /* ---------- Intro ---------- */
-.cp-intro {
+.acp-intro {
   display: flex;
   flex-direction: column;
   gap: 1.1rem;
 }
-.cp-badge {
+.acp-badge {
   align-self: flex-start;
   padding: 7px 16px;
   border-radius: 999px;
@@ -34,7 +34,7 @@
   letter-spacing: .12em;
   text-transform: uppercase;
 }
-.cp-title {
+.acp-title {
   margin: 0;
   font-family: var(--font-heading);
   font-size: clamp(1.9rem, 3vw, 2.6rem);
@@ -43,8 +43,8 @@
   letter-spacing: -.025em;
   color: var(--color-dark-blue);
 }
-.cp-title span { color: #008C83; }
-.cp-sub {
+.acp-title span { color: #008C83; }
+.acp-sub {
   margin: 0;
   max-width: 420px;
   font-size: 1.02rem;
@@ -53,13 +53,13 @@
 }
 
 /* numbered list of the four pillars */
-.cp-index {
+.acp-index {
   list-style: none;
   margin: .6rem 0 0;
   padding: 0;
   border-top: 1px solid #E4EFEE;
 }
-.cp-index li {
+.acp-index li {
   display: flex;
   align-items: center;
   gap: 14px;
@@ -70,17 +70,17 @@
   font-weight: 700;
   color: var(--color-dark-blue);
 }
-.cp-index li span {
+.acp-index li span {
   min-width: 28px;
   font-size: .8rem;
   font-weight: 800;
   color: #008C83;
 }
-.cp-index li:nth-child(2) span,
-.cp-index li:nth-child(3) span { color: #2563EB; }
+.acp-index li:nth-child(2) span,
+.acp-index li:nth-child(3) span { color: #2563EB; }
 
 /* ---------- Cards ---------- */
-.cp-grid {
+.acp-grid {
   list-style: none;
   margin: 0;
   padding: 0;
@@ -88,9 +88,9 @@
   grid-template-columns: repeat(2, 1fr);
   gap: 1.1rem;
 }
-.cp-card {
-  --cp-accent: #008C83;
-  --cp-accent-rgb: 0, 140, 131;
+.acp-card {
+  --acp-accent: #008C83;
+  --acp-accent-rgb: 0, 140, 131;
 
   position: relative;
   display: flex;
@@ -98,39 +98,39 @@
   padding: 1.5rem 1.5rem 1.6rem;
   background: #FFFCF6;
   border: 1px solid #EFE8DA;
-  border-top: 3px solid var(--cp-accent);
+  border-top: 3px solid var(--acp-accent);
   border-radius: 18px;
 }
-.cp-card--blue {
-  --cp-accent: #2563EB;
-  --cp-accent-rgb: 37, 99, 235;
+.acp-card--blue {
+  --acp-accent: #2563EB;
+  --acp-accent-rgb: 37, 99, 235;
 }
 
-.cp-card-top {
+.acp-card-top {
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
   margin-bottom: 1.1rem;
 }
-.cp-icon {
+.acp-icon {
   width: 48px;
   height: 48px;
   border-radius: 14px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  background: var(--cp-accent);
+  background: var(--acp-accent);
   color: #FFFFFF;
 }
 
-.cp-card-title {
+.acp-card-title {
   margin: 0 0 .5rem;
   font-family: var(--font-heading);
   font-size: 1.15rem;
   font-weight: 800;
   color: var(--color-dark-blue);
 }
-.cp-card-text {
+.acp-card-text {
   margin: 0;
   font-size: .9rem;
   line-height: 1.65;
@@ -139,11 +139,11 @@
 
 /* ---------- Responsive ---------- */
 @media (max-width: 1024px) {
-  .cp { grid-template-columns: 1fr; gap: 2.25rem; }
-  .cp-sub { max-width: 620px; }
-  .cp-index { display: none; }
+  .acp { grid-template-columns: 1fr; gap: 2.25rem; }
+  .acp-sub { max-width: 620px; }
+  .acp-index { display: none; }
 }
 @media (max-width: 600px) {
-  .cp-grid { grid-template-columns: 1fr; }
-  .cp-card { padding: 1.25rem; }
+  .acp-grid { grid-template-columns: 1fr; }
+  .acp-card { padding: 1.25rem; }
 }

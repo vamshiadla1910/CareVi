@@ -28,18 +28,18 @@ const CORE_VALUES = [
 /** 3. Core Pillars — intro on the left, 2×2 value cards on the right. */
 export function AboutCorePillars() {
   return (
-    <section className="cp-section section-padding" aria-labelledby="cp-title">
+    <section className="acp-section section-padding" aria-labelledby="acp-title">
       <div className="container">
-        <div className="cp">
-          <div className="cp-intro">
-            <span className="cp-badge">Core Pillars</span>
-            <h2 id="cp-title" className="cp-title">
+        <div className="acp">
+          <div className="acp-intro">
+            <span className="acp-badge">Core Pillars</span>
+            <h2 id="acp-title" className="acp-title">
               The Values That Guide Our <span>Hands &amp; Hearts</span>
             </h2>
-            <p className="cp-sub">
+            <p className="acp-sub">
               At CarePulse, clinical competence is inseparable from sincere human empathy.
             </p>
-            <ol className="cp-index" aria-label="Our four pillars">
+            <ol className="acp-index" aria-label="Our four pillars">
               {CORE_VALUES.map((val, i) => (
                 <li key={val.title}>
                   <span>0{i + 1}</span>
@@ -49,20 +49,20 @@ export function AboutCorePillars() {
             </ol>
           </div>
 
-          <ul className="cp-grid">
+          <ul className="acp-grid">
             {CORE_VALUES.map((val, i) => {
               const Icon = val.icon;
               // checkerboard: 1 & 4 teal, 2 & 3 blue
               const tone = i === 0 || i === 3 ? 'teal' : 'blue';
               return (
-                <li key={val.title} className={`cp-card cp-card--${tone}`}>
-                  <div className="cp-card-top">
-                    <span className="cp-icon">
+                <li key={val.title} className={`acp-card acp-card--${tone}`}>
+                  <div className="acp-card-top">
+                    <span className="acp-icon">
                       <Icon size={22} aria-hidden="true" />
                     </span>
                   </div>
-                  <h3 className="cp-card-title">{val.title}</h3>
-                  <p className="cp-card-text">{val.desc}</p>
+                  <h3 className="acp-card-title">{val.title}</h3>
+                  <p className="acp-card-text">{val.desc}</p>
                 </li>
               );
             })}

@@ -11,15 +11,18 @@
   --ath-ease: cubic-bezier(.2, .8, .2, 1);
 
   /* header = utility bar (~32px) + navbar */
-  --ath-header: calc(var(--navbar-height, 76px) + 34px);
+  /* dev's navbar is a floating pill: position fixed, 18px from the top, 70px tall.
+     It overlays the page, so the hero runs full-screen behind it and its
+     content starts below it. */
+  --ath-nav: 104px; /* 18px offset + 70px pill + 16px breathing room */
   --ath-strip-h: 100px;
 
   position: relative;
   width: 100%;
   /* exactly one screen below the sticky header */
-  height: calc(100vh - var(--ath-header));
-  height: calc(100svh - var(--ath-header));
-  min-height: 560px;
+  height: 100vh;
+  height: 100svh;
+  min-height: 640px;
   display: flex;
   flex-direction: column;
   background: #fff;
@@ -66,7 +69,7 @@
   max-width: 640px;
   margin-left: auto;
   /* bottom padding leaves room for the overlapping strip */
-  padding: clamp(20px, 4vh, 56px) 56px calc(var(--ath-strip-h) / 2 + clamp(16px, 3vh, 40px)) 28px;
+  padding: calc(var(--ath-nav) + clamp(8px, 3vh, 40px)) 56px calc(var(--ath-strip-h) / 2 + clamp(16px, 3vh, 40px)) 28px;
   display: flex;
   flex-direction: column;
   gap: clamp(12px, 2.4vh, 24px);
@@ -250,7 +253,7 @@
   .ath { height: auto; min-height: 0; overflow: visible; }
   .ath-split { flex-wrap: wrap; }
   .ath-panel { flex-basis: 100%; }
-  .ath-content { max-width: none; margin: 0; padding: 56px 32px 72px; gap: 20px; }
+  .ath-content { max-width: none; margin: 0; padding: calc(var(--ath-nav) + 32px) 32px 72px; gap: 20px; }
   .ath-title { font-size: clamp(32px, 6vw, 48px); }
   .ath-sub { font-size: 16.5px; }
   .ath-media { flex-basis: 100%; margin-left: 0; height: 380px; }
@@ -262,7 +265,7 @@
   .ath-item:last-child { border-bottom: 0; }
 }
 @media (max-width: 640px) {
-  .ath-content { padding: 44px 16px 64px; }
+  .ath-content { padding: calc(var(--ath-nav) + 20px) 16px 64px; }
   .ath-sub { font-size: 16px; }
   .ath-ctas .ath-btn { flex: 1 1 100%; }
   .ath-media { height: 280px; }

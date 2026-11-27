@@ -5,9 +5,9 @@
    AboutHero.css · AboutMissionVision.css · AboutCorePillars.css ·
    AboutClinicalRigor.css · AboutSpecialists.css · AboutCta.css */
 
-/* in-page anchor targets clear the sticky header */
+/* in-page anchor targets clear the floating navbar (18px + 70px pill + gap) */
 #our-story,
-#our-team { scroll-margin-top: 90px; }
+#our-team { scroll-margin-top: 104px; }
 
 /* Screen-reader-only text (keeps headings in the outline without showing them) */
 .about-sr-only {
