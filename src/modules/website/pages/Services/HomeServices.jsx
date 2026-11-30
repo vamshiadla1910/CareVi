@@ -100,16 +100,8 @@ export default function HomeServices() {
   const [selected, setSelected] = useState(null);
 
   return (
-    <section className="cp-serv">
+    <section className="cp-serv" aria-label="Nursing services">
       <div className="cp-serv-inner">
-        <span className="cp-pill">CLINICAL OFFERINGS</span>
-        <h2 className="cp-main-title">
-          Our <span className="cp-grad-text">Specialized Nursing Services</span>
-        </h2>
-        <p className="cp-sub">
-          Hospital-grade nursing delivered with precision and personal compassion in your familiar home environment.
-        </p>
-
         <div className="cp-serv-row">
           {services.map((s, i) => (
             <article

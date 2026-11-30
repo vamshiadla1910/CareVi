@@ -394,26 +394,9 @@ function ServicesPageSection() {
   return (
     <section
       className={`svc${isStandalonePage ? " svc--page" : ""}`}
-      aria-labelledby="svc-title"
+      aria-label="Nursing services"
     >
       <div className="svc-inner">
-        <header className="svc-head">
-          <div>
-            <span className="svc-pill">Clinical Offerings</span>
-            <h2 id="svc-title" className="svc-title">
-              Our Specialized <span>Nursing Services</span>
-            </h2>
-          </div>
-          <div className="svc-head-right">
-            <p>
-              Hospital-grade nursing delivered with precision and personal compassion in your familiar home environment.
-            </p>
-            <Link to="/book-appointment" className="svc-btn svc-btn--solid">
-              Book a Nurse <ArrowRight size={16} aria-hidden="true" />
-            </Link>
-          </div>
-        </header>
-
         <div className="svc-grid">
           {services.map((s) => (
             <ServiceCard key={s.id} service={s} onView={openDetails} />
