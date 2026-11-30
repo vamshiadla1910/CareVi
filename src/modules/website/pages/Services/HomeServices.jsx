@@ -7,7 +7,7 @@ const services = [
     tag: "Post-operative care",
     title: "Post-Surgical & Wound Management",
     sub: "Wound & surgical recovery",
-    img: "/assets/images/wound.jpg",
+    img: "/assets/images/svc-procedures-dressing.jpg",
     points: [
       "Aseptic dressing changes & wound healing monitoring",
       "Surgical drain & catheter care (Foley, Ryle's tube)",
@@ -29,7 +29,7 @@ const services = [
     tag: "Post-operative care",
     title: "ICU & High-Dependency Home Care",
     sub: "Critical care at home",
-    img: "/assets/images/icu.jpg",
+    img: "/assets/images/svc-health-monitoring.jpg",
     points: [
       "Ventilator (BIPAP / CPAP) and oxygen therapy management",
       "Tracheostomy care & suctioning",
@@ -51,7 +51,7 @@ const services = [
     tag: "Elderly & geriatric care",
     title: "Elderly & Geriatric Nursing Care",
     sub: "Dignity, mobility, comfort",
-    img: "/assets/images/elderly.jpg",
+    img: "/assets/images/svc-bedridden-care.jpg",
     points: [
       "24/7 or shift-based compassionate senior assistance",
       "Fall-prevention & mobility training",
@@ -73,7 +73,7 @@ const services = [
     tag: "Specialized medical nursing",
     title: "Palliative & Hospice Nursing Care",
     sub: "Comfort & family support",
-    img: "/assets/images/palliative.jpg",
+    img: "/assets/images/svc-equipment-oxygen.jpg",
     points: [
       "Specialized oncological pain management & titration",
       "Symptom control: nausea, breathlessness, anxiety",
