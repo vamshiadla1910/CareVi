@@ -257,3 +257,29 @@
 .cp-social a:nth-child(3) b {
   font-size: 14px !important;
 }
+/* ===== MOBILE: put Quick Links + Services side by side to shorten the footer ===== */
+@media (max-width: 600px) {
+  .cp-footer-grid {
+    grid-template-columns: 1fr 1.25fr !important;
+    gap: 28px 18px !important;
+  }
+
+  .cp-footer-grid > .cp-brand,
+  .cp-footer-grid > .cp-col:last-child {
+    grid-column: 1 / -1 !important;
+  }
+
+  .cp-col h4 {
+    font-size: 17px !important;
+    margin-bottom: 16px !important;
+  }
+
+  .cp-col ul {
+    gap: 12px !important;
+  }
+
+  .cp-col ul li a {
+    font-size: 14px !important;
+    line-height: 1.35 !important;
+  }
+}

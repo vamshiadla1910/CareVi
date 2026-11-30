@@ -180,6 +180,7 @@
 
 .jobs-carousel-card-copy h2 {
   margin: 0;
+  color: #fff; /* global h2 colour otherwise makes this dark-on-dark */
   font-size: 1.15rem;
   font-weight: 700;
   letter-spacing: -0.02em;
@@ -413,3 +414,13 @@
 
 /* Clear dev's fixed floating navbar (18px top + 70px pill + 16px gap) */
 .jobs-portal-page { padding-top: 104px; }
+
+/* ===== MOBILE ===== */
+@media (max-width: 600px) {
+  /* global .container adds 24px padding on top of the width calc → 40px gutters */
+  .jobs-portal-page .container {
+    padding-inline: 0;
+  }
+
+  .jobs-portal-page { padding-top: 84px; }
+}

@@ -234,3 +234,74 @@
 
 /* Clear dev's fixed floating navbar (18px top + 70px pill + 16px gap) */
 .user-register-page { padding-top: 104px; }
+
+/* ===== MOBILE: readable text, 16px inputs (no iOS zoom), comfortable tap targets ===== */
+@media (max-width: 640px) {
+  .user-register-page {
+    padding: 88px 16px 40px;
+    min-height: auto;
+    align-items: flex-start;
+  }
+
+  .user-register-page .back-link {
+    font-size: 0.9rem;
+    margin-bottom: 0.75rem;
+  }
+
+  .user-register-page .register-card {
+    padding: 1.5rem 1.25rem;
+    border-radius: 20px;
+  }
+
+  .user-register-page .register-card:hover,
+  .user-register-page .register-card:focus-within {
+    transform: none;
+  }
+
+  .user-register-page .register-header h2 {
+    font-size: 1.4rem;
+    line-height: 1.25;
+  }
+
+  .user-register-page .register-header p {
+    font-size: 0.9rem;
+    line-height: 1.45;
+  }
+
+  .user-register-page .form-group label,
+  .user-register-page .remember-label {
+    font-size: 0.9rem;
+  }
+
+  .user-register-page .forgot-text {
+    font-size: 0.85rem;
+  }
+
+  .user-register-page .field-input {
+    min-height: 48px;
+    font-size: 16px;
+    border-radius: 12px;
+  }
+
+  .user-register-page .eye-toggle {
+    min-width: 44px;
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .user-register-page .error-text {
+    font-size: 0.82rem;
+  }
+
+  .user-register-page .submit-btn {
+    min-height: 50px;
+    font-size: 1rem;
+  }
+
+  .user-register-page .register-footer {
+    font-size: 0.9rem;
+    line-height: 1.5;
+  }
+}

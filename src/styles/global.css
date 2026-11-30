@@ -131,3 +131,18 @@ button {
     margin-bottom: 2rem;
   }
 }
+
+/* ===== MOBILE: iOS Safari zooms into any form field under 16px; keep fields at 16px on phones ===== */
+@media (max-width: 640px) {
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]),
+  select,
+  textarea {
+    font-size: 16px !important;
+  }
+}
+
+/* Guard against stray horizontal scrolling on small screens */
+html,
+body {
+  overflow-x: clip;
+}

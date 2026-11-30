@@ -403,5 +403,16 @@
   }
 }
 
-/* Clear dev's fixed floating navbar (18px top + 70px pill + 16px gap) */
-.book-appointment-page { padding-top: 104px; }
+/* Clear dev's fixed floating navbar (18px top + 70px pill + 16px gap).
+   The offset lives inside the dark hero so no white strip shows above it. */
+.appointment-hero-section { padding-top: calc(104px + 3rem); }
+
+@media (max-width: 640px) {
+  .appointment-hero-section { padding: calc(84px + 1.75rem) 1.25rem 2.5rem; }
+
+  .hero-reassurance-pills { gap: 0.5rem; }
+
+  .appointment-form-section { padding-top: 1.5rem; padding-bottom: 2.5rem; }
+
+  .appointment-container-narrow { padding-inline: 1rem; }
+}

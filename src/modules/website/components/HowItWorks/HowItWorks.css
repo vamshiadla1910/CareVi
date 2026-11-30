@@ -280,3 +280,41 @@
   .cp-how-wrap { padding-bottom: 16px; }
   .cp-how-card { max-width: 320px; }
 }
+
+/* ===== MOBILE: circles squeeze the text against the curve; use rounded cards ===== */
+@media (max-width: 560px) {
+  .cp-how {
+    padding: 40px 0 56px;
+  }
+
+  .cp-how-wrap {
+    padding-top: 20px;
+  }
+
+  .cp-how-grid {
+    gap: 14px;
+  }
+
+  .cp-how-card,
+  .cp-how-card.cp-up,
+  .cp-how-card.cp-down {
+    border-radius: 22px;
+    aspect-ratio: auto;
+    max-width: none;
+    padding: 22px 20px 24px;
+    transform: none;
+    margin-top: 0;
+  }
+
+  .cp-how-card h3,
+  .cp-how-desc {
+    max-width: none;
+  }
+}
+
+@media (max-width: 560px) {
+  .cp-how-card.cp-up:hover,
+  .cp-how-card.cp-down:hover {
+    transform: none !important;
+  }
+}
