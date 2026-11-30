@@ -87,7 +87,7 @@ export function UserRegister() {
     try {
       await register(formData);
       addToast('Account created successfully! Welcome to CarePulse.', 'success');
-      navigate('/profile');
+      navigate('/');
     } catch (err) {
       addToast(err.message || 'Registration failed', 'error');
     } finally {
@@ -109,7 +109,7 @@ export function UserRegister() {
               <Activity size={26} className="logo-icon" />
             </div>
             <h2>Create Your CarePulse Account</h2>
-            <p>Access your nursing care bookings, track clinical visits, and request nurse replacements.</p>
+            <p>Book nursing care, follow visits, and request replacements.</p>
           </div>
 
           <form onSubmit={handleSubmit} className="register-form" noValidate>
@@ -124,11 +124,20 @@ export function UserRegister() {
                   name="fullName"
                   placeholder="e.g. Ananya Deshpande"
                   value={formData.fullName}
-                  onChange={handleChange}
-                  className={`field-input ${errors.fullName ? 'field-error' : ''}`}
+                  onChange={(e) => {
+                    const value = e.target.value;
+
+                    // Allow letters and spaces only
+                    if (/^[A-Za-z\s]*$/.test(value)) {
+                      handleChange(e);
+                    }
+                  }}
+                  className={`field-input ${errors.fullName ? "field-error" : ""}`}
                 />
               </div>
-              {errors.fullName && <span className="error-text">{errors.fullName}</span>}
+              {errors.fullName && (
+                <span className="error-text">{errors.fullName}</span>
+              )}
             </div>
 
             {/* 2. Email Address */}
@@ -158,10 +167,18 @@ export function UserRegister() {
                   type="tel"
                   id="regPhone"
                   name="phone"
-                  placeholder="+91 98201 55667"
+                  inputMode="numeric"
+                  maxLength={10}
+                  placeholder="10-digit phone number"
                   value={formData.phone}
-                  onChange={handleChange}
-                  className={`field-input ${errors.phone ? 'field-error' : ''}`}
+                  onChange={(e) => {
+                    const digitsOnly = e.target.value.replace(/\D/g, "").slice(0, 10);
+                    handleChange({
+                      ...e,
+                      target: { ...e.target, name: "phone", value: digitsOnly },
+                    });
+                  }}
+                  className={`field-input ${errors.phone ? "field-error" : ""}`}
                 />
               </div>
               {errors.phone && <span className="error-text">{errors.phone}</span>}
@@ -222,13 +239,14 @@ export function UserRegister() {
             <Button
               type="submit"
               variant="primary"
-              size="lg"
+              size="md"
               fullWidth
               loading={loading}
               className="submit-btn"
             >
               Complete Registration
             </Button>
+
           </form>
 
           <div className="register-footer">

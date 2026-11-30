@@ -113,16 +113,27 @@ export function JobApplicationModal({ isOpen, onClose, job }) {
             <label htmlFor="fullName" className="form-label">
               Full Name <span className="req">*</span>
             </label>
+
             <input
               id="fullName"
               name="fullName"
               type="text"
               placeholder="e.g. Sister Sunita Sharma"
-              className={`form-input ${errors.fullName ? 'input-error' : ''}`}
+              className={`form-input ${errors.fullName ? "input-error" : ""}`}
               value={formData.fullName}
-              onChange={handleChange}
+              onChange={(e) => {
+                const value = e.target.value;
+
+                // Accept alphabetic characters and spaces only.
+                if (/^[A-Za-z\s]*$/.test(value)) {
+                  handleChange(e);
+                }
+              }}
             />
-            {errors.fullName && <span className="error-text">{errors.fullName}</span>}
+
+            {errors.fullName && (
+              <span className="error-text">{errors.fullName}</span>
+            )}
           </div>
 
           {/* Phone */}
@@ -130,18 +141,27 @@ export function JobApplicationModal({ isOpen, onClose, job }) {
             <label htmlFor="phone" className="form-label">
               Phone Number <span className="req">*</span>
             </label>
+
             <input
               id="phone"
               name="phone"
               type="tel"
-              placeholder="e.g. +91 98765 43210"
-              className={`form-input ${errors.phone ? 'input-error' : ''}`}
+              inputMode="numeric"
+              maxLength={10}
+              placeholder="Enter 10-digit phone number"
+              className={`form-input ${errors.phone ? "input-error" : ""}`}
               value={formData.phone}
-              onChange={handleChange}
+              onChange={(e) => {
+                const digitsOnly = e.target.value.replace(/\D/g, "").slice(0, 10);
+                handleChange({
+                  ...e,
+                  target: { ...e.target, name: "phone", value: digitsOnly },
+                });
+              }}
             />
+
             {errors.phone && <span className="error-text">{errors.phone}</span>}
           </div>
-
           {/* Email */}
           <div className="form-group">
             <label htmlFor="email" className="form-label">
@@ -208,7 +228,7 @@ export function JobApplicationModal({ isOpen, onClose, job }) {
               id="location"
               name="location"
               type="text"
-              placeholder="e.g. Mumbai, Maharashtra"
+              placeholder="e.g. Only Hyderabad"
               className={`form-input ${errors.location ? 'input-error' : ''}`}
               value={formData.location}
               onChange={handleChange}

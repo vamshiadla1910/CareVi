@@ -59,7 +59,7 @@ export function UserLogin() {
       } else if (user.role === 'nurse') {
         navigate('/nurse/overview');
       } else {
-        const origin = location.state?.from?.pathname || '/profile';
+        const origin = location.state?.from?.pathname || '/';
         navigate(origin, { replace: true });
       }
     } catch (err) {
@@ -96,45 +96,13 @@ export function UserLogin() {
         <div className="login-card">
           <div className="login-header">
             <div className="login-logo-wrap">
-              <Activity size={26} className="logo-icon" />
+              <Activity size={22} className="logo-icon" />
             </div>
             <h2>Sign In to CarePulse</h2>
-            <p>Access your patient bookings, clinical dashboard, or nurse shift portal.</p>
+            <p>Manage your care bookings and nurse shifts.</p>
           </div>
 
-          {/* Quick Demo Access Bar */}
-          <div className="demo-accounts-pill-box">
-            <span className="demo-hint-title">
-              <KeyRound size={13} /> Quick One-Click Demo Logins:
-            </span>
-            <div className="demo-buttons-row">
-              <button
-                type="button"
-                className="demo-pill-btn btn-patient"
-                onClick={() => handleAutofill('patient')}
-                title="Fill Patient demo credentials"
-              >
-                <User size={13} /> Patient Login
-              </button>
-              <button
-                type="button"
-                className="demo-pill-btn btn-nurse"
-                onClick={() => handleAutofill('nurse')}
-                title="Fill Nurse demo credentials"
-              >
-                <Stethoscope size={13} /> Nurse Login
-              </button>
-              <button
-                type="button"
-                className="demo-pill-btn btn-admin"
-                onClick={() => handleAutofill('admin')}
-                title="Fill Admin demo credentials"
-              >
-                <ShieldCheck size={13} /> Admin
-              </button>
-            </div>
-          </div>
-
+        
           {loginError && (
             <div className="login-error-alert" role="alert">
               <span>{loginError}</span>
@@ -142,6 +110,10 @@ export function UserLogin() {
           )}
 
           <form onSubmit={handleSubmit} className="login-form" noValidate>
+
+
+         
+          
             {/* Identifier: Email OR Phone */}
             <div className="form-group">
               <label htmlFor="loginIdentifier">Email ID or Phone Number</label>
@@ -209,7 +181,7 @@ export function UserLogin() {
             <Button
               type="submit"
               variant="primary"
-              size="lg"
+              size="sm"
               fullWidth
               loading={loading}
               className="submit-btn"

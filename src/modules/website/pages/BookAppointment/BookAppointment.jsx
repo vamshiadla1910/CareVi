@@ -1,335 +1,502 @@
-import React, { useState, useEffect } from "react";
-import "./BookAppointment.css";
+import React, { useState, useEffect } from 'react';
+import { useLocation, useNavigate } from 'react-router-dom';
+import { NURSING_SERVICES } from '../../../../services/mockData';
+import { submitPatientRequest } from '../../../../services/patientService';
+import { useNotification } from '../../../../context/NotificationContext';
+import { useAuth } from '../../../../context/AuthContext';
+import Button from '../../../../components/Button/Button';
+import Card from '../../../../components/Shared/Card/Card';
+import SubmissionWaitingScreen from '../../components/SubmissionWaitingScreen/SubmissionWaitingScreen';
 import {
-  User, Phone, Smartphone, MapPin, Stethoscope, FileText,
-  AlignLeft, Clock, Calendar, ShieldCheck, Send, CheckCircle2,
-  BadgeCheck, Timer, Receipt, ArrowRight, X, PartyPopper
-} from "lucide-react";
+  CalendarCheck,
+  User,
+  Phone,
+  MapPin,
+  Stethoscope,
+  FileText,
+  Clock,
+  Calendar,
+  AlertCircle,
+  ShieldCheck,
+  CheckCircle2,
+  Send,
+  HeartHandshake
+} from 'lucide-react';
+import './BookAppointment.css';
 
-const SERVICES = [
-  "Home Nursing",
-  "ICU Care",
-  "Elderly Care",
-  "Palliative Care",
-  "Wound Care",
-  "Post-Surgery Care",
-];
+export function BookAppointment() {
+  const location = useLocation();
+  const navigate = useNavigate();
+  const { addToast } = useNotification();
+  const { user, isAuthenticated } = useAuth();
 
-const initialForm = {
-  patientName: "",
-  phone: "",
-  altPhone: "",
-  address: "",
-  service: "",
-  purpose: "",
-  description: "",
-  serviceTime: "",
-  startDate: "",
-};
+  const [formData, setFormData] = useState({
+    patientName: '',
+    phone: '',
+    address: '',
+    serviceRequired: '',
+    purpose: '',
+    description: '',
+    treatmentTime: '',
+    preferredDate: '',
+  });
 
-export default function BookAppointment() {
-  const [form, setForm] = useState(initialForm);
   const [errors, setErrors] = useState({});
-  const [touched, setTouched] = useState({});
-  const [showPopup, setShowPopup] = useState(false);
-  const [popupData, setPopupData] = useState(null);
+  const [loading, setLoading] = useState(false);
+  const [submissionSuccess, setSubmissionSuccess] = useState(null);
+  const [submitError, setSubmitError] = useState(null);
 
-  const today = new Date().toISOString().split("T")[0];
-
-  // Lock background scroll when popup is open
+  // Auto-fill from authenticated user or service selection navigation state
   useEffect(() => {
-    document.body.style.overflow = showPopup ? "hidden" : "";
-    return () => { document.body.style.overflow = ""; };
-  }, [showPopup]);
+    setFormData((prev) => ({
+      ...prev,
+      patientName: prev.patientName || user?.name || user?.fullName || '',
+      phone: prev.phone || user?.phone || '',
+      address: prev.address || user?.address || '',
+      serviceRequired: location.state?.purpose || location.state?.service || prev.serviceRequired || '',
+      purpose: location.state?.purpose || prev.purpose || '',
+    }));
+  }, [location.state, user]);
 
-  const validateField = (name, value) => {
-    const v = (value || "").trim();
-    if (name === "patientName") {
-      if (!v) return "Patient name is required";
-      if (!/^[A-Za-z ]+$/.test(value)) return "Name should contain only letters";
-      if (v.replace(/ /g, "").length < 3) return "Enter at least 3 letters";
-      return "";
+  const validate = () => {
+    const errs = {};
+
+    // 1. Patient Name
+    if (!formData.patientName.trim()) {
+      errs.patientName = 'Patient Name is required';
+    } else if (formData.patientName.trim().length < 3) {
+      errs.patientName = 'Patient Name must be at least 3 characters';
     }
-    if (name === "phone") {
-      if (!v) return "Phone number is required";
-      if (!/^\d+$/.test(v)) return "Only numbers allowed";
-      if (v.length !== 10) return "Enter exactly 10 digits";
-      if (!/^[6-9]/.test(v)) return "Mobile must start with 6 / 7 / 8 / 9";
-      return "";
+
+    // 2. Phone Number
+    if (!formData.phone.trim()) {
+      errs.phone = 'Phone Number is required';
+    } else if (!/^[0-9+ \-()]{8,15}$/.test(formData.phone.trim())) {
+      errs.phone = 'Please enter a valid phone number (minimum 8-10 digits)';
     }
-    if (name === "altPhone") {
-      if (!v) return "";
-      if (!/^\d+$/.test(v)) return "Only numbers allowed";
-      if (v.length !== 10) return "Enter exactly 10 digits";
-      if (!/^[6-9]/.test(v)) return "Mobile must start with 6 / 7 / 8 / 9";
-      if (v === form.phone.trim()) return "Alternative number must be different";
-      return "";
+
+    // 3. Address
+    if (!formData.address.trim()) {
+      errs.address = 'Patient residence address is required for nurse dispatch';
     }
-    if (name === "address") {
-      if (!v) return "Address is required";
-      if (v.length < 10) return "Enter at least 10 characters";
-      return "";
+
+    // 4. Service Required
+    if (!formData.serviceRequired.trim()) {
+      errs.serviceRequired = 'Please select a nursing service from our catalog';
     }
-    if (name === "service") {
-      if (!v) return "Please select a service";
-      return "";
+
+    // 5. Purpose of Service
+    if (!formData.purpose.trim()) {
+      errs.purpose = 'Please specify the primary care purpose';
     }
-    if (name === "purpose") {
-      if (!v) return "Purpose is required";
-      if (v.length < 10) return "Enter at least 10 characters";
-      return "";
+
+    // 6. Description / Details
+    if (!formData.description.trim()) {
+      errs.description = 'Clinical description of condition / treatment is required';
+    } else if (formData.description.trim().length < 10) {
+      errs.description = 'Please provide at least 10 characters describing patient needs';
     }
-    if (name === "description") {
-      if (!v) return "Description is required";
-      if (v.length < 20) return "Enter at least 20 characters";
-      return "";
+
+    // 7. Preferred Treatment Time
+    if (!formData.treatmentTime.trim()) {
+      errs.treatmentTime = 'Preferred treatment / service time is required';
     }
-    if (name === "serviceTime") {
-      if (!v) return "Service time is required";
-      if (v.length < 5) return "Enter valid time / shift";
-      return "";
-    }
-    if (name === "startDate") {
-      if (!v) return "";
-      if (v < today) return "Past date not allowed";
-      return "";
-    }
-    return "";
+
+    setErrors(errs);
+    return Object.keys(errs).length === 0;
   };
 
   const handleChange = (e) => {
     const { name, value } = e.target;
-    let next = value;
-    if (name === "patientName") next = value.replace(/[^A-Za-z ]/g, "");
-    if (name === "phone" || name === "altPhone") next = value.replace(/\D/g, "").slice(0, 10);
-    const newForm = { ...form, [name]: next };
-    setForm(newForm);
-    if (touched[name]) setErrors((p) => ({ ...p, [name]: validateField(name, next) }));
-    if (name === "phone" && touched.altPhone) {
-      setErrors((p) => ({ ...p, altPhone: validateField("altPhone", newForm.altPhone) }));
+    setFormData((prev) => ({ ...prev, [name]: value }));
+    if (errors[name]) {
+      setErrors((prev) => ({ ...prev, [name]: '' }));
     }
   };
 
-  const handleBlur = (e) => {
-    const { name, value } = e.target;
-    setTouched((p) => ({ ...p, [name]: true }));
-    setErrors((p) => ({ ...p, [name]: validateField(name, value) }));
+  const handleServiceSelect = (e) => {
+    const selected = e.target.value;
+    setFormData((prev) => ({
+      ...prev,
+      serviceRequired: selected,
+      purpose: prev.purpose && prev.purpose !== prev.serviceRequired ? prev.purpose : selected,
+    }));
+    if (errors.serviceRequired) {
+      setErrors((prev) => ({ ...prev, serviceRequired: '' }));
+    }
   };
 
-  const closePopup = () => {
-    setShowPopup(false);
-    setPopupData(null);
-    setForm(initialForm);
-    setErrors({});
-    setTouched({});
-  };
-
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    const newErrors = {};
-    Object.keys(initialForm).forEach((key) => {
-      const err = validateField(key, form[key]);
-      if (err) newErrors[key] = err;
-    });
-    if (form.altPhone.trim() && form.altPhone.trim() === form.phone.trim()) {
-      newErrors.altPhone = "Alternative number must be different";
-    }
-    setErrors(newErrors);
-    setTouched({
-      patientName: true, phone: true, altPhone: true, address: true,
-      service: true, purpose: true, description: true,
-      serviceTime: true, startDate: true,
-    });
-    if (Object.keys(newErrors).length > 0) {
-      const first = document.querySelector(".ba-field.has-error");
-      if (first) first.scrollIntoView({ behavior: "smooth", block: "center" });
+    setSubmitError(null);
+
+    if (!validate()) {
+      addToast('Please complete all required fields correctly.', 'error');
       return;
     }
 
-    // ===== SUCCESS - SHOW POPUP =====
-    setPopupData({
-      name: form.patientName.trim(),
-      phone: form.phone.trim(),
-      service: form.service,
-      date: form.startDate || "Our team will confirm",
-      refId: "CP-" + Math.floor(100000 + Math.random() * 900000),
-    });
-    setShowPopup(true);
+    setLoading(true);
+    try {
+      const response = await submitPatientRequest({
+        patientName: formData.patientName,
+        phone: formData.phone,
+        address: formData.address,
+        serviceRequired: formData.serviceRequired,
+        purpose: formData.purpose,
+        description: formData.description,
+        treatmentTime: formData.treatmentTime,
+        preferredDate: formData.preferredDate || null,
+      });
+
+      setSubmissionSuccess(response.patient);
+      addToast('Appointment request submitted successfully! Awaiting clinical approval.', 'success');
+
+      setFormData({
+        patientName: '',
+        phone: '',
+        address: '',
+        serviceRequired: '',
+        purpose: '',
+        description: '',
+        treatmentTime: '',
+        preferredDate: '',
+      });
+      setErrors({});
+    } catch (err) {
+      const msg = err.message || 'Failed to submit appointment request. Please try again.';
+      setSubmitError(msg);
+      addToast(msg, 'error');
+    } finally {
+      setLoading(false);
+    }
   };
 
-  const fieldClass = (name) =>
-    `ba-field ba-anim${errors[name] ? " has-error" : ""}${touched[name] && !errors[name] && form[name] ? " is-valid" : ""}`;
-
   return (
-    <div className="ba-page">
+    <div className="book-appointment-page">
+      {/* 1. Appointment Hero / Introduction */}
+      <section className="appointment-hero-section">
+        <div className="container text-center">
+          <span className="section-badge">
+            <CalendarCheck size={14} />
+            CarePulse Clinical Intake
+          </span>
+          <h1 className="appointment-hero-title">Book a Nursing Care Appointment</h1>
+          <p className="appointment-hero-sub">
+            Request professional nursing care for yourself or your loved ones. Submit your appointment request, and our team will contact you after reviewing your requirements.
+          </p>
 
-      {/* ===== HERO ===== */}
-      <section className="ba-hero">
-        <div className="ba-hero-glow glow-1" />
-        <div className="ba-hero-glow glow-2" />
-        <div className="ba-wrap ba-hero-inner">
-          <span className="ba-hero-pill ba-fade-down">CAREPULSE CLINICAL INTAKE</span>
-          <h1 className="ba-fade-down d1">Book a Nursing Care Appointment</h1>
-          <p className="ba-fade-down d2">Request professional nursing care for yourself or your loved ones. Submit your appointment request, and our team will contact you after reviewing your requirements.</p>
-          <div className="ba-hero-pills ba-fade-down d3">
-            <span><BadgeCheck size={16} /> Verified RN &amp; GNM Nurses</span>
-            <span><Timer size={16} /> Review Within 30 Minutes</span>
-            <span><Receipt size={16} /> Transparent Advance Quotations</span>
+          <div className="hero-reassurance-pills">
+            <div className="reassurance-pill">
+              <ShieldCheck size={16} />
+              <span>Verified RN & GNM Nurses</span>
+            </div>
+            <div className="reassurance-pill">
+              <Clock size={16} />
+              <span>Review Within 30 Minutes</span>
+            </div>
+            <div className="reassurance-pill">
+              <CheckCircle2 size={16} />
+              <span>Transparent Advance Quotations</span>
+            </div>
           </div>
         </div>
       </section>
 
-      {/* ===== FORM ===== */}
-      <section className="ba-form-section">
-        <div className="ba-wrap">
-          <div className="ba-form-card ba-rise">
-            <div className="ba-form-head">
-              <div className="ba-form-icon ba-float"><Stethoscope size={26} /></div>
-              <div>
-                <h2>Patient Care Intake Form</h2>
-                <p>Request professional nursing care for yourself or your loved ones. Submit your appointment request, and our team will contact you after reviewing your requirements.</p>
+      {/* 2. Main Appointment Form Container */}
+      <section className="appointment-form-section section-padding">
+        <div className="container appointment-container-narrow">
+          {submissionSuccess ? (
+            <SubmissionWaitingScreen
+              patient={submissionSuccess}
+              onReset={() => setSubmissionSuccess(null)}
+              message="Thank you for choosing our nursing care services. Your request has been received and is currently awaiting review by our team."
+            />
+          ) : (
+            <Card className="appointment-form-card">
+              <div className="appointment-form-header">
+                <div className="header-icon-box">
+                  <HeartHandshake size={28} />
+                </div>
+                <div>
+                  <h2 className="form-title">Patient Care Intake Form</h2>
+                  <p className="form-subtitle">
+                    Request professional nursing care for yourself or your loved ones. Submit your appointment request, and our team will contact you after reviewing your requirements.
+                  </p>
+                </div>
               </div>
-            </div>
 
-            <form onSubmit={handleSubmit} noValidate>
-              <div className="ba-grid">
-                <div className={fieldClass("patientName")}>
-                  <label>Patient Name <span>*</span></label>
-                  <div className="ba-input"><User size={18} /><input name="patientName" value={form.patientName} onChange={handleChange} onBlur={handleBlur} placeholder="e.g. Rameshwar Dayal" /></div>
-                  <small>Letters only, no numbers</small>
-                  {errors.patientName && <em>{errors.patientName}</em>}
+              {submitError && (
+                <div className="appointment-error-banner" role="alert">
+                  <AlertCircle size={20} />
+                  <span>{submitError}</span>
+                </div>
+              )}
+
+              <form onSubmit={handleSubmit} className="appointment-form-grid" noValidate>
+
+                {/* 1. Patient Name */}
+                <div className="form-group">
+                  <label htmlFor="patientName" className="field-label">
+                    1. Patient Name <span className="req">*</span>
+                  </label>
+
+                  <div className="input-wrap">
+                    <User size={18} className="field-icon" />
+
+                    <input
+                      type="text"
+                      id="patientName"
+                      name="patientName"
+                      placeholder="e.g. Rameshwar Dayal"
+                      value={formData.patientName || ''}
+                      onChange={(e) => {
+                        const value = e.target.value;
+
+                        if (/^[a-zA-Z\s]*$/.test(value)) {
+                          handleChange(e);
+                        }
+                      }}
+                      className={`form-input ${errors.patientName ? 'input-error' : ''}`}
+                    />
+                  </div>
+
+                  {errors.patientName && (
+                    <span className="error-text">{errors.patientName}</span>
+                  )}
+                </div>
+                
+                {/* 2. Phone Number */}
+                  <div className="form-group">
+                    <label htmlFor="phone" className="field-label">
+                      2. Phone Number <span className="req">*</span>
+                    </label>
+
+                    <div className="input-wrap">
+                      <Phone size={18} className="field-icon" />
+
+                      <input
+                        type="tel"
+                        id="phone"
+                        name="phone"
+                        placeholder="Enter 10 digit phone number"
+                        value={formData.phone || ''}
+                        maxLength={10}
+                        onChange={(e) => {
+                          const value = e.target.value;
+
+                          if (/^\d{0,10}$/.test(value)) {
+                            handleChange(e);
+                          }
+                        }}
+                        className={`form-input ${errors.phone ? 'input-error' : ''}`}
+                      />
+                    </div>
+
+                    {errors.phone && (
+                      <span className="error-text">{errors.phone}</span>
+                    )}
+                  </div>
+                  
+                
+                {/* 3. Address */}
+                <div className="form-group form-group-full">
+                  <label htmlFor="address" className="field-label">
+                    3. Patient Residence Address (Nurse Dispatch Location) <span className="req">*</span>
+                  </label>
+                  <div className="input-wrap">
+                    <MapPin size={18} className="field-icon" />
+                    <input
+                      type="text"
+                      id="address"
+                      name="address"
+                      placeholder="e.g. Flat B-402, Sunshine Heights, Powai, Mumbai - 400076"
+                      value={formData.address}
+                      onChange={handleChange}
+                      className={`form-input ${errors.address ? 'input-error' : ''}`}
+                    />
+                  </div>
+                  {errors.address && <span className="error-text">{errors.address}</span>}
                 </div>
 
-                <div className={fieldClass("phone")}>
-                  <label>Phone Number <span>*</span></label>
-                  <div className="ba-input"><Phone size={18} /><input name="phone" value={form.phone} onChange={handleChange} onBlur={handleBlur} placeholder="e.g. 98230 11223" inputMode="numeric" maxLength={10} /><b className="ba-count">{form.phone.length} / 10</b></div>
-                  <small>10 digits only, without +91 / 0</small>
-                  {errors.phone && <em>{errors.phone}</em>}
-                </div>
-
-                <div className={fieldClass("altPhone")}>
-                  <label>Alternative Number <span className="ba-opt">(Optional)</span></label>
-                  <div className="ba-input"><Smartphone size={18} /><input name="altPhone" value={form.altPhone} onChange={handleChange} onBlur={handleBlur} placeholder="e.g. 98765 43210" inputMode="numeric" maxLength={10} /><b className="ba-count">{form.altPhone.length} / 10</b></div>
-                  <small>If filled, must be 10 digits &amp; different from phone</small>
-                  {errors.altPhone && <em>{errors.altPhone}</em>}
-                </div>
-
-                <div className={fieldClass("service")}>
-                  <label>Service Required <span>*</span></label>
-                  <div className="ba-input"><Stethoscope size={18} />
-                    <select name="service" value={form.service} onChange={handleChange} onBlur={handleBlur}>
+                {/* 4. Service Required */}
+                <div className="form-group">
+                  <label htmlFor="serviceRequired" className="field-label">
+                    4. Service Required <span className="req">*</span>
+                  </label>
+                  <div className="input-wrap">
+                    <Stethoscope size={18} className="field-icon" />
+                    <select
+                      id="serviceRequired"
+                      name="serviceRequired"
+                      value={formData.serviceRequired}
+                      onChange={handleServiceSelect}
+                      className={`form-select ${errors.serviceRequired ? 'input-error' : ''}`}
+                    >
                       <option value="">Select Nursing Service...</option>
-                      {SERVICES.map((s) => <option key={s} value={s}>{s}</option>)}
+                      {NURSING_SERVICES.map((srv) => (
+                        <option key={srv.id} value={srv.name}>
+                          {srv.name}
+                        </option>
+                      ))}
+                      <option value="Other Specialized Clinical Care">Other Specialized Clinical Care</option>
                     </select>
                   </div>
-                  {errors.service && <em>{errors.service}</em>}
+                  {errors.serviceRequired && <span className="error-text">{errors.serviceRequired}</span>}
                 </div>
 
-                <div className={`${fieldClass("address")} ba-full`}>
-                  <label>Patient Residence Address (Nurse Dispatch Location) <span>*</span></label>
-                  <div className="ba-input"><MapPin size={18} /><input name="address" value={form.address} onChange={handleChange} onBlur={handleBlur} placeholder="e.g. Flat B-402, Sunshine Heights, Powai, Mumbai - 400076" /></div>
-                  {errors.address && <em>{errors.address}</em>}
+                {/* 5. Purpose of Service */}
+                <div className="form-group">
+                  <label htmlFor="purpose" className="field-label">
+                    5. Purpose of Service <span className="req">*</span>
+                  </label>
+                  <div className="input-wrap">
+                    <FileText size={18} className="field-icon" />
+                    <input
+                      type="text"
+                      id="purpose"
+                      name="purpose"
+                      placeholder="e.g. Post-operative wound care, tracheostomy suctioning"
+                      value={formData.purpose}
+                      onChange={handleChange}
+                      className={`form-input ${errors.purpose ? 'input-error' : ''}`}
+                    />
+                  </div>
+                  {errors.purpose && <span className="error-text">{errors.purpose}</span>}
                 </div>
 
-                <div className={fieldClass("purpose")}>
-                  <label>Purpose of Service <span>*</span></label>
-                  <div className="ba-input"><FileText size={18} /><input name="purpose" value={form.purpose} onChange={handleChange} onBlur={handleBlur} placeholder="e.g. Post-operative wound care" /></div>
-                  {errors.purpose && <em>{errors.purpose}</em>}
+                {/* 6. Description / Additional Care Details */}
+                <div className="form-group form-group-full">
+                  <label htmlFor="description" className="field-label">
+                    6. Description / Additional Care Details <span className="req">*</span>
+                  </label>
+                  <textarea
+                    id="description"
+                    name="description"
+                    rows="3"
+                    placeholder="Describe diagnosis, doctor recommendations, catheter/drain status, mobility level, medications, etc."
+                    value={formData.description}
+                    onChange={handleChange}
+                    className={`form-textarea ${errors.description ? 'input-error' : ''}`}
+                  />
+                  {errors.description && <span className="error-text">{errors.description}</span>}
                 </div>
 
-                <div className={fieldClass("serviceTime")}>
-                  <label>Preferred Treatment / Service Time <span>*</span></label>
-                  <div className="ba-input"><Clock size={18} /><input name="serviceTime" value={form.serviceTime} onChange={handleChange} onBlur={handleBlur} placeholder="e.g. 12-Hour Day Shift (8:00 AM - 8:00 PM)" /></div>
-                  {errors.serviceTime && <em>{errors.serviceTime}</em>}
+                {/* 7. Preferred Treatment / Service Time */}
+                <div className="form-group">
+                  <label htmlFor="treatmentTime" className="field-label">
+                    7. Preferred Treatment / Service Time <span className="req">*</span>
+                  </label>
+                  <div className="input-wrap">
+                    <Clock size={18} className="field-icon" />
+                    <input
+                      type="text"
+                      id="treatmentTime"
+                      name="treatmentTime"
+                      placeholder="e.g. 12-Hour Day Shift (8:00 AM - 8:00 PM)"
+                      value={formData.treatmentTime}
+                      onChange={handleChange}
+                      className={`form-input ${errors.treatmentTime ? 'input-error' : ''}`}
+                    />
+                  </div>
+                  {errors.treatmentTime && <span className="error-text">{errors.treatmentTime}</span>}
                 </div>
 
-                <div className={`${fieldClass("description")} ba-full`}>
-                  <label>Description / Additional Care Details <span>*</span></label>
-                  <div className="ba-input ba-textarea"><AlignLeft size={18} /><textarea name="description" value={form.description} onChange={handleChange} onBlur={handleBlur} placeholder="Describe diagnosis, doctor recommendations, catheter/drain status, mobility level, medications, etc." rows={4} /></div>
-                  {errors.description && <em>{errors.description}</em>}
+                {/* 8. Preferred Date (Optional) */}
+                <div className="form-group">
+                  <label htmlFor="preferredDate" className="field-label">
+                    8. Preferred Start Date (Optional)
+                  </label>
+
+                  <div className="input-wrap">
+                    <Calendar size={18} className="field-icon" />
+
+                    <input
+                      type="date"
+                      id="preferredDate"
+                      name="preferredDate"
+                      value={formData.preferredDate || ''}
+                      min={new Date().toLocaleDateString('en-CA')}
+                      onChange={handleChange}
+                      className="form-input"
+                    />
+                  </div>
                 </div>
 
-                <div className={fieldClass("startDate")}>
-                  <label>Preferred Start Date <span className="ba-opt">(Optional)</span></label>
-                  <div className="ba-input"><Calendar size={18} /><input type="date" name="startDate" value={form.startDate} min={today} onChange={handleChange} onBlur={handleBlur} /></div>
-                  {errors.startDate && <em>{errors.startDate}</em>}
+                {/* Submit Row */}
+                <div className="form-submit-full">
+                  <Button
+                    type="submit"
+                    variant="primary"
+                    size="lg"
+                    fullWidth
+                    loading={loading}
+                    icon={Send}
+                    iconPosition="right"
+                  >
+                    Submit Appointment Request
+                  </Button>
+                  <p className="submit-privacy-note">
+                    <ShieldCheck size={14} />
+                    All patient clinical intake submissions are strictly confidential and HIPAA/NABH aligned.
+                  </p>
                 </div>
-              </div>
-
-              <button type="submit" className="ba-submit">
-                <span className="ba-submit-shine" />
-                Submit Appointment Request <Send size={17} />
-              </button>
-              <p className="ba-note"><ShieldCheck size={16} /> All patient clinical intake submissions are strictly confidential and HIPAA/NABH aligned.</p>
-            </form>
-          </div>
+              </form>
+            </Card>
+          )}
         </div>
       </section>
 
-      {/* ===== WORKFLOW ===== */}
-      <section className="ba-workflow">
-        <div className="ba-wrap">
-          <span className="ba-pill ba-fade-up">CAREPULSE STANDARD OF CARE</span>
-          <h2 className="ba-fade-up d1">How Your Appointment<br /><span>Workflow Operates</span></h2>
-          <p className="ba-sub ba-fade-up d2">We follow a rigorous clinical protocol to ensure every patient receives safe, doctor-aligned nursing care.</p>
-          <div className="ba-cards">
-            <div className="ba-card ba-card-1">
-              <div className="ba-card-top"><b>01</b><span className="ba-card-arrow"><ArrowRight size={18} /></span></div>
-              <h3>1. Intake &amp; Requirements</h3>
-              <p>You submit your appointment request with medical details, diagnosis, and preferred shift duration.</p>
-              <div className="ba-card-line" />
+      {/* 3. Healthcare Information / Reassurance Section */}
+      <section className="appointment-reassurance-section section-padding">
+        <div className="container">
+          <div className="text-center reassurance-header">
+            <span className="section-badge">
+              <ShieldCheck size={14} />
+              CarePulse Standard of Care
+            </span>
+            <h2 className="section-title">How Your Appointment Workflow Operates</h2>
+            <p className="section-subtitle">
+              We follow a rigorous clinical protocol to ensure every patient receives safe, doctor-aligned nursing care.
+            </p>
+          </div>
+
+          <div className="workflow-steps-grid">
+            <div className="step-card">
+              <div className="step-number">01</div>
+              <h3>1. Intake & Requirements</h3>
+              <p>
+                You submit your appointment request with medical details, diagnosis, and preferred shift duration.
+              </p>
             </div>
-            <div className="ba-card ba-card-2">
-              <div className="ba-card-top"><b>02</b><span className="ba-card-arrow"><ArrowRight size={18} /></span></div>
-              <h3>2. Clinical Review &amp; Approval</h3>
-              <p>Our supervisory medical team reviews the requirements, confirms nurse availability, and approves the request.</p>
-              <div className="ba-card-line" />
+
+            <div className="step-card">
+              <div className="step-number">02</div>
+              <h3>2. Clinical Review & Approval</h3>
+              <p>
+                Our supervisory medical team reviews the requirements, confirms nurse availability, and approves the request.
+              </p>
             </div>
-            <div className="ba-card ba-card-3">
-              <div className="ba-card-top"><b>03</b><span className="ba-card-arrow"><ArrowRight size={18} /></span></div>
-              <h3>3. Payment &amp; Verification</h3>
-              <p>You receive a transparent itemized payment request in your User Portal. Confirm payment securely online.</p>
-              <div className="ba-card-line" />
+
+            <div className="step-card">
+              <div className="step-number">03</div>
+              <h3>3. Payment & Verification</h3>
+              <p>
+                You receive a transparent itemized payment request in your User Portal. Confirm payment securely online.
+              </p>
             </div>
-            <div className="ba-card ba-card-4">
-              <div className="ba-card-top"><b>04</b><span className="ba-card-arrow"><ArrowRight size={18} /></span></div>
+
+            <div className="step-card">
+              <div className="step-number">04</div>
               <h3>4. Nurse Deployment</h3>
-              <p>A certified RN or GNM nurse is assigned with treatment orders and dispatched to your residence.</p>
-              <div className="ba-card-line" />
+              <p>
+                A certified RN or GNM nurse is assigned with treatment orders and dispatched to your residence.
+              </p>
             </div>
           </div>
         </div>
       </section>
-
-      {/* ===== SUCCESS POPUP ===== */}
-      {showPopup && popupData && (
-        <div className="ba-popup-overlay" onClick={closePopup}>
-          <div className="ba-popup" onClick={(e) => e.stopPropagation()}>
-            <button className="ba-popup-close" onClick={closePopup}><X size={18} /></button>
-
-            <div className="ba-popup-check-wrap">
-              <div className="ba-popup-check"><CheckCircle2 size={54} /></div>
-              <div className="ba-popup-ring" />
-            </div>
-
-            <span className="ba-popup-pill"><PartyPopper size={14} /> BOOKING SUCCESSFUL</span>
-            <h3>Appointment Request Sent!</h3>
-            <p className="ba-popup-text">Thank you <b>{popupData.name}</b>. Our team will call you within <b>30 minutes</b> to confirm your nurse.</p>
-
-            <div className="ba-popup-details">
-              <div><span>Reference ID</span><b>{popupData.refId}</b></div>
-              <div><span>Patient</span><b>{popupData.name}</b></div>
-              <div><span>Phone</span><b>+91 {popupData.phone}</b></div>
-              <div><span>Service</span><b>{popupData.service}</b></div>
-              <div><span>Preferred Date</span><b>{popupData.date}</b></div>
-            </div>
-
-            <button className="ba-popup-btn" onClick={closePopup}>Done, Thank You <ArrowRight size={17} /></button>
-            <p className="ba-popup-small">Keep your Reference ID for tracking. Check SMS / WhatsApp for updates.</p>
-          </div>
-        </div>
-      )}
-
     </div>
   );
 }
+
+export default BookAppointment;

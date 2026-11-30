@@ -1,138 +1,259 @@
-import React, { useMemo, useState } from "react";
-import { Link } from "react-router-dom";
+import React, { useState, useEffect } from 'react';
+import JobCard from '../../components/JobCard/JobCard';
+import JobApplicationModal from '../../components/JobApplicationModal/JobApplicationModal';
+import Button from '../../../../components/Button/Button';
+import { getJobs } from '../../../../services/jobService';
 import {
-  Search, MapPin, Briefcase, GraduationCap, IndianRupee,
-  Calendar, ArrowRight, X, UploadCloud, CheckCircle2, Clock, ShieldCheck, BadgeCheck
-} from "lucide-react";
-import "./Jobs.css";
+  Briefcase,
+  CheckCircle2,
+  ArrowDown,
+  ChevronLeft,
+  ChevronRight
+} from 'lucide-react';
+import './Jobs.css';
 
-const JOBS = [
-  { id: 1, title: "Critical Care Home Nurse (ICU)", hospital: "CarePulse Home Healthcare Division", location: "Mumbai / Pune", qualification: "B.Sc Nursing / GNM with ICU experience", experience: "2 - 5 Years", salary: "₹38,000 - ₹48,000 / month", type: "FULL-TIME", posted: "2026-11-10", desc: "Specialized ICU nursing for ventilator, cardiac monitoring, tracheostomy, and post-ICU home stabilization." },
-  { id: 2, title: "Geriatric & Senior Care Nurse", hospital: "SilverHaven Elderly Care", location: "Bangalore", qualification: "GNM / B.Sc Nursing", experience: "1 - 3 Years", salary: "₹30,000 - ₹38,000 / month", type: "FULL-TIME", posted: "2026-11-12", desc: "Compassionate elderly care: medication, mobility support, dementia care and daily vitals monitoring." },
-  { id: 3, title: "Surgical & Wound Care Specialist", hospital: "MetroHealth Orthopedic Centre", location: "Delhi NCR", qualification: "B.Sc Nursing (Wound Care Certified)", experience: "3+ Years", salary: "₹800 - ₹1,400 / visit", type: "CONTRACT", posted: "2026-11-14", desc: "Advanced post-surgical wound management, dressing, infection control, and recovery education." },
-  { id: 4, title: "Pediatric & Neonatal Home Care Nurse", hospital: "LittleStars Pediatric Care", location: "Hyderabad", qualification: "B.Sc Nursing (Pediatric)", experience: "2+ Years", salary: "₹32,000 - ₹40,000 / month", type: "PART-TIME", posted: "2026-11-15", desc: "Specialized care for infants and children: neonatal monitoring, vaccination support, parental guidance." },
-  { id: 5, title: "IV Infusion & Phlebotomy Field Nurse", hospital: "CarePulse Diagnostics", location: "Chennai", qualification: "GNM / B.Sc Nursing + Valid Registration", experience: "1 - 4 Years", salary: "₹28,000 - ₹35,000 / month", type: "FULL-TIME", posted: "2026-11-16", desc: "Home-based IV therapy, blood sample collection, and infusion monitoring across Chennai zones." },
+const heroCarouselCards = [
+  {
+    title: 'Care with purpose',
+    caption: 'Make every shift matter',
+    image: 'https://images.pexels.com/photos/7659568/pexels-photo-7659568.jpeg?auto=compress&cs=tinysrgb&w=900',
+    alt: "Nurse checking a patient's blood pressure during a consultation",
+  },
+  {
+    title: 'Clinical excellence',
+    caption: 'Grow your expertise',
+    image: 'https://images.pexels.com/photos/5214958/pexels-photo-5214958.jpeg?auto=compress&cs=tinysrgb&w=900',
+    alt: 'Doctor reviewing a patient chart',
+  },
+  {
+    title: 'Stronger together',
+    caption: 'Join a team that cares',
+    image: 'https://images.pexels.com/photos/6129507/pexels-photo-6129507.jpeg?auto=compress&cs=tinysrgb&w=900',
+    alt: 'Healthcare team standing together in a hospital',
+  },
+  {
+    title: 'Supportive teams',
+    caption: 'Find your people',
+    image: 'https://images.pexels.com/photos/5327585/pexels-photo-5327585.jpeg?auto=compress&cs=tinysrgb&w=900',
+    alt: 'Nurse in clinical attire with a stethoscope',
+  },
+  {
+    title: 'Room to grow',
+    caption: 'Build your next chapter',
+    image: 'https://images.pexels.com/photos/8460157/pexels-photo-8460157.jpeg?auto=compress&cs=tinysrgb&w=900',
+    alt: 'Doctor in blue scrubs in a clinical setting',
+  },
 ];
 
-const LOCATIONS = ["All Locations", "Mumbai / Pune", "Bangalore", "Delhi NCR", "Hyderabad", "Chennai"];
-const TYPES = ["All Job Types", "FULL-TIME", "PART-TIME", "CONTRACT"];
-const QUALS = ["All Qualifications", "B.Sc Nursing", "GNM", "M.Sc Nursing", "ANM"];
+export function Jobs() {
+  const [jobs, setJobs] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [selectedJobForApply, setSelectedJobForApply] = useState(null);
+  const [activeCarouselCard, setActiveCarouselCard] = useState(0);
+  const [carouselHovered, setCarouselHovered] = useState(false);
 
-export default function Jobs() {
-  const [search, setSearch] = useState("");
-  const [location, setLocation] = useState("All Locations");
-  const [jobType, setJobType] = useState("All Job Types");
-  const [qual, setQual] = useState("All Qualifications");
-  const [selected, setSelected] = useState(null);
-  const [showApply, setShowApply] = useState(false);
-  const [fileName, setFileName] = useState("");
-  const [submitted, setSubmitted] = useState(false);
-  const [form, setForm] = useState({ name: "", phone: "", email: "", qualification: "", experience: "", city: "" });
+  const fetchJobListings = async () => {
+    setLoading(true);
+    try {
+      const data = await getJobs();
+      setJobs(data);
+    } catch (err) {
+      console.error('Error fetching jobs:', err);
+    } finally {
+      setLoading(false);
+    }
+  };
 
-  const filtered = useMemo(() => JOBS.filter((j) => {
-    const q = search.toLowerCase();
-    return (!q || j.title.toLowerCase().includes(q) || j.hospital.toLowerCase().includes(q) || j.location.toLowerCase().includes(q))
-      && (location === "All Locations" || j.location === location)
-      && (jobType === "All Job Types" || j.type === jobType)
-      && (qual === "All Qualifications" || j.qualification.toLowerCase().includes(qual.toLowerCase().replace(" nursing", "")));
-  }), [search, location, jobType, qual]);
+  useEffect(() => {
+    fetchJobListings();
+  }, []);
 
-  const openApply = (job) => { setSelected(job); setShowApply(true); setSubmitted(false); setFileName(""); setForm({ name: "", phone: "", email: "", qualification: "", experience: "", city: "" }); };
-  const handleSubmit = (e) => {
-    e.preventDefault();
-    if (!form.name || !form.phone || !form.email || !form.qualification || !form.experience || !form.city || !fileName) { alert("Please fill all fields and upload resume."); return; }
-    setSubmitted(true);
+  useEffect(() => {
+    if (carouselHovered || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      return undefined;
+    }
+
+    const timerId = window.setInterval(() => {
+      setActiveCarouselCard((current) => (current + 1) % heroCarouselCards.length);
+    }, 2400);
+
+    return () => window.clearInterval(timerId);
+  }, [carouselHovered]);
+
+  const scrollToJobs = () => {
+    const el = document.getElementById('jobs-listing-section');
+    if (el) {
+      el.scrollIntoView({ behavior: 'smooth' });
+    }
+  };
+
+  const showPreviousCarouselCard = () => {
+    setActiveCarouselCard((current) =>
+      (current - 1 + heroCarouselCards.length) % heroCarouselCards.length
+    );
+  };
+
+  const showNextCarouselCard = () => {
+    setActiveCarouselCard((current) => (current + 1) % heroCarouselCards.length);
   };
 
   return (
-    <div className="jobs-page">
-      {/* HERO - IMAGE BACKGROUND ONLY HERE */}
-      <section className="jobs-hero" style={{ backgroundImage: "url(/assets/images/jobs-hero.jpg)" }}>
-        <div className="jobs-hero-overlay" />
-        <div className="container jobs-hero-inner">
-          <span className="jobs-hero-badge">● 5 Open Positions • Join CarePulse</span>
-          <h1 className="jobs-hero-title">Nursing Career Opportunities</h1>
-          <p className="jobs-hero-sub">Find flexible, well-paid nursing jobs with India's most trusted home healthcare network. Grow your clinical career with certified training, insurance and mentorship.</p>
-          <a href="#jobs-list" className="jobs-hero-btn">Explore Open Jobs <ArrowRight size={18} /></a>
-          <div className="jobs-hero-trust">
-            <span><CheckCircle2 size={18} /> Competitive Remuneration</span>
-            <span><ShieldCheck size={18} /> Health & Accidental Insurance</span>
-            <span><BadgeCheck size={18} /> Accredited Clinical Training</span>
+    <div className="jobs-portal-page">
+      {/* 1. Hero Section */}
+      <section className="jobs-hero-section">
+        <div className="container jobs-hero-content">
+          <div className="jobs-hero-copy">
+            <span className="section-badge">
+              <Briefcase size={14} />
+              Healthcare Careers
+            </span>
+            <h1 className="jobs-hero-title">Nursing Career Opportunities</h1>
+            <p className="jobs-hero-sub">
+              Join a premier network of healthcare providers. We offer rewarding career opportunities across intensive care home units, leading tertiary hospitals, and specialized clinical rehabilitation centers.
+            </p>
+
+            <div className="jobs-hero-actions">
+              <Button
+                variant="primary"
+                size="lg"
+                onClick={scrollToJobs}
+                icon={ArrowDown}
+                iconPosition="right"
+              >
+                Explore Open Jobs
+              </Button>
+            </div>
+          </div>
+
+          <div
+            className="jobs-hero-carousel"
+            role="region"
+            aria-label="Featured nursing career stories"
+            onMouseEnter={() => setCarouselHovered(true)}
+            onMouseLeave={() => setCarouselHovered(false)}
+          >
+            <div className="jobs-carousel-stage">
+              {heroCarouselCards.map((card, index) => {
+                const relativePosition =
+                  (index - activeCarouselCard + heroCarouselCards.length) %
+                  heroCarouselCards.length;
+                const position =
+                  relativePosition === 0
+                    ? 0
+                    : relativePosition === 1
+                      ? 1
+                      : relativePosition === heroCarouselCards.length - 1
+                        ? 2
+                        : 'hidden';
+
+                return (
+                  <article
+                    className={`jobs-carousel-card jobs-carousel-card--${position}`}
+                    key={card.title}
+                    aria-hidden={position === 'hidden'}
+                  >
+                    <img src={card.image} alt={card.alt} loading="eager" decoding="async" />
+                    <div className="jobs-carousel-card-copy">
+                      <span>{card.caption}</span>
+                      <h2>{card.title}</h2>
+                    </div>
+                  </article>
+                );
+              })}
+            </div>
+            <div className="jobs-carousel-controls">
+              <button
+                type="button"
+                className="jobs-carousel-arrow"
+                onClick={showPreviousCarouselCard}
+                aria-label="Show previous career story"
+              >
+                <ChevronLeft size={18} />
+              </button>
+              <div className="jobs-carousel-dots" aria-label="Choose a career story">
+                {heroCarouselCards.map((card, index) => (
+                  <button
+                    type="button"
+                    key={card.title}
+                    className={`jobs-carousel-dot${index === activeCarouselCard ? ' is-active' : ''}`}
+                    onClick={() => setActiveCarouselCard(index)}
+                    aria-label={`Show ${card.title}`}
+                    aria-current={index === activeCarouselCard ? 'true' : undefined}
+                  />
+                ))}
+              </div>
+              <button
+                type="button"
+                className="jobs-carousel-arrow"
+                onClick={showNextCarouselCard}
+                aria-label="Show next career story"
+              >
+                <ChevronRight size={18} />
+              </button>
+            </div>
+          </div>
+
+          {/* Perks Bar */}
+          <div className="jobs-perks-row">
+            <div className="perk-item">
+              <CheckCircle2 size={16} />
+              <span>Competitive Remuneration</span>
+            </div>
+            <div className="perk-item">
+              <CheckCircle2 size={16} />
+              <span>Health & Accidental Insurance</span>
+            </div>
+            <div className="perk-item">
+              <CheckCircle2 size={16} />
+              <span>Accredited Clinical Training</span>
+            </div>
           </div>
         </div>
       </section>
 
-      {/* SEARCH */}
-      <section className="jobs-search-wrap">
+      {/* 2. Jobs Listing Section */}
+      <section id="jobs-listing-section" className="jobs-main-section section-padding">
         <div className="container">
-          <div className="jobs-search-card">
-            <div className="jobs-field"><label>SEARCH POSITIONS</label><div className="jobs-input"><Search size={18} /><input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Job title, specialty, or hospital..." /></div></div>
-            <div className="jobs-field"><label>LOCATION</label><select value={location} onChange={(e) => setLocation(e.target.value)}>{LOCATIONS.map((l) => <option key={l}>{l}</option>)}</select></div>
-            <div className="jobs-field"><label>JOB TYPE</label><select value={jobType} onChange={(e) => setJobType(e.target.value)}>{TYPES.map((t) => <option key={t}>{t}</option>)}</select></div>
-            <div className="jobs-field"><label>QUALIFICATION</label><select value={qual} onChange={(e) => setQual(e.target.value)}>{QUALS.map((q) => <option key={q}>{q}</option>)}</select></div>
+          {/* Results Count */}
+          <div className="jobs-meta-header">
+            <span>
+              Showing <strong>{jobs.length}</strong> active nursing vacancy listings
+            </span>
           </div>
-          <p className="jobs-count">Showing <b>{filtered.length}</b> active nursing vacancy listings</p>
+
+          {/* Job Cards Grid */}
+          {loading ? (
+            <div className="jobs-loading">Loading career vacancies...</div>
+          ) : jobs.length > 0 ? (
+            <div className="jobs-cards-grid">
+              {jobs.map((job) => (
+                <JobCard
+                  key={job.id}
+                  job={job}
+                  onApply={(targetJob) => setSelectedJobForApply(targetJob)}
+                />
+              ))}
+            </div>
+          ) : (
+            <div className="no-jobs-found">
+              <Briefcase size={48} className="no-jobs-icon" />
+              <h3>No jobs found matching your criteria</h3>
+              <p>Check back soon for new nursing career opportunities.</p>
+            </div>
+          )}
         </div>
       </section>
 
-      {/* CARDS - NO IMAGE - COMPACT - BOX SHADOW - NO EMPTY SPACE */}
-      <section className="jobs-list" id="jobs-list">
-        <div className="container">
-          <div className="jobs-grid">
-            {filtered.map((job) => (
-              <article key={job.id} className="job-card">
-                <div className="job-body">
-                  <div className="job-top">
-                    <span className={`job-type-badge ${job.type === "CONTRACT" ? "contract" : job.type === "PART-TIME" ? "part" : ""}`}>{job.type}</span>
-                    <span className="job-id">#{job.id}</span>
-                  </div>
-                  <h3 className="job-title">{job.title}</h3>
-                  <p className="job-hospital"><Briefcase size={14} /> {job.hospital}</p>
-                  <div className="job-info-box">
-                    <div><span><MapPin size={13} /> Location</span><b>{job.location}</b></div>
-                    <div><span><GraduationCap size={13} /> Qualification</span><b>{job.qualification}</b></div>
-                    <div><span><Clock size={13} /> Experience</span><b>{job.experience}</b></div>
-                    <div><span><IndianRupee size={13} /> Salary</span><b className="job-salary">{job.salary}</b></div>
-                  </div>
-                  <p className="job-desc">{job.desc}</p>
-                  <div className="job-footer">
-                    <span><Calendar size={13} /> {job.posted}</span>
-                    <button className="job-apply-btn" onClick={() => openApply(job)}>Apply Now <ArrowRight size={15} /></button>
-                  </div>
-                </div>
-              </article>
-            ))}
-          </div>
-          {filtered.length === 0 && <div className="jobs-empty"><h3>No jobs found</h3><p>Try changing search or filters.</p><button className="btn-reset" onClick={() => { setSearch(""); setLocation("All Locations"); setJobType("All Job Types"); setQual("All Qualifications"); }}>Clear Filters</button></div>}
-        </div>
-      </section>
-
-      <section className="jobs-cta-wrap"><div className="container"><div className="jobs-cta-box"><div><h2>Not finding your perfect role?</h2><p>Send your resume — our HR team will match you with upcoming openings.</p></div><Link to="/contact" className="jobs-cta-btn">Send Resume <ArrowRight size={18} /></Link></div></div></section>
-
-      {showApply && selected && (
-        <div className="apply-backdrop" onClick={() => setShowApply(false)}>
-          <div className="apply-modal" onClick={(e) => e.stopPropagation()}>
-            <div className="apply-header"><h2>Apply for: {selected.title}</h2><button className="apply-close" onClick={() => setShowApply(false)}><X size={20} /></button></div>
-            {!submitted ? (
-              <form onSubmit={handleSubmit} className="apply-body">
-                <div className="apply-info">You are applying for <b>{selected.title}</b> at <b>{selected.hospital}</b>. Please submit accurate clinical credentials for HR screening.</div>
-                <div className="apply-grid">
-                  <div className="apply-field"><label>Full Name *</label><input value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} placeholder="e.g. Sister Sunita Sharma" required /></div>
-                  <div className="apply-field"><label>Phone Number *</label><input value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value })} placeholder="e.g. +91 98765 43210" required /></div>
-                  <div className="apply-field"><label>Email Address *</label><input type="email" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} placeholder="e.g. sunita.nurse@gmail.com" required /></div>
-                  <div className="apply-field"><label>Highest Nursing Qualification *</label><select value={form.qualification} onChange={(e) => setForm({ ...form, qualification: e.target.value })} required><option value="">Select Qualification</option><option>GNM</option><option>B.Sc Nursing</option><option>M.Sc Nursing</option><option>ANM</option><option>Post Basic B.Sc Nursing</option></select></div>
-                  <div className="apply-field"><label>Relevant Experience *</label><input value={form.experience} onChange={(e) => setForm({ ...form, experience: e.target.value })} placeholder="e.g. 3 Years in ICU / Surgical Ward" required /></div>
-                  <div className="apply-field"><label>Current City / Location *</label><input value={form.city} onChange={(e) => setForm({ ...form, city: e.target.value })} placeholder="e.g. Mumbai, Maharashtra" required /></div>
-                </div>
-                <div className="apply-field"><label>Upload Resume / CV (PDF, DOCX) *</label><label className="upload-box"><UploadCloud size={28} /><span>{fileName ? fileName : "Click or drag and drop your resume file here"}</span><small>Supported formats: PDF, DOCX (Max 5MB)</small><input type="file" accept=".pdf,.doc,.docx" hidden onChange={(e) => setFileName(e.target.files[0]?.name || "")} /></label></div>
-                <div className="apply-footer"><button type="button" className="apply-cancel" onClick={() => setShowApply(false)}>Cancel</button><button type="submit" className="apply-submit">Submit Application</button></div>
-              </form>
-            ) : (
-              <div className="apply-success"><CheckCircle2 size={52} color="#059669" /><h3>Application Submitted!</h3><p>Thank you <b>{form.name}</b>. Our HR team will contact you for <b>{selected.title}</b> within 2 working days.</p><button className="apply-submit" onClick={() => setShowApply(false)}>Done</button></div>
-            )}
-          </div>
-        </div>
+      {/* 3. Job Application Modal */}
+      {selectedJobForApply && (
+        <JobApplicationModal
+          isOpen={Boolean(selectedJobForApply)}
+          onClose={() => setSelectedJobForApply(null)}
+          job={selectedJobForApply}
+        />
       )}
     </div>
   );
 }
+
+export default Jobs;
