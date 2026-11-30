@@ -16,32 +16,33 @@ const heroCarouselCards = [
   {
     title: 'Care with purpose',
     caption: 'Make every shift matter',
-    image: 'https://images.pexels.com/photos/7659568/pexels-photo-7659568.jpeg?auto=compress&cs=tinysrgb&w=900',
-    alt: "Nurse checking a patient's blood pressure during a consultation",
+    image: "/assets/images/jobs-carousel-1.jpg",
+    alt: "Nurse in gloves bandaging a man's arm at home",
   },
   {
     title: 'Clinical excellence',
     caption: 'Grow your expertise',
-    image: 'https://images.pexels.com/photos/5214958/pexels-photo-5214958.jpeg?auto=compress&cs=tinysrgb&w=900',
-    alt: 'Doctor reviewing a patient chart',
+    image: "/assets/images/jobs-carousel-2.jpg",
+    imagePos: "62% center", // keep both the nurse and the patient's face in the tall card
+    alt: "Nurse checking an elderly woman's blood pressure at home",
   },
   {
     title: 'Stronger together',
     caption: 'Join a team that cares',
-    image: 'https://images.pexels.com/photos/6129507/pexels-photo-6129507.jpeg?auto=compress&cs=tinysrgb&w=900',
-    alt: 'Healthcare team standing together in a hospital',
+    image: "/assets/images/jobs-carousel-3.jpg",
+    alt: "Nurse kneeling to help an elderly woman with leg exercises at home",
   },
   {
     title: 'Supportive teams',
     caption: 'Find your people',
-    image: 'https://images.pexels.com/photos/5327585/pexels-photo-5327585.jpeg?auto=compress&cs=tinysrgb&w=900',
-    alt: 'Nurse in clinical attire with a stethoscope',
+    image: "/assets/images/jobs-carousel-4.jpg",
+    alt: "Smiling nurse with a clipboard beside a patient's hospital bed",
   },
   {
     title: 'Room to grow',
     caption: 'Build your next chapter',
-    image: 'https://images.pexels.com/photos/8460157/pexels-photo-8460157.jpeg?auto=compress&cs=tinysrgb&w=900',
-    alt: 'Doctor in blue scrubs in a clinical setting',
+    image: "/assets/images/jobs-carousel-5.jpg",
+    alt: "Nursing student studying with books and a stethoscope",
   },
 ];
 
@@ -152,7 +153,13 @@ export function Jobs() {
                     key={card.title}
                     aria-hidden={position === 'hidden'}
                   >
-                    <img src={card.image} alt={card.alt} loading="eager" decoding="async" />
+                    <img
+                      src={card.image}
+                      alt={card.alt}
+                      loading="eager"
+                      decoding="async"
+                      style={card.imagePos ? { objectPosition: card.imagePos } : undefined}
+                    />
                     <div className="jobs-carousel-card-copy">
                       <span>{card.caption}</span>
                       <h2>{card.title}</h2>
