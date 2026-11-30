@@ -430,3 +430,12 @@
     box-shadow: none;
   }
 }
+
+/* Details popup: long sub-service lists (up to 20) read better in 2 columns */
+.svc-modal { width: min(820px, calc(100vw - 32px)); }
+@media (min-width: 641px) {
+  .svc-modal-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: .45rem 1rem;
+  }
+}
