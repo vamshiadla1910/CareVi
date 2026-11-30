@@ -19,8 +19,9 @@ const MISSION_VISION = [
     tone: 'mission',
     eyebrow: 'Why we exist',
     title: 'Our Mission',
-    image: '/assets/images/about-mission-bedside-care.jpg',
-    alt: 'Nurse checking the pulse of an elderly woman resting in her bedroom',
+    image: '/assets/images/about-mission-home-care.jpg',
+    imagePos: 'center top', // keep the nurse's head in frame when cropped
+    alt: 'Nurse in gloves treating an elderly man in his living room at home',
     inset: UNSPLASH('1584432810601-6c7f27d2362b', 500),
     insetAlt: 'Nurse in uniform with a stethoscope',
     text: 'To provide certified, patient-centric, and medically rigorous nursing care within the safe comfort of home, empowering individuals to heal faster and live with dignity, comfort, and independence.',
@@ -35,9 +36,8 @@ const MISSION_VISION = [
     tone: 'vision',
     eyebrow: 'Where we are going',
     title: 'Our Vision',
-    image: '/assets/images/about-vision-home-care.jpg',
-    imagePos: 'center top', // keep the nurse's head in frame when cropped
-    alt: 'Nurse in gloves treating an elderly man in his living room at home',
+    image: '/assets/images/about-vision-bedside-care.jpg',
+    alt: 'Nurse checking the pulse of an elderly woman resting in her bedroom',
     inset: UNSPLASH('1551601651-2a8555f1a136', 500),
     insetAlt: 'Surgical team working together in an operating theatre',
     text: 'To be the most trusted, dependable, and clinically benchmarked nursing consultancy in the country, recognized for elevating healthcare standards and nurturing a community of world-class nursing professionals.',
