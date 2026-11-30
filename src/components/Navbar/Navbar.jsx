@@ -23,7 +23,6 @@ const Navbar = () => {
  <div className="navbar__actions">
           <Link to="/book-appointment" className="navbar__btn navbar__btn--book">Book Appointment</Link>
           <Link to="/login" className="navbar__btn navbar__btn--login">Login</Link>
-          <Link to="/register" className="navbar__btn navbar__btn--register">Register</Link>
         </div>
       </nav>
     </header>

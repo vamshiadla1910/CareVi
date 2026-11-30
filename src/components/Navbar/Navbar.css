@@ -125,10 +125,6 @@
   background: #fff
 }
 
-.navbar__btn--register {
-  background: #008C83;
-  color: #fff
-}
 
 @media(max-width:1020px) {
   .navbar__links {
