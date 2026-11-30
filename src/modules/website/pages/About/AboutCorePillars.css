@@ -1,6 +1,6 @@
-/* Core Pillars has its own section, continuing the Mission & Vision background */
+/* Core Pillars has its own section, continuing the Mission & Vision Book Appointment background */
 .acp-section {
-  background-color: var(--color-light-bg);
+  background: var(--cp-book-page-bg);
 }
 .acp-section.section-padding {
   padding-top: 0;
@@ -8,7 +8,7 @@
 
 /* =========================================================
    Core Pillars — intro left, 2×2 numbered cards right
-   Cream cards, no shadows, no motion. Palette: #008C83 · #2563EB · white
+   Book Appointment theme: #007E76 → #2563EB · #FFFFFF · #F0F7FF
    ========================================================= */
 .acp {
   display: grid;
@@ -27,12 +27,13 @@
   align-self: flex-start;
   padding: 7px 16px;
   border-radius: 999px;
-  background: #E6F4F3;
-  color: #00756E;
+  background: var(--cp-book-grad);
+  color: #FFFFFF;
   font-size: .78rem;
   font-weight: 700;
   letter-spacing: .12em;
   text-transform: uppercase;
+  box-shadow: 0 6px 16px rgba(37, 99, 235, .22);
 }
 .acp-title {
   margin: 0;
@@ -43,7 +44,17 @@
   letter-spacing: -.025em;
   color: var(--color-dark-blue);
 }
-.acp-title span { color: #008C83; }
+.acp-title span {
+  color: var(--cp-book-teal-deep);
+}
+@supports (-webkit-background-clip: text) or (background-clip: text) {
+  .acp-title span {
+    background: linear-gradient(90deg var(--in-oklab), var(--cp-book-teal-deep) 0%, var(--cp-book-blue) 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+}
 .acp-sub {
   margin: 0;
   max-width: 420px;
@@ -57,14 +68,14 @@
   list-style: none;
   margin: .6rem 0 0;
   padding: 0;
-  border-top: 1px solid #E4EFEE;
+  border-top: 1px solid var(--cp-book-border);
 }
 .acp-index li {
   display: flex;
   align-items: center;
   gap: 14px;
   padding: .75rem 0;
-  border-bottom: 1px solid #E4EFEE;
+  border-bottom: 1px solid var(--cp-book-border);
   font-family: var(--font-heading);
   font-size: .98rem;
   font-weight: 700;
@@ -74,10 +85,10 @@
   min-width: 28px;
   font-size: .8rem;
   font-weight: 800;
-  color: #008C83;
+  color: var(--cp-book-teal-deep);
 }
 .acp-index li:nth-child(2) span,
-.acp-index li:nth-child(3) span { color: #2563EB; }
+.acp-index li:nth-child(3) span { color: var(--cp-book-blue); }
 
 /* ---------- Cards ---------- */
 .acp-grid {
@@ -89,21 +100,36 @@
   gap: 1.1rem;
 }
 .acp-card {
-  --acp-accent: #008C83;
-  --acp-accent-rgb: 0, 140, 131;
+  --acp-accent: var(--cp-book-teal-deep);
+  --acp-icon-grad: linear-gradient(135deg var(--in-oklab), #007E76 0%, #1A7A9E 100%);
 
   position: relative;
+  overflow: hidden;
   display: flex;
   flex-direction: column;
   padding: 1.5rem 1.5rem 1.6rem;
-  background: #FFFCF6;
-  border: 1px solid #EFE8DA;
-  border-top: 3px solid var(--acp-accent);
+  background: var(--cp-book-surface);
+  border: 1px solid var(--cp-book-border);
   border-radius: 18px;
+  box-shadow: var(--cp-book-shadow);
+  transition: transform .25s ease, box-shadow .25s ease, border-color .25s ease;
+}
+.acp-card::before {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  top: 0;
+  height: 4px;
+  background: var(--cp-book-grad);
+}
+.acp-card:hover {
+  transform: translateY(-4px);
+  border-color: var(--cp-book-border-strong);
+  box-shadow: var(--cp-book-shadow-hover);
 }
 .acp-card--blue {
-  --acp-accent: #2563EB;
-  --acp-accent-rgb: 37, 99, 235;
+  --acp-accent: var(--cp-book-blue);
+  --acp-icon-grad: var(--cp-book-grad-diag);
 }
 
 .acp-card-top {
@@ -119,8 +145,9 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  background: var(--acp-accent);
+  background: var(--acp-icon-grad);
   color: #FFFFFF;
+  box-shadow: 0 8px 18px rgba(37, 99, 235, .22);
 }
 
 .acp-card-title {
@@ -146,4 +173,22 @@
 @media (max-width: 600px) {
   .acp-grid { grid-template-columns: 1fr; }
   .acp-card { padding: 1.25rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .acp-card { transition: none; }
+  .acp-card:hover { transform: none; }
+}
+@media (forced-colors: active) {
+  .acp-title span {
+    background: none;
+    -webkit-text-fill-color: CanvasText;
+    color: CanvasText;
+  }
+  .acp-badge,
+  .acp-card,
+  .acp-icon {
+    border: 1px solid CanvasText;
+    box-shadow: none;
+  }
+  .acp-card::before { background: Highlight; }
 }

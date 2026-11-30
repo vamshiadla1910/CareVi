@@ -7,13 +7,13 @@
 
 /* =========================================================
    Our Specialized Nursing Services
-   Cream cards, no shadows, no motion. Palette: #008C83 · #2563EB · white
+   Book Appointment theme: #007E76 → #2563EB gradient · #FFFFFF · #F0F7FF
    All classes use the "svc-" prefix so they never clash with other sections.
    ========================================================= */
 .svc {
   width: 100%;
   padding: 4.5rem 0;
-  background: #F2F9F9;
+  background: var(--cp-book-page-bg);
   font-family: var(--font-body, Inter, system-ui, sans-serif);
 }
 /* /services page: first section, clear the floating navbar (18px + 70px pill) */
@@ -41,12 +41,13 @@
   margin-bottom: .9rem;
   padding: 7px 16px;
   border-radius: 999px;
-  background: #E6F4F3;
-  color: #00756E;
+  background: var(--cp-book-grad);
+  color: #FFFFFF;
   font-size: .78rem;
   font-weight: 700;
   letter-spacing: .12em;
   text-transform: uppercase;
+  box-shadow: 0 6px 16px rgba(37, 99, 235, .22);
 }
 .svc-title {
   margin: 0;
@@ -59,7 +60,15 @@
 }
 .svc-title span {
   display: block;
-  color: #008C83;
+  color: var(--cp-book-teal-deep);
+}
+@supports (-webkit-background-clip: text) or (background-clip: text) {
+  .svc-title span {
+    background: linear-gradient(90deg var(--in-oklab), var(--cp-book-teal-deep) 0%, var(--cp-book-blue) 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
 }
 .svc-head-right {
   display: flex;
@@ -89,22 +98,33 @@
   font-weight: 700;
   text-decoration: none;
   cursor: pointer;
+  transition: transform .2s ease, box-shadow .2s ease, background .2s ease, border-color .2s ease, color .2s ease;
 }
 .svc-btn--solid {
   border: 0;
-  background: #008C83;
+  background: var(--cp-book-grad);
   color: #FFFFFF;
+  box-shadow: var(--cp-book-btn-shadow);
 }
-.svc-btn--solid:hover { background: #007A72; color: #FFFFFF; }
+.svc-btn--solid:hover:not(:disabled) {
+  background: var(--cp-book-grad-hover);
+  color: #FFFFFF;
+  transform: translateY(-2px);
+  box-shadow: var(--cp-book-btn-shadow-hover);
+}
 .svc-btn--ghost {
-  border: 1.5px solid #CFE3E1;
-  background: #FFFFFF;
+  border: 1.5px solid var(--cp-book-border-strong);
+  background: var(--cp-book-surface);
   color: var(--color-dark-blue);
 }
-.svc-btn--ghost:hover { border-color: #008C83; color: #008C83; }
+.svc-btn--ghost:hover:not(:disabled) {
+  border-color: var(--cp-book-blue);
+  background: var(--cp-book-surface-tint);
+  color: var(--cp-book-blue-deep);
+}
 .svc-btn:focus-visible,
 .svc-modal-close:focus-visible {
-  outline: 3px solid rgba(37, 99, 235, .45);
+  outline: 3px solid var(--cp-book-blue);
   outline-offset: 3px;
 }
 
@@ -116,27 +136,34 @@
 }
 
 .svc-card {
-  --svc-accent: #008C83;
-  --svc-accent-rgb: 0, 140, 131;
+  --svc-accent: var(--cp-book-teal-deep);
+  --svc-icon-grad: linear-gradient(135deg var(--in-oklab), #007E76 0%, #1A7A9E 100%);
 
   display: grid;
   grid-template-columns: 40% 1fr;
   min-height: 100%;
-  background: #FFFCF6;
-  border: 1px solid #EFE8DA;
+  background: var(--cp-book-surface);
+  border: 1px solid var(--cp-book-border);
   border-radius: 20px;
   overflow: hidden;
   text-align: left;
+  box-shadow: var(--cp-book-shadow);
+  transition: transform .25s ease, box-shadow .25s ease, border-color .25s ease;
+}
+.svc-card:hover {
+  transform: translateY(-4px);
+  border-color: var(--cp-book-border-strong);
+  box-shadow: var(--cp-book-shadow-hover);
 }
 .svc-card--blue {
-  --svc-accent: #2563EB;
-  --svc-accent-rgb: 37, 99, 235;
+  --svc-accent: var(--cp-book-blue);
+  --svc-icon-grad: var(--cp-book-grad-diag);
 }
 
 .svc-card-media {
   position: relative;
   min-height: 240px;
-  background: #E6F4F3;
+  background: var(--cp-book-pill-bg);
 }
 .svc-card-media img {
   position: absolute;
@@ -152,6 +179,7 @@
   padding: 5px 11px;
   border-radius: 999px;
   background: #FFFFFF;
+  border: 1px solid var(--cp-book-border);
   color: var(--color-dark-blue);
   font-size: .72rem;
   font-weight: 700;
@@ -176,8 +204,9 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  background: var(--svc-accent);
+  background: var(--svc-icon-grad);
   color: #FFFFFF;
+  box-shadow: 0 8px 18px rgba(37, 99, 235, .2);
 }
 .svc-card-title {
   margin: 0 0 .2rem;
@@ -198,7 +227,7 @@
   list-style: none;
   margin: 0;
   padding: .9rem 0 0;
-  border-top: 1px dashed #DCD3C2;
+  border-top: 1px dashed var(--cp-book-border-strong);
   display: grid;
   gap: .55rem;
 }
@@ -230,22 +259,23 @@
   max-height: calc(100dvh - 32px);
   margin: auto;
   padding: 0;
-  border: 0;
+  border: 1px solid var(--cp-book-border);
   border-radius: 22px;
   background: #FFFFFF;
+  box-shadow: 0 28px 60px rgba(10, 37, 64, .25);
   overflow: auto;
 }
 .svc-modal::backdrop { background: rgba(15, 42, 61, .55); }
 
 .svc-modal-panel {
-  --svc-accent: #008C83;
+  --svc-accent: var(--cp-book-teal-deep);
   position: relative;
   display: grid;
   grid-template-columns: 38% 1fr;
 }
-.svc-modal-panel.svc-card--blue { --svc-accent: #2563EB; }
+.svc-modal-panel.svc-card--blue { --svc-accent: var(--cp-book-blue); }
 
-.svc-modal-media { position: relative; min-height: 100%; background: #E6F4F3; }
+.svc-modal-media { position: relative; min-height: 100%; background: var(--cp-book-pill-bg); }
 .svc-modal-media img {
   position: absolute;
   inset: 0;
@@ -262,13 +292,18 @@
   width: 40px;
   height: 40px;
   border-radius: 50%;
-  border: 1px solid #E4EFEE;
+  border: 1px solid var(--cp-book-border);
   background: #FFFFFF;
   color: var(--color-dark-blue);
   display: inline-flex;
   align-items: center;
   justify-content: center;
   cursor: pointer;
+  transition: background .2s ease, border-color .2s ease;
+}
+.svc-modal-close:hover:not(:disabled) {
+  background: var(--cp-book-surface-tint);
+  border-color: var(--cp-book-blue);
 }
 
 .svc-modal-body {
@@ -281,8 +316,9 @@
   align-self: flex-start;
   padding: 5px 12px;
   border-radius: 999px;
-  background: #E6F4F3;
-  color: #00756E;
+  background: var(--cp-book-pill-bg);
+  border: 1px solid var(--cp-book-pill-border);
+  color: var(--cp-book-pill-text);
   font-size: .72rem;
   font-weight: 700;
   letter-spacing: .08em;
@@ -330,8 +366,9 @@
 .svc-modal-suited {
   padding: .85rem 1rem;
   border-radius: 12px;
-  background: #FFFCF6;
-  border: 1px solid #EFE8DA;
+  background: var(--cp-book-surface-tint);
+  border: 1px solid var(--cp-book-border);
+  border-left: 3px solid var(--svc-accent);
 }
 .svc-modal-suited strong {
   display: block;
@@ -367,4 +404,29 @@
   .svc-modal-panel { grid-template-columns: 1fr; }
   .svc-modal-media { min-height: 180px; }
   .svc-modal-body { padding: 1.25rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .svc-btn,
+  .svc-card,
+  .svc-modal-close { transition: none; }
+  .svc-btn--solid:hover:not(:disabled),
+  .svc-card:hover { transform: none; }
+}
+@media (forced-colors: active) {
+  .svc-title span {
+    background: none;
+    -webkit-text-fill-color: CanvasText;
+    color: CanvasText;
+  }
+  .svc-pill,
+  .svc-btn,
+  .svc-card,
+  .svc-card-tag,
+  .svc-card-icon,
+  .svc-modal,
+  .svc-modal-badge,
+  .svc-modal-suited {
+    border: 1px solid CanvasText;
+    box-shadow: none;
+  }
 }

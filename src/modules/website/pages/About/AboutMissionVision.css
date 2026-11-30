@@ -1,10 +1,10 @@
 /* Mission & Vision */
 .mission-vision-section {
-  background-color: var(--color-light-bg);
+  background: var(--cp-book-page-bg);
 }
 
-/* Mission & Vision — clean cream cards, no shadows, no motion
-   Palette: Teal #008C83 · Blue #2563EB · White / cream */
+/* Mission & Vision — Book Appointment theme: crisp white & cool ice-blue surfaces
+   Palette: #007E76 → #2563EB gradient · #F0F7FF · #FFFFFF */
 /* Mission and Vision side by side; each card stacks photo → content */
 .mv-stack {
   display: grid;
@@ -15,22 +15,29 @@
 }
 
 .mv2 {
-  --mv-accent: #008C83;
-  --mv-accent-rgb: 0, 140, 131;
-  --mv-cream: #FFFCF6;
-  --mv-line: #EFE8DA;
+  --mv-accent: var(--cp-book-teal-deep);
+  --mv-accent-grad: linear-gradient(135deg var(--in-oklab), #007E76 0%, #1A7A9E 100%);
+  --mv-surface: var(--cp-book-surface-tint);
+  --mv-line: var(--cp-book-border);
 
   display: flex;
   flex-direction: column;
   gap: 1.75rem;
   padding: 1.5rem;
   border-radius: 24px;
-  background: var(--mv-cream);
+  background: var(--cp-book-surface);
   border: 1px solid var(--mv-line);
+  box-shadow: var(--cp-book-shadow);
+  transition: transform .25s ease, box-shadow .25s ease, border-color .25s ease;
+}
+.mv2:hover {
+  transform: translateY(-4px);
+  border-color: var(--cp-book-border-strong);
+  box-shadow: var(--cp-book-shadow-hover);
 }
 .mv2--vision {
-  --mv-accent: #2563EB;
-  --mv-accent-rgb: 37, 99, 235;
+  --mv-accent: var(--cp-book-blue);
+  --mv-accent-grad: var(--cp-book-grad-diag);
 }
 
 /* ---------- Media ---------- */
@@ -42,6 +49,7 @@
   border-radius: 18px;
   overflow: hidden;
   aspect-ratio: 16 / 10;
+  background: var(--cp-book-pill-bg);
 }
 .mv2-photo img,
 .mv2-inset img {
@@ -58,7 +66,7 @@
   aspect-ratio: 1;
   border-radius: 16px;
   overflow: hidden;
-  border: 6px solid var(--mv-cream);
+  border: 6px solid var(--cp-book-surface);
 }
 
 /* ---------- Body ---------- */
@@ -77,7 +85,7 @@
   gap: 10px;
   padding: 5px 14px 5px 5px;
   border-radius: 999px;
-  background: #FFFFFF;
+  background: var(--mv-surface);
   border: 1px solid var(--mv-line);
   color: var(--mv-accent);
   font-size: .78rem;
@@ -92,7 +100,7 @@
   width: 26px;
   height: 26px;
   border-radius: 50%;
-  background: var(--mv-accent);
+  background: var(--mv-accent-grad);
   color: #FFFFFF;
   font-size: .72rem;
   letter-spacing: 0;
@@ -117,8 +125,9 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  background: var(--mv-accent);
+  background: var(--mv-accent-grad);
   color: #FFFFFF;
+  box-shadow: 0 8px 18px rgba(37, 99, 235, .2);
 }
 
 .mv2-text {
@@ -143,7 +152,7 @@
   gap: .55rem;
   padding: .85rem .85rem;
   border-radius: 14px;
-  background: #FFFFFF;
+  background: var(--mv-surface);
   border: 1px solid var(--mv-line);
   font-size: .88rem;
   font-weight: 700;
@@ -156,7 +165,8 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  background: rgba(var(--mv-accent-rgb), .1);
+  background: var(--cp-book-surface);
+  border: 1px solid var(--mv-line);
   color: var(--mv-accent);
 }
 
@@ -258,4 +268,19 @@
 @media (min-width: 1100px) {
   .mv-stack { grid-template-columns: repeat(2, 1fr); }
   .mv2-text { font-size: .9rem; line-height: 1.6; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .mv2 { transition: none; }
+  .mv2:hover { transform: none; }
+}
+@media (forced-colors: active) {
+  .mv2,
+  .mv2-eyebrow,
+  .mv2-num,
+  .mv2-title-icon,
+  .mv2-point,
+  .mv2-point-icon {
+    border: 1px solid CanvasText;
+    box-shadow: none;
+  }
 }

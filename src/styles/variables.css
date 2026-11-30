@@ -13,6 +13,31 @@
   --color-text-muted: #6B7C8E;
   --color-text-light: #94A3B8;
 
+  /* Book Appointment Button Theme Tokens */
+  --in-oklab: ;
+  --cp-book-teal: #007E76;
+  --cp-book-teal-deep: #00756E;
+  --cp-book-blue: #2563EB;
+  --cp-book-blue-deep: #1D4ED8;
+  --cp-book-grad: linear-gradient(90deg var(--in-oklab), var(--cp-book-teal) 0%, var(--cp-book-blue) 100%);
+  --cp-book-grad-hover: linear-gradient(90deg var(--in-oklab), var(--cp-book-teal-deep) 0%, var(--cp-book-blue-deep) 100%);
+  --cp-book-grad-diag: linear-gradient(135deg var(--in-oklab), var(--cp-book-teal) 0%, var(--cp-book-blue) 100%);
+  --cp-book-grad-hero: linear-gradient(90deg var(--in-oklab), var(--cp-book-teal) 0%, #1A7A9E 45%, var(--cp-book-blue) 100%);
+  --cp-book-page-bg:
+    radial-gradient(ellipse at 88% 8%, rgba(129, 219, 207, 0.28), transparent 34%),
+    linear-gradient(125deg var(--in-oklab), #e9f7f6 0%, #f5fbfb 54%, #e6f3f5 100%);
+  --cp-book-surface: #FFFFFF;
+  --cp-book-surface-tint: #F0F7FF;
+  --cp-book-border: #DBEAFE;
+  --cp-book-border-strong: #BFDBFE;
+  --cp-book-pill-bg: #E0F2FE;
+  --cp-book-pill-border: #BFDBFE;
+  --cp-book-pill-text: #00756E;
+  --cp-book-shadow: 0 14px 34px rgba(10, 37, 64, 0.08);
+  --cp-book-shadow-hover: 0 22px 44px rgba(37, 99, 235, 0.16);
+  --cp-book-btn-shadow: 0 10px 22px rgba(37, 99, 235, 0.26);
+  --cp-book-btn-shadow-hover: 0 14px 28px rgba(37, 99, 235, 0.36);
+
   /* State & Semantic Colors */
   --color-success: #10B981;
   --color-success-bg: #ECFDF5;
@@ -64,4 +89,10 @@
   --navbar-height: 76px;
   --admin-sidebar-width: 260px;
   --admin-sidebar-collapsed-width: 80px;
+}
+
+@supports (background: linear-gradient(in oklab, white, black)) {
+  :root {
+    --in-oklab: in oklab;
+  }
 }

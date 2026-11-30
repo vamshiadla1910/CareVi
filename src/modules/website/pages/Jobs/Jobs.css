@@ -18,7 +18,7 @@
 }
 
 /* HERO - IMAGE BACKGROUND */
-.jobs-hero { position: relative; width: 100%; min-height: 460px; display: flex; align-items: center; background-color: #123B5D; background-size: cover; background-position: center right; background-repeat: no-repeat; overflow: hidden; padding: 56px 0 72px; }
+.jobs-hero { position: relative; width: 100%; min-height: 540px; display: flex; align-items: center; background-color: #123B5D; background-size: cover; background-position: center right; background-repeat: no-repeat; overflow: hidden; padding: 144px 0 72px; } /* top = floating navbar (18px + 70px pill + 16px gap) + 40px */
 .jobs-hero-overlay { position: absolute; inset: 0; background: linear-gradient(90deg, rgba(18,59,93,.96) 0%, rgba(18,59,93,.82) 42%, rgba(18,59,93,.35) 68%, rgba(18,59,93,.05) 100%); z-index: 1; }
 .jobs-hero-inner { position: relative; z-index: 2; width: 100%; }
 .jobs-hero-badge { display: inline-block; background: rgba(255,255,255,.16); border: 1px solid rgba(255,255,255,.35); color: #DFF3FF; padding: 7px 14px; border-radius: 999px; font-size: 12px; font-weight: 700; }
@@ -111,7 +111,7 @@
   .apply-grid { grid-template-columns: 1fr; }
   .apply-header h2 { font-size: 18px; }
   .jobs-hero-title { font-size: 27px; }
-  .jobs-hero { padding: 40px 0 56px; min-height: auto; background-position: center; }
+  .jobs-hero { padding: 128px 0 56px; min-height: auto; background-position: center; } /* clears the floating navbar */
   .jobs-hero-trust { flex-direction: column; gap: 9px; }
   .apply-footer { flex-direction: column; } .apply-footer button { width: 100%; }
 }

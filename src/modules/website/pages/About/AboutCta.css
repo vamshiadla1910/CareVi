@@ -1,10 +1,10 @@
 /* =========================================================
    Closing call to action
-   Solid teal band, no shadows, no motion. Palette: #008C83 · #2563EB · white
+   Book Appointment gradient band: #007E76 → #1A7A9E → #2563EB
    ========================================================= */
 .about-cta {
   padding: 0 0 5rem;
-  background: var(--color-light-bg);
+  background: var(--cp-book-page-bg);
 }
 .about-cta-box {
   display: flex;
@@ -14,8 +14,9 @@
   gap: 1.75rem 3rem;
   padding: 2.5rem 3rem;
   border-radius: 24px;
-  background: #008C83;
+  background: var(--cp-book-grad-hero);
   color: #FFFFFF;
+  box-shadow: 0 22px 46px rgba(37, 99, 235, .24);
 }
 .about-cta-text { flex: 1 1 420px; }
 .about-cta-text h2 {
@@ -32,7 +33,7 @@
   max-width: 560px;
   font-size: 1rem;
   line-height: 1.7;
-  color: #FFFFFF;
+  color: rgba(255, 255, 255, .94);
 }
 .about-cta-actions {
   display: flex;
@@ -50,13 +51,30 @@
   font-size: 1rem;
   font-weight: 700;
   text-decoration: none;
+  transition: transform .2s ease, background .2s ease, color .2s ease, box-shadow .2s ease;
 }
-.about-cta-btn--solid { background: #FFFFFF; color: #00756E; }
-.about-cta-btn--solid:hover { background: #F2F9F9; color: #00756E; }
-.about-cta-btn--outline { border: 1.5px solid rgba(255, 255, 255, .8); color: #FFFFFF; }
-.about-cta-btn--outline:hover { background: #FFFFFF; color: #00756E; }
+.about-cta-btn--solid {
+  background: #FFFFFF;
+  color: var(--cp-book-teal-deep);
+  box-shadow: 0 10px 22px rgba(10, 37, 64, .18);
+}
+.about-cta-btn--solid:hover {
+  background: var(--cp-book-surface-tint);
+  color: var(--cp-book-blue-deep);
+  transform: translateY(-2px);
+}
+.about-cta-btn--outline {
+  background: rgba(255, 255, 255, .1);
+  border: 1.5px solid rgba(255, 255, 255, .82);
+  color: #FFFFFF;
+}
+.about-cta-btn--outline:hover {
+  background: #FFFFFF;
+  color: var(--cp-book-blue-deep);
+  transform: translateY(-2px);
+}
 .about-cta-btn:focus-visible {
-  outline: 3px solid rgba(255, 255, 255, .9);
+  outline: 3px solid rgba(255, 255, 255, .92);
   outline-offset: 3px;
 }
 
@@ -65,4 +83,15 @@
   .about-cta-box { padding: 1.75rem 1.25rem; border-radius: 20px; }
   .about-cta-actions { width: 100%; }
   .about-cta-btn { flex: 1 1 100%; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .about-cta-btn { transition: none; }
+  .about-cta-btn:hover { transform: none; }
+}
+@media (forced-colors: active) {
+  .about-cta-box,
+  .about-cta-btn {
+    border: 1px solid CanvasText;
+    box-shadow: none;
+  }
 }
