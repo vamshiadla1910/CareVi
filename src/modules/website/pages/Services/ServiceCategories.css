@@ -1,0 +1,220 @@
+/* =========================================================
+   Home Care Nursing Services — 8 categories with sub-services
+   Reuses the Services page tokens (--cp-book-*) and .svc-pill / .svc-title.
+   All classes use the "svc-cat-" prefix.
+   ========================================================= */
+.svc-cat {
+  width: 100%;
+  padding: 0 0 4.5rem;
+  background: var(--cp-book-page-bg);
+  font-family: var(--font-body, Inter, system-ui, sans-serif);
+}
+
+.svc-cat-inner {
+  width: calc(100% - 40px);
+  max-width: 1240px;
+  margin: 0 auto;
+  padding-top: 3.5rem;
+  border-top: 1px solid var(--cp-book-border);
+}
+
+.svc-cat-header {
+  max-width: 720px;
+  margin-bottom: 2rem;
+}
+
+.svc-cat-lead {
+  margin: .85rem 0 0;
+  color: var(--color-text-muted, #64748B);
+  font-size: 1rem;
+  line-height: 1.6;
+}
+
+.svc-cat-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.25rem;
+  align-items: start;
+}
+
+/* ---------- Card ---------- */
+.svc-cat-card {
+  --svc-cat-accent: var(--cp-book-teal-deep, #007E76);
+  --svc-cat-soft: #E8F7F5;
+  --svc-cat-icon-grad: linear-gradient(135deg, #007E76 0%, #1A7A9E 100%);
+
+  display: flex;
+  flex-direction: column;
+  gap: 1.1rem;
+  padding: 1.4rem 1.5rem;
+  background: var(--cp-book-surface, #FFFFFF);
+  border: 1px solid var(--cp-book-border, #DBE7EF);
+  border-top: 3px solid var(--svc-cat-accent);
+  border-radius: 20px;
+  box-shadow: var(--cp-book-shadow, 0 10px 30px rgba(15, 23, 42, .06));
+}
+
+.svc-cat-card--blue {
+  --svc-cat-accent: var(--cp-book-blue, #2563EB);
+  --svc-cat-soft: #EEF4FF;
+  --svc-cat-icon-grad: var(--cp-book-grad-diag, linear-gradient(135deg, #008C83, #2563EB));
+}
+
+.svc-cat-head {
+  display: flex;
+  align-items: flex-start;
+  gap: .9rem;
+}
+
+.svc-cat-icon {
+  width: 46px;
+  height: 46px;
+  flex-shrink: 0;
+  border-radius: 13px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--svc-cat-icon-grad);
+  color: #FFFFFF;
+  box-shadow: 0 8px 18px rgba(37, 99, 235, .18);
+}
+
+.svc-cat-head-text {
+  min-width: 0;
+}
+
+.svc-cat-no {
+  display: block;
+  font-size: .72rem;
+  font-weight: 800;
+  letter-spacing: .12em;
+  color: var(--svc-cat-accent);
+}
+
+.svc-cat-title {
+  margin: .15rem 0 .2rem;
+  font-family: var(--font-heading);
+  font-size: 1.15rem;
+  font-weight: 800;
+  line-height: 1.3;
+  color: var(--color-dark-blue, #0A2A4A);
+}
+
+.svc-cat-count {
+  margin: 0;
+  font-size: .85rem;
+  color: var(--color-text-muted, #64748B);
+}
+
+/* Sub-services as chips */
+.svc-cat-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.svc-cat-list li {
+  padding: .45rem .75rem;
+  border-radius: 999px;
+  background: var(--svc-cat-soft);
+  color: var(--color-dark-blue, #0A2A4A);
+  font-size: .86rem;
+  font-weight: 500;
+  line-height: 1.3;
+}
+
+.svc-cat-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .75rem;
+  margin-top: auto;
+  padding-top: .9rem;
+  border-top: 1px dashed var(--cp-book-border, #DBE7EF);
+}
+
+.svc-cat-toggle,
+.svc-cat-book {
+  display: inline-flex;
+  align-items: center;
+  gap: .35rem;
+  min-height: 44px;
+  padding: 0 1rem;
+  border-radius: 999px;
+  font-size: .9rem;
+  font-weight: 700;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.svc-cat-toggle {
+  border: 1px solid var(--cp-book-border, #DBE7EF);
+  background: #FFFFFF;
+  color: var(--svc-cat-accent);
+}
+
+.svc-cat-toggle svg {
+  transition: transform .2s ease;
+}
+
+.svc-cat-toggle svg.is-up {
+  transform: rotate(180deg);
+}
+
+.svc-cat-book {
+  margin-left: auto;
+  border: 0;
+  background: var(--cp-book-grad, linear-gradient(90deg, #008C83, #2563EB));
+  color: #FFFFFF;
+}
+
+.svc-cat-toggle:focus-visible,
+.svc-cat-book:focus-visible {
+  outline: 2px solid var(--cp-book-blue, #2563EB);
+  outline-offset: 2px;
+}
+
+/* ---------- Responsive ---------- */
+@media (max-width: 900px) {
+  .svc-cat-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 640px) {
+  .svc-cat {
+    padding-bottom: 3rem;
+  }
+
+  .svc-cat-inner {
+    width: calc(100% - 32px);
+    padding-top: 2.5rem;
+  }
+
+  .svc-cat-card {
+    padding: 1.2rem;
+  }
+
+  .svc-cat-list li {
+    font-size: .84rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .svc-cat-toggle svg {
+    transition: none;
+  }
+}
+
+@media (forced-colors: active) {
+  .svc-cat-card,
+  .svc-cat-list li,
+  .svc-cat-icon,
+  .svc-cat-book {
+    border: 1px solid CanvasText;
+    box-shadow: none;
+  }
+}

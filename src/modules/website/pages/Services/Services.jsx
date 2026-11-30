@@ -12,6 +12,7 @@ import {
 } from "lucide-react";
 import "./Services.css";
 import HomeServices from "./HomeServices";
+import ServiceCategories from "./ServiceCategories";
 
 const services = [
   {
@@ -274,6 +275,7 @@ function ServicesPageSection() {
   }, []);
 
   return (
+    <>
     <section
       className={`svc${isStandalonePage ? " svc--page" : ""}`}
       aria-labelledby="svc-title"
@@ -305,5 +307,8 @@ function ServicesPageSection() {
 
       <ServiceModal service={selected} onClose={closeDetails} />
     </section>
+
+    <ServiceCategories />
+    </>
   );
 }
