@@ -74,6 +74,7 @@ const services = [
     title: "Palliative & Hospice Nursing Care",
     sub: "Comfort & family support",
     img: "/assets/images/svc-equipment-oxygen.jpg",
+    imgPos: "center 6%", // faces sit in the top part of this photo — keep them in the short card image
     points: [
       "Specialized oncological pain management & titration",
       "Symptom control: nausea, breathlessness, anxiety",
@@ -108,11 +109,13 @@ export default function HomeServices() {
               key={s.id}
               className="cp-row-card"
               style={{ "--d": `${i * 0.1}s` }}
-              onClick={() => setSelected(s)}
             >
               <div className="cp-row-img">
-                <img src={s.img} alt={s.title} />
-                <span className="cp-row-tag">{s.tag}</span>
+                <img
+                  src={s.img}
+                  alt={s.title}
+                  style={s.imgPos ? { objectPosition: s.imgPos, transformOrigin: s.imgPos } : undefined}
+                />
               </div>
 
               <div className="cp-row-body">

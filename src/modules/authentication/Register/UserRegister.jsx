@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../../context/AuthContext';
 import { useNotification } from '../../../context/NotificationContext';
@@ -12,9 +12,10 @@ import {
   EyeOff,
   Activity,
   ArrowLeft,
-  CheckCircle2,
-  ShieldCheck
+  Camera,
+  X
 } from 'lucide-react';
+import { ALLOWED_IMAGE_TYPES, MAX_IMAGE_BYTES, resizeImageToDataUrl, getInitials } from '../../../utils/image';
 import './UserRegister.css';
 
 export function UserRegister() {
@@ -34,6 +35,41 @@ export function UserRegister() {
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [errors, setErrors] = useState({});
   const [loading, setLoading] = useState(false);
+
+  // Optional profile photo (stored as a small square JPEG data URL)
+  const [avatar, setAvatar] = useState('');
+  const [avatarBusy, setAvatarBusy] = useState(false);
+  const photoInputRef = useRef(null);
+
+  const handlePhotoChange = async (e) => {
+    const file = e.target.files?.[0];
+    e.target.value = ''; // allow picking the same file again
+    if (!file) return;
+
+    if (!ALLOWED_IMAGE_TYPES.includes(file.type)) {
+      setErrors((prev) => ({ ...prev, avatar: 'Please choose a JPG, PNG or WEBP image' }));
+      return;
+    }
+    if (file.size > MAX_IMAGE_BYTES) {
+      setErrors((prev) => ({ ...prev, avatar: 'Image must be 5 MB or smaller' }));
+      return;
+    }
+
+    setAvatarBusy(true);
+    try {
+      setAvatar(await resizeImageToDataUrl(file));
+      setErrors((prev) => ({ ...prev, avatar: '' }));
+    } catch (err) {
+      setErrors((prev) => ({ ...prev, avatar: err.message }));
+    } finally {
+      setAvatarBusy(false);
+    }
+  };
+
+  const removePhoto = () => {
+    setAvatar('');
+    setErrors((prev) => ({ ...prev, avatar: '' }));
+  };
 
   const validate = () => {
     const errs = {};
@@ -85,9 +121,10 @@ export function UserRegister() {
 
     setLoading(true);
     try {
-      await register(formData);
-      addToast('Account created successfully! Welcome to CarePulse.', 'success');
-      navigate('/');
+      await register({ ...formData, avatar });
+      addToast('Account created! Please sign in to continue.', 'success');
+      // Not signed in yet — go to Login with the new email filled in
+      navigate('/login', { replace: true, state: { registeredEmail: formData.email.trim().toLowerCase() } });
     } catch (err) {
       addToast(err.message || 'Registration failed', 'error');
     } finally {
@@ -113,6 +150,59 @@ export function UserRegister() {
           </div>
 
           <form onSubmit={handleSubmit} className="register-form" noValidate>
+            {/* 0. Profile photo (optional) — a <fieldset>, so the div-based grid rules below are unaffected */}
+            <fieldset className="register-photo">
+              <legend className="register-photo-legend">Profile Photo (optional)</legend>
+              <div className="register-photo-row">
+                <button
+                  type="button"
+                  className="register-photo-preview"
+                  onClick={() => photoInputRef.current?.click()}
+                  aria-label={avatar ? 'Change profile photo' : 'Upload profile photo'}
+                  disabled={avatarBusy}
+                >
+                  {avatar ? (
+                    <img src={avatar} alt="Your profile photo preview" />
+                  ) : (
+                    <span className="register-photo-initials" aria-hidden="true">
+                      {formData.fullName.trim() ? getInitials(formData.fullName) : <User size={26} />}
+                    </span>
+                  )}
+                  <span className="register-photo-badge" aria-hidden="true">
+                    <Camera size={14} />
+                  </span>
+                </button>
+
+                <div className="register-photo-actions">
+                  <button
+                    type="button"
+                    className="register-photo-btn"
+                    onClick={() => photoInputRef.current?.click()}
+                    disabled={avatarBusy}
+                  >
+                    {avatarBusy ? 'Processing…' : avatar ? 'Change photo' : 'Upload photo'}
+                  </button>
+                  {avatar && (
+                    <button type="button" className="register-photo-remove" onClick={removePhoto}>
+                      <X size={14} aria-hidden="true" /> Remove
+                    </button>
+                  )}
+                  <small className="register-photo-hint">JPG, PNG or WEBP · max 5 MB</small>
+                </div>
+
+                <input
+                  ref={photoInputRef}
+                  type="file"
+                  accept="image/jpeg,image/png,image/webp"
+                  className="register-photo-input"
+                  onChange={handlePhotoChange}
+                  tabIndex={-1}
+                  aria-hidden="true"
+                />
+              </div>
+              {errors.avatar && <span className="error-text" role="alert">{errors.avatar}</span>}
+            </fieldset>
+
             {/* 1. Full Name */}
             <div className="form-group">
               <label htmlFor="regFullName">Full Name *</label>

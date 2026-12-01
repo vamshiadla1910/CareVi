@@ -8,3 +8,19 @@
 .public-main-content {
   flex-grow: 1;
 }
+
+/* Patient portal pages start right under the floating navbar
+   (18px + 70px pill + 16px gap on desktop; 12px + 64px on phones) */
+.public-main-content > .user-profile-page,
+.public-main-content > .user-requests-page,
+.public-main-content > .booking-history-page {
+  padding-top: calc(104px + 1.25rem);
+}
+
+@media (max-width: 640px) {
+  .public-main-content > .user-profile-page,
+  .public-main-content > .user-requests-page,
+  .public-main-content > .booking-history-page {
+    padding-top: calc(88px + 0.75rem);
+  }
+}

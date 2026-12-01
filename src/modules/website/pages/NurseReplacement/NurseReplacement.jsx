@@ -39,6 +39,21 @@ export default function NurseReplacement() {
     setSelected(null);
   };
 
+  const handleDelete = async (id) => {
+    setDeletingId(id);
+    try {
+      await deleteReplacementRequest(id);
+      setMyRequests((list) => list.filter((r) => r.id !== id));
+      if (lastSubmittedId === id) setLastSubmittedId(null);
+      addToast(`Request ${id} deleted.`, 'success');
+    } catch (err) {
+      addToast(err.message || 'Could not delete the request', 'error');
+    } finally {
+      setDeletingId(null);
+      setConfirmDeleteId(null);
+    }
+  };
+
   return (
     <div className="nr-page">
       <div className="nr-head">

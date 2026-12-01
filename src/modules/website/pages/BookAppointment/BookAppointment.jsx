@@ -428,10 +428,10 @@ export function BookAppointment() {
                     type="submit"
                     variant="primary"
                     size="lg"
-                    fullWidth
                     loading={loading}
                     icon={Send}
                     iconPosition="right"
+                    className="appointment-submit-btn"
                   >
                     Submit Appointment Request
                   </Button>
