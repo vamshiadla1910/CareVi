@@ -305,3 +305,141 @@
     line-height: 1.5;
   }
 }
+
+/* ===== Profile photo picker (optional) ===== */
+.register-photo {
+  grid-column: 1 / -1;
+  margin: 0 0 0.35rem;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+
+.register-photo-legend {
+  padding: 0;
+  margin-bottom: 0.35rem;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--color-dark-blue);
+}
+
+.register-photo-row {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.register-photo-preview {
+  position: relative;
+  width: 72px;
+  height: 72px;
+  flex-shrink: 0;
+  padding: 0;
+  border: 2px dashed rgba(41, 152, 216, 0.55);
+  border-radius: 50%;
+  background: #f1f8fc;
+  cursor: pointer;
+  transition: border-color 0.2s ease, transform 0.2s ease;
+}
+
+.register-photo-preview:hover:not(:disabled) {
+  border-color: var(--color-primary-blue, #2998d8);
+  transform: scale(1.03);
+}
+
+.register-photo-preview:focus-visible,
+.register-photo-btn:focus-visible,
+.register-photo-remove:focus-visible {
+  outline: 2px solid var(--color-primary-blue, #2998d8);
+  outline-offset: 2px;
+}
+
+.register-photo-preview img {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  object-fit: cover;
+  display: block;
+}
+
+.register-photo-initials {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-size: 1.3rem;
+  font-weight: 800;
+  color: var(--color-primary-blue, #2998d8);
+}
+
+.register-photo-badge {
+  position: absolute;
+  right: -2px;
+  bottom: -2px;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--color-primary-blue, #2998d8);
+  color: #fff;
+  border: 2px solid #fff;
+}
+
+.register-photo-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem 0.6rem;
+  min-width: 0;
+}
+
+.register-photo-btn,
+.register-photo-remove {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  min-height: 34px;
+  padding: 0 0.85rem;
+  border-radius: 999px;
+  font-size: 0.82rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.register-photo-btn {
+  border: 1px solid rgba(41, 152, 216, 0.4);
+  background: #fff;
+  color: var(--color-primary-blue, #2998d8);
+}
+
+.register-photo-btn:disabled {
+  opacity: 0.6;
+  cursor: progress;
+}
+
+.register-photo-remove {
+  border: 0;
+  background: transparent;
+  color: var(--color-text-muted, #64748b);
+  padding: 0 0.4rem;
+}
+
+.register-photo-remove:hover {
+  color: var(--color-danger, #dc2626);
+}
+
+.register-photo-hint {
+  flex-basis: 100%;
+  font-size: 0.75rem;
+  color: var(--color-text-muted, #64748b);
+}
+
+.register-photo-input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  pointer-events: none;
+}

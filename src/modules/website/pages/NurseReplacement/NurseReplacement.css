@@ -1,339 +1,703 @@
-.nurse-replacement-page {
-  background-color: var(--color-bg-light, #F5FAFD);
-  min-height: calc(100vh - 80px);
-  padding: 40px 0 80px;
+/* =========================================================
+   Request a Nurse Replacement  (/profile/nurse-replacement)
+   Simple one-page form. All classes use the "nr-" prefix.
+   Brand: teal #008C83 → blue #2563EB, navy #0A2A4A
+   ========================================================= */
+
+.nr-page {
+  --nr-teal: #008C83;
+  --nr-blue: #2563EB;
+  --nr-navy: #0A2A4A;
+  --nr-muted: #64748B;
+  --nr-border: #DBE7EF;
+  --nr-soft: #F1F8FC;
+  --nr-grad: linear-gradient(135deg, #008C83 0%, #2563EB 100%);
+
+  min-height: 100vh;
+  background:
+    radial-gradient(900px 420px at 100% 0%, rgba(37, 99, 235, 0.07), transparent 60%),
+    radial-gradient(700px 380px at 0% 25%, rgba(0, 140, 131, 0.07), transparent 60%),
+    #F5FAFD;
+  /* clear the floating navbar (18px + 70px pill + 16px) */
+  padding: calc(104px + 1.25rem) 0 4.5rem;
+  font-family: var(--font-body, Inter, system-ui, sans-serif);
 }
 
-.nurse-replacement-container {
-  max-width: 960px;
+.nr-container {
+  width: min(820px, calc(100% - 40px));
   margin: 0 auto;
-  padding: 0 20px;
 }
 
-.back-link {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  font-size: 0.9rem;
-  font-weight: 600;
-  color: var(--color-primary-blue, #2998D8);
-  margin-bottom: 24px;
-  text-decoration: none;
-  transition: transform 0.2s ease;
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
 }
 
-.back-link:hover {
-  transform: translateX(-4px);
-  color: var(--color-dark-blue, #123B5D);
-}
-
-.page-header-card {
-  background: #ffffff;
-  border-radius: 16px;
-  padding: 28px 32px;
-  box-shadow: 0 4px 20px rgba(18, 59, 93, 0.06);
-  border: 1px solid rgba(41, 152, 216, 0.15);
-  margin-bottom: 32px;
-}
-
-.badge-tag {
+/* ---------- Back link ---------- */
+.nr-back {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  padding: 6px 14px;
-  border-radius: 20px;
-  background-color: #DFF3FF;
-  color: #123B5D;
-  font-size: 0.8rem;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
-  margin-bottom: 12px;
-}
-
-.page-title {
-  font-size: 1.85rem;
-  color: var(--color-dark-blue, #123B5D);
-  font-weight: 800;
-  margin-bottom: 8px;
-}
-
-.page-subtitle {
-  color: #556B82;
-  font-size: 0.98rem;
-  line-height: 1.5;
-  margin: 0;
-}
-
-.loading-state-card {
-  padding: 60px 20px;
-  text-align: center;
-  color: #64748b;
-  font-size: 1rem;
-}
-
-.empty-state-card {
-  padding: 48px 32px;
-  text-align: center;
-  border-radius: 16px;
-  border: 1px dashed #cbd5e1;
-  background: #ffffff;
-}
-
-.empty-state-icon {
-  color: var(--color-primary-blue, #2998D8);
-  margin-bottom: 16px;
-}
-
-.empty-state-card h3 {
-  font-size: 1.35rem;
-  color: #123B5D;
-  margin-bottom: 8px;
-}
-
-.empty-state-card p {
-  color: #64748b;
-  max-width: 500px;
-  margin: 0 auto 24px;
-}
-
-.replacement-grid {
-  display: grid;
-  grid-template-columns: 1fr;
-  gap: 28px;
-}
-
-.form-card {
-  background: #ffffff;
-  border-radius: 16px;
-  padding: 32px;
-  box-shadow: 0 4px 20px rgba(18, 59, 93, 0.06);
-  border: 1px solid rgba(41, 152, 216, 0.12);
-}
-
-.form-card-title {
-  font-size: 1.25rem;
-  font-weight: 700;
-  color: #123B5D;
-  margin-bottom: 20px;
-  padding-bottom: 12px;
-  border-bottom: 1px solid #E2E8F0;
-}
-
-.nurse-info-banner {
-  display: flex;
-  align-items: center;
-  gap: 20px;
-  padding: 20px;
-  background: #F8FBFE;
-  border-radius: 12px;
-  border: 1px solid #DFF3FF;
-  margin-bottom: 24px;
-}
-
-.nurse-banner-avatar {
-  width: 72px;
-  height: 72px;
-  border-radius: 50%;
-  object-fit: cover;
-  border: 3px solid #ffffff;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
-}
-
-.nurse-banner-details h4 {
-  font-size: 1.15rem;
-  color: #123B5D;
-  margin-bottom: 4px;
-}
-
-.nurse-banner-details p {
-  color: #556B82;
+  margin-bottom: 1.25rem;
+  padding: 8px 14px 8px 10px;
+  border: 1px solid var(--nr-border);
+  border-radius: 999px;
+  background: #fff;
+  color: var(--nr-navy);
   font-size: 0.88rem;
-  margin-bottom: 4px;
-}
-
-.patient-info-tag {
-  display: inline-block;
-  background: #E8F4FC;
-  color: #2998D8;
-  padding: 2px 8px;
-  border-radius: 4px;
-  font-size: 0.78rem;
   font-weight: 600;
+  text-decoration: none;
+  transition: border-color 0.2s ease, color 0.2s ease, transform 0.2s ease;
 }
 
-.field-group {
-  margin-bottom: 24px;
+.nr-back:hover {
+  border-color: var(--nr-teal);
+  color: var(--nr-teal);
+  transform: translateX(-2px);
 }
 
-.field-label {
-  display: block;
-  font-weight: 600;
-  font-size: 0.92rem;
-  color: #123B5D;
-  margin-bottom: 8px;
+.nr-back:focus-visible,
+.nr-pill:focus-visible,
+.nr-delete:focus-visible,
+.nr-confirm-cancel:focus-visible,
+.nr-confirm-delete:focus-visible {
+  outline: 2px solid var(--nr-blue);
+  outline-offset: 2px;
 }
 
-.field-required {
-  color: #ef4444;
+/* ---------- Header ---------- */
+.nr-header {
+  margin-bottom: 1.5rem;
 }
 
-.field-textarea {
-  width: 100%;
-  padding: 14px 16px;
-  border: 1.5px solid #CBD5E1;
-  border-radius: 10px;
-  font-size: 0.95rem;
-  font-family: inherit;
-  color: #1e293b;
-  background-color: #FAFCFE;
-  transition: all 0.2s ease;
-  resize: vertical;
-}
-
-.field-textarea:focus {
-  outline: none;
-  border-color: #2998D8;
-  background-color: #ffffff;
-  box-shadow: 0 0 0 3px rgba(41, 152, 216, 0.15);
-}
-
-.field-hint {
-  display: block;
-  font-size: 0.8rem;
-  color: #64748b;
-  margin-top: 6px;
-}
-
-.form-actions {
-  display: flex;
-  justify-content: flex-end;
-  gap: 12px;
-}
-
-/* History / Tracking List */
-.requests-history-section {
-  margin-top: 40px;
-}
-
-.history-section-title {
-  font-size: 1.35rem;
+.nr-header-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: #E8F7F5;
+  border: 1px solid #CDE9E6;
+  color: var(--nr-teal);
+  font-size: 0.74rem;
   font-weight: 700;
-  color: #123B5D;
-  margin-bottom: 16px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
 }
 
-.requests-list {
+.nr-header h1 {
+  margin: 0.8rem 0 0.4rem;
+  font-family: var(--font-heading, inherit);
+  font-size: clamp(1.7rem, 3.2vw, 2.3rem);
+  font-weight: 800;
+  line-height: 1.15;
+  color: var(--nr-navy);
+}
+
+.nr-header p {
+  margin: 0;
+  font-size: 1rem;
+  color: var(--nr-muted);
+}
+
+/* ---------- Form card ---------- */
+.nr-card {
+  background: #fff;
+  border: 1px solid var(--nr-border);
+  border-radius: 24px;
+  box-shadow: 0 18px 44px rgba(15, 23, 42, 0.07);
+  padding: 1.75rem 1.9rem;
+  margin-bottom: 2rem;
+}
+
+.nr-form {
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: 1.35rem;
 }
 
-.request-item-card {
-  background: #ffffff;
-  border-radius: 12px;
-  padding: 20px 24px;
-  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.04);
-  border: 1px solid #E2E8F0;
-  transition: transform 0.2s ease, box-shadow 0.2s ease;
+/* Success message after submitting */
+.nr-success {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.7rem;
+  padding: 0.85rem 1rem;
+  border: 1px solid #A7F3D0;
+  border-radius: 14px;
+  background: #ECFDF5;
+  color: #065F46;
+  font-size: 0.92rem;
+  line-height: 1.5;
+  animation: nrFadeIn 0.3s ease;
 }
 
-.request-item-card:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.07);
+.nr-success svg {
+  flex-shrink: 0;
+  color: #059669;
 }
 
-.request-card-top {
+/* Current nurse */
+.nr-nurse {
+  display: flex;
+  align-items: center;
+  gap: 1.1rem;
+  padding: 1.1rem 1.2rem;
+  border-radius: 20px;
+  background: linear-gradient(135deg, #E8F7F5 0%, #EEF4FF 100%);
+  border: 1px solid #CDE9E6;
+}
+
+.nr-nurse-photo {
+  width: 76px;
+  height: 76px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 3px solid #fff;
+  box-shadow: 0 8px 18px rgba(10, 42, 74, 0.15);
+}
+
+.nr-nurse-info {
+  min-width: 0;
+}
+
+.nr-nurse-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--nr-teal);
+}
+
+.nr-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #10B981;
+  box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.2);
+}
+
+.nr-nurse-info h3 {
+  margin: 0.25rem 0 0.45rem;
+  font-size: 1.2rem;
+  font-weight: 800;
+  color: var(--nr-navy);
+}
+
+.nr-nurse-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem 1rem;
+  font-size: 0.87rem;
+  color: #334155;
+}
+
+.nr-nurse-meta span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.nr-nurse-meta svg {
+  color: var(--nr-blue);
+}
+
+/* Fields */
+.nr-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+
+.nr-field label,
+.nr-field legend {
+  padding: 0;
+  font-size: 0.92rem;
+  font-weight: 700;
+  color: var(--nr-navy);
+}
+
+.nr-field legend {
+  margin-bottom: 0.5rem;
+}
+
+.nr-req { color: #DC2626; }
+
+.nr-optional {
+  font-weight: 500;
+  color: var(--nr-muted);
+}
+
+.nr-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.nr-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 38px;
+  padding: 0 1rem;
+  border-radius: 999px;
+  border: 1.5px solid var(--nr-border);
+  background: #fff;
+  color: #334155;
+  font: inherit;
+  font-size: 0.86rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: border-color 0.2s ease, background 0.2s ease, color 0.2s ease;
+}
+
+.nr-pill:hover {
+  border-color: var(--nr-teal);
+  color: var(--nr-teal);
+}
+
+.nr-pill.is-active {
+  border-color: transparent;
+  background: var(--nr-grad);
+  color: #fff;
+}
+
+.nr-input {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 0.85rem 1rem;
+  border: 1.5px solid var(--nr-border);
+  border-radius: 14px;
+  background: #fff;
+  font: inherit;
+  font-size: 0.95rem;
+  color: var(--nr-navy);
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.nr-input:focus {
+  outline: none;
+  border-color: var(--nr-blue);
+  box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.12);
+}
+
+.nr-input--error { border-color: #DC2626; }
+
+.nr-textarea {
+  min-height: 130px;
+  resize: vertical;
+  line-height: 1.55;
+}
+
+.nr-textarea::placeholder { color: #94A3B8; }
+
+.nr-hint {
+  font-size: 0.8rem;
+  color: var(--nr-muted);
+}
+
+.nr-field-foot {
   display: flex;
   justify-content: space-between;
-  align-items: center;
-  margin-bottom: 12px;
-  padding-bottom: 10px;
-  border-bottom: 1px solid #F1F5F9;
+  align-items: flex-start;
+  gap: 0.75rem;
 }
 
-.request-id {
-  font-weight: 700;
-  color: #123B5D;
-  font-size: 0.95rem;
+.nr-error-text {
+  display: inline-flex;
+  align-items: flex-start;
+  gap: 5px;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: #DC2626;
 }
 
-.status-badge {
-  padding: 4px 10px;
-  border-radius: 12px;
+.nr-error-text svg {
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+.nr-counter {
+  flex-shrink: 0;
   font-size: 0.78rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--nr-muted);
+}
+
+.nr-counter.is-ok {
+  color: var(--nr-teal);
   font-weight: 700;
-  text-transform: uppercase;
 }
 
-.status-badge.pending-review {
+.nr-submit-row {
+  display: flex;
+  justify-content: flex-end;
+  padding-top: 1.1rem;
+  border-top: 1px dashed var(--nr-border);
+}
+
+.nr-btn-grad {
+  min-width: 220px;
+  justify-content: center;
+  background: var(--nr-grad) !important;
+  border: none !important;
+  border-radius: 999px !important;
+  box-shadow: 0 10px 22px rgba(37, 99, 235, 0.22);
+}
+
+/* Loading skeleton */
+.nr-skeleton {
+  display: grid;
+  gap: 0.85rem;
+}
+
+.nr-skel {
+  display: block;
+  border-radius: 12px;
+  background: linear-gradient(90deg, #EEF4F8 25%, #F8FBFD 50%, #EEF4F8 75%);
+  background-size: 200% 100%;
+  animation: nrShimmer 1.2s linear infinite;
+}
+
+.nr-skel--avatar { width: 76px; height: 76px; border-radius: 50%; }
+.nr-skel--line { height: 16px; }
+.nr-skel--short { width: 60%; }
+
+@keyframes nrShimmer {
+  to { background-position: -200% 0; }
+}
+
+@keyframes nrFadeIn {
+  from { opacity: 0; transform: translateY(-6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* No booking */
+.nr-empty {
+  text-align: center;
+  padding: 1rem 1rem 0.25rem;
+}
+
+.nr-empty-icon {
+  width: 60px;
+  height: 60px;
+  margin: 0 auto 0.75rem;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
   background: #FEF3C7;
-  color: #92400E;
+  color: #B45309;
 }
 
-.status-badge.under-review {
-  background: #E0E7FF;
-  color: #3730A3;
+.nr-empty h2 {
+  margin: 0 0 0.35rem;
+  font-size: 1.2rem;
+  color: var(--nr-navy);
 }
 
-.status-badge.approved {
-  background: #DCFCE7;
-  color: #166534;
-}
-
-.status-badge.rejected {
-  background: #FEE2E2;
-  color: #991B1B;
-}
-
-.status-badge.resolved {
-  background: #DFF3FF;
-  color: #123B5D;
-}
-
-.request-nurse-summary {
-  font-size: 0.9rem;
-  color: #475569;
-  margin-bottom: 8px;
-}
-
-.request-reason {
+.nr-empty p {
+  margin: 0 auto 1rem;
+  max-width: 360px;
   font-size: 0.92rem;
-  color: #1e293b;
-  background: #F8FAFC;
-  padding: 12px 16px;
-  border-radius: 8px;
-  border-left: 3px solid #2998D8;
-  margin-bottom: 12px;
+  color: var(--nr-muted);
+}
+
+/* ---------- My requests ---------- */
+.nr-history-head {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  margin-bottom: 1rem;
+}
+
+.nr-history-head h2 {
+  margin: 0;
+  font-family: var(--font-heading, inherit);
+  font-size: 1.25rem;
+  font-weight: 800;
+  color: var(--nr-navy);
+}
+
+.nr-count {
+  min-width: 28px;
+  height: 28px;
+  padding: 0 8px;
+  border-radius: 999px;
+  display: grid;
+  place-items: center;
+  background: #EEF4FF;
+  color: var(--nr-blue);
+  font-size: 0.85rem;
+  font-weight: 800;
+}
+
+.nr-history-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.nr-ticket {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  padding: 1.1rem 1.15rem;
+  border: 1px solid var(--nr-border);
+  border-top: 4px solid var(--nr-blue);
+  border-radius: 18px;
+  background: #fff;
+  box-shadow: 0 8px 20px rgba(15, 23, 42, 0.05);
+}
+
+.nr-ticket-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.nr-ticket-top strong {
+  font-size: 0.98rem;
+  color: var(--nr-navy);
+}
+
+.nr-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 0.74rem;
+  font-weight: 700;
+  white-space: nowrap;
+  background: #EEF2F7;
+  color: #475569;
+}
+
+.nr-badge--pending-review { background: #FEF3C7; color: #92400E; }
+.nr-badge--approved,
+.nr-badge--replacement-assigned,
+.nr-badge--completed { background: #DCFCE7; color: #166534; }
+.nr-badge--rejected,
+.nr-badge--declined { background: #FEE2E2; color: #991B1B; }
+
+.nr-ticket-nurse {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: #334155;
+}
+
+.nr-ticket-reason {
+  display: flex;
+  gap: 6px;
+  margin: 0;
+  font-size: 0.86rem;
   line-height: 1.5;
+  color: var(--nr-muted);
+  overflow-wrap: anywhere;
 }
 
-.request-admin-notes {
-  font-size: 0.88rem;
-  color: #065F46;
-  background: #ECFDF5;
-  padding: 10px 14px;
-  border-radius: 6px;
-  margin-bottom: 10px;
+.nr-ticket-reason svg {
+  flex-shrink: 0;
+  margin-top: 3px;
+  color: var(--nr-teal);
 }
 
-.request-date {
-  font-size: 0.8rem;
-  color: #94a3b8;
+.nr-ticket-note {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 0.6rem 0.75rem;
+  border-radius: 10px;
+  background: var(--nr-soft);
+  font-size: 0.83rem;
+  line-height: 1.45;
+  color: #334155;
+}
+
+.nr-ticket-note strong {
+  font-size: 0.72rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--nr-blue);
+}
+
+.nr-ticket-assigned {
   display: flex;
   align-items: center;
   gap: 5px;
+  font-size: 0.84rem;
+  color: #166534;
 }
 
-@media (max-width: 768px) {
-  .page-header-card {
-    padding: 20px;
+.nr-ticket-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-top: auto;
+  padding-top: 0.35rem;
+}
+
+.nr-ticket-date {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 0.78rem;
+  color: #94A3B8;
+}
+
+.nr-history-empty {
+  display: grid;
+  justify-items: center;
+  gap: 0.4rem;
+  padding: 1.75rem 0.5rem;
+  border: 1.5px dashed var(--nr-border);
+  border-radius: 18px;
+  background: #fff;
+  color: #94A3B8;
+  text-align: center;
+}
+
+.nr-history-empty p { margin: 0; }
+
+/* Delete a request */
+.nr-delete {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 32px;
+  padding: 0 0.75rem;
+  border: 1px solid #FECACA;
+  border-radius: 999px;
+  background: #fff;
+  color: #DC2626;
+  font: inherit;
+  font-size: 0.8rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+}
+
+.nr-delete:hover {
+  background: #DC2626;
+  border-color: #DC2626;
+  color: #fff;
+}
+
+.nr-confirm {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  padding: 0.75rem 0.85rem;
+  border: 1px solid #FECACA;
+  border-radius: 12px;
+  background: #FEF2F2;
+  font-size: 0.85rem;
+  line-height: 1.45;
+  color: #7F1D1D;
+  animation: nrFadeIn 0.2s ease;
+}
+
+.nr-confirm-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.5rem;
+}
+
+.nr-confirm-cancel,
+.nr-confirm-delete {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 34px;
+  padding: 0 0.9rem;
+  border-radius: 999px;
+  font: inherit;
+  font-size: 0.82rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.nr-confirm-cancel {
+  border: 1px solid var(--nr-border);
+  background: #fff;
+  color: #334155;
+}
+
+.nr-confirm-delete {
+  border: 0;
+  background: #DC2626;
+  color: #fff;
+}
+
+.nr-confirm-delete:hover:not(:disabled) {
+  background: #B91C1C;
+}
+
+.nr-confirm-cancel:disabled,
+.nr-confirm-delete:disabled {
+  opacity: 0.6;
+  cursor: progress;
+}
+
+/* ---------- Responsive ---------- */
+@media (max-width: 760px) {
+  .nr-history-list {
+    grid-template-columns: 1fr;
   }
-  .form-card {
-    padding: 20px;
+}
+
+@media (max-width: 640px) {
+  .nr-page {
+    /* phone navbar: 12px + 64px pill + gap */
+    padding: calc(88px + 0.75rem) 0 3rem;
   }
-  .nurse-info-banner {
-    flex-direction: column;
-    text-align: center;
+
+  .nr-container {
+    width: calc(100% - 32px);
   }
+
+  .nr-card {
+    padding: 1.2rem 1.1rem;
+    border-radius: 20px;
+  }
+
+  .nr-nurse {
+    align-items: flex-start;
+    padding: 1rem;
+  }
+
+  .nr-nurse-photo {
+    width: 60px;
+    height: 60px;
+  }
+
+  .nr-submit-row {
+    justify-content: center;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nr-skel,
+  .nr-success,
+  .nr-confirm { animation: none; }
+  .nr-back,
+  .nr-pill,
+  .nr-delete,
+  .nr-input { transition: none; }
 }

@@ -125,9 +125,27 @@ export async function updateReplacementStatus(id, newStatus, adminNotes = '', re
   return memoryReplacements[idx];
 }
 
+/**
+ * Delete (withdraw) one of the user's replacement requests
+ */
+export async function deleteReplacementRequest(id) {
+  if (isBackendConnected()) {
+    return await apiClient(`/api/replacements/${id}`, { method: 'DELETE' });
+  }
+
+  await new Promise((r) => setTimeout(r, 300));
+  const idx = memoryReplacements.findIndex((r) => r.id === id);
+  if (idx === -1) throw new Error('Replacement request not found');
+
+  memoryReplacements.splice(idx, 1);
+  notifyReplacementListeners();
+  return { success: true, id };
+}
+
 export default {
   submitReplacementRequest,
   getUserReplacements,
   getAllReplacements,
   updateReplacementStatus,
+  deleteReplacementRequest,
 };

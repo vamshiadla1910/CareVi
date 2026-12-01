@@ -52,7 +52,12 @@ export function PatientReviewCard() {
       nurseId: nurse ? nurse.id : '',
       serviceName: prev.serviceName || (nurse ? nurse.defaultService : ''),
     }));
-    if (errors.nurseName) setErrors((prev) => ({ ...prev, nurseName: '' }));
+    // choosing a nurse can auto-fill the service, so clear that error too
+    setErrors((prev) => ({
+      ...prev,
+      nurseName: '',
+      serviceName: nurse || formData.serviceName ? '' : prev.serviceName,
+    }));
   };
 
   const handleChange = (e) => {
@@ -154,13 +159,15 @@ export function PatientReviewCard() {
           <label className="field-label">
             Overall Rating <span className="field-required">*</span>
           </label>
-          <div className="stars-interactive-row">
+          <div className="stars-interactive-row" role="radiogroup" aria-label="Overall rating">
             {[1, 2, 3, 4, 5].map((star) => {
               const active = (hoverRating || formData.rating) >= star;
               return (
                 <button
                   type="button"
                   key={star}
+                  role="radio"
+                  aria-checked={formData.rating === star}
                   className={`star-btn ${active ? 'star-active' : ''}`}
                   onClick={() => handleRatingClick(star)}
                   onMouseEnter={() => setHoverRating(star)}
@@ -268,8 +275,18 @@ export function PatientReviewCard() {
             value={formData.description}
             onChange={handleChange}
             className={`field-textarea ${errors.description ? 'field-error' : ''}`}
+            maxLength={600}
           />
-          {errors.description && <span className="field-error-msg">{errors.description}</span>}
+          <div className="review-field-foot">
+            {errors.description ? (
+              <span className="field-error-msg">{errors.description}</span>
+            ) : (
+              <span className="review-hint">Minimum 15 characters.</span>
+            )}
+            <span className={`review-counter${formData.description.trim().length >= 15 ? ' is-ok' : ''}`}>
+              {formData.description.length}/600
+            </span>
+          </div>
         </div>
 
         {/* Submit Review Button */}

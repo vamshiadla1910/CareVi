@@ -1,6 +1,7 @@
 .toast-container {
   position: fixed;
-  top: 1.5rem;
+  /* sit just below the floating navbar (18px + 70px pill + 16px) so toasts never cover its buttons */
+  top: 104px;
   right: 1.5rem;
   z-index: 9999;
   display: flex;
@@ -87,5 +88,12 @@
   to {
     transform: translateX(0);
     opacity: 1;
+  }
+}
+
+/* Phones: the navbar pill is 12px + 64px tall there */
+@media (max-width: 640px) {
+  .toast-container {
+    top: 88px;
   }
 }

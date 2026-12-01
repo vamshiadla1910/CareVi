@@ -22,7 +22,8 @@ export function UserLogin() {
   const { login } = useAuth();
   const { addToast } = useNotification();
 
-  const [identifier, setIdentifier] = useState('');
+  // Coming from Register: pre-fill the new account's email
+  const [identifier, setIdentifier] = useState(location.state?.registeredEmail || '');
   const [password, setPassword] = useState('');
   const [rememberMe, setRememberMe] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
