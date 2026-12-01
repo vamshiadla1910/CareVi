@@ -19,8 +19,9 @@ const MISSION_VISION = [
     tone: 'mission',
     eyebrow: 'Why we exist',
     title: 'Our Mission',
-    image: UNSPLASH('1576765607924-3f7b8410a787', 1100),
-    alt: 'Nurse caring for a senior patient while a family member offers support',
+    image: '/assets/images/about-mission-home-care.jpg',
+    imagePos: 'center top', // keep the nurse's head in frame when cropped
+    alt: 'Nurse in gloves treating an elderly man in his living room at home',
     inset: UNSPLASH('1584432810601-6c7f27d2362b', 500),
     insetAlt: 'Nurse in uniform with a stethoscope',
     text: 'To provide certified, patient-centric, and medically rigorous nursing care within the safe comfort of home, empowering individuals to heal faster and live with dignity, comfort, and independence.',
@@ -35,8 +36,8 @@ const MISSION_VISION = [
     tone: 'vision',
     eyebrow: 'Where we are going',
     title: 'Our Vision',
-    image: UNSPLASH('1666214277657-e60f05c40b04', 1100),
-    alt: 'Clinicians collaborating on patient diagnostics in a bright, modern workspace',
+    image: '/assets/images/about-vision-bedside-care.jpg',
+    alt: 'Nurse checking the pulse of an elderly woman resting in her bedroom',
     inset: UNSPLASH('1551601651-2a8555f1a136', 500),
     insetAlt: 'Surgical team working together in an operating theatre',
     text: 'To be the most trusted, dependable, and clinically benchmarked nursing consultancy in the country, recognized for elevating healthcare standards and nurturing a community of world-class nursing professionals.',
@@ -66,7 +67,7 @@ export function AboutMissionVision() {
               >
                 <div className="mv2-media">
                   <div className="mv2-photo">
-                    <img src={item.image} alt={item.alt} loading="lazy" decoding="async" />
+                    <img src={item.image} alt={item.alt} loading="lazy" decoding="async" style={item.imagePos ? { objectPosition: item.imagePos } : undefined} />
                   </div>
                   <div className="mv2-inset">
                     <img src={item.inset} alt={item.insetAlt} loading="lazy" decoding="async" />

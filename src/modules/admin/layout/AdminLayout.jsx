@@ -1,41 +1,23 @@
-import React, { useState } from 'react';
-import { Outlet } from 'react-router-dom';
-import AdminSidebar from './AdminSidebar';
-import AdminHeader from './AdminHeader';
-import './AdminLayout.css';
+import React from "react";
+import { Outlet } from "react-router-dom";
+import AdminSidebar from "./AdminSidebar";
+import AdminHeader from "./AdminHeader";
+import "./AdminLayout.css";
 
-export function AdminLayout() {
-  const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
-  const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
-
+export default function AdminLayout() {
   return (
-    <div className={`admin-app-layout ${sidebarCollapsed ? 'layout-sidebar-collapsed' : ''}`}>
-      {/* Mobile Backdrop */}
-      {mobileSidebarOpen && (
-        <div
-          className="admin-mobile-backdrop"
-          onClick={() => setMobileSidebarOpen(false)}
-        />
-      )}
-
-      {/* Fixed Sidebar */}
-      <AdminSidebar
-        collapsed={sidebarCollapsed}
-        onToggleCollapse={() => setSidebarCollapsed(!sidebarCollapsed)}
-        isMobileOpen={mobileSidebarOpen}
-        onCloseMobile={() => setMobileSidebarOpen(false)}
-      />
-
-      {/* Main Container */}
-      <div className="admin-main-wrapper">
-        <AdminHeader onOpenMobile={() => setMobileSidebarOpen(true)} />
-
-        <main className="admin-page-content">
+    <div className="admin-layout">
+      <div className="admin-sidebar-wrap">
+        <AdminSidebar />
+      </div>
+      <div className="admin-main">
+        <div className="admin-header-wrap">
+          <AdminHeader />
+        </div>
+        <main className="admin-content">
           <Outlet />
         </main>
       </div>
     </div>
   );
 }
-
-export default AdminLayout;

@@ -77,8 +77,9 @@ const services = [
     tag: "Clinical procedures",
     title: "Nursing Procedures & Treatments",
     sub: "Hospital-grade procedures at home",
-    img: "/assets/images/wound.jpg",
-    alt: "Nurse dressing a surgical wound for a recovering patient",
+    img: "/assets/images/svc-procedures-dressing.jpg",
+    imgPos: "30% center", // keep the nurse and patient in frame when cropped
+    alt: "Nurse in gloves and apron applying a dressing to a patient at home",
     points: [
       "IV cannulation, IV fluids & IV medication",
       "IM / SC injections & insulin administration",
@@ -102,8 +103,8 @@ const services = [
     tag: "Bedridden care",
     title: "Bedridden Patient Care",
     sub: "Comfort during long-term bed rest",
-    img: "/assets/images/why-nursing.jpg",
-    alt: "Nurse caring for an elderly woman resting in bed",
+    img: "/assets/images/svc-bedridden-care.jpg",
+    alt: "Nurse holding the hands of a smiling elderly woman lying in bed",
     points: [
       "Position changing & bedsore prevention",
       "Bedsore dressing, back & pressure area care",
@@ -127,8 +128,8 @@ const services = [
     tag: "Equipment care",
     title: "Medical Equipment Management",
     sub: "Safe handling of home equipment",
-    img: "/assets/images/icu.jpg",
-    alt: "Nurse checking medical monitors beside a patient's bed at home",
+    img: "/assets/images/svc-equipment-oxygen.jpg",
+    alt: "Nurse setting up an oxygen concentrator for an elderly man at home",
     points: [
       "Oxygen concentrator & cylinder monitoring",
       "Suction, nebulizer, infusion & feeding pumps",
@@ -152,8 +153,9 @@ const services = [
     tag: "Health monitoring",
     title: "Patient Health Monitoring",
     sub: "Daily tracking & early warning",
-    img: "/assets/images/hero.jpg",
-    alt: "Nurse checking in with a smiling elderly man at home",
+    img: "/assets/images/svc-health-monitoring.jpg",
+    imgPos: "40% center", // keep both the nurse and the patient in frame when cropped
+    alt: "Nurse checking a patient on oxygen with a vitals monitor and IV pump",
     points: [
       "BP, blood sugar, pulse, SpO2 & temperature",
       "Urine, stool & fluid balance monitoring",
@@ -227,7 +229,13 @@ function ServiceCard({ service, onView }) {
   return (
     <article className={`svc-card svc-card--${service.tone}`}>
       <div className="svc-card-media">
-        <img src={service.img} alt={service.alt} loading="lazy" decoding="async" />
+        <img
+          src={service.img}
+          alt={service.alt}
+          loading="lazy"
+          decoding="async"
+          style={service.imgPos ? { objectPosition: service.imgPos } : undefined}
+        />
         <span className="svc-card-tag">{service.tag}</span>
       </div>
 
@@ -313,7 +321,12 @@ function ServiceModal({ service, onClose }) {
           </button>
 
           <div className="svc-modal-media">
-            <img src={service.img} alt="" aria-hidden="true" />
+            <img
+              src={service.img}
+              alt=""
+              aria-hidden="true"
+              style={service.imgPos ? { objectPosition: service.imgPos } : undefined}
+            />
           </div>
 
           <div className="svc-modal-body">
@@ -381,26 +394,9 @@ function ServicesPageSection() {
   return (
     <section
       className={`svc${isStandalonePage ? " svc--page" : ""}`}
-      aria-labelledby="svc-title"
+      aria-label="Nursing services"
     >
       <div className="svc-inner">
-        <header className="svc-head">
-          <div>
-            <span className="svc-pill">Clinical Offerings</span>
-            <h2 id="svc-title" className="svc-title">
-              Our Specialized <span>Nursing Services</span>
-            </h2>
-          </div>
-          <div className="svc-head-right">
-            <p>
-              Hospital-grade nursing delivered with precision and personal compassion in your familiar home environment.
-            </p>
-            <Link to="/book-appointment" className="svc-btn svc-btn--solid">
-              Book a Nurse <ArrowRight size={16} aria-hidden="true" />
-            </Link>
-          </div>
-        </header>
-
         <div className="svc-grid">
           {services.map((s) => (
             <ServiceCard key={s.id} service={s} onView={openDetails} />

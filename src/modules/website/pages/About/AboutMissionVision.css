@@ -284,3 +284,10 @@
     box-shadow: none;
   }
 }
+
+/* Phones: the small inset photo covered the main photo — show the main photo only
+   (and drop the space that was reserved under the photo for the inset) */
+@media (max-width: 560px) {
+  .mv2-inset { display: none; }
+  .mv2-media { padding-bottom: 0; }
+}
