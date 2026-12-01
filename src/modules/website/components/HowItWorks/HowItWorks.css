@@ -7,7 +7,7 @@
 
 .cp-how {
   width: 100%;
-  padding: 48px 0 100px;
+  padding: 48px 0 56px;
   font-family: Inter, system-ui, sans-serif;
   text-align: center;
    
@@ -72,7 +72,7 @@
   position: relative;
   width: 100%;
   margin-top: 14px;
-  padding: 34px 0 110px;
+  padding: 34px 0 0;
   box-sizing: border-box;
 }
 
@@ -170,7 +170,6 @@
   place-items: center;
   font-size: 24px;
   flex-shrink: 0;
-  animation: cpFloat 3s ease-in-out infinite;
   box-shadow: 0 8px 18px rgba(0, 140, 131, 0.25);
 }
 
