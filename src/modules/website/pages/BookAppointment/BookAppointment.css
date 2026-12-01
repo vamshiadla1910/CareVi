@@ -287,6 +287,26 @@
 .form-submit-full {
   grid-column: span 2;
   margin-top: 0.75rem;
+  /* centre the submit button instead of stretching it edge to edge */
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.appointment-submit-btn {
+  min-width: 300px;
+  padding-left: 2rem;
+  padding-right: 2rem;
+}
+
+/* Phones: hug the text so the button stays centred with space on both sides */
+@media (max-width: 640px) {
+  .appointment-submit-btn {
+    min-width: 0;
+    padding-left: 1.1rem;
+    padding-right: 1.1rem;
+    font-size: 0.86rem;
+  }
 }
 
 .submit-privacy-note {
