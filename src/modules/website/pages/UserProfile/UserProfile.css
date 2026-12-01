@@ -289,3 +289,15 @@
   outline: none;
   border-color: var(--color-primary-blue);
 }
+
+/* No photo uploaded: show the person's initials in the avatar circle */
+.user-profile-avatar--initials {
+  display: grid;
+  place-items: center;
+  margin: 0 auto;
+  background: linear-gradient(135deg, #008C83, #2563EB);
+  color: #fff;
+  font-size: 2.6rem;
+  font-weight: 800;
+  letter-spacing: 1px;
+}

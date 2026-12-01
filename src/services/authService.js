@@ -59,7 +59,8 @@ export async function register(userData) {
     phone: userData.phone.trim(),
     role: 'user',
     address: userData.address || '',
-    avatar: 'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&w=400&q=80',
+    // photo chosen on the Register form (compact data URL); empty = show initials
+    avatar: userData.avatar || '',
     joinedDate: 'November 2026',
     password: userData.password
   };

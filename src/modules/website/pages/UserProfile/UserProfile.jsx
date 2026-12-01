@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useAuth } from '../../../../context/AuthContext';
+import { getInitials } from '../../../../utils/image';
 import { useNotification } from '../../../../context/NotificationContext';
 import Card from '../../../../components/Shared/Card/Card';
 import Button from '../../../../components/Button/Button';
@@ -73,11 +74,21 @@ export function UserProfile() {
           {/* Identity Card */}
           <Card className="user-identity-card">
             <div className="avatar-box">
-              <img
-                src={user?.avatar || 'https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&w=400&q=80'}
-                alt={user?.name || user?.fullName || 'User'}
-                className="user-profile-avatar"
-              />
+              {user?.avatar ? (
+                <img
+                  src={user.avatar}
+                  alt={user?.name || user?.fullName || 'User'}
+                  className="user-profile-avatar"
+                />
+              ) : (
+                <span
+                  className="user-profile-avatar user-profile-avatar--initials"
+                  role="img"
+                  aria-label={user?.name || user?.fullName || 'User'}
+                >
+                  {getInitials(user?.name || user?.fullName)}
+                </span>
+              )}
               <span className="status-dot-online" title="Account Active" />
             </div>
 

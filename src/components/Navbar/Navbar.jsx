@@ -1,7 +1,35 @@
 import { useEffect, useRef, useState } from "react";
 import { Link, NavLink, useLocation } from "react-router-dom";
 import { Menu, X } from "lucide-react";
+import { useAuth } from "../../context/AuthContext";
+import { getInitials } from "../../utils/image";
 import "./Navbar.css";
+
+/** Where "my profile" lives for each kind of account */
+const PROFILE_PATH = { admin: "/admin/profile", nurse: "/nurse/profile", user: "/profile" };
+
+/** Round profile photo, or the person's initials when they have no photo */
+function UserAvatar({ user, size = 36 }) {
+  const name = user?.name || user?.fullName || "";
+  const [brokenSrc, setBrokenSrc] = useState(null);
+  if (user?.avatar && brokenSrc !== user.avatar) {
+    return (
+      <img
+        className="navbar__avatar"
+        src={user.avatar}
+        alt=""
+        width={size}
+        height={size}
+        onError={() => setBrokenSrc(user.avatar)}
+      />
+    );
+  }
+  return (
+    <span className="navbar__avatar navbar__avatar--initials" style={{ width: size, height: size }} aria-hidden="true">
+      {getInitials(name)}
+    </span>
+  );
+}
 
 const NAV_LINKS = [
   { to: "/", label: "Home", end: true },
@@ -17,6 +45,11 @@ const Navbar = () => {
   const [menuOpen, setMenuOpen] = useState(false);
   const location = useLocation();
   const headerRef = useRef(null);
+  const { user, role, isAuthenticated } = useAuth();
+
+  const fullName = user?.name || user?.fullName || "My Account";
+  const firstName = fullName.split(" ")[0];
+  const profilePath = PROFILE_PATH[role] || "/profile";
 
   // Close the mobile menu whenever the route changes
   useEffect(() => {
@@ -62,8 +95,22 @@ const Navbar = () => {
 
         <div className="navbar__actions">
           <Link to="/book-appointment" className="navbar__btn navbar__btn--book">Book Appointment</Link>
-          <Link to="/login" className="navbar__btn navbar__btn--login">Login</Link>
+          {isAuthenticated ? (
+            <Link to={profilePath} className="navbar__user" title={`${fullName} — view profile`}>
+              <UserAvatar user={user} size={36} />
+              <span className="navbar__user-name">{firstName}</span>
+            </Link>
+          ) : (
+            <Link to="/login" className="navbar__btn navbar__btn--login">Login</Link>
+          )}
         </div>
+
+        {/* Phones: Book/Login move into the menu, but the signed-in person's photo stays in the bar */}
+        {isAuthenticated && (
+          <Link to={profilePath} className="navbar__user-compact" aria-label={`${fullName} — view profile`}>
+            <UserAvatar user={user} size={40} />
+          </Link>
+        )}
 
         <button
           type="button"
@@ -89,7 +136,17 @@ const Navbar = () => {
         </ul>
         <div className="navbar__mobile-actions">
           <Link to="/book-appointment" className="navbar__btn navbar__btn--book">Book Appointment</Link>
-          <Link to="/login" className="navbar__btn navbar__btn--login">Login</Link>
+          {isAuthenticated ? (
+            <Link to={profilePath} className="navbar__mobile-user">
+              <UserAvatar user={user} size={40} />
+              <span>
+                <strong>{fullName}</strong>
+                <small>View my profile</small>
+              </span>
+            </Link>
+          ) : (
+            <Link to="/login" className="navbar__btn navbar__btn--login">Login</Link>
+          )}
         </div>
       </div>
 

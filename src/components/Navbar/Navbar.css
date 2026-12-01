@@ -275,3 +275,111 @@
     display: none
   }
 }
+
+/* ===== Signed-in user: photo + name instead of the Login button ===== */
+.navbar__avatar {
+  display: block;
+  flex-shrink: 0;
+  border-radius: 50%;
+  object-fit: cover;
+  background: #E8F7F5;
+}
+
+.navbar__avatar--initials {
+  display: grid;
+  place-items: center;
+  background: linear-gradient(135deg, #008C83, #2563EB);
+  color: #fff;
+  font-family: "Inter", sans-serif;
+  font-size: 14px;
+  font-weight: 800;
+  letter-spacing: .3px;
+}
+
+.navbar__user {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  max-width: 200px;
+  padding: 4px 16px 4px 4px;
+  border: 1px solid #E2E8F0;
+  border-radius: 999px;
+  background: #fff;
+  color: #0A2A4A;
+  text-decoration: none;
+  font-family: "Inter", sans-serif;
+  font-size: 14px;
+  font-weight: 700;
+  transition: border-color .2s ease, box-shadow .2s ease
+}
+
+.navbar__user:hover {
+  border-color: #008C83;
+  box-shadow: 0 6px 16px rgba(0, 140, 131, .15)
+}
+
+.navbar__user .navbar__avatar {
+  border: 2px solid #E8F7F5
+}
+
+.navbar__user-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap
+}
+
+.navbar__user:focus-visible,
+.navbar__user-compact:focus-visible,
+.navbar__mobile-user:focus-visible {
+  outline: 2px solid #2563EB;
+  outline-offset: 2px
+}
+
+/* Phone bar: photo-only button next to the menu toggle */
+.navbar__user-compact {
+  display: none;
+  pointer-events: auto;
+  flex-shrink: 0;
+  border-radius: 50%;
+  border: 2px solid #fff;
+  box-shadow: 0 0 0 1px #E2E8F0;
+  margin-left: auto
+}
+
+/* Inside the phone menu */
+.navbar__mobile-user {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px;
+  border: 1px solid #E2E8F0;
+  border-radius: 16px;
+  text-decoration: none;
+  color: #0A2A4A;
+  font-family: "Inter", sans-serif
+}
+
+.navbar__mobile-user span {
+  display: flex;
+  flex-direction: column;
+  min-width: 0
+}
+
+.navbar__mobile-user strong {
+  font-size: 15px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap
+}
+
+.navbar__mobile-user small {
+  font-size: 13px;
+  color: #008C83;
+  font-weight: 600
+}
+
+@media(max-width:640px) {
+  .navbar__user-compact {
+    display: block
+  }
+}
