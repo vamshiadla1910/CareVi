@@ -8,7 +8,7 @@ const MENU = [
   { to: '/admin/ratings', label: 'Ratings' },
   { to: '/admin/nurse-change-requests', label: 'Nurse Change Requests' },
   { to: '/admin/job-applications', label: 'Job Applications' },
-  { to: '/admin/settings', label: 'Settings' },
+  { to: '/admin/new-nurse', label: 'New Nurse' },
   { to: '/admin/profile', label: 'Profile' },
 ];
 
@@ -23,7 +23,6 @@ export default function AdminSidebar() {
 
   return (
     <aside className="as-sidebar">
-      {/* LOGO - KEPT */}
       <div className="as-logo">
         <span className="as-logo-icon">〰</span>
         <div className="as-logo-text">
@@ -35,7 +34,6 @@ export default function AdminSidebar() {
 
       <p className="as-section">CLINICAL OPERATIONS</p>
 
-      {/* MENU - NO ICONS, ONLY TEXT */}
       <nav className="as-nav">
         {MENU.map((m) => (
           <NavLink key={m.to} to={m.to} className={({ isActive }) => 'as-link' + (isActive ? ' as-active' : '')}>
@@ -50,7 +48,6 @@ export default function AdminSidebar() {
         ↗ View Public Website
       </button>
 
-      {/* BOTTOM PROFILE - KEPT */}
       <div className="as-bottom-profile" onClick={() => navigate('/admin/profile')}>
         <span className="as-avatar-ring">
           <img
