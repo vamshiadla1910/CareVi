@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useEffect, useRef, useState } from "react";
 import "./HowItWorks.css";
 
 const steps = [
@@ -32,7 +32,38 @@ const steps = [
   },
 ];
 
+/** Reveal each step when it scrolls into view (once). Shows everything at once if IntersectionObserver is missing. */
+function useRevealOnScroll(count) {
+  const refs = useRef([]);
+  const [visible, setVisible] = useState(() => new Array(count).fill(false));
+
+  useEffect(() => {
+    const els = refs.current.filter(Boolean);
+    if (typeof window === "undefined" || !("IntersectionObserver" in window)) {
+      setVisible(new Array(count).fill(true));
+      return undefined;
+    }
+    const io = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (!entry.isIntersecting) return;
+          const i = Number(entry.target.dataset.step);
+          setVisible((prev) => (prev[i] ? prev : prev.map((v, k) => (k === i ? true : v))));
+          io.unobserve(entry.target);
+        });
+      },
+      { threshold: 0.2, rootMargin: "0px 0px -40px 0px" }
+    );
+    els.forEach((el) => io.observe(el));
+    return () => io.disconnect();
+  }, [count]);
+
+  return { refs, visible };
+}
+
 export default function HowItWorks() {
+  const { refs, visible } = useRevealOnScroll(steps.length);
+
   return (
     <section className="cp-how">
       <div className="cp-how-inner">
@@ -60,7 +91,9 @@ export default function HowItWorks() {
             {steps.map((s, i) => (
               <article
                 key={s.no}
-                className={`cp-how-card ${i % 2 === 1 ? "cp-down" : "cp-up"}`}
+                ref={(el) => { refs.current[i] = el; }}
+                data-step={i}
+                className={`cp-how-card ${i % 2 === 1 ? "cp-down" : "cp-up"}${visible[i] ? " is-in" : ""}`}
                 style={{ "--d": `${i * 0.15}s` }}
               >
                 <div className="cp-how-top">

@@ -94,7 +94,8 @@
   stroke-dasharray: 8 8;
   stroke-linecap: round;
   opacity: 0.85;
-  animation: cpLineDraw 1.4s ease both;
+  /* fade in, then let the dashes flow slowly from step 01 towards step 04 */
+  animation: cpLineDraw 1.4s ease both, cpDashFlow 1.4s linear infinite;
 }
 
 .cp-how-grid {
@@ -126,11 +127,14 @@
   justify-content: center;
   position: relative;
   overflow: hidden;
-  opacity: 0;
-  animation: cpUpIn 0.8s cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
-  animation-delay: var(--d);
+  opacity: 0; /* revealed by .is-in when the step scrolls into view */
   transition: transform 0.35s ease, box-shadow 0.35s ease;
   box-sizing: border-box;
+}
+
+/* Scroll reveal: rise + gentle scale, one step after another (01 → 04) */
+.cp-how-card.is-in {
+  animation: cpRevealIn 0.85s cubic-bezier(0.2, 0.8, 0.2, 1) var(--d) both;
 }
 
 .cp-how-card:hover {
@@ -149,14 +153,14 @@
   z-index: 3;
 }
 
+/* The stagger comes from margin-top; hover lifts 8px like the cp-up cards */
 .cp-how-card.cp-down {
-  transform: translateY(110px);
   margin-top: 110px;
   z-index: 2;
 }
 
 .cp-how-card.cp-down:hover {
-  transform: translateY(102px) !important;
+  transform: translateY(-8px) !important;
   z-index: 3;
 }
 
@@ -171,6 +175,27 @@
   font-size: 24px;
   flex-shrink: 0;
   box-shadow: 0 8px 18px rgba(0, 140, 131, 0.25);
+  position: relative;
+  transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+/* Hover: icon tilts up a little and a soft ring ripples out once */
+.cp-how-icon::after {
+  content: "";
+  position: absolute;
+  inset: -6px;
+  border-radius: 50%;
+  border: 2px solid rgba(37, 99, 235, 0.45);
+  opacity: 0;
+  pointer-events: none;
+}
+
+.cp-how-card:hover .cp-how-icon {
+  transform: scale(1.08) rotate(-6deg);
+}
+
+.cp-how-card:hover .cp-how-icon::after {
+  animation: cpRing 0.9s ease-out;
 }
 
 .cp-how-card:nth-child(2) .cp-how-icon { background: linear-gradient(135deg, #ec4899, #2563EB); }
@@ -257,6 +282,20 @@
   to { opacity: 0.85; }
 }
 
+@keyframes cpRevealIn {
+  from { opacity: 0; transform: translateY(48px) scale(0.94); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@keyframes cpDashFlow {
+  to { stroke-dashoffset: -16; }
+}
+
+@keyframes cpRing {
+  0% { opacity: 0.9; transform: scale(1); }
+  100% { opacity: 0; transform: scale(1.6); }
+}
+
 @media (max-width: 1000px) {
   .cp-how-grid {
     grid-template-columns: repeat(2, 1fr);
@@ -316,4 +355,23 @@
   .cp-how-card.cp-down:hover {
     transform: none !important;
   }
+}
+
+/* Phones: cards are stacked, so each one reveals as you reach it — no stagger delay */
+@media (max-width: 560px) {
+  .cp-how-card.is-in { animation-delay: 0s; }
+  .cp-how-card:hover .cp-how-icon { transform: none; }
+}
+
+/* Respect reduced-motion settings: show everything, no movement */
+@media (prefers-reduced-motion: reduce) {
+  .cp-how-card,
+  .cp-how-card.is-in {
+    opacity: 1;
+    animation: none;
+  }
+  .cp-how-line path { animation: none; }
+  .cp-how-icon,
+  .cp-how-card:hover .cp-how-icon { transition: none; transform: none; }
+  .cp-how-card:hover .cp-how-icon::after { animation: none; }
 }
