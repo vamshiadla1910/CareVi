@@ -16,29 +16,46 @@ const DEFAULT_ADMIN = {
   joinedDate: 'January 2024'
 };
 
-// In-memory registered users pool for local runtime
-let registeredUsers = [
-  { ...DEFAULT_USER, password: 'User@1234' }
-];
+// Registered users pool for local runtime (no backend).
+// DEMO ONLY: kept in this browser's localStorage so a page refresh between
+// registering and signing in doesn't lose the account. A real backend must
+// store accounts server-side with hashed passwords — never like this.
+const MOCK_USERS_KEY = 'carepulse_mock_users';
+
+function loadRegisteredUsers() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(MOCK_USERS_KEY) || 'null');
+    if (Array.isArray(saved) && saved.length) return saved;
+  } catch {
+    // storage unavailable or corrupted — fall back to the demo user
+  }
+  return [{ ...DEFAULT_USER, password: 'User@1234' }];
+}
+
+function saveRegisteredUsers() {
+  try {
+    localStorage.setItem(MOCK_USERS_KEY, JSON.stringify(registeredUsers));
+  } catch {
+    // storage full or blocked — the account still works until the page reloads
+  }
+}
+
+let registeredUsers = loadRegisteredUsers();
 
 let nursesPool = [
   { ...DEFAULT_NURSE, password: 'Nurse@1234' }
 ];
 
 /**
- * Register a new User / Patient
+ * Register a new User / Patient.
+ * Creates the account only — it does NOT sign the person in; they sign in on the Login page.
  */
 export async function register(userData) {
   if (isBackendConnected()) {
-    const response = await apiClient('/api/auth/register', {
+    return apiClient('/api/auth/register', {
       method: 'POST',
       body: JSON.stringify(userData),
     });
-    if (response?.token) {
-      sessionStorage.setItem(TOKEN_KEY, response.token);
-      sessionStorage.setItem(SESSION_KEY, JSON.stringify(response.user));
-    }
-    return response;
   }
 
   // Development simulation
@@ -66,12 +83,11 @@ export async function register(userData) {
   };
 
   registeredUsers.push(newUser);
+  saveRegisteredUsers();
 
-  const token = 'user_jwt_token_' + Date.now();
-  sessionStorage.setItem(TOKEN_KEY, token);
-  sessionStorage.setItem(SESSION_KEY, JSON.stringify(newUser));
-
-  return { success: true, user: newUser, token };
+  // eslint-disable-next-line no-unused-vars
+  const { password, ...publicUser } = newUser;
+  return { success: true, user: publicUser };
 }
 
 /**
@@ -112,7 +128,9 @@ export async function login(identifier, password, rememberMe = false) {
       n.password === password
   );
   if (matchedNurse || ((cleanId === 'nurse@carepulse.com' || cleanId === '+91 98765 43210') && password === 'Nurse@1234')) {
-    const nurseUser = matchedNurse || DEFAULT_NURSE;
+    // never keep the password in the signed-in session
+    // eslint-disable-next-line no-unused-vars
+    const { password: _pw, ...nurseUser } = matchedNurse || DEFAULT_NURSE;
     const storage = rememberMe ? localStorage : sessionStorage;
     const token = 'mock_nurse_token_' + Date.now();
     storage.setItem(TOKEN_KEY, token);
@@ -126,7 +144,9 @@ export async function login(identifier, password, rememberMe = false) {
       u.password === password
   );
   if (matchedUser || ((cleanId === 'user@carepulse.com' || cleanId === '+91 98201 55667') && password === 'User@1234')) {
-    const patientUser = matchedUser || DEFAULT_USER;
+    // never keep the password in the signed-in session
+    // eslint-disable-next-line no-unused-vars
+    const { password: _pw, ...patientUser } = matchedUser || DEFAULT_USER;
     const storage = rememberMe ? localStorage : sessionStorage;
     const token = 'mock_user_token_' + Date.now();
     storage.setItem(TOKEN_KEY, token);
@@ -200,6 +220,13 @@ export async function updateProfile(updatedData) {
   }
   if (sessionStorage.getItem(SESSION_KEY)) {
     sessionStorage.setItem(SESSION_KEY, JSON.stringify(merged));
+  }
+
+  // keep the saved demo account in step, so edits survive the next sign-in
+  const idx = registeredUsers.findIndex((u) => u.id === merged.id);
+  if (idx !== -1) {
+    registeredUsers[idx] = { ...registeredUsers[idx], ...updatedData };
+    saveRegisteredUsers();
   }
 
   return merged;

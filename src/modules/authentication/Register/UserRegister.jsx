@@ -122,8 +122,9 @@ export function UserRegister() {
     setLoading(true);
     try {
       await register({ ...formData, avatar });
-      addToast('Account created successfully! Welcome to CarePulse.', 'success');
-      navigate('/', { replace: true }); // signed in → straight to the Home page
+      addToast('Account created! Please sign in to continue.', 'success');
+      // Not signed in yet — go to Login with the new email filled in
+      navigate('/login', { replace: true, state: { registeredEmail: formData.email.trim().toLowerCase() } });
     } catch (err) {
       addToast(err.message || 'Registration failed', 'error');
     } finally {
