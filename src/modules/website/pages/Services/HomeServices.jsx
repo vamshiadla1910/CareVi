@@ -108,11 +108,9 @@ export default function HomeServices() {
               key={s.id}
               className="cp-row-card"
               style={{ "--d": `${i * 0.1}s` }}
-              onClick={() => setSelected(s)}
             >
               <div className="cp-row-img">
                 <img src={s.img} alt={s.title} />
-                <span className="cp-row-tag">{s.tag}</span>
               </div>
 
               <div className="cp-row-body">
