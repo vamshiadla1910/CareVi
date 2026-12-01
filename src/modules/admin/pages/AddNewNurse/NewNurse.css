@@ -1,0 +1,29 @@
+.nn-page{width:100%;font-family:Inter,system-ui,Arial,sans-serif;padding-bottom:30px;box-sizing:border-box}
+.nn-page *{box-sizing:border-box}
+.nn-head{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap;margin-bottom:16px}
+.nn-head h2{margin:0 0 4px;font-size:21px;font-weight:800;background:linear-gradient(90deg,#008C83,#2563EB);-webkit-background-clip:text;background-clip:text;color:transparent}
+.nn-head p{margin:0;font-size:12.5px;color:#475569}
+.nn-head-btns{display:flex;gap:10px;flex-wrap:wrap}
+.nn-btn{border:none;border-radius:9px;padding:10px 18px;font-weight:700;font-size:13px;cursor:pointer;font-family:inherit}
+.nn-btn-gradient{background:linear-gradient(90deg,#008C83,#2563EB)!important;color:#fff!important;box-shadow:0 4px 12px rgba(37,99,235,.25)}
+.nn-btn-gradient:hover{transform:translateY(-1px);box-shadow:0 6px 16px rgba(37,99,235,.35)}
+.nn-btn-outline{background:#fff!important;color:#2563EB!important;border:1px solid #BFDBFE!important}
+.nn-btn-light{background:#F1F5F9!important;color:#334155!important;border:1px solid #E2E8F0!important}
+.nn-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:16px}
+.nn-stat{background:#fff;border-radius:14px;padding:14px;display:flex;gap:12px;align-items:center;box-shadow:0 4px 14px rgba(0,0,0,.05)}
+.nn-stat>span{font-size:22px;width:44px;height:44px;border-radius:11px;background:#EFF6FF;display:flex;align-items:center;justify-content:center}
+.nn-stat strong{display:block;font-size:18px;color:#123B5D;line-height:1}
+.nn-stat p{margin:4px 0 0;font-size:11.5px;color:#64748B}
+.nn-card{background:#fff;border-radius:16px;padding:20px;box-shadow:0 4px 14px rgba(0,0,0,.05);margin-bottom:16px}
+.nn-card h3{margin:0;font-size:16px;font-weight:800;color:#123B5D}
+.nn-sub{margin:6px 0 16px;font-size:12.5px;color:#64748B}
+.nn-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.nn-field{display:flex;flex-direction:column;gap:6px}
+.nn-field label{font-size:13px;font-weight:700;color:#334155}
+.nn-field label span{color:#DC2626}
+.nn-field input,.nn-field select{padding:11px 12px;border:1px solid #CBD5E1;border-radius:9px;font-size:13.5px;font-family:inherit;outline:none;color:#123B5D;background:#fff}
+.nn-field input:focus,.nn-field select:focus{border-color:#2563EB;box-shadow:0 0 0 3px rgba(37,99,235,.12)}
+.nn-field small{color:#DC2626;font-size:12px;font-weight:600}
+.nn-success{background:#DCFCE7;color:#15803D;border:1px solid #BBF7D0;border-radius:10px;padding:11px 13px;font-size:13px;font-weight:600;margin-top:14px}
+.nn-form-btns{display:flex;gap:10px;justify-content:flex-end;margin-top:18px}
+@media(max-width:900px){.nn-stats{grid-template-columns:1fr 1fr}.nn-grid{grid-template-columns:1fr}}

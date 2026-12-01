@@ -1,244 +1,187 @@
-import React, { useState, useEffect, useMemo } from 'react';
-import { createPortal } from 'react-dom';
-import PatientDetailsModal from '../../components/PatientDetailsModal/PatientDetailsModal';
-import { getPatients } from '../../../../services/patientService';
-import './Patients.css';
+import React, { useState, useMemo, useEffect } from "react";
+import { createPortal } from "react-dom";
+import "./Patients.css";
+
+// ===== BACKGROUND LOCK - INSIDE SAME FILE =====
+function useLockBackground(isOpen) {
+  useEffect(() => {
+    if (!isOpen) return;
+    const scrollbarWidth = window.innerWidth - document.documentElement.clientWidth;
+    const oldOverflow = document.body.style.overflow;
+    const oldPadding = document.body.style.paddingRight;
+    document.body.style.overflow = "hidden";
+    document.body.style.paddingRight = scrollbarWidth + "px";
+    document.documentElement.style.overflow = "hidden";
+    return () => {
+      document.body.style.overflow = oldOverflow;
+      document.body.style.paddingRight = oldPadding;
+      document.documentElement.style.overflow = "";
+    };
+  }, [isOpen]);
+}
 
 const NURSES = [
-  { id: 'CP-AGT-01', name: 'Staff Nurse Rajesh K.', qualification: 'B.Sc Nursing, BLS/ACLS Certified', specialty: 'Critical & Post-Operative Care', rating: '4.9 / 5.0', shift: 'Morning / 12-Hour Day', experience: '5 Years', phone: '+91 98765 43210' },
-  { id: 'CP-AGT-02', name: 'Sister Sunita Patel', qualification: 'GNM, Geriatric Care Trained', specialty: 'Elderly & Chronic Disease Care', rating: '4.8 / 5.0', shift: '24-Hour Residential / Night', experience: '6 Years', phone: '+91 98765 43211' },
-  { id: 'CP-AGT-03', name: 'Staff Nurse Arun Varghese', qualification: 'B.Sc Nursing, ICU Specialist', specialty: 'Tracheostomy & Ventilator Care', rating: '5.0 / 5.0', shift: '12-Hour Night Shift', experience: '7 Years', phone: '+91 98765 43212' },
-  { id: 'CP-AGT-04', name: 'Sister Neha Kapoor', qualification: 'M.Sc Nursing, Pediatric Certified', specialty: 'Neonatal & Pediatric Home Nursing', rating: '4.9 / 5.0', shift: 'Day Shift (8 AM - 4 PM)', experience: '4 Years', phone: '+91 98765 43213' },
+  { id: "CP-AGT-01", name: "Staff Nurse Rajesh K.", qual: "B.Sc Nursing, BLS/ACLS Certified", skill: "Critical & Post-Operative Care", rating: "4.9 / 5.0", shift: "Morning / 12-Hour Day", exp: "5 Years", phone: "+91 98765 43210" },
+  { id: "CP-AGT-02", name: "Sister Sunita Patel", qual: "GNM, Geriatric Care Trained", skill: "Elderly & Chronic Disease Care", rating: "4.8 / 5.0", shift: "24-Hour Residential / Night", exp: "6 Years", phone: "+91 98765 43211" },
+  { id: "CP-AGT-03", name: "Staff Nurse Arun Varghese", qual: "B.Sc Nursing, ICU Specialist", skill: "Tracheostomy & Ventilator Care", rating: "5.0 / 5.0", shift: "12-Hour Night Shift", exp: "7 Years", phone: "+91 98765 43212" },
+  { id: "CP-AGT-04", name: "Sister Neha Kapoor", qual: "M.Sc Nursing, Pediatric Certified", skill: "Neonatal & Pediatric Home Nursing", rating: "4.9 / 5.0", shift: "Day Shift (8 AM - 4 PM)", exp: "4 Years", phone: "+91 98765 43213" },
+  { id: "CP-AGT-05", name: "Nurse Divya Nair", qual: "B.Sc Nursing, Wound Care Certified", skill: "Post-Surgical & Wound Care", rating: "4.8 / 5.0", shift: "Morning / Evening", exp: "5 Years", phone: "+91 98765 43214" },
 ];
 
-const DEMO = [
-  { id: 'PT-1001', patientName: 'Rameshwar Dayal', phone: '+91 98230 11223', address: 'B-402, Sunshine Heights, Powai, Mumbai - 400076', purpose: 'Post-Surgical Care', description: 'Underwent total knee replacement 3 days ago. Needs daily sterile dressing, drain check, and assistance with supervised mobility.', treatmentTime: 'Morning 09:00 AM (Daily 2 Hours)', requestDate: '2026-11-18 10:30 AM', status: 'Pending Approval', paymentStatus: 'Not Initiated', paymentAmount: '₹28,000', txnId: 'TXN-98234410', assignedNurse: '', adminNotes: '' },
-  { id: 'PT-1002', patientName: 'Anitha Reddy', phone: '9876543210', address: 'Kothapet, Hyderabad', purpose: 'Elderly Care', description: 'Daily elderly support and medication monitoring', treatmentTime: '09:00 AM', requestDate: '29-11-2026', status: 'Accepted', paymentStatus: 'Not Initiated', paymentAmount: '₹28,000', txnId: 'TXN-98234410', assignedNurse: '', adminNotes: '' },
-  { id: 'PT-1003', patientName: 'Vikramaditya Bose', phone: '+91 98765 43210', address: 'Kothapet, Hyderabad', purpose: 'ICU at Home', description: 'ICU patient shifted home, ventilator monitoring', treatmentTime: '08:00 AM', requestDate: '28-11-2026', status: 'Nurse Assigned', paymentStatus: 'PAYMENT SUCCESSFUL', paymentAmount: '₹28,000', txnId: 'TXN-98234410', assignedNurse: 'Staff Nurse Rajesh K.', adminNotes: '' },
-  { id: 'PT-1004', patientName: 'Lakshmi Devi', phone: '9876543211', address: 'Dilsukhnagar, Hyderabad', purpose: 'Wound Care', description: 'Diabetic wound dressing daily', treatmentTime: '11:00 AM', requestDate: '27-11-2026', status: 'Rejected', paymentStatus: 'Not Initiated', paymentAmount: '₹28,000', txnId: 'TXN-98234410', assignedNurse: '', adminNotes: '' },
-];
-
-const normStatus = (s) => {
-  const v = String(s || '').toLowerCase();
-  if (v.includes('assign')) return 'Nurse Assigned';
-  if (v.includes('accept') || v.includes('approv')) return 'Accepted';
-  if (v.includes('reject')) return 'Rejected';
-  return 'Pending Approval';
-};
-
-const FILTERS = ['All', 'Pending Approval', 'Accepted', 'Nurse Assigned', 'Rejected'];
-
-export function Patients() {
-  const [allPatients, setAllPatients] = useState(DEMO);
-  const [search, setSearch] = useState('');
-  const [statusFilter, setStatusFilter] = useState('All');
-  const [selectedPatient, setSelectedPatient] = useState(null);
-  const [assignPatient, setAssignPatient] = useState(null);
-  const [selectedNurse, setSelectedNurse] = useState('');
-  const [toast, setToast] = useState('');
-
-  const load = async () => {
-    try {
-      const data = await getPatients();
-      if (data && data.length) {
-        setAllPatients(data.map((p) => ({
-          ...p,
-          patientName: p.patientName || p.name,
-          purpose: p.purpose || p.service,
-          treatmentTime: p.treatmentTime || p.time,
-          requestDate: p.requestDate || p.date,
-          status: normStatus(p.status),
-          paymentStatus: p.paymentStatus || 'Not Initiated',
-          paymentAmount: p.paymentAmount || '₹28,000',
-          txnId: p.txnId || p.txn || 'TXN-98234410',
-          assignedNurse: p.assignedNurse || p.nurseName || '',
-        })));
-      }
-    } catch (e) {}
-  };
-
-  useEffect(() => { load(); }, []);
-
+function AssignAgentModal({ patient, mode = "assign", onClose, onConfirm }) {
+  useLockBackground(true);
+  const [selected, setSelected] = useState(NURSES[0].id);
+  const isReassign = mode === "reassign";
+  const hasNurse = patient?.nurse && patient.nurse !== "Not yet assigned";
   useEffect(() => {
-    if (assignPatient || selectedPatient) document.body.style.overflow = 'hidden';
-    else document.body.style.overflow = '';
-    return () => { if (!assignPatient && !selectedPatient) document.body.style.overflow = ''; };
-  }, [assignPatient, selectedPatient]);
-
-  const filtered = useMemo(() => {
-    const q = search.trim().toLowerCase();
-    return allPatients.filter((p) => {
-      const okStatus = statusFilter === 'All' || normStatus(p.status) === statusFilter;
-      if (!okStatus) return false;
-      if (!q) return true;
-      return [p.patientName, p.id, p.phone, p.purpose, p.address, p.description].join(' ').toLowerCase().includes(q);
-    });
-  }, [allPatients, search, statusFilter]);
-
-  const countFor = (f) => f === 'All' ? allPatients.length : allPatients.filter((p) => normStatus(p.status) === f).length;
-
-  const handlePatientUpdated = (updated) => {
-    const fixed = { ...updated, status: normStatus(updated.status) };
-    setAllPatients((prev) => prev.map((x) => x.id === fixed.id ? { ...x, ...fixed } : x));
-    setSelectedPatient((prev) => prev && prev.id === fixed.id ? { ...prev, ...fixed } : prev);
-  };
-
-  const handleOpenAssign = (patient) => {
-    setAssignPatient(patient);
-    setSelectedNurse('');
-    setToast('');
-  };
-
-  // ASSIGN BUTTON - WORKS ON CLICK - NO WAIT, NO DISABLED
-  const doAssign = () => {
-    if (!selectedNurse) {
-      setToast('⚠ Please select a nurse first, then click Assign Nurse.');
-      return;
-    }
-    const n = NURSES.find((x) => x.id === selectedNurse);
-    if (!n) return;
-
-    const updated = { ...assignPatient, assignedNurse: n.name, nurseName: n.name, status: 'Nurse Assigned' };
-    setAllPatients((prev) => prev.map((x) => x.id === updated.id ? { ...x, ...updated } : x));
-    setSelectedPatient((prev) => prev && prev.id === updated.id ? { ...prev, ...updated } : prev);
-
-    try {
-      import('../../../../services/patientService').then((mod) => {
-        if (mod.assignNurseToPatient) mod.assignNurseToPatient(assignPatient.id, n.name).catch(() => {});
-        else if (mod.updatePatientStatus) mod.updatePatientStatus(assignPatient.id, 'Nurse Assigned', `Nurse assigned: ${n.name}`).catch(() => {});
-      }).catch(() => {});
-    } catch (e) {}
-
-    setAssignPatient(null);
-    setSelectedNurse('');
-    setToast('');
-  };
-
-  const badgeClass = (s) => `pt-badge pt-${normStatus(s).replace(/\s/g, '-')}`;
-  const selected = NURSES.find((n) => n.id === selectedNurse);
-
+    if (isReassign && hasNurse) {
+      const other = NURSES.find((n) => n.name !== patient.nurse);
+      if (other) setSelected(other.id);
+    } else setSelected(NURSES[0].id);
+  }, [patient, isReassign, hasNurse]);
+  if (!patient) return null;
+  const chosen = NURSES.find((n) => n.id === selected);
+  const isPaid = patient.payment === "Paid";
   return (
-    <div className="patients-page">
-      <div className="patients-header-row">
-        <div>
-          <h2>Patient Management &amp; Clinical Workflow</h2>
-          <p>Track patient admissions from initial intake through contact, verification, and registered nurse deployment.</p>
-        </div>
-        <button className="pt-refresh" onClick={load}>⟳ Refresh Records</button>
-      </div>
-
-      <div className="patients-filter-bar">
-        <div className="patients-search-box">
-          <span>🔍</span>
-          <input type="text" placeholder="Search by Patient Name, ID (PT-XXXX), Phone, or Purpose..." value={search} onChange={(e) => setSearch(e.target.value)} className="patients-search-input" />
-          {search && <button className="pt-clear" onClick={() => setSearch('')}>✕ Clear</button>}
-        </div>
-        <div className="patients-status-tabs">
-          {FILTERS.map((s) => (
-            <button key={s} type="button" className={`patients-status-tab ${statusFilter === s ? 'tab-active' : ''}`} onClick={() => setStatusFilter(s)}>
-              {s} <span className="pt-count">({countFor(s)})</span>
-            </button>
-          ))}
-        </div>
-      </div>
-
-      <div className="patients-table-card">
-        <div className="table-count-header">
-          <span>Displaying <strong>{filtered.length}</strong> of <strong>{allPatients.length}</strong> patient records</span>
-          {statusFilter !== 'All' && <span className="filter-badge-text">Filtered by: <strong>{statusFilter}</strong> <button className="pt-clear" onClick={() => { setStatusFilter('All'); setSearch(''); }}>✕ Clear Filters</button></span>}
-        </div>
-        <div className="table-responsive">
-          <table className="patients-master-table">
-            <thead>
-              <tr><th>Patient ID</th><th>Patient Name</th><th>Phone</th><th>Address</th><th>Purpose</th><th>Description</th><th>Treatment Time</th><th>Request Date</th><th>Status</th><th>Actions</th></tr>
-            </thead>
-            <tbody>
-              {filtered.length === 0 ? (
-                <tr><td colSpan="10" className="table-empty-row">No patient records found for “{search || statusFilter}”. <button className="pt-clear" onClick={() => { setSearch(''); setStatusFilter('All'); }}>Show All</button></td></tr>
-              ) : filtered.map((p) => (
-                <tr key={p.id}>
-                  <td><span className="patient-id-pill">{p.id}</span></td>
-                  <td><strong className="patient-name" onClick={() => setSelectedPatient(p)}>{p.patientName}</strong></td>
-                  <td>{p.phone}</td>
-                  <td className="wrap-cell">{p.address}</td>
-                  <td><span className="patient-purpose-pill">{p.purpose}</span></td>
-                  <td className="wrap-cell">{p.description}</td>
-                  <td>{p.treatmentTime}</td>
-                  <td>{p.requestDate}</td>
-                  <td><span className={badgeClass(p.status)}>{normStatus(p.status)}</span></td>
-                  <td>
-                    <div className="patient-actions-cell">
-                      <button className="action-icon-btn view-btn" onClick={() => setSelectedPatient(p)}>👁 View</button>
-                      <button className="action-icon-btn assign-btn" onClick={() => handleOpenAssign(p)}>+ Assign</button>
-                      <button className="action-icon-btn reassign-btn" onClick={() => handleOpenAssign(p)}>↻ Reassign</button>
-                    </div>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      </div>
-
-      {selectedPatient && (
-        <PatientDetailsModal
-          isOpen={Boolean(selectedPatient)}
-          onClose={() => setSelectedPatient(null)}
-          patient={selectedPatient}
-          onOpenAssignModal={handleOpenAssign}
-          onPatientUpdated={handlePatientUpdated}
-        />
-      )}
-
-      {/* ASSIGN POPUP - ONLY IN PATIENT - SAME FILE */}
-      {assignPatient && createPortal(
-        <div className="nam-overlay" onClick={(e) => { if (e.target.className === 'nam-overlay') setAssignPatient(null); }}>
-          <div className="nam-popup" onClick={(e) => e.stopPropagation()}>
-            <div className="nam-head"><h3>Nurse Assignment — {assignPatient.id}</h3><button className="nam-close" onClick={() => setAssignPatient(null)}>✕</button></div>
-            <div className="nam-body">
-              {toast && <div className="nam-toast">{toast}</div>}
-              <div className="nam-info-card">
-                <div className="nam-info-grid">
-                  <div><label>PATIENT NAME:</label><strong>{assignPatient.patientName}</strong></div>
-                  <div><label>REQUEST ID:</label><strong className="nam-blue">{assignPatient.id}</strong></div>
-                  <div><label>SERVICE:</label><strong className="nam-blue">{assignPatient.purpose}</strong></div>
-                  <div><label>PAYMENT STATUS:</label><span className="nam-pill-green">{assignPatient.paymentStatus || 'PAYMENT SUCCESSFUL'}</span></div>
-                  <div><label>PAYMENT AMOUNT:</label><strong className="nam-amount">{assignPatient.paymentAmount || '₹28,000'}</strong></div>
-                  <div><label>ASSIGNMENT STATUS:</label><span className="nam-pill-purple">{assignPatient.assignedNurse ? `Assigned: ${assignPatient.assignedNurse}` : 'Ready for Assignment'}</span></div>
-                </div>
-              </div>
-              <div className="nam-pay-banner">
-                <span className="nam-check-circle">✓</span>
-                <p>Payment of <strong>{assignPatient.paymentAmount || '₹28,000'}</strong> verified (Txn: {assignPatient.txnId || 'TXN-98234410'}). Ready for nurse assignment.</p>
-              </div>
-              <h4 className="nam-select-title">Select Certified Healthcare Nurse</h4>
-              <div className="nam-nurse-list">
-                {NURSES.map((n) => (
-                  <label key={n.id} className={`nam-nurse-card ${selectedNurse === n.id ? 'nam-nurse-active' : ''}`}>
-                    <input type="radio" name="assign-nurse" checked={selectedNurse === n.id} onChange={() => setSelectedNurse(n.id)} />
-                    <div className="nam-nurse-main">
-                      <div className="nam-nurse-top"><strong>{n.name}</strong><span className="nam-agt">{n.id}</span></div>
-                      <div className="nam-nurse-meta"><span>🎓 {n.qualification}</span><span>🛡 {n.specialty}</span><span className="nam-rating">⭐ {n.rating}</span></div>
-                      <div className="nam-nurse-meta nam-nurse-meta2"><span>🕐 Shift: {n.shift} • Experience: {n.experience} • Phone: {n.phone}</span></div>
-                    </div>
-                  </label>
-                ))}
-              </div>
-              {selected && (
-                <div className="nam-selected-box">
-                  <span className="nam-check-circle">✓</span>
-                  <div><strong>Selected Nurse: {selected.name}</strong><p>Upon assignment confirmation, this patient and service record will synchronize with {selected.name}'s Nurse Dashboard.</p></div>
-                </div>
-              )}
-            </div>
-            <div className="nam-foot">
-              <button type="button" className="nam-cancel" onClick={() => setAssignPatient(null)}>Cancel</button>
-              <button type="button" className="nam-confirm" onClick={doAssign}>👤+ Assign Nurse</button>
-            </div>
+    <div className="aam-overlay" onClick={onClose}>
+      <div className="aam-modal" onClick={(e) => e.stopPropagation()}>
+        <div className="aam-head"><h2>{isReassign ? "Reassign Nurse" : "Nurse Assignment"} — {patient.id}</h2><button className="aam-x" onClick={onClose}>×</button></div>
+        <div className="aam-body">
+          <div className="aam-info">
+            <div><label>PATIENT NAME:</label><strong>{patient.name}</strong></div>
+            <div><label>REQUEST ID:</label><strong className="aam-blue">{patient.id}</strong></div>
+            <div><label>SERVICE:</label><strong className="aam-blue">{patient.purpose}</strong></div>
+            <div><label>PAYMENT STATUS:</label><span className={`aam-pill ${isPaid ? "aam-green" : "aam-orange"}`}>{isPaid ? "PAYMENT SUCCESSFUL" : "PAYMENT PENDING"}</span></div>
+            <div><label>PAYMENT AMOUNT:</label><strong className="aam-amount">₹{Number(patient.amount || 0).toLocaleString("en-IN")}</strong></div>
+            <div><label>ASSIGNMENT STATUS:</label><span className="aam-pill aam-purple">{hasNurse ? "Assigned - Reassigning" : "Ready for Assignment"}</span></div>
           </div>
-        </div>, document.body
-      )}
+          {isPaid ? <div className="aam-verified">✓ &nbsp;Payment of <b>₹{Number(patient.amount || 0).toLocaleString("en-IN")}</b> verified (Txn: {patient.txn}). Ready for nurse assignment.</div> : <div className="aam-verified aam-verified-warn">🕒 &nbsp;Payment not yet completed. You can still assign a nurse.</div>}
+          <div className="aam-extra"><p><b>Phone:</b> {patient.phone} &nbsp;•&nbsp; <b>Request Date:</b> {patient.date}</p><p><b>Address:</b> {patient.address}</p><p><b>Description:</b> {patient.description}</p><p><b>Treatment:</b> {patient.treatment}</p><p><b>Notes:</b> {patient.notes}</p></div>
+          {isReassign && hasNurse && <div className="aam-current">Currently Assigned: <strong>{patient.nurse}</strong> — will be replaced by the nurse you select below.</div>}
+          <h3 className="aam-sub">Select Certified Healthcare Nurse</h3>
+          <div className="aam-list">
+            {NURSES.map((n) => (
+              <label key={n.id} className={`aam-nurse ${selected === n.id ? "aam-nurse-active" : ""}`}>
+                <input type="radio" name="nurse-select" checked={selected === n.id} onChange={() => setSelected(n.id)} />
+                <div className="aam-nurse-main">
+                  <div className="aam-nurse-top"><strong>{n.name}</strong><span className="aam-code">{n.id}</span></div>
+                  <p><span>🎓 {n.qual}</span><span>🛡 {n.skill}</span><b>⭐ {n.rating}</b></p>
+                  <p className="aam-meta">🕒 Shift: {n.shift} • Experience: {n.exp} • Phone: {n.phone}</p>
+                </div>
+              </label>
+            ))}
+          </div>
+        </div>
+        <div className="aam-foot"><button className="aam-btn aam-btn-light" onClick={onClose}>Cancel</button><button className="aam-btn aam-btn-gradient" onClick={() => onConfirm(chosen)}>👤 {isReassign ? "Reassign Nurse" : "Assign Nurse"}</button></div>
+      </div>
     </div>
   );
 }
-export default Patients;
+
+const INITIAL = [
+  { id: "PT-1001", name: "Rameshwar Dayal", phone: "+91 98230 11223", address: "B-402, Sunshine Heights, Powai, Mumbai - 400076", purpose: "Post-Surgical Care", description: "Underwent total knee replacement 3 days ago. Needs daily sterile dressing, drain check.", treatment: "Morning 09:00 AM (Daily 2 Hours)", date: "2026-11-18 10:30 AM", status: "Accepted", payment: "Not Initiated", amount: 18000, txn: "TXN-98234408", nurse: "Not yet assigned", notes: "Quick Action: Accepted by Administrator." },
+  { id: "PT-1002", name: "Kamla Devi Singhania", phone: "+91 97110 44556", address: "Flat 12, Green Park Avenue, Hyderabad - 500034", purpose: "Elderly Care", description: "82-year-old patient with mild dementia and mobility issues. Needs gentle care.", treatment: "12-Hour Day Shift (8:00 AM - 8:00 PM)", date: "2026-11-17 02:15 PM", status: "Accepted", payment: "Paid", amount: 22000, txn: "TXN-98234409", nurse: "Sister Sunita Patel", notes: "Family prefers Telugu speaking nurse." },
+  { id: "PT-1003", name: "Vikramaditya Bose", phone: "+91 98301 99887", address: "Sector 45, Near Golf Course, Kolkata - 700091", purpose: "ICU at Home", description: "Post-stroke patient with tracheostomy tube. Needs 24x7 monitoring.", treatment: "24-Hour Continuous Nursing Care", date: "2026-11-16 09:00 AM", status: "Accepted", payment: "Paid", amount: 28000, txn: "TXN-98234410", nurse: "Not yet assigned", notes: "Doctor visit every 2 days." },
+  { id: "PT-1004", name: "Meenakshi Sundaram", phone: "+91 94440 33221", address: "24/B, Gandhi Nagar, Adyar, Chennai - 600040", purpose: "Infusion / IV Therapy", description: "Prescribed 7-day course of IV antibiotics for severe infection.", treatment: "Evening 06:00 PM (Daily 1 Hour)", date: "2026-11-15 11:20 AM", status: "Nurse Assigned", payment: "Paid", amount: 12000, txn: "TXN-98234411", nurse: "Sister Neha Kapoor", notes: "Gentle handling required." },
+];
+
+export default function Patients() {
+  const [patients, setPatients] = useState(INITIAL);
+  const [search, setSearch] = useState("");
+  const [filter, setFilter] = useState("All");
+  const [selected, setSelected] = useState(null);
+  const [confirmAction, setConfirmAction] = useState(null);
+  const [payAmount, setPayAmount] = useState("");
+  const [payDue, setPayDue] = useState("");
+  const [payDesc, setPayDesc] = useState("");
+  const [payNotes, setPayNotes] = useState("");
+  const [payError, setPayError] = useState("");
+  const [amountError, setAmountError] = useState(false);
+  const [dateError, setDateError] = useState(false);
+  const [paySent, setPaySent] = useState(false);
+  const [paySending, setPaySending] = useState(false);
+  const [adminNote, setAdminNote] = useState("");
+  const [assignPatient, setAssignPatient] = useState(null);
+  const [assignMode, setAssignMode] = useState("assign");
+  const [assignToast, setAssignToast] = useState("");
+  useLockBackground(!!selected || !!confirmAction || !!assignPatient);
+
+  const openAssign = (p, mode) => { setAssignPatient(p); setAssignMode(mode); };
+  const handleAssignConfirm = (nurse) => {
+    setPatients((prev) => prev.map((x) => x.id === assignPatient.id ? { ...x, nurse: nurse.name, status: "Nurse Assigned" } : x));
+    setAssignToast(`${assignMode === "reassign" ? "Reassigned" : "Assigned"}: ${nurse.name} → ${assignPatient.name} (${assignPatient.id})`);
+    setAssignPatient(null);
+    setTimeout(() => setAssignToast(""), 4000);
+  };
+  const filtered = useMemo(() => {
+    const q = search.trim().toLowerCase();
+    return patients.filter((p) => {
+      if (filter !== "All" && p.status !== filter) return false;
+      if (!q) return true;
+      return [p.name, p.id, p.phone, p.address, p.purpose].join(" ").toLowerCase().includes(q);
+    });
+  }, [patients, search, filter]);
+  const openView = (p) => {
+    setSelected(p); setConfirmAction(null);
+    setPayAmount(""); setPayDue(""); setPayDesc(""); setPayNotes("");
+    setPayError(""); setAmountError(false); setDateError(false);
+    setPaySent(false); setPaySending(false); setAdminNote("");
+  };
+  const handleSendPayment = () => {
+    const amount = Number(payAmount);
+    let hasError = false;
+    if (!payAmount || isNaN(amount) || amount <= 0) { setAmountError(true); hasError = true; } else setAmountError(false);
+    if (!payDue) { setDateError(true); hasError = true; } else setDateError(false);
+    if (hasError) { setPayError("⚠ Please enter Payment Amount (₹) and Payment Due Date — both are required."); setPaySent(false); return; }
+    setPayError(""); setPaySending(true);
+    setTimeout(() => {
+      setPaySending(false); setPaySent(true);
+      setPatients((prev) => prev.map((x) => (x.id === selected.id ? { ...x, payment: "Paid" } : x)));
+      setSelected((prev) => (prev ? { ...prev, payment: "Paid" } : prev));
+    }, 800);
+  };
+  const isPaid = paySent || selected?.payment === "Paid";
+  return (
+    <div className="pt-page">
+      <div className="pt-head"><div><h2>Patient Management &amp; Clinical Workflow</h2><p>Track patient admissions from initial intake through contact, verification, and registered nurse deployment.</p></div><button className="pt-refresh">⟳ Refresh Records</button></div>
+      {assignToast && <div className="pt-toast">{assignToast}</div>}
+      <div className="pt-filter-card">
+        <div className="pt-search"><span>🔍</span><input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search by Patient Name, ID (PT-XXXX), Phone, or Purpose..." />{search && <button className="pt-clear" onClick={() => setSearch("")}>✕ Clear</button>}</div>
+        <div className="pt-tabs">{["All", "Pending Approval", "Accepted", "Payment Pending", "Payment Successful", "Nurse Assigned", "Rejected"].map((f) => (<button key={f} className={`pt-tab ${filter === f ? "pt-tab-active" : ""}`} onClick={() => setFilter(f)}>{f}</button>))}</div>
+      </div>
+      <div className="pt-table-card">
+        <div className="pt-count">Displaying <strong>{filtered.length}</strong> patient records</div>
+        <div className="pt-table-wrap"><table className="pt-table"><thead><tr><th>PATIENT ID</th><th>PATIENT NAME</th><th>PHONE NUMBER</th><th>ADDRESS</th><th>PURPOSE</th><th>DESCRIPTION</th><th>TREATMENT TIME</th><th>REQUEST DATE</th><th>STATUS</th><th>ACTIONS</th></tr></thead>
+        <tbody>{filtered.map((p) => (<tr key={p.id}><td><span className="pt-id-pill">{p.id}</span></td><td><strong className="pt-name" onClick={() => openView(p)}>{p.name}</strong></td><td>{p.phone}</td><td><span className="pt-addr">{p.address}</span></td><td><span className="pt-purpose">{p.purpose}</span></td><td><span className="pt-desc">{p.description}</span></td><td>{p.treatment}</td><td>{p.date}</td><td><span className="pt-status">● {p.status}</span></td><td className="pt-actions"><button className="pt-view" onClick={() => openView(p)}>👁 View</button><button className="pt-assign" onClick={() => openAssign(p, "assign")}>+ Assign</button><button className="pt-reassign" onClick={() => openAssign(p, "reassign")}>↻ Reassign</button></td></tr>))}</tbody></table></div>
+        <div className="pt-scroll-hint">← Scroll left / right to see all columns →</div>
+      </div>
+      {selected && !confirmAction && createPortal(<div className="pd-overlay" onClick={(e) => { if (e.target.className === "pd-overlay") setSelected(null); }}><div className="pd-popup" onClick={(e) => e.stopPropagation()}>
+        <div className="pd-head"><h3>Patient Record: {selected.id} – {selected.name}</h3><button className="pd-x" onClick={() => setSelected(null)}>✕</button></div>
+        <div className="pd-pills"><span className="pd-pill">1. Patient Info</span><span className="pd-pill pd-pill-active">4. Payment Details / Send Payment</span></div>
+        <div className="pd-body">
+          <div className="pd-section"><h4 className="pd-sec-title">👤 &nbsp;1. PATIENT INFORMATION</h4>
+            <div className="pd-grid-2"><div className="pd-field"><label>👤 PATIENT FULL NAME</label><strong>{selected.name}</strong></div><div className="pd-field"><label>📞 PHONE CONTACT</label><strong className="pd-blue">{selected.phone}</strong></div></div>
+            <div className="pd-field"><label>📍 RESIDENCE ADDRESS</label><p>{selected.address}</p></div>
+            <div className="pd-grid-2"><div className="pd-field"><label>🩺 CARE PURPOSE / SERVICE</label><strong className="pd-blue">{selected.purpose}</strong></div><div className="pd-field"><label>🕒 TREATMENT TIME / SHIFT</label><strong>{selected.treatment}</strong></div></div>
+            <div className="pd-grid-2"><div className="pd-field"><label>📅 REQUEST SUBMISSION DATE</label><strong>{selected.date}</strong></div><div className="pd-field"><label>🛡 ASSIGNED CLINICAL NURSE</label><strong>{selected.nurse}</strong></div></div>
+            <div className="pd-field"><label>📄 CLINICAL DESCRIPTION &amp; MEDICAL DETAILS</label><p>{selected.description}</p></div>
+          </div>
+          <div className="pd-section pd-pay-outer"><div className="pd-pay-inner">
+            <div className="pd-pay-head"><h4 className="pd-sec-title">🧾 &nbsp;Payment Details / Send Payment</h4><span className={`pd-pay-badge ${isPaid ? "pd-pay-badge-paid" : ""}`}>{isPaid ? "PAID" : "NOT INITIATED"}</span></div>
+            <div className="pd-warn">🕒 &nbsp;<b>Action Required:</b>&nbsp; Accept this patient request before sending a payment request.</div>
+            <div className="pd-grid-2"><div className="pd-pay-field"><label>Payment Amount (₹) <span className="pd-star">*</span></label><div className={`pd-rupee ${amountError ? "pd-input-error" : ""}`}><span>₹</span><input placeholder="5000" value={payAmount} onChange={(e) => { setPayAmount(e.target.value.replace(/[^0-9]/g, "")); setAmountError(false); setPayError(""); setPaySent(false); }} /></div></div>
+            <div className="pd-pay-field"><label>Payment Due Date <span className="pd-star">*</span></label><input type="date" className={dateError ? "pd-input-error" : ""} value={payDue} onChange={(e) => { setPayDue(e.target.value); setDateError(false); setPayError(""); setPaySent(false); }} /></div></div>
+            <div className="pd-pay-field"><label>Payment Description (Optional)</label><input placeholder="e.g. Nursing Service Advance Payment" value={payDesc} onChange={(e) => setPayDesc(e.target.value)} /></div>
+            <div className="pd-pay-field"><label>Payment Notes (Optional)</label><textarea rows="3" placeholder="Optional notes or instructions for the patient..." value={payNotes} onChange={(e) => setPayNotes(e.target.value)} /></div>
+            {payError && <div className="pd-error">{payError}</div>}{paySent && <div className="pd-success">✓ Payment of ₹{payAmount} due on {payDue} sent successfully.</div>}
+            <div className="pd-send-row"><button className="pd-send-btn" onClick={handleSendPayment} disabled={paySending || paySent}>{paySending ? "Sending..." : paySent ? "✓ Payment Sent" : "Send Payment ✈"}</button></div>
+          </div></div>
+          <div className="pd-notes"><h4>Administrative Clinical Notes</h4><textarea rows="2" placeholder="Add a note about patient / payment..." value={adminNote} onChange={(e) => setAdminNote(e.target.value)} /></div>
+        </div>
+        <div className="pd-foot"><button className="pd-close" onClick={() => setSelected(null)}>Close</button><button className="pd-reject" onClick={() => setConfirmAction("Rejected")}>⊘ Reject Request</button><button className="pd-accept" onClick={() => setConfirmAction("Accepted")}>✓ Accept Request</button></div>
+      </div></div>, document.body)}
+      {selected && confirmAction && createPortal(<div className="pd-confirm-overlay" onClick={() => setConfirmAction(null)}><div className="pd-confirm" onClick={(e) => e.stopPropagation()}><h4>{confirmAction === "Accepted" ? "Accept Request?" : "Reject Request?"}</h4><p>Are you sure you want to <b>{confirmAction} {selected.name}</b>?</p><div className="pd-confirm-btns"><button className="pd-cancel" onClick={() => setConfirmAction(null)}>Cancel</button><button className={confirmAction === "Accepted" ? "pd-accept" : "pd-reject"} onClick={() => { setPatients((prev) => prev.map((x) => x.id === selected.id ? { ...x, status: confirmAction } : x)); setSelected(null); setConfirmAction(null); }}>{confirmAction === "Accepted" ? "✓ Yes, Accept" : "✕ Yes, Reject"}</button></div></div></div>, document.body)}
+      {assignPatient && <AssignAgentModal patient={assignPatient} mode={assignMode} onClose={() => setAssignPatient(null)} onConfirm={handleAssignConfirm} />}
+    </div>
+  );
+}

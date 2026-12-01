@@ -1,186 +1,156 @@
-import React, { useState, useEffect } from 'react';
-import { createPortal } from 'react-dom';
-import './PatientDetailsModal.css';
+import React, { useState } from "react";
+import { createPortal } from "react-dom";
+import "./PatientDetailsModal.css";
 
-const GRADIENT = {
-  border: 'none', color: '#fff', cursor: 'pointer',
-  background: 'linear-gradient(90deg, #008C83, #2563EB)',
-  boxShadow: '0 3px 10px rgba(37,99,235,.30)',
-  borderRadius: '9px', fontWeight: 700, padding: '11px 18px',
-  fontSize: '13.5px', display: 'inline-flex', alignItems: 'center', gap: '6px',
-};
-const REJECT = {
-  border: 'none', color: '#fff', cursor: 'pointer', background: '#EF4444',
-  borderRadius: '9px', fontWeight: 700, padding: '11px 18px', fontSize: '13.5px',
-  display: 'inline-flex', alignItems: 'center', gap: '6px',
-};
-const CLOSE_BTN = {
-  border: '1px solid #E2E8F0', background: '#fff', color: '#334155',
-  borderRadius: '9px', fontWeight: 600, padding: '11px 18px', fontSize: '13.5px', cursor: 'pointer',
-};
+export default function PatientDetailsModal({ patient, onClose, onAccept, onReject }) {
+  const [amount, setAmount] = useState("2500");
+  const [method, setMethod] = useState("UPI");
+  const [paid, setPaid] = useState(false);
 
-export function PatientDetailsModal({ isOpen, onClose, patient, onOpenAssignModal, onPatientUpdated }) {
-  const [activeTab, setActiveTab] = useState(0);
-  const [paymentAmount, setPaymentAmount] = useState('');
-  const [paymentDueDate, setPaymentDueDate] = useState('');
-  const [paymentDescription, setPaymentDescription] = useState('');
-  const [loading, setLoading] = useState(false);
-  const [toast, setToast] = useState('');
+  if (!patient) return null;
 
-  useEffect(() => {
-    if (isOpen && patient) {
-      setActiveTab(0);
-      setToast('');
-      setPaymentAmount(patient.paymentAmount || '₹28,000');
-      setPaymentDueDate(patient.paymentDueDate || '');
-      setPaymentDescription(patient.paymentDescription || '24-Hour Continuous Critical ICU Care deposit');
-      document.body.style.overflow = 'hidden';
-    } else {
-      document.body.style.overflow = '';
-    }
-    return () => { document.body.style.overflow = ''; };
-  }, [isOpen, patient?.id]);
-
-  useEffect(() => {
-    const onKey = (e) => { if (e.key === 'Escape' && isOpen && onClose) onClose(); };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, [isOpen, onClose]);
-
-  if (!isOpen || !patient) return null;
-
-  const handleAccept = async () => {
-    setLoading(true);
-    try {
-      try {
-        const mod = await import('../../../../services/patientService');
-        if (mod.acceptPatientRequest) await mod.acceptPatientRequest(patient.id, 'Accepted by Administrator from View Modal.');
-        else if (mod.updatePatientStatus) await mod.updatePatientStatus(patient.id, 'Accepted', 'Accepted by Administrator from View Modal.');
-      } catch (e) {}
-      const updated = { ...patient, status: 'Accepted' };
-      setToast(`✓ Patient ${patient.id} accepted!`);
-      if (onPatientUpdated) onPatientUpdated(updated);
-    } finally { setLoading(false); }
+  const handleSendPayment = () => {
+    setPaid(true);
   };
-
-  const handleReject = async () => {
-    setLoading(true);
-    try {
-      try {
-        const mod = await import('../../../../services/patientService');
-        if (mod.rejectPatientRequest) await mod.rejectPatientRequest(patient.id, 'Rejected by Administrator from View Modal.');
-        else if (mod.updatePatientStatus) await mod.updatePatientStatus(patient.id, 'Rejected', 'Rejected by Administrator from View Modal.');
-      } catch (e) {}
-      setToast(`Patient ${patient.id} rejected.`);
-      if (onPatientUpdated) onPatientUpdated({ ...patient, status: 'Rejected' });
-      setTimeout(() => onClose && onClose(), 500);
-    } finally { setLoading(false); }
-  };
-
-  const handleSavePayment = async () => {
-    try {
-      const mod = await import('../../../../services/patientService');
-      if (mod.updatePaymentDetails) await mod.updatePaymentDetails(patient.id, { paymentAmount, paymentDueDate, paymentDescription });
-    } catch (e) {}
-    setToast('✓ Payment details saved.');
-  };
-
-  const handleAssignClick = () => {
-    // Close View popup first, then open Assign popup on top - this is why popup was not coming
-    if (onOpenAssignModal) onOpenAssignModal(patient);
-  };
-
-  const tabs = ['1. Patient Info', '2. Request Details', '3. Request Status', '4. Payment Details / Send Payment'];
 
   return createPortal(
-    <div className="pdm-overlay" onClick={(e) => { if (e.target.className === 'pdm-overlay') onClose && onClose(); }}>
-      <div className="pdm-popup" onClick={(e) => e.stopPropagation()}>
-        <div className="pdm-head">
-          <div><h3>Patient Record: {patient.id} – {patient.patientName}</h3><p>{patient.purpose || 'Elderly Care'} • {patient.requestDate || ''}</p></div>
-          <button className="pdm-close" onClick={onClose}>✕</button>
+    <div className="pd-overlay" onClick={(e) => { if (e.target.className === "pd-overlay") onClose(); }}>
+      <div className="pd-popup" onClick={(e) => e.stopPropagation()}>
+
+        {/* HEADER - SAME AS SCREENSHOT */}
+        <div className="pd-head">
+          <h3>Patient Record: {patient.id} – {patient.name}</h3>
+          <button className="pd-x" onClick={onClose}>✕</button>
         </div>
 
-        <div className="pdm-body">
-          {toast && <div className="pdm-toast">{toast}</div>}
+        {/* TOP PILLS - ONLY 1st + 4th */}
+        <div className="pd-pills">
+          <span className="pd-pill pd-pill-active">1. Patient Info</span>
+          <span className="pd-pill pd-pill-active">4. Payment Details / Send Payment</span>
+        </div>
 
-          <div className="pdm-tabs">
-            {tabs.map((t, i) => (
-              <button key={t} className={i === activeTab ? 'pdm-tab-active' : ''} onClick={() => setActiveTab(i)}>{t}</button>
-            ))}
+        {/* SCROLL AREA - 1st THEN 4th IN ONE COLUMN */}
+        <div className="pd-body">
+
+          {/* ========== 1. PATIENT INFORMATION ========== */}
+          <div className="pd-section">
+            <h4 className="pd-sec-title"><span className="pd-sec-icon">👤</span> 1. PATIENT INFORMATION</h4>
+
+            <div className="pd-grid-2">
+              <div className="pd-field">
+                <label>👤 PATIENT FULL NAME</label>
+                <strong>{patient.name}</strong>
+              </div>
+              <div className="pd-field">
+                <label>📞 PHONE CONTACT</label>
+                <strong className="pd-blue">{patient.phone}</strong>
+              </div>
+            </div>
+
+            <div className="pd-field pd-field-full">
+              <label>📍 RESIDENCE ADDRESS</label>
+              <p>{patient.address}</p>
+            </div>
+
+            <div className="pd-grid-2">
+              <div className="pd-field">
+                <label>🩺 CARE PURPOSE / SERVICE</label>
+                <strong className="pd-blue">{patient.purpose}</strong>
+              </div>
+              <div className="pd-field">
+                <label>🕒 TREATMENT TIME / SHIFT</label>
+                <strong>{patient.treatment}</strong>
+              </div>
+            </div>
+
+            <div className="pd-grid-2">
+              <div className="pd-field">
+                <label>📅 REQUEST SUBMISSION DATE</label>
+                <strong>{patient.date}</strong>
+              </div>
+              <div className="pd-field">
+                <label>🛡️ ASSIGNED CLINICAL NURSE</label>
+                <strong>{patient.nurse || "Not yet assigned"}</strong>
+              </div>
+            </div>
+
+            <div className="pd-field pd-field-full">
+              <label>📄 CLINICAL DESCRIPTION &amp; MEDICAL DETAILS</label>
+              <p>{patient.description}</p>
+            </div>
+
+            <div className="pd-field pd-field-full">
+              <label>📝 ADMIN NOTES</label>
+              <p>{patient.notes || "Quick Action: Accepted by Administrator."}</p>
+            </div>
           </div>
 
-          {activeTab === 0 && (
-            <div className="pdm-grid">
-              <div><label>Patient Full Name</label><strong>{patient.patientName}</strong></div>
-              <div><label>Phone Contact</label><strong>{patient.phone}</strong></div>
-              <div><label>Residence Address</label><span>{patient.address}</span></div>
-              <div><label>Purpose</label><span>{patient.purpose}</span></div>
-              <div className="pdm-full"><label>Description</label><span>{patient.description}</span></div>
-              <div><label>Treatment Time</label><span>{patient.treatmentTime}</span></div>
-              <div><label>Request Date</label><span>{patient.requestDate}</span></div>
-              <div><label>Status</label><span>{patient.status}</span></div>
-              <div><label>Payment Status</label><span>{patient.paymentStatus}</span></div>
-              {patient.assignedNurse && <div><label>Assigned Nurse</label><strong style={{ color: '#008C83' }}>👩‍⚕️ {patient.assignedNurse}</strong></div>}
-            </div>
-          )}
+          {/* ========== 4. PAYMENT DETAILS ========== */}
+          <div className="pd-section">
+            <h4 className="pd-sec-title"><span className="pd-sec-icon">💳</span> 4. PAYMENT DETAILS / SEND PAYMENT</h4>
 
-          {activeTab === 1 && (
-            <div className="pdm-grid">
-              <div><label>Purpose</label><span>{patient.purpose}</span></div>
-              <div><label>Treatment Time</label><span>{patient.treatmentTime}</span></div>
-              <div className="pdm-full"><label>Description</label><span>{patient.description}</span></div>
-              <div className="pdm-full"><label>Address</label><span>{patient.address}</span></div>
-              <div className="pdm-full"><label>Admin Notes</label><span>{patient.adminNotes || '—'}</span></div>
+            <div className="pd-grid-2">
+              <div className="pd-field">
+                <label>PAYMENT STATUS</label>
+                <strong className={paid || patient.payment === "Paid" ? "pd-green" : ""}>
+                  {paid ? "Paid" : patient.payment}
+                </strong>
+              </div>
+              <div className="pd-field">
+                <label>PATIENT</label>
+                <strong>{patient.name} — {patient.id}</strong>
+              </div>
             </div>
-          )}
 
-          {activeTab === 2 && (
-            <div>
-              <div className="pdm-status-box">
-                <div><span>Registration ID: </span><strong>{patient.id}</strong></div>
-                <div><span>Request Status: </span><strong>{patient.status}</strong></div>
-                <div><span>Payment Status: </span><strong>{patient.paymentStatus}</strong></div>
-                {patient.assignedNurse && <div><span>Assigned Nurse: </span><strong>{patient.assignedNurse}</strong></div>}
-              </div>
-              <div className="pdm-pending-box">
-                <div><strong style={{ color: '#92400E' }}>Pending Clinical Review:</strong><p>Review the patient information above. Click Accept Request to approve and enable the payment section.</p></div>
-                <div style={{ display: 'flex', gap: '10px', flexShrink: 0, flexWrap: 'wrap' }}>
-                  <button style={REJECT} onClick={handleReject} disabled={loading}>✕ Reject Request</button>
-                  <button style={GRADIENT} onClick={handleAccept} disabled={loading}>✓ Accept Request</button>
-                </div>
-              </div>
-              <div style={{ display: 'flex', gap: '10px', marginTop: '14px', flexWrap: 'wrap' }}>
-                <button style={GRADIENT} onClick={handleAssignClick}>👤 Assign Nurse</button>
-                <button style={GRADIENT} onClick={handleAssignClick}>👤 Reassign Nurse</button>
-              </div>
+            <div className="pd-field pd-field-full">
+              <label>AMOUNT (₹)</label>
+              <input
+                className="pd-input"
+                value={amount}
+                onChange={(e) => setAmount(e.target.value.replace(/[^0-9]/g, ""))}
+              />
             </div>
-          )}
 
-          {activeTab === 3 && (
-            <div>
-              <div className="pdm-payment-head"><strong>Payment Details / Send Payment</strong><span>{patient.paymentStatus}</span></div>
-              <div className="pdm-payment-form">
-                <div><label>PAYMENT AMOUNT (₹) *</label><input value={paymentAmount} onChange={(e) => setPaymentAmount(e.target.value)} /></div>
-                <div><label>PAYMENT DUE DATE (OPTIONAL)</label><input type="date" value={paymentDueDate} onChange={(e) => setPaymentDueDate(e.target.value)} /></div>
-                <div className="pdm-full"><label>PAYMENT DESCRIPTION *</label><input value={paymentDescription} onChange={(e) => setPaymentDescription(e.target.value)} /></div>
-              </div>
-              <div style={{ display: 'flex', gap: '10px', marginTop: '14px', flexWrap: 'wrap' }}>
-                <button style={GRADIENT} onClick={handleSavePayment}>💳 Save Payment Details</button>
-                <button style={GRADIENT} onClick={handleAssignClick}>👤 Assign Nurse</button>
-                <button style={GRADIENT} onClick={handleAssignClick}>👤 Reassign Nurse</button>
-              </div>
+            <div className="pd-field pd-field-full">
+              <label>PAYMENT METHOD</label>
+              <select className="pd-input" value={method} onChange={(e) => setMethod(e.target.value)}>
+                <option>UPI</option>
+                <option>Cash</option>
+                <option>Card</option>
+                <option>Bank Transfer</option>
+              </select>
             </div>
-          )}
+
+            <div className="pd-field pd-field-full">
+              <label>PURPOSE</label>
+              <p>{patient.purpose} — {patient.treatment}</p>
+            </div>
+
+            {paid && (
+              <div className="pd-success">✓ Payment of ₹{amount} via {method} sent / marked as Paid.</div>
+            )}
+
+            <button type="button" className="pd-send-btn" onClick={handleSendPayment}>
+              💳 Send Payment / Mark as Paid
+            </button>
+
+            <div className="pd-field pd-field-full">
+              <label>PAYMENT HISTORY</label>
+              <p>1. Advance — ₹1,000 — Paid<br />2. Visit Charge — ₹{amount} — {paid ? "Paid" : patient.payment}</p>
+            </div>
+          </div>
+
         </div>
 
-        <div className="pdm-foot">
-          <button style={CLOSE_BTN} onClick={onClose}>Close</button>
-          <button style={REJECT} onClick={handleReject} disabled={loading}>✕ Reject Request</button>
-          <button style={GRADIENT} onClick={handleAccept} disabled={loading}>✓ Accept Request</button>
+        {/* FOOTER - SAME AS SCREENSHOT */}
+        <div className="pd-foot">
+          <button className="pd-close" onClick={onClose}>Close</button>
+          <button className="pd-reject" onClick={() => onReject(patient)}>⊘ Reject Request</button>
+          <button className="pd-accept" onClick={() => onAccept(patient)}>✓ Accept Request</button>
         </div>
+
       </div>
     </div>,
     document.body
   );
 }
-export default PatientDetailsModal;

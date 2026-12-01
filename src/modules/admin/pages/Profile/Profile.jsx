@@ -1,74 +1,199 @@
 import React, { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
-import Card from '../../../../components/Shared/Card/Card';
-import Button from '../../../../components/Button/Button';
-import Modal from '../../../../components/Shared/Modal/Modal';
-import { useAuth } from '../../../../context/AuthContext';
-import { useNotification } from '../../../../context/NotificationContext';
-import { User, Mail, Phone, ShieldCheck, Building2, Calendar, Edit3, Lock, LogOut, AlertCircle } from 'lucide-react';
 import './Profile.css';
 
-export function Profile() {
-  const { user, updateProfile, logout } = useAuth(); const { addToast } = useNotification(); const navigate = useNavigate();
-  const [isEditProfileOpen, setIsEditProfileOpen] = useState(false); const [isChangePassOpen, setIsChangePassOpen] = useState(false); const [isLogoutConfirmOpen, setIsLogoutConfirmOpen] = useState(false);
-  const [profileForm, setProfileForm] = useState({ name: user?.name || '', email: user?.email || '', phone: user?.phone || '', department: user?.department || '', role: user?.role || '', avatar: user?.avatar || '' });
-  const [passwords, setPasswords] = useState({ current: '', next: '', confirm: '' }); const [passError, setPassError] = useState('');
-  const handleSaveProfile = async (e) => { e.preventDefault(); try { await updateProfile(profileForm); addToast('Profile updated successfully.', 'success'); setIsEditProfileOpen(false); } catch (err) { addToast(err.message || 'Failed to update profile', 'error'); } };
-  const handleUpdatePassword = (e) => { e.preventDefault(); setPassError(''); if (!passwords.current) { setPassError('Current password is required'); return; } if (passwords.next.length < 8) { setPassError('New password must be at least 8 characters'); return; } if (passwords.next !== passwords.confirm) { setPassError('Passwords do not match'); return; } addToast('Security password updated successfully.', 'success'); setIsChangePassOpen(false); setPasswords({ current: '', next: '', confirm: '' }); };
-  const handleConfirmLogout = () => { logout(); addToast('Logged out of admin session.', 'info'); navigate('/admin/login'); };
+const INITIAL_PROFILE = {
+  name: 'Sister Dr. Shalini Mukherjee',
+  email: 'admin@carepulse.com',
+  phone: '+91 98450 12345',
+  role: 'admin',
+  division: 'Nursing Operations & Quality Assurance',
+  memberSince: 'January 2024',
+};
+
+const INITIAL_SOCIAL = {
+  facebook: 'https://facebook.com/carepulse',
+  instagram: 'https://instagram.com/carepulse',
+  linkedin: 'https://linkedin.com/company/carepulse',
+  x: 'https://x.com/carepulse',
+  youtube: 'https://youtube.com/@carepulse',
+  whatsapp: 'https://wa.me/919845012345',
+};
+
+export default function Profile() {
+  const [profile, setProfile] = useState(INITIAL_PROFILE);
+  const [social, setSocial] = useState(INITIAL_SOCIAL);
+  const [showEdit, setShowEdit] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
+  const [showSocial, setShowSocial] = useState(false);
+  const [edit, setEdit] = useState(INITIAL_PROFILE);
+  const [socialEdit, setSocialEdit] = useState(INITIAL_SOCIAL);
+  const [pwd, setPwd] = useState({ current: '', next: '', confirm: '' });
+  const [pwdError, setPwdError] = useState('');
+  const [savedMsg, setSavedMsg] = useState('');
+
+  const openEdit = () => { setEdit(profile); setShowEdit(true); };
+  const openSocial = () => { setSocialEdit(social); setShowSocial(true); };
+
+  const saveProfile = (e) => {
+    e.preventDefault();
+    if (!/^[A-Za-z .]{3,}$/.test(edit.name.trim())) return alert('Enter valid name');
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(edit.email.trim())) return alert('Enter valid email');
+    if (!/^[6-9]\d{9}$/.test(edit.phone.replace(/\D/g, '').slice(-10))) return alert('Enter valid 10-digit phone');
+    setProfile({ ...edit, phone: '+91 ' + edit.phone.replace(/\D/g, '').slice(-10) });
+    setShowEdit(false);
+    setSavedMsg('Profile updated successfully ✓');
+    setTimeout(() => setSavedMsg(''), 3000);
+  };
+
+  const saveSocial = (e) => {
+    e.preventDefault();
+    setSocial(socialEdit);
+    setShowSocial(false);
+    setSavedMsg('Social media links updated ✓');
+    setTimeout(() => setSavedMsg(''), 3000);
+  };
+
+  const changePassword = (e) => {
+    e.preventDefault();
+    if (!pwd.current || !pwd.next || !pwd.confirm) { setPwdError('Fill all password fields'); return; }
+    if (pwd.next.length < 8) { setPwdError('New password must be at least 8 characters'); return; }
+    if (pwd.next !== pwd.confirm) { setPwdError('New password and confirm password do not match'); return; }
+    setPwdError('');
+    setPwd({ current: '', next: '', confirm: '' });
+    setShowPassword(false);
+    setSavedMsg('Password changed successfully ✓');
+    setTimeout(() => setSavedMsg(''), 3000);
+  };
+
+  const logout = () => {
+    if (window.confirm('Are you sure you want to log out?')) {
+      localStorage.clear();
+      window.location.href = '/admin/login';
+    }
+  };
+
+  const socials = [
+    { key: 'facebook', label: 'Facebook', icon: 'f', cls: 'fb', url: social.facebook },
+    { key: 'instagram', label: 'Instagram', icon: '◎', cls: 'ig', url: social.instagram },
+    { key: 'linkedin', label: 'LinkedIn', icon: 'in', cls: 'li', url: social.linkedin },
+    { key: 'x', label: 'X (Twitter)', icon: '𝕏', cls: 'x', url: social.x },
+    { key: 'youtube', label: 'YouTube', icon: '▶', cls: 'yt', url: social.youtube },
+    { key: 'whatsapp', label: 'WhatsApp', icon: '✆', cls: 'wa', url: social.whatsapp },
+  ];
 
   return (
-    <div className="profile-page">
-      <div className="profile-header-banner"><h2 className="heading-gradient">Administrator Profile & Governance</h2><p className="sub-hash">Manage your verified clinical identity, contact details, and account security.</p></div>
-      <div className="profile-grid-layout">
-        <Card className="profile-identity-card">
-          <div className="profile-avatar-wrapper"><img src={user?.avatar || 'https://images.unsplash.com/photo-1559839734-2b71ea197ec2?auto=format&fit=crop&w=400&q=80'} alt={user?.name || 'Admin'} className="profile-photo" /><div className="avatar-badge-active" title="Clinical Supervisor On Duty" /></div>
-          <h3 className="heading-gradient profile-user-name">{user?.name || 'Administrator'}</h3>
-          <span className="profile-role-tag">{user?.role || 'Chief Clinical Administrator'}</span>
-          <span className="sub-hash profile-dept">{user?.department || 'Nursing Operations & Quality Assurance'}</span>
-          <div className="profile-quick-actions">
-            <Button variant="primary" size="sm" fullWidth onClick={() => { setProfileForm({ name: user?.name || '', email: user?.email || '', phone: user?.phone || '', department: user?.department || '', role: user?.role || '', avatar: user?.avatar || '' }); setIsEditProfileOpen(true); }} icon={Edit3} iconPosition="left">Edit Profile</Button>
-            <Button variant="outline" size="sm" fullWidth onClick={() => setIsChangePassOpen(true)} icon={Lock} iconPosition="left">Change Password</Button>
-            <Button variant="danger" size="sm" fullWidth onClick={() => setIsLogoutConfirmOpen(true)} icon={LogOut} iconPosition="left">Log Out</Button>
+    <div className="ap-page">
+      <h1 className="ap-title">Administrator Profile &amp; Governance</h1>
+      <p className="ap-sub">Manage your verified clinical identity, contact details, and account security.</p>
+      {savedMsg && <div className="ap-saved">{savedMsg}</div>}
+
+      <div className="ap-grid">
+        <div className="ap-card ap-left">
+          <div className="ap-avatar-wrap">
+            <img className="ap-avatar" src="https://images.unsplash.com/photo-1559839734-2b71ea197ec2?w=200&h=200&fit=crop&crop=face" alt={profile.name} />
+            <span className="ap-dot" />
           </div>
-        </Card>
-        <div className="profile-details-column">
-          <Card className="profile-info-card">
-            <h4 className="heading-gradient card-section-title">Verified Contact & Identity Information</h4>
-            <div className="profile-fields-list">
-              <div className="profile-field-row"><div className="field-icon-wrap"><User size={18} /></div><div><span className="sub-hash profile-meta-label">Full Name</span><strong className="profile-meta-value">{user?.name || 'Sister Dr. Shalini Mukherjee'}</strong></div></div>
-              <div className="profile-field-row"><div className="field-icon-wrap"><Mail size={18} /></div><div><span className="sub-hash profile-meta-label">Work Email</span><strong className="profile-meta-value">{user?.email || 'admin@carepulse.com'}</strong></div></div>
-              <div className="profile-field-row"><div className="field-icon-wrap"><Phone size={18} /></div><div><span className="sub-hash profile-meta-label">Direct Phone</span><strong className="profile-meta-value">{user?.phone || '+91 98450 12345'}</strong></div></div>
-              <div className="profile-field-row"><div className="field-icon-wrap"><ShieldCheck size={18} /></div><div><span className="sub-hash profile-meta-label">Role Designation</span><strong className="profile-meta-value">{user?.role || 'Chief Clinical Administrator'}</strong></div></div>
-              <div className="profile-field-row"><div className="field-icon-wrap"><Building2 size={18} /></div><div><span className="sub-hash profile-meta-label">Clinical Division</span><strong className="profile-meta-value">{user?.department || 'Nursing Operations & Triage'}</strong></div></div>
-              <div className="profile-field-row"><div className="field-icon-wrap"><Calendar size={18} /></div><div><span className="sub-hash profile-meta-label">Member Since</span><strong className="profile-meta-value">{user?.joinedDate || 'January 2024'}</strong></div></div>
+          <h3 className="ap-name">{profile.name}</h3>
+          <span className="ap-role-badge">{profile.role}</span>
+          <p className="ap-division">{profile.division}</p>
+          <button type="button" className="ap-btn ap-btn-gradient" onClick={openEdit}>✎ Edit Profile</button>
+          <button type="button" className="ap-btn ap-btn-outline" onClick={() => { setPwd({ current: '', next: '', confirm: '' }); setPwdError(''); setShowPassword(true); }}>🔒 Change Password</button>
+          <button type="button" className="ap-btn ap-btn-red" onClick={logout}>→ Log Out</button>
+        </div>
+
+        <div className="ap-right">
+          <div className="ap-card">
+            <h3 className="ap-card-title">Verified Contact &amp; Identity Information</h3>
+            <div className="ap-info-grid">
+              <div className="ap-info"><span className="ap-icon">👤</span><div><label>FULL NAME</label><b>{profile.name}</b></div></div>
+              <div className="ap-info"><span className="ap-icon">✉</span><div><label>WORK EMAIL</label><b>{profile.email}</b></div></div>
+              <div className="ap-info"><span className="ap-icon">📞</span><div><label>DIRECT PHONE</label><b>{profile.phone}</b></div></div>
+              <div className="ap-info"><span className="ap-icon">🛡</span><div><label>ROLE DESIGNATION</label><b>{profile.role}</b></div></div>
+              <div className="ap-info"><span className="ap-icon">🏥</span><div><label>CLINICAL DIVISION</label><b>{profile.division}</b></div></div>
+              <div className="ap-info"><span className="ap-icon">📅</span><div><label>MEMBER SINCE</label><b>{profile.memberSince}</b></div></div>
             </div>
-          </Card>
-          <Card className="profile-governance-card"><ShieldCheck size={26} className="governance-icon" /><div><strong className="sub-hash">Administrative Access & Patient Data Privacy</strong><p>Your session is authenticated under ISO 27001 healthcare data confidentiality protocols. All actions taken in assigning agents or viewing patient records are timestamped in the audit log.</p></div></Card>
+          </div>
+
+          <div className="ap-card">
+            <div className="ap-social-head">
+              <h3 className="ap-card-title">Social Media</h3>
+              <button type="button" className="ap-edit-link" onClick={openSocial}>✎ Edit Links</button>
+            </div>
+            <div className="ap-social-grid">
+              {socials.map((s) => (
+                <a key={s.key} className={`ap-social-item ap-social-${s.cls}`} href={s.url} target="_blank" rel="noreferrer">
+                  <span className="ap-social-icon">{s.icon}</span>
+                  <span className="ap-social-text"><b>{s.label}</b><small>{s.url.replace('https://', '')}</small></span>
+                  <span className="ap-social-arrow">↗</span>
+                </a>
+              ))}
+            </div>
+          </div>
+
+          <div className="ap-card ap-privacy">
+            <span className="ap-shield">🛡</span>
+            <div>
+              <h4>Administrative Access &amp; Patient Data Privacy</h4>
+              <p>Your session is authenticated under ISO 27001 healthcare data confidentiality protocols. All actions taken in assigning agents or viewing patient records are timestamped in the audit log.</p>
+            </div>
+          </div>
         </div>
       </div>
 
-      <Modal isOpen={isEditProfileOpen} onClose={() => setIsEditProfileOpen(false)} title="Edit Administrator Profile" maxWidth="540px" footer={<><Button variant="ghost" size="sm" onClick={() => setIsEditProfileOpen(false)}>Cancel</Button><Button variant="primary" size="sm" onClick={handleSaveProfile}>Save Changes</Button></>}>
-        <form onSubmit={handleSaveProfile} className="profile-edit-modal-form">
-          <div className="p-group"><label className="sub-hash">Full Name</label><input type="text" value={profileForm.name} onChange={(e) => setProfileForm({ ...profileForm, name: e.target.value })} className="p-input" required /></div>
-          <div className="p-group"><label className="sub-hash">Email Address</label><input type="email" value={profileForm.email} onChange={(e) => setProfileForm({ ...profileForm, email: e.target.value })} className="p-input" required /></div>
-          <div className="p-group"><label className="sub-hash">Phone Number</label><input type="text" value={profileForm.phone} onChange={(e) => setProfileForm({ ...profileForm, phone: e.target.value })} className="p-input" required /></div>
-          <div className="p-group"><label className="sub-hash">Department</label><input type="text" value={profileForm.department} onChange={(e) => setProfileForm({ ...profileForm, department: e.target.value })} className="p-input" /></div>
-          <div className="p-group"><label className="sub-hash">Avatar Image URL</label><input type="url" value={profileForm.avatar} onChange={(e) => setProfileForm({ ...profileForm, avatar: e.target.value })} className="p-input" /></div>
-        </form>
-      </Modal>
-      <Modal isOpen={isChangePassOpen} onClose={() => setIsChangePassOpen(false)} title="Change Security Password" maxWidth="480px" footer={<><Button variant="ghost" size="sm" onClick={() => setIsChangePassOpen(false)}>Cancel</Button><Button variant="primary" size="sm" onClick={handleUpdatePassword}>Update Password</Button></>}>
-        {passError && (<div className="profile-error-alert" role="alert"><AlertCircle size={16} /><span>{passError}</span></div>)}
-        <form onSubmit={handleUpdatePassword} className="profile-edit-modal-form">
-          <div className="p-group"><label className="sub-hash">Current Password</label><input type="password" value={passwords.current} onChange={(e) => setPasswords({ ...passwords, current: e.target.value })} className="p-input" placeholder="••••••••••••" required /></div>
-          <div className="p-group"><label className="sub-hash">New Password (min 8 characters)</label><input type="password" value={passwords.next} onChange={(e) => setPasswords({ ...passwords, next: e.target.value })} className="p-input" placeholder="••••••••••••" required /></div>
-          <div className="p-group"><label className="sub-hash">Confirm New Password</label><input type="password" value={passwords.confirm} onChange={(e) => setPasswords({ ...passwords, confirm: e.target.value })} className="p-input" placeholder="••••••••••••" required /></div>
-        </form>
-      </Modal>
-      <Modal isOpen={isLogoutConfirmOpen} onClose={() => setIsLogoutConfirmOpen(false)} title="Confirm Administrative Logout" maxWidth="440px" footer={<><Button variant="ghost" size="sm" onClick={() => setIsLogoutConfirmOpen(false)}>Cancel</Button><Button variant="danger" size="sm" onClick={handleConfirmLogout}>Log Out</Button></>}>
-        <p>Are you sure you want to log out of your administrative supervisory session?</p>
-      </Modal>
+      {showEdit && (
+        <div className="ap-overlay" onClick={() => setShowEdit(false)}>
+          <div className="ap-modal" onClick={(e) => e.stopPropagation()}>
+            <div className="ap-modal-head"><h3>Edit Profile</h3><button type="button" className="ap-close" onClick={() => setShowEdit(false)}>✕</button></div>
+            <form onSubmit={saveProfile}>
+              <div className="ap-form-grid">
+                <label>Full Name <span>*</span><input value={edit.name} onChange={(e) => setEdit({ ...edit, name: e.target.value.replace(/[^A-Za-z .]/g, '') })} placeholder="Enter full name" /></label>
+                <label>Work Email <span>*</span><input type="email" value={edit.email} onChange={(e) => setEdit({ ...edit, email: e.target.value })} placeholder="Enter email" /></label>
+                <label>Direct Phone <span>*</span><input value={edit.phone} onChange={(e) => setEdit({ ...edit, phone: e.target.value.replace(/\D/g, '').slice(0, 10) })} placeholder="10-digit phone" inputMode="numeric" /></label>
+                <label>Role Designation <span>*</span><input value={edit.role} onChange={(e) => setEdit({ ...edit, role: e.target.value })} placeholder="e.g. admin" /></label>
+                <label className="ap-full">Clinical Division <span>*</span><input value={edit.division} onChange={(e) => setEdit({ ...edit, division: e.target.value })} placeholder="e.g. Nursing Operations & Quality Assurance" /></label>
+                <label className="ap-full">Member Since<input value={edit.memberSince} onChange={(e) => setEdit({ ...edit, memberSince: e.target.value })} placeholder="e.g. January 2024" /></label>
+              </div>
+              <div className="ap-form-actions"><button type="button" className="ap-cancel" onClick={() => setShowEdit(false)}>Cancel</button><button type="submit" className="ap-save">Save Changes</button></div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {showSocial && (
+        <div className="ap-overlay" onClick={() => setShowSocial(false)}>
+          <div className="ap-modal" onClick={(e) => e.stopPropagation()}>
+            <div className="ap-modal-head"><h3>Edit Social Media Links</h3><button type="button" className="ap-close" onClick={() => setShowSocial(false)}>✕</button></div>
+            <form onSubmit={saveSocial}>
+              <div className="ap-form-grid ap-form-one">
+                <label><span className="ap-label-fb">● Facebook</span><input value={socialEdit.facebook} onChange={(e) => setSocialEdit({ ...socialEdit, facebook: e.target.value })} placeholder="https://facebook.com/carepulse" /></label>
+                <label><span className="ap-label-ig">● Instagram</span><input value={socialEdit.instagram} onChange={(e) => setSocialEdit({ ...socialEdit, instagram: e.target.value })} placeholder="https://instagram.com/carepulse" /></label>
+                <label><span className="ap-label-li">● LinkedIn</span><input value={socialEdit.linkedin} onChange={(e) => setSocialEdit({ ...socialEdit, linkedin: e.target.value })} placeholder="https://linkedin.com/company/carepulse" /></label>
+                <label><span className="ap-label-x">● X (Twitter)</span><input value={socialEdit.x} onChange={(e) => setSocialEdit({ ...socialEdit, x: e.target.value })} placeholder="https://x.com/carepulse" /></label>
+                <label><span className="ap-label-yt">● YouTube</span><input value={socialEdit.youtube} onChange={(e) => setSocialEdit({ ...socialEdit, youtube: e.target.value })} placeholder="https://youtube.com/@carepulse" /></label>
+                <label><span className="ap-label-wa">● WhatsApp</span><input value={socialEdit.whatsapp} onChange={(e) => setSocialEdit({ ...socialEdit, whatsapp: e.target.value })} placeholder="https://wa.me/919845012345" /></label>
+              </div>
+              <div className="ap-form-actions"><button type="button" className="ap-cancel" onClick={() => setShowSocial(false)}>Cancel</button><button type="submit" className="ap-save">Save Links</button></div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {showPassword && (
+        <div className="ap-overlay" onClick={() => setShowPassword(false)}>
+          <div className="ap-modal ap-modal-small" onClick={(e) => e.stopPropagation()}>
+            <div className="ap-modal-head"><h3>Change Password</h3><button type="button" className="ap-close" onClick={() => setShowPassword(false)}>✕</button></div>
+            <form onSubmit={changePassword}>
+              <div className="ap-form-grid ap-form-one">
+                <label>Current Password <span>*</span><input type="password" value={pwd.current} onChange={(e) => setPwd({ ...pwd, current: e.target.value })} placeholder="Enter current password" /></label>
+                <label>New Password <span>*</span><input type="password" value={pwd.next} onChange={(e) => setPwd({ ...pwd, next: e.target.value })} placeholder="Min 8 characters" /></label>
+                <label>Confirm New Password <span>*</span><input type="password" value={pwd.confirm} onChange={(e) => setPwd({ ...pwd, confirm: e.target.value })} placeholder="Re-enter new password" /></label>
+              </div>
+              {pwdError && <p className="ap-error">{pwdError}</p>}
+              <div className="ap-form-actions"><button type="button" className="ap-cancel" onClick={() => setShowPassword(false)}>Cancel</button><button type="submit" className="ap-save">Update Password</button></div>
+            </form>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
-export default Profile;

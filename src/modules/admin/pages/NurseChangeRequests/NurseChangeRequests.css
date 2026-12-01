@@ -63,3 +63,4 @@
 .status-buttons-row { display:flex; gap:10px; flex-wrap:wrap; margin-top:8px; }
 .status-buttons-row button, .admin-replacement-page button { font-family:Inter,system-ui,Arial,sans-serif; }
 @media (max-width:640px){ .modal-info-grid{grid-template-columns:1fr;} .filters-row{flex-direction:column; align-items:stretch;} }
+.modal-footer:empty { display: none !important; }
