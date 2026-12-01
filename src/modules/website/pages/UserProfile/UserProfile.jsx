@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../../../../context/AuthContext';
 import { getInitials } from '../../../../utils/image';
 import { useNotification } from '../../../../context/NotificationContext';
@@ -11,14 +11,7 @@ import {
   Mail,
   Phone,
   MapPin,
-  Calendar,
-  ShieldCheck,
   Edit3,
-  CalendarCheck,
-  RefreshCw,
-  Clock,
-  CheckCircle2,
-  Receipt,
   LogOut
 } from 'lucide-react';
 import './UserProfile.css';
@@ -183,42 +176,6 @@ export function UserProfile() {
                 </div>
               </div>
             </Card>
-
-            {/* Quick Action Navigation Cards */}
-            <div className="quick-nav-cards-row">
-              <Link to="/profile/requests" className="quick-nav-card highlight-card">
-                <div className="q-icon-wrap icon-requests">
-                  <Receipt size={26} />
-                </div>
-                <div>
-                  <h4>Care Requests & Approvals</h4>
-                  <p>Track request approval status, review invoices, complete payments, and view assigned nurse.</p>
-                  <span className="q-link-arrow">Track Requests & Pay &rarr;</span>
-                </div>
-              </Link>
-
-              <Link to="/profile/booking-history" className="quick-nav-card">
-                <div className="q-icon-wrap icon-booking">
-                  <CalendarCheck size={26} />
-                </div>
-                <div>
-                  <h4>Booking History</h4>
-                  <p>View previous and active nursing service appointments, payments, and assigned nurses.</p>
-                  <span className="q-link-arrow">View Bookings &rarr;</span>
-                </div>
-              </Link>
-
-              <Link to="/profile/nurse-replacement" className="quick-nav-card">
-                <div className="q-icon-wrap icon-replacement">
-                  <RefreshCw size={26} />
-                </div>
-                <div>
-                  <h4>Request Nurse Replacement</h4>
-                  <p>Need to change your assigned nurse? Submit a replacement request for clinical review.</p>
-                  <span className="q-link-arrow">Request Replacement &rarr;</span>
-                </div>
-              </Link>
-            </div>
           </div>
         </div>
       </div>
