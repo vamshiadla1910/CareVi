@@ -964,3 +964,108 @@
   .nr-reason,
   .nr-back { transition: none; }
 }
+
+/* ---------- Delete a request ---------- */
+.nr-ticket-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-top: auto;
+  padding-top: 0.35rem;
+}
+
+.nr-ticket-foot .nr-ticket-date {
+  margin-top: 0;
+}
+
+.nr-delete {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 32px;
+  padding: 0 0.75rem;
+  border: 1px solid #FECACA;
+  border-radius: 999px;
+  background: #fff;
+  color: #DC2626;
+  font: inherit;
+  font-size: 0.8rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+}
+
+.nr-delete:hover {
+  background: #DC2626;
+  border-color: #DC2626;
+  color: #fff;
+}
+
+.nr-confirm {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  padding: 0.75rem 0.85rem;
+  border: 1px solid #FECACA;
+  border-radius: 12px;
+  background: #FEF2F2;
+  font-size: 0.85rem;
+  line-height: 1.45;
+  color: #7F1D1D;
+  animation: nrStepIn 0.2s ease;
+}
+
+.nr-confirm-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.5rem;
+}
+
+.nr-confirm-cancel,
+.nr-confirm-delete {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 34px;
+  padding: 0 0.9rem;
+  border-radius: 999px;
+  font: inherit;
+  font-size: 0.82rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.nr-confirm-cancel {
+  border: 1px solid var(--nr-border);
+  background: #fff;
+  color: #334155;
+}
+
+.nr-confirm-delete {
+  border: 0;
+  background: #DC2626;
+  color: #fff;
+}
+
+.nr-confirm-delete:hover:not(:disabled) {
+  background: #B91C1C;
+}
+
+.nr-confirm-cancel:disabled,
+.nr-confirm-delete:disabled {
+  opacity: 0.6;
+  cursor: progress;
+}
+
+.nr-delete:focus-visible,
+.nr-confirm-cancel:focus-visible,
+.nr-confirm-delete:focus-visible {
+  outline: 2px solid var(--nr-blue);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nr-confirm { animation: none; }
+  .nr-delete { transition: none; }
+}

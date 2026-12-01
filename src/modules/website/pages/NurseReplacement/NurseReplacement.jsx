@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { useLocation, Link, useNavigate } from 'react-router-dom';
 import { getActiveBooking } from '../../../../services/bookingService';
-import { submitReplacementRequest, getUserReplacements } from '../../../../services/replacementService';
+import { submitReplacementRequest, getUserReplacements, deleteReplacementRequest } from '../../../../services/replacementService';
 import { useNotification } from '../../../../context/NotificationContext';
 import Button from '../../../../components/Button/Button';
 import {
@@ -24,6 +24,7 @@ import {
   Send,
   Inbox,
   MessageSquareText,
+  Trash2,
 } from 'lucide-react';
 import './NurseReplacement.css';
 
@@ -64,6 +65,22 @@ export function NurseReplacement() {
   const [error, setError] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [submitted, setSubmitted] = useState(null); // the created request
+  const [confirmDeleteId, setConfirmDeleteId] = useState(null); // card showing "Delete this request?"
+  const [deletingId, setDeletingId] = useState(null);
+
+  const handleDelete = async (id) => {
+    setDeletingId(id);
+    try {
+      await deleteReplacementRequest(id);
+      setMyRequests((list) => list.filter((r) => r.id !== id));
+      addToast(`Request ${id} deleted.`, 'success');
+    } catch (err) {
+      addToast(err.message || 'Could not delete the request', 'error');
+    } finally {
+      setDeletingId(null);
+      setConfirmDeleteId(null);
+    }
+  };
 
   const headingRef = useRef(null);
   const firstRender = useRef(true);
@@ -429,7 +446,47 @@ export function NurseReplacement() {
                       <CheckCircle2 size={14} aria-hidden="true" /> New nurse: <strong>{req.replacementNurse.name}</strong>
                     </div>
                   )}
-                  <span className="nr-ticket-date"><Clock size={12} aria-hidden="true" /> Submitted {req.requestDate}</span>
+                  <div className="nr-ticket-foot">
+                    <span className="nr-ticket-date"><Clock size={12} aria-hidden="true" /> Submitted {req.requestDate}</span>
+                    {confirmDeleteId !== req.id && (
+                      <button
+                        type="button"
+                        className="nr-delete"
+                        onClick={() => setConfirmDeleteId(req.id)}
+                        aria-label={`Delete request ${req.id}`}
+                      >
+                        <Trash2 size={14} aria-hidden="true" /> Delete
+                      </button>
+                    )}
+                  </div>
+
+                  {confirmDeleteId === req.id && (
+                    <div className="nr-confirm" role="alertdialog" aria-labelledby={`nr-confirm-${req.id}`}>
+                      <span id={`nr-confirm-${req.id}`}>
+                        <strong>Delete this request?</strong> This can't be undone.
+                      </span>
+                      <div className="nr-confirm-actions">
+                        <button
+                          type="button"
+                          className="nr-confirm-cancel"
+                          onClick={() => setConfirmDeleteId(null)}
+                          disabled={deletingId === req.id}
+                          autoFocus
+                        >
+                          Cancel
+                        </button>
+                        <button
+                          type="button"
+                          className="nr-confirm-delete"
+                          onClick={() => handleDelete(req.id)}
+                          disabled={deletingId === req.id}
+                        >
+                          <Trash2 size={14} aria-hidden="true" />
+                          {deletingId === req.id ? 'Deleting…' : 'Delete'}
+                        </button>
+                      </div>
+                    </div>
+                  )}
                 </li>
               ))}
             </ul>
