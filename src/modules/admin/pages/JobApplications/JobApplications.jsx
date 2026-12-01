@@ -6,17 +6,10 @@ import ApplicationDetailsModal from '../../components/ApplicationDetailsModal/Ap
 import { getJobApplications, updateJobApplicationStatus } from '../../../../services/jobService';
 import { useNotification } from '../../../../context/NotificationContext';
 import {
-  Briefcase,
   Search,
-  Filter,
   Eye,
   CheckCircle,
   XCircle,
-  FileText,
-  User,
-  Phone,
-  Mail,
-  Calendar,
   RefreshCw,
   AlertCircle
 } from 'lucide-react';
@@ -26,12 +19,8 @@ export function JobApplications() {
   const { addToast } = useNotification();
   const [applications, setApplications] = useState([]);
   const [loading, setLoading] = useState(true);
-
-  // Filters
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState('All');
-
-  // Selected Modal
   const [selectedApp, setSelectedApp] = useState(null);
 
   const loadApplications = async () => {
@@ -48,7 +37,6 @@ export function JobApplications() {
 
   useEffect(() => {
     loadApplications();
-
     const handler = () => loadApplications();
     window.addEventListener('carepulse_jobs_updated', handler);
     return () => window.removeEventListener('carepulse_jobs_updated', handler);
@@ -58,6 +46,7 @@ export function JobApplications() {
     try {
       await updateJobApplicationStatus(appId, newStatus);
       addToast(`Application ${appId} marked as "${newStatus}".`, 'success');
+      setSelectedApp((prev) => (prev && prev.id === appId ? { ...prev, status: newStatus } : prev));
       loadApplications();
     } catch (err) {
       addToast(err.message, 'error');
@@ -72,13 +61,7 @@ export function JobApplications() {
           <h2>Nursing Recruitment & Candidate Applications</h2>
           <p>Screen candidate credentials, review nursing degrees, inspect resumes, and manage interview pipelines.</p>
         </div>
-        <Button
-          variant="outline"
-          size="sm"
-          onClick={loadApplications}
-          icon={RefreshCw}
-          iconPosition="left"
-        >
+        <Button variant="outline" size="sm" onClick={loadApplications} icon={RefreshCw} iconPosition="left">
           Refresh Roster
         </Button>
       </div>
@@ -95,9 +78,8 @@ export function JobApplications() {
             className="apps-search-input"
           />
         </div>
-
         <div className="apps-status-tabs">
-          {['All', 'Submitted', 'Under Review', 'Shortlisted', 'Rejected'].map((status) => (
+          {['All', 'Submitted', 'Under Review', 'Accepted', 'Rejected'].map((status) => (
             <button
               key={status}
               className={`apps-status-tab ${statusFilter === status ? 'tab-active' : ''}`}
@@ -148,42 +130,23 @@ export function JobApplications() {
               ) : applications.length > 0 ? (
                 applications.map((app) => (
                   <tr key={app.id}>
-                    {/* 1. App ID */}
                     <td>
                       <span className="app-id-pill">{app.id}</span>
                     </td>
-
-                    {/* 2. Candidate Name */}
                     <td>
-                      <strong className="app-candidate-name">{app.candidateName}</strong>
+                      <strong className="app-candidate-name" onClick={() => setSelectedApp(app)}>{app.candidateName}</strong>
                     </td>
-
-                    {/* 3. Phone */}
                     <td className="app-phone-cell">{app.phone}</td>
-
-                    {/* 4. Email */}
                     <td className="app-email-cell">{app.email}</td>
-
-                    {/* 5. Applied Job */}
                     <td>
                       <span className="app-job-pill">{app.jobTitle}</span>
                     </td>
-
-                    {/* 6. Qualification */}
                     <td className="app-qual-cell">{app.qualification}</td>
-
-                    {/* 7. Experience */}
                     <td className="app-exp-cell">{app.experience}</td>
-
-                    {/* 8. Date */}
                     <td className="app-date-cell">{app.applicationDate}</td>
-
-                    {/* 9. Status */}
                     <td>
                       <StatusBadge status={app.status} size="sm" />
                     </td>
-
-                    {/* 10. Actions */}
                     <td>
                       <div className="app-actions-cell">
                         <button
@@ -194,28 +157,6 @@ export function JobApplications() {
                           <Eye size={15} />
                           <span>View</span>
                         </button>
-
-                        {app.status !== 'Shortlisted' && (
-                          <button
-                            className="app-quick-btn btn-shortlist"
-                            title="Shortlist Candidate"
-                            onClick={() => handleQuickStatus(app.id, 'Shortlisted')}
-                          >
-                            <CheckCircle size={14} />
-                            <span>Shortlist</span>
-                          </button>
-                        )}
-
-                        {app.status !== 'Rejected' && (
-                          <button
-                            className="app-quick-btn btn-reject"
-                            title="Reject Candidate"
-                            onClick={() => handleQuickStatus(app.id, 'Rejected')}
-                          >
-                            <XCircle size={14} />
-                            <span>Reject</span>
-                          </button>
-                        )}
                       </div>
                     </td>
                   </tr>
@@ -233,7 +174,7 @@ export function JobApplications() {
         </div>
       </Card>
 
-      {/* Details & Resume Modal */}
+      {/* Details & Resume Modal - POPUP ONLY, Accept / Reject ONLY HERE */}
       {selectedApp && (
         <ApplicationDetailsModal
           isOpen={Boolean(selectedApp)}

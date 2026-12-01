@@ -1,46 +1,14 @@
-/* Admin Layout Styles */
-.admin-app-layout {
-  display: flex;
-  min-height: 100vh;
-  background-color: var(--color-light-bg);
-}
-
-.admin-main-wrapper {
-  flex-grow: 1;
-  margin-left: var(--admin-sidebar-width);
-  min-height: 100vh;
-  display: flex;
-  flex-direction: column;
-  transition: margin-left var(--transition-normal);
-  width: calc(100% - var(--admin-sidebar-width));
-}
-
-.layout-sidebar-collapsed .admin-main-wrapper {
-  margin-left: var(--admin-sidebar-collapsed-width);
-  width: calc(100% - var(--admin-sidebar-collapsed-width));
-}
-
-.admin-page-content {
-  flex-grow: 1;
-  padding: 2rem;
-  overflow-y: auto;
-}
-
-@media (max-width: 992px) {
-  .admin-main-wrapper {
-    margin-left: 0 !important;
-    width: 100% !important;
-  }
-
-  .admin-page-content {
-    padding: 1.25rem;
-  }
-
-  .admin-mobile-backdrop {
-    position: fixed;
-    inset: 0;
-    background-color: rgba(18, 59, 93, 0.6);
-    backdrop-filter: blur(2px);
-    z-index: 95;
-  }
+.admin-layout { display: flex; width: 100%; min-height: 100vh; height: auto !important; align-items: flex-start; background: #F1F5F9; overflow: visible !important; }
+.admin-sidebar-wrap { width: 285px; min-width: 285px; max-width: 285px; flex: 0 0 285px; height: 100vh; position: sticky; top: 0; left: 0; z-index: 50; overflow-y: auto; overflow-x: hidden; background: linear-gradient(180deg, #008C83, #2563EB); }
+.admin-main { flex: 1; min-width: 0; width: calc(100% - 285px); min-height: 100vh; height: auto !important; display: flex; flex-direction: column; overflow: visible !important; }
+.admin-header-wrap { position: sticky; top: 0; z-index: 40; flex-shrink: 0; background: #fff; }
+.admin-content { flex: 1; width: 100%; height: auto !important; min-height: calc(100vh - 72px); padding: 20px; overflow: visible !important; display: block; }
+.admin-content > div { width: 100%; height: auto !important; min-height: 0; overflow: visible !important; padding-bottom: 40px; }
+.admin-sidebar-wrap::-webkit-scrollbar { width: 6px; }
+.admin-sidebar-wrap::-webkit-scrollbar-thumb { background: rgba(255,255,255,.35); border-radius: 999px; }
+@media (max-width: 900px) {
+  .admin-layout { flex-direction: column; }
+  .admin-sidebar-wrap { width: 100%; max-width: 100%; height: auto; position: relative; }
+  .admin-main { width: 100%; }
+  .admin-content { padding: 14px; }
 }

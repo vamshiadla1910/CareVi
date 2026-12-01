@@ -1,198 +1,132 @@
-import React, { useState } from 'react';
-import Modal from '../../../../components/Shared/Modal/Modal';
-import Button from '../../../../components/Button/Button';
-import StatusBadge from '../StatusBadge/StatusBadge';
+import React, { useEffect, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { updateJobApplicationStatus } from '../../../../services/jobService';
 import { useNotification } from '../../../../context/NotificationContext';
-import {
-  Briefcase,
-  User,
-  Phone,
-  Mail,
-  MapPin,
-  Award,
-  FileText,
-  CheckCircle,
-  XCircle,
-  Eye,
-  Calendar,
-  Download
-} from 'lucide-react';
 import './ApplicationDetailsModal.css';
 
-export function ApplicationDetailsModal({
-  isOpen,
-  onClose,
-  application,
-  onStatusChanged
-}) {
+const GREEN = { border: 'none', color: '#fff', cursor: 'pointer', background: '#16A34A', boxShadow: '0 3px 10px rgba(22,163,74,.30)', borderRadius: '9px', fontWeight: 700, padding: '11px 18px', fontSize: '13.5px', display: 'inline-flex', alignItems: 'center', gap: '6px' };
+const GREEN_ACTIVE = { border: '3px solid #14532D', color: '#fff', cursor: 'pointer', background: '#16A34A', boxShadow: '0 3px 10px rgba(22,163,74,.40)', borderRadius: '9px', fontWeight: 800, padding: '9px 16px', fontSize: '13.5px', display: 'inline-flex', alignItems: 'center', gap: '6px' };
+const RED = { border: 'none', color: '#fff', cursor: 'pointer', background: '#EF4444', borderRadius: '9px', fontWeight: 700, padding: '11px 18px', fontSize: '13.5px', display: 'inline-flex', alignItems: 'center', gap: '6px' };
+const RED_ACTIVE = { border: '3px solid #7F1D1D', color: '#fff', cursor: 'pointer', background: '#EF4444', boxShadow: '0 3px 10px rgba(239,68,68,.40)', borderRadius: '9px', fontWeight: 800, padding: '9px 16px', fontSize: '13.5px', display: 'inline-flex', alignItems: 'center', gap: '6px' };
+const CLOSE_BTN = { border: '1px solid #E2E8F0', background: '#fff', color: '#334155', borderRadius: '9px', fontWeight: 600, padding: '11px 18px', fontSize: '13.5px', cursor: 'pointer' };
+
+export function ApplicationDetailsModal({ isOpen, onClose, application, onStatusChanged }) {
   const { addToast } = useNotification();
   const [loading, setLoading] = useState(false);
-  const [showResumePreview, setShowResumePreview] = useState(false);
+  const [toast, setToast] = useState('');
+  const [showResume, setShowResume] = useState(true);
+  const [localStatus, setLocalStatus] = useState(application?.status);
 
-  if (!application) return null;
+  useEffect(() => {
+    if (isOpen) { document.body.style.overflow = 'hidden'; setToast(''); setShowResume(true); setLocalStatus(application?.status); }
+    else document.body.style.overflow = '';
+    return () => { document.body.style.overflow = ''; };
+  }, [isOpen, application?.id]);
 
-  const handleUpdateStatus = async (newStatus) => {
+  useEffect(() => { setLocalStatus(application?.status); }, [application?.status]);
+
+  useEffect(() => {
+    const onKey = (e) => { if (e.key === 'Escape' && isOpen && onClose) onClose(); };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [isOpen, onClose]);
+
+  if (!isOpen || !application) return null;
+
+  const currentStatus = localStatus || application.status;
+
+  const handleStatus = async (newStatus) => {
+    if (loading) return;
     setLoading(true);
     try {
-      const updated = await updateJobApplicationStatus(application.id, newStatus);
-      addToast(`Application ${application.id} marked as "${newStatus}".`, 'success');
+      await updateJobApplicationStatus(application.id, newStatus);
+      setLocalStatus(newStatus);
+      const updated = { ...application, status: newStatus };
+      setToast(newStatus === 'Accepted' ? `✓ ${application.candidateName} Accepted!` : `✕ ${application.candidateName} Rejected.`);
+      if (addToast) addToast(`Application ${application.id} marked as "${newStatus}".`, 'success');
       if (onStatusChanged) onStatusChanged(updated);
     } catch (err) {
-      addToast(err.message || 'Failed to update application status', 'error');
-    } finally {
-      setLoading(false);
-    }
+      if (addToast) addToast(err.message, 'error');
+      setToast(err.message);
+    } finally { setLoading(false); }
   };
 
-  return (
-    <Modal
-      isOpen={isOpen}
-      onClose={onClose}
-      title={`Job Application: ${application.id} - ${application.candidateName}`}
-      maxWidth="720px"
-      footer={
-        <div className="app-modal-footer">
-          <Button variant="ghost" size="sm" onClick={onClose} disabled={loading}>
-            Close
-          </Button>
-
-          {application.status !== 'Rejected' && (
-            <Button
-              variant="danger"
-              size="sm"
-              loading={loading}
-              icon={XCircle}
-              iconPosition="left"
-              onClick={() => handleUpdateStatus('Rejected')}
-            >
-              Reject Candidate
-            </Button>
-          )}
-
-          {application.status !== 'Shortlisted' && (
-            <Button
-              variant="primary"
-              size="sm"
-              loading={loading}
-              icon={CheckCircle}
-              iconPosition="left"
-              onClick={() => handleUpdateStatus('Shortlisted')}
-            >
-              Shortlist Candidate
-            </Button>
-          )}
-        </div>
-      }
-    >
-      <div className="app-details-content">
-        {/* Top Header */}
-        <div className="app-status-bar">
-          <div>
-            <span className="app-target-label">Target Role:</span>
-            <strong className="app-target-role">{application.jobTitle}</strong>
-          </div>
-          <div className="app-badge-box">
-            <span className="app-date-text">Applied: {application.applicationDate}</span>
-            <StatusBadge status={application.status} size="lg" />
-          </div>
+  return createPortal(
+    <div className="adm-overlay" onClick={(e) => { if (e.target.className === 'adm-overlay') onClose && onClose(); }}>
+      <div className="adm-popup" onClick={(e) => e.stopPropagation()}>
+        <div className="adm-head">
+          <h3>Job Application: {application.id} – {application.candidateName}</h3>
+          <button className="adm-close" onClick={onClose}>✕</button>
         </div>
 
-        {/* Candidate Info Grid */}
-        <div className="app-info-grid">
-          <div className="app-info-item">
-            <span className="app-item-label">
-              <User size={14} /> Full Candidate Name
-            </span>
-            <strong className="app-item-val">{application.candidateName}</strong>
+        <div className="adm-body">
+          {toast && <div className="adm-toast">{toast}</div>}
+
+          <div className="adm-grid">
+            <div><label>👤 FULL CANDIDATE NAME</label><strong>{application.candidateName}</strong></div>
+            <div><label>📞 CONTACT NUMBER</label><strong>{application.phone}</strong></div>
+            <div><label>✉️ EMAIL ADDRESS</label><strong>{application.email}</strong></div>
+            <div><label>📍 CURRENT LOCATION</label><strong>{application.location || 'Mumbai'}</strong></div>
+            <div><label>🎓 CLINICAL QUALIFICATION</label><strong>{application.qualification}</strong></div>
+            <div><label>💼 CLINICAL EXPERIENCE</label><strong>{application.experience}</strong></div>
           </div>
 
-          <div className="app-info-item">
-            <span className="app-item-label">
-              <Phone size={14} /> Contact Number
-            </span>
-            <strong className="app-item-val">{application.phone}</strong>
+          <div className="adm-target">
+            <div><label>TARGET ROLE:</label><strong>{application.jobTitle}</strong></div>
+            <div className="adm-target-right"><span>Applied: {application.applicationDate}</span><span className={`adm-pill ${currentStatus === 'Accepted' ? 'adm-green' : currentStatus === 'Rejected' ? 'adm-red' : 'adm-blue'}`}>● {currentStatus}</span></div>
           </div>
 
-          <div className="app-info-item">
-            <span className="app-item-label">
-              <Mail size={14} /> Email Address
-            </span>
-            <strong className="app-item-val">{application.email}</strong>
+          <div className="adm-resume">
+            <div><span className="adm-file">📄</span><div><strong>{application.resume || application.resumeFileName || 'Pooja_Deshmukh_Resume.pdf'}</strong><span>Verified PDF document • Uploaded by applicant</span></div></div>
+            <button className="adm-resume-btn" onClick={() => setShowResume(!showResume)}>{showResume ? '👁 Hide Resume Preview' : '👁 View Resume'}</button>
           </div>
 
-          <div className="app-info-item">
-            <span className="app-item-label">
-              <MapPin size={14} /> Current Location
-            </span>
-            <strong className="app-item-val">{application.location}</strong>
-          </div>
-
-          <div className="app-info-item">
-            <span className="app-item-label">
-              <Award size={14} /> Clinical Qualification
-            </span>
-            <strong className="app-item-val">{application.qualification}</strong>
-          </div>
-
-          <div className="app-info-item">
-            <span className="app-item-label">
-              <Briefcase size={14} /> Clinical Experience
-            </span>
-            <strong className="app-item-val">{application.experience}</strong>
-          </div>
-        </div>
-
-        {/* Resume Document Box */}
-        <div className="resume-section-box">
-          <div className="resume-file-info">
-            <FileText size={28} className="resume-icon" />
-            <div>
-              <strong>{application.resumeFileName || 'Candidate_Resume.pdf'}</strong>
-              <span>Verified PDF document • Uploaded by applicant</span>
-            </div>
-          </div>
-          <Button
-            variant="outline"
-            size="sm"
-            icon={Eye}
-            iconPosition="left"
-            onClick={() => setShowResumePreview(!showResumePreview)}
-          >
-            {showResumePreview ? 'Hide Resume Preview' : 'View Resume'}
-          </Button>
-        </div>
-
-        {/* Resume Preview Drawer */}
-        {showResumePreview && (
-          <div className="resume-preview-panel">
-            <div className="resume-paper">
-              <div className="paper-header">
-                <h3>{application.candidateName}</h3>
-                <p>{application.qualification} | {application.phone} | {application.email}</p>
-                <span className="paper-location">Location: {application.location}</span>
-              </div>
-              <hr />
-              <div className="paper-section">
-                <h4>Professional Summary</h4>
-                <p>
-                  Certified registered nursing professional with {application.experience}. Experienced in acute patient assessment, aseptic wound management, vital telemetry, and compassionate doctor-coordinated bedside care.
-                </p>
-              </div>
-              <div className="paper-section">
-                <h4>Verified Clinical Qualifications</h4>
+          {showResume && (
+            <div className="adm-resume-full">
+              <div className="adm-resume-page">
+                <h4>{application.candidateName}</h4>
+                <p className="adm-resume-sub">{application.qualification} | {application.phone} | {application.email}</p>
+                <p className="adm-resume-sub">Location: {application.location || 'Mumbai'}</p>
+                <hr />
+                <h5>Professional Summary</h5>
+                <p>Certified registered nursing professional with {application.experience}. Experienced in acute patient assessment, aseptic wound management, vital telemetry, and compassionate doctor-coordinated bedside care.</p>
+                <h5>Verified Clinical Qualifications</h5>
                 <ul>
                   <li>{application.qualification} - State Nursing Council Registered</li>
-                  <li>Basic Life Support (BLS) & Infection Control Protocol Certified</li>
-                  <li>Expertise in in-home critical monitoring, IV cannulation, and patient mobilization</li>
+                  <li>ACLS Certified</li>
+                  <li>BLS Certified</li>
                 </ul>
+                <h5>Clinical Experience</h5>
+                <p>{application.experience}</p>
+                <ul>
+                  <li>ICU / Critical Care monitoring, ventilator support</li>
+                  <li>Post-surgical & wound care, dressing and infection control</li>
+                  <li>Elderly & geriatric care, medication management</li>
+                  <li>Patient vitals, IV therapy, catheter care</li>
+                </ul>
+                <h5>Skills</h5>
+                <p>ICU Care • Wound Care • Elderly Care • IV Therapy • Vital Monitoring • Patient Counselling • Emergency Response</p>
+                <h5>Availability</h5>
+                <p>Immediate joining • Day / Night shifts • Home visits</p>
+                <p className="adm-resume-end">— End of Resume —</p>
               </div>
             </div>
-          </div>
-        )}
+          )}
+        </div>
+
+        {/* ===== BOTH BUTTONS ALWAYS - NEVER HIDE ===== */}
+        <div className="adm-foot">
+          <button style={CLOSE_BTN} onClick={onClose}>Close</button>
+          <button style={currentStatus === 'Rejected' ? RED_ACTIVE : RED} onClick={() => handleStatus('Rejected')} disabled={loading}>
+            {currentStatus === 'Rejected' ? '✕ Rejected ✓' : '✕ Reject Candidate'}
+          </button>
+          <button style={currentStatus === 'Accepted' ? GREEN_ACTIVE : GREEN} onClick={() => handleStatus('Accepted')} disabled={loading}>
+            {loading ? 'Please wait...' : currentStatus === 'Accepted' ? '✓ Accepted ✓' : '✓ Accept Candidate'}
+          </button>
+        </div>
       </div>
-    </Modal>
+    </div>,
+    document.body
   );
 }
-
 export default ApplicationDetailsModal;

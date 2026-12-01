@@ -1,371 +1,83 @@
-/* Patients Page Styles */
-.patients-page {
-  display: flex;
-  flex-direction: column;
-  gap: 1.75rem;
-}
-
-.patients-header-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 1rem;
-}
-
-.patients-header-row h2 {
-  font-size: 1.5rem;
-  color: var(--color-dark-blue);
-  margin-bottom: 0.25rem;
-}
-
-.patients-header-row p {
-  font-size: 0.875rem;
-  color: var(--color-text-muted);
-  margin: 0;
-}
-
-/* Filter Bar */
-.patients-filter-bar {
-  padding: 1.25rem 1.5rem;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1.5rem;
-  flex-wrap: wrap;
-}
-
-.patient-search-box {
-  position: relative;
-  flex-grow: 1;
-  min-width: 300px;
-}
-
-.search-icon {
-  position: absolute;
-  left: 12px;
-  top: 50%;
-  transform: translateY(-50%);
-  color: var(--color-text-muted);
-}
-
-.patient-search-input {
-  width: 100%;
-  padding: 0.65rem 1rem 0.65rem 2.45rem;
-  border: 1px solid var(--border-color);
-  border-radius: var(--radius-md);
-  font-size: 0.9rem;
-  background-color: var(--color-light-bg);
-  transition: all var(--transition-fast);
-}
-
-.patient-search-input:focus {
-  outline: none;
-  background-color: var(--color-white);
-  border-color: var(--color-primary-blue);
-  box-shadow: 0 0 0 3px rgba(41, 152, 216, 0.15);
-}
-
-.status-filter-pills {
-  display: flex;
-  align-items: center;
-  gap: 0.4rem;
-  flex-wrap: wrap;
-}
-
-.status-pill-btn {
-  padding: 0.4rem 0.85rem;
-  border-radius: var(--radius-full);
-  font-size: 0.825rem;
-  font-weight: 600;
-  background-color: var(--color-light-bg);
-  color: var(--color-text-muted);
-  border: 1px solid var(--border-color);
-  transition: all var(--transition-fast);
-}
-
-.status-pill-btn:hover {
-  background-color: var(--color-light-blue);
-  color: var(--color-dark-blue);
-}
-
-.status-pill-active {
-  background-color: var(--color-dark-blue) !important;
-  color: var(--color-white) !important;
-  border-color: var(--color-dark-blue) !important;
-}
-
-/* Master Table Card */
-.patients-table-card {
-  padding: 1.5rem;
-}
-
-.table-count-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  margin-bottom: 1rem;
-  font-size: 0.85rem;
-  color: var(--color-text-muted);
-}
-
-.filter-active-indicator {
-  color: var(--color-primary-blue);
-  font-weight: 500;
-}
-
-.table-responsive {
-  width: 100%;
-  overflow-x: auto;
-}
-
-.patients-master-table {
-  width: 100%;
-  border-collapse: collapse;
-  font-size: 0.875rem;
-  text-align: left;
-}
-
-.patients-master-table th {
-  padding: 0.85rem 1rem;
-  background-color: var(--color-light-bg);
-  color: var(--color-text-light);
-  font-weight: 700;
-  font-size: 0.75rem;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
-  border-bottom: 1px solid var(--border-color);
-  white-space: nowrap;
-}
-
-.actions-header-col {
-  text-align: right;
-  padding-right: 1.5rem !important;
-}
-
-.patients-master-table td {
-  padding: 1rem;
-  border-bottom: 1px solid var(--border-color);
-  color: var(--color-text-main);
-  vertical-align: middle;
-}
-
-.patients-master-table tr:hover td {
-  background-color: #FAFCFE;
-}
-
-.row-new-request td {
-  background-color: #F8FCFE;
-}
-
-.patient-id-badge {
-  font-family: monospace;
-  font-weight: 700;
-  color: var(--color-primary-blue);
-  background-color: var(--color-light-blue);
-  padding: 0.2rem 0.5rem;
-  border-radius: var(--radius-xs);
-  font-size: 0.8rem;
-}
-
-.patient-cell-name {
-  color: var(--color-dark-blue);
-  font-size: 0.925rem;
-  white-space: nowrap;
-}
-
-.patient-cell-phone {
-  white-space: nowrap;
-  font-weight: 500;
-}
-
-.address-clamp,
-.desc-clamp {
-  max-width: 180px;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  font-size: 0.825rem;
-  color: var(--color-text-muted);
-}
-
-.purpose-pill {
-  display: inline-block;
-  padding: 0.2rem 0.6rem;
-  background-color: var(--color-light-bg);
-  border: 1px solid var(--border-color);
-  border-radius: var(--radius-sm);
-  font-size: 0.775rem;
-  font-weight: 600;
-  color: var(--color-dark-blue);
-  white-space: nowrap;
-}
-
-.time-cell,
-.date-cell {
-  font-size: 0.8rem;
-  color: var(--color-text-muted);
-  white-space: nowrap;
-}
-
-/* Actions Cell */
-.table-actions-cell {
-  display: flex;
-  align-items: center;
-  justify-content: flex-end;
-  gap: 0.5rem;
-}
-
-.action-icon-btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.35rem;
-  padding: 0.35rem 0.65rem;
-  border-radius: var(--radius-sm);
-  font-size: 0.775rem;
-  font-weight: 600;
-  transition: all var(--transition-fast);
-}
-
-.view-btn {
-  background-color: var(--color-light-blue);
-  color: var(--color-dark-blue);
-}
-
-.view-btn:hover {
-  background-color: var(--color-primary-blue);
-  color: var(--color-white);
-}
-
-.payment-quick-btn {
-  background-color: #DFF3FF;
-  color: #123B5D;
-  border: 1px solid #BAE6FD;
-}
-
-.payment-quick-btn:hover {
-  background-color: #2998D8;
-  color: #ffffff;
-}
-
-.clickable-patient-link {
-  cursor: pointer;
-  transition: color 0.15s ease;
-}
-
-.clickable-patient-link:hover {
-  color: var(--color-primary-blue, #2998D8);
-  text-decoration: underline;
-}
-
-.edit-btn {
-  background-color: var(--color-light-bg);
-  color: var(--color-text-muted);
-  border: 1px solid var(--border-color);
-  padding: 0.35rem;
-}
-
-.edit-btn:hover {
-  color: var(--color-dark-blue);
-  border-color: var(--color-primary-blue);
-}
-
-.action-workflow-btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.35rem;
-  padding: 0.35rem 0.75rem;
-  border-radius: var(--radius-sm);
-  font-size: 0.775rem;
-  font-weight: 700;
-  cursor: pointer;
-  transition: all var(--transition-fast);
-}
-
-.contact-flow-btn {
-  background-color: #FEF3C7;
-  color: #B45309;
-  border: 1px solid #FDE68A;
-}
-
-.contact-flow-btn:hover {
-  background-color: #F59E0B;
-  color: var(--color-white);
-}
-
-.confirm-flow-btn {
-  background-color: #D1FAE5;
-  color: #047857;
-  border: 1px solid #A7F3D0;
-}
-
-.confirm-flow-btn:hover {
-  background-color: #10B981;
-  color: var(--color-white);
-}
-
-.assign-flow-btn {
-  background-color: #EEF2FF;
-  color: #4338CA;
-  border: 1px solid #C7D2FE;
-}
-
-.assign-flow-btn:hover {
-  background-color: #4F46E5;
-  color: var(--color-white);
-}
-
-.reassign-flow-btn {
-  background-color: var(--color-light-bg);
-  color: #4F46E5;
-  border: 1px solid #CBD5E1;
-}
-
-.reassign-flow-btn:hover {
-  background-color: #EEF2FF;
-}
-
-.table-empty-row {
-  text-align: center;
-  padding: 3.5rem 1rem !important;
-  color: var(--color-text-muted);
-}
-
-.empty-icon {
-  color: var(--color-text-light);
-  margin-bottom: 0.5rem;
-}
-
-/* Edit Modal */
-.edit-modal-form {
-  display: flex;
-  flex-direction: column;
-  gap: 1.25rem;
-}
-
-.edit-form-group {
-  display: flex;
-  flex-direction: column;
-  gap: 0.35rem;
-}
-
-.edit-form-group label {
-  font-size: 0.85rem;
-  font-weight: 600;
-  color: var(--color-dark-blue);
-}
-
-.edit-input,
-.edit-textarea {
-  padding: 0.65rem 0.85rem;
-  border: 1px solid var(--border-color);
-  border-radius: var(--radius-sm);
-  font-size: 0.9rem;
-  font-family: inherit;
-}
-
-.edit-input:focus,
-.edit-textarea:focus {
-  outline: none;
-  border-color: var(--color-primary-blue);
-}
+.patients-page{width:100%!important;font-family:Inter,system-ui,Arial,sans-serif;padding-bottom:40px;box-sizing:border-box}
+.patients-page *{box-sizing:border-box}
+.patients-header-row{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;margin-bottom:18px;flex-wrap:wrap}
+.patients-header-row h2{margin:0 0 6px;font-size:24px;font-weight:800;background:linear-gradient(90deg,#008C83,#2563EB);-webkit-background-clip:text;background-clip:text;color:transparent}
+.patients-header-row p{margin:0;font-size:13.5px;color:#475569;line-height:1.55}
+.pt-refresh{border:none;color:#fff;background:linear-gradient(90deg,#008C83,#2563EB);border-radius:9px;font-weight:700;padding:10px 16px;font-size:13px;cursor:pointer;white-space:nowrap}
+.patients-filter-bar{background:#fff!important;border-radius:16px!important;padding:16px!important;box-shadow:0 4px 14px rgba(0,0,0,.05)!important;margin-bottom:18px!important;display:flex!important;flex-direction:column!important;gap:14px!important}
+.patients-search-box{display:flex!important;align-items:center!important;gap:10px!important;max-width:560px!important;background:#F8FAFC!important;border:1px solid #E2E8F0!important;border-radius:10px!important;padding:0 12px!important;color:#64748B!important}
+.patients-search-input{width:100%!important;border:none!important;outline:none!important;background:transparent!important;padding:11px 0!important;font-size:13.5px!important;font-family:inherit!important;color:#123B5D!important}
+.pt-clear{border:none;background:transparent;color:#2563EB;font-weight:700;font-size:12.5px;cursor:pointer;white-space:nowrap;padding:4px 6px}
+.patients-status-tabs{display:flex!important;flex-direction:row!important;flex-wrap:wrap!important;gap:10px!important;row-gap:10px!important}
+.patients-status-tab{display:inline-flex!important;align-items:center!important;gap:6px!important;padding:8px 14px!important;border-radius:999px!important;border:1px solid #E2E8F0!important;background:#F8FAFC!important;font-size:12.5px!important;font-weight:600!important;cursor:pointer!important;font-family:inherit!important;color:#334155!important;white-space:nowrap!important}
+.patients-status-tab:hover{border-color:#2563EB!important}
+.patients-status-tab.tab-active{background:#123B5D!important;color:#fff!important;border-color:#123B5D!important}
+.pt-count{font-size:11.5px;opacity:.8}
+.patients-table-card{background:#fff!important;border-radius:16px!important;padding:16px 0 16px 16px!important;box-shadow:0 4px 14px rgba(0,0,0,.05)!important;overflow:hidden!important}
+.table-count-header{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font-size:13.5px;color:#475569;margin-bottom:12px;padding-right:16px;align-items:center}
+.filter-badge-text{color:#2563EB}
+.table-responsive{overflow-x:auto!important;padding-bottom:8px;width:100%!important;display:block!important}
+.table-responsive::-webkit-scrollbar{height:9px}
+.table-responsive::-webkit-scrollbar-track{background:#F1F5F9;border-radius:999px}
+.table-responsive::-webkit-scrollbar-thumb{background:linear-gradient(90deg,#008C83,#2563EB);border-radius:999px}
+.patients-master-table{width:100%;min-width:1080px!important;border-collapse:collapse}
+.patients-master-table th{text-align:left;font-size:11px;letter-spacing:.04em;color:#64748B;padding:13px 12px;border-bottom:2px solid #E2E8F0;text-transform:uppercase;white-space:nowrap;background:#fff}
+.patients-master-table td{padding:13px 12px;border-bottom:1px solid #F1F5F9;font-size:12.5px;color:#334155;vertical-align:middle;background:#fff;white-space:nowrap}
+.patients-master-table td.wrap-cell{white-space:normal;min-width:130px;max-width:190px;line-height:1.5}
+.patient-id-pill{display:inline-block;background:#F1F5F9;color:#334155;border-radius:8px;padding:5px 9px;font-size:12px;font-weight:700}
+.patient-name{color:#123B5D;cursor:pointer}
+.patient-name:hover{color:#2563EB;text-decoration:underline}
+.patient-purpose-pill{display:inline-block;background:#EFF6FF;color:#1D4ED8;border:1px solid #BFDBFE;padding:5px 8px;border-radius:999px;font-size:11.5px;font-weight:700;white-space:normal;line-height:1.4}
+.pt-badge{display:inline-block;padding:5px 10px;border-radius:999px;font-size:11.5px;font-weight:700;white-space:nowrap}
+.pt-Pending-Approval{background:#FEF3C7;color:#92400E}
+.pt-Accepted{background:#DCFCE7;color:#166534}
+.pt-Nurse-Assigned{background:#DBEAFE;color:#1E40AF}
+.pt-Rejected{background:#FEE2E2;color:#991B1B}
+.patient-actions-cell{display:flex;gap:7px;flex-wrap:nowrap}
+.action-icon-btn{height:32px;white-space:nowrap;border:none;border-radius:8px;font-size:12px;font-weight:700;padding:0 11px;display:inline-flex;align-items:center;gap:5px;cursor:pointer}
+.view-btn{background:#E0F2FE!important;color:#0369A1!important}
+.assign-btn{background:linear-gradient(90deg,#008C83,#2563EB)!important;color:#fff!important}
+.reassign-btn{background:#FEF3C7!important;color:#92400E!important}
+.table-empty-row{text-align:center;padding:32px!important;color:#64748B;white-space:normal!important}
+.nam-overlay{position:fixed!important;inset:0!important;z-index:100000!important;background:rgba(2,6,23,.55)!important;display:flex!important;align-items:center!important;justify-content:center!important;padding:16px!important}
+.nam-popup{background:#fff!important;width:100%!important;max-width:640px!important;height:92vh!important;max-height:92vh!important;border-radius:16px!important;display:flex!important;flex-direction:column!important;overflow:hidden!important;box-shadow:0 20px 60px rgba(0,0,0,.35)!important;font-family:Inter,system-ui,Arial,sans-serif}
+.nam-head{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:18px 22px;border-bottom:1px solid #E2E8F0;flex-shrink:0}
+.nam-head h3{margin:0;font-size:19px;color:#123B5D;font-weight:700}
+.nam-close{width:32px;height:32px;border:none;background:transparent;font-size:18px;cursor:pointer;color:#64748B;flex-shrink:0}
+.nam-body{padding:18px 22px;overflow-y:auto!important;flex:1!important;min-height:0!important;display:flex;flex-direction:column;gap:16px}
+.nam-body::-webkit-scrollbar{width:8px}
+.nam-body::-webkit-scrollbar-thumb{background:#CBD5E1;border-radius:999px}
+.nam-toast{background:#FEF3C7;border:1px solid #FDE68A;color:#92400E;padding:10px 12px;border-radius:10px;font-size:13px;font-weight:700}
+.nam-info-card{background:#F8FAFC;border:1px solid #E2E8F0;border-radius:12px;padding:16px}
+.nam-info-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px 16px}
+.nam-info-grid>div{display:flex;flex-direction:column;gap:4px}
+.nam-info-grid label{font-size:11px;font-weight:700;letter-spacing:.04em;color:#64748B}
+.nam-info-grid strong{font-size:13.5px;color:#123B5D}
+.nam-blue{color:#2563EB!important}
+.nam-amount{color:#166534!important;font-size:16px!important}
+.nam-pill-green{display:inline-flex;width:fit-content;background:#DCFCE7;color:#166534;border-radius:999px;padding:4px 10px;font-size:11px;font-weight:700;white-space:nowrap}
+.nam-pill-purple{display:inline-flex;width:fit-content;background:#F3E8FF;color:#7C3AED;border-radius:999px;padding:4px 10px;font-size:11px;font-weight:700;white-space:nowrap}
+.nam-pay-banner{background:#F0FDF4;border:1px solid #BBF7D0;border-radius:10px;padding:12px 14px;display:flex;gap:10px;align-items:flex-start}
+.nam-pay-banner p{margin:0;font-size:13.5px;color:#166534;line-height:1.5}
+.nam-check-circle{width:22px;height:22px;min-width:22px;border-radius:50%;background:#22C55E;color:#fff;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:800;margin-top:1px}
+.nam-select-title{margin:2px 0 0;font-size:16px;color:#123B5D}
+.nam-nurse-list{display:flex;flex-direction:column;gap:12px}
+.nam-nurse-card{display:flex;gap:12px;border:1.5px solid #E2E8F0;border-radius:12px;padding:14px;cursor:pointer;background:#fff;align-items:flex-start}
+.nam-nurse-card:hover{border-color:#2563EB}
+.nam-nurse-active{border-color:#38BDF8!important;background:#F0F9FF!important}
+.nam-nurse-card input{width:19px;height:19px;accent-color:#2563EB;flex-shrink:0;margin-top:2px;cursor:pointer}
+.nam-nurse-main{flex:1;display:flex;flex-direction:column;gap:6px;min-width:0}
+.nam-nurse-top{display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap}
+.nam-nurse-top strong{font-size:15px;color:#123B5D}
+.nam-agt{background:#E0F2FE;color:#0369A1;border-radius:6px;padding:3px 8px;font-size:11px;font-weight:700}
+.nam-nurse-meta{display:flex;gap:12px;flex-wrap:wrap;font-size:12.5px;color:#475569}
+.nam-nurse-meta2{color:#64748B}
+.nam-rating{color:#D97706!important;font-weight:700}
+.nam-selected-box{background:#F0FDF4;border:1px solid #BBF7D0;border-radius:10px;padding:14px;display:flex;gap:10px;align-items:flex-start}
+.nam-selected-box strong{font-size:13.5px;color:#166534}
+.nam-selected-box p{margin:4px 0 0;font-size:13px;color:#166534;line-height:1.55}
+.nam-foot{display:flex;gap:10px;justify-content:flex-end;align-items:center;padding:14px 22px;border-top:1px solid #E2E8F0;background:#fff;flex-shrink:0}
+.nam-cancel{border:none;background:transparent;color:#334155;font-weight:600;padding:11px 16px;font-size:13.5px;cursor:pointer}
+.nam-confirm{border:none!important;color:#fff!important;background:#0284C7!important;border-radius:9px!important;font-weight:700!important;padding:11px 18px!important;font-size:13.5px!important;cursor:pointer!important;display:inline-flex!important;align-items:center!important;gap:6px!important;opacity:1!important}
+.nam-confirm:disabled{opacity:1!important;cursor:pointer!important}
+@media(max-width:640px){.nam-info-grid{grid-template-columns:1fr 1fr}}

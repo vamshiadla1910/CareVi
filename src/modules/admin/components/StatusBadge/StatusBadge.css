@@ -1,4 +1,5 @@
-/* Status Badge Styles */
 .admin-status-badge {
-  text-transform: capitalize;
+  text-transform:capitalize; font-family:Inter,system-ui,Arial,sans-serif; font-weight:800 !important;
+  background:#fff !important; border:1.5px solid #008C83 !important;
+  color:#123B5D !important; /* subheading hash color */
 }
