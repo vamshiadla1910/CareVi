@@ -1,12 +1,20 @@
 import { useEffect, useRef, useState } from "react";
-import { Link, NavLink, useLocation } from "react-router-dom";
-import { Menu, X } from "lucide-react";
+import { Link, NavLink, useLocation, useNavigate } from "react-router-dom";
+import { Menu, X, ChevronDown, UserRound, History, RefreshCw, LogOut } from "lucide-react";
 import { useAuth } from "../../context/AuthContext";
+import { useNotification } from "../../context/NotificationContext";
 import { getInitials } from "../../utils/image";
 import "./Navbar.css";
 
 /** Where "my profile" lives for each kind of account */
 const PROFILE_PATH = { admin: "/admin/profile", nurse: "/nurse/profile", user: "/profile" };
+
+/** Items in the signed-in user's dropdown (profile path is filled in per role) */
+const ACCOUNT_LINKS = [
+  { key: "profile", label: "My Profile", icon: UserRound },
+  { key: "history", label: "Booking History", icon: History, to: "/profile/booking-history" },
+  { key: "replacement", label: "Request Nurse Replacement", icon: RefreshCw, to: "/profile/nurse-replacement" },
+];
 
 /** Round profile photo, or the person's initials when they have no photo */
 function UserAvatar({ user, size = 36 }) {
@@ -43,18 +51,83 @@ const linkClass = ({ isActive }) => (isActive ? "navbar__link navbar__link--acti
 
 const Navbar = () => {
   const [menuOpen, setMenuOpen] = useState(false);
+  const [userMenuOpen, setUserMenuOpen] = useState(false);
   const location = useLocation();
+  const navigate = useNavigate();
   const headerRef = useRef(null);
-  const { user, role, isAuthenticated } = useAuth();
+  const userMenuRef = useRef(null);
+  const userTriggerRef = useRef(null); // whichever trigger opened the menu (desktop chip or phone avatar)
+  const { user, role, isAuthenticated, logout } = useAuth();
+  const { addToast } = useNotification();
 
   const fullName = user?.name || user?.fullName || "My Account";
   const firstName = fullName.split(" ")[0];
   const profilePath = PROFILE_PATH[role] || "/profile";
+  const accountLinks = ACCOUNT_LINKS.map((l) => ({ ...l, to: l.to || profilePath }));
 
-  // Close the mobile menu whenever the route changes
+  // Close both menus whenever the route changes
   useEffect(() => {
     setMenuOpen(false);
+    setUserMenuOpen(false);
   }, [location.pathname]);
+
+  const openUserMenu = (e, viaKeyboard = false) => {
+    userTriggerRef.current = e.currentTarget;
+    setMenuOpen(false);
+    setUserMenuOpen((o) => !o);
+    if (viaKeyboard) {
+      requestAnimationFrame(() => userMenuRef.current?.querySelector('[role="menuitem"]')?.focus());
+    }
+  };
+
+  const closeUserMenu = (returnFocus = false) => {
+    setUserMenuOpen(false);
+    if (returnFocus) userTriggerRef.current?.focus();
+  };
+
+  const handleLogout = () => {
+    setUserMenuOpen(false);
+    setMenuOpen(false);
+    logout();
+    addToast("You have been logged out.", "success");
+    navigate("/", { replace: true });
+  };
+
+  // User dropdown: close on outside tap / Escape; arrow keys move between items
+  useEffect(() => {
+    if (!userMenuOpen) return undefined;
+
+    const onPointer = (e) => {
+      const inMenu = userMenuRef.current?.contains(e.target);
+      const onTrigger = e.target.closest?.(".navbar__user, .navbar__user-compact");
+      if (!inMenu && !onTrigger) setUserMenuOpen(false);
+    };
+    const onKey = (e) => {
+      if (e.key === "Escape") {
+        e.preventDefault();
+        closeUserMenu(true);
+        return;
+      }
+      const items = [...(userMenuRef.current?.querySelectorAll('[role="menuitem"]') || [])];
+      if (!items.length) return;
+      const i = items.indexOf(document.activeElement);
+      if (e.key === "ArrowDown") {
+        e.preventDefault();
+        items[(i + 1) % items.length].focus();
+      } else if (e.key === "ArrowUp") {
+        e.preventDefault();
+        items[(i - 1 + items.length) % items.length].focus();
+      } else if (e.key === "Tab" && i !== -1) {
+        setUserMenuOpen(false);
+      }
+    };
+    document.addEventListener("pointerdown", onPointer);
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("pointerdown", onPointer);
+      document.removeEventListener("keydown", onKey);
+    };
+  }, [userMenuOpen]);
 
   // While open: lock page scroll, close on Escape or on a tap outside the navbar
   useEffect(() => {
@@ -96,10 +169,18 @@ const Navbar = () => {
         <div className="navbar__actions">
           <Link to="/book-appointment" className="navbar__btn navbar__btn--book">Book Appointment</Link>
           {isAuthenticated ? (
-            <Link to={profilePath} className="navbar__user" title={`${fullName} — view profile`}>
+            <button
+              type="button"
+              className={`navbar__user${userMenuOpen ? " is-open" : ""}`}
+              aria-haspopup="menu"
+              aria-expanded={userMenuOpen}
+              aria-controls="navbar-user-menu"
+              onClick={(e) => openUserMenu(e, e.detail === 0)}
+            >
               <UserAvatar user={user} size={36} />
               <span className="navbar__user-name">{firstName}</span>
-            </Link>
+              <ChevronDown size={16} className="navbar__user-chevron" aria-hidden="true" />
+            </button>
           ) : (
             <Link to="/login" className="navbar__btn navbar__btn--login">Login</Link>
           )}
@@ -107,9 +188,47 @@ const Navbar = () => {
 
         {/* Phones: Book/Login move into the menu, but the signed-in person's photo stays in the bar */}
         {isAuthenticated && (
-          <Link to={profilePath} className="navbar__user-compact" aria-label={`${fullName} — view profile`}>
+          <button
+            type="button"
+            className="navbar__user-compact"
+            aria-label={`${fullName} — account menu`}
+            aria-haspopup="menu"
+            aria-expanded={userMenuOpen}
+            aria-controls="navbar-user-menu"
+            onClick={(e) => openUserMenu(e, e.detail === 0)}
+          >
             <UserAvatar user={user} size={40} />
-          </Link>
+          </button>
+        )}
+
+        {/* Signed-in user's dropdown */}
+        {isAuthenticated && userMenuOpen && (
+          <div id="navbar-user-menu" className="navbar__user-menu" role="menu" aria-label="Account" ref={userMenuRef}>
+            <div className="navbar__user-menu-head" role="presentation">
+              <UserAvatar user={user} size={44} />
+              <span>
+                <strong>{fullName}</strong>
+                {user?.email && <small>{user.email}</small>}
+              </span>
+            </div>
+            {accountLinks.map(({ key, label, icon: Icon, to }) => (
+              <Link
+                key={key}
+                to={to}
+                role="menuitem"
+                className={`navbar__user-menu-item${location.pathname === to ? " is-active" : ""}`}
+                onClick={() => setUserMenuOpen(false)}
+              >
+                <Icon size={18} aria-hidden="true" />
+                <span>{label}</span>
+              </Link>
+            ))}
+            <div className="navbar__user-menu-divider" role="separator" />
+            <button type="button" role="menuitem" className="navbar__user-menu-item navbar__user-menu-item--logout" onClick={handleLogout}>
+              <LogOut size={18} aria-hidden="true" />
+              <span>Log Out</span>
+            </button>
+          </div>
         )}
 
         <button
@@ -137,13 +256,23 @@ const Navbar = () => {
         <div className="navbar__mobile-actions">
           <Link to="/book-appointment" className="navbar__btn navbar__btn--book">Book Appointment</Link>
           {isAuthenticated ? (
-            <Link to={profilePath} className="navbar__mobile-user">
-              <UserAvatar user={user} size={40} />
-              <span>
-                <strong>{fullName}</strong>
-                <small>View my profile</small>
-              </span>
-            </Link>
+            <div className="navbar__mobile-account">
+              <div className="navbar__mobile-user">
+                <UserAvatar user={user} size={40} />
+                <span>
+                  <strong>{fullName}</strong>
+                  {user?.email && <small>{user.email}</small>}
+                </span>
+              </div>
+              {accountLinks.map(({ key, label, icon: Icon, to }) => (
+                <Link key={key} to={to} className="navbar__mobile-account-link">
+                  <Icon size={18} aria-hidden="true" /> {label}
+                </Link>
+              ))}
+              <button type="button" className="navbar__mobile-account-link navbar__mobile-account-link--logout" onClick={handleLogout}>
+                <LogOut size={18} aria-hidden="true" /> Log Out
+              </button>
+            </div>
           ) : (
             <Link to="/login" className="navbar__btn navbar__btn--login">Login</Link>
           )}
