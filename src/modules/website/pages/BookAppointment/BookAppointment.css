@@ -6,7 +6,8 @@
 
 /* 1. Appointment Hero */
 .appointment-hero-section {
-  background: linear-gradient(135deg, #0f172a 0%, #1e293b 50%, #0369a1 100%);
+  /* same teal → blue theme as the Book Appointment button (teal deepened slightly for white-text contrast) */
+  background: linear-gradient(120deg, #007E76 0%, #008C83 30%, #2563EB 100%);
   color: var(--color-white);
   padding: 4.5rem 1rem 3.5rem;
   position: relative;
@@ -21,7 +22,7 @@
   width: 500px;
   height: 500px;
   border-radius: 50%;
-  background: radial-gradient(circle, rgba(41, 152, 216, 0.25) 0%, transparent 70%);
+  background: radial-gradient(circle, rgba(255, 255, 255, 0.14) 0%, transparent 70%);
   pointer-events: none;
 }
 
@@ -37,7 +38,7 @@
 
 .appointment-hero-sub {
   font-size: 1.125rem;
-  color: #cbd5e1;
+  color: rgba(255, 255, 255, 0.92);
   max-width: 680px;
   margin: 0 auto 2rem;
   line-height: 1.6;
@@ -66,7 +67,7 @@
 }
 
 .reassurance-pill svg {
-  color: #38bdf8;
+  color: #ffffff;
 }
 
 /* 2. Main Appointment Form Section */
