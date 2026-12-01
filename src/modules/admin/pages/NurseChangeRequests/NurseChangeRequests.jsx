@@ -21,6 +21,24 @@ import {
 } from 'lucide-react';
 import './NurseChangeRequests.css';
 
+// ===== BACKGROUND LOCK ONLY - NO UI CHANGE =====
+function useLockBackground(isOpen) {
+  useEffect(() => {
+    if (!isOpen) return;
+    const scrollbarWidth = window.innerWidth - document.documentElement.clientWidth;
+    const oldOverflow = document.body.style.overflow;
+    const oldPadding = document.body.style.paddingRight;
+    document.body.style.overflow = 'hidden';
+    document.body.style.paddingRight = scrollbarWidth + 'px';
+    document.documentElement.style.overflow = 'hidden';
+    return () => {
+      document.body.style.overflow = oldOverflow;
+      document.body.style.paddingRight = oldPadding;
+      document.documentElement.style.overflow = '';
+    };
+  }, [isOpen]);
+}
+
 const REPLACEMENT_CANDIDATES = [
   { id: 'agt-1', name: 'Staff Nurse Rajesh K.', dept: 'Post-Surgical & Wound Care' },
   { id: 'agt-2', name: 'Sister Sunita Patel', dept: 'Elderly & Geriatric Assistance' },
@@ -44,6 +62,7 @@ export function NurseChangeRequests() {
   const [actionNotes, setActionNotes] = useState('');
   const [chosenReplacementNurse, setChosenReplacementNurse] = useState('');
   const [updating, setUpdating] = useState(false);
+  useLockBackground(!!selectedRequest);
 
   const fetchRequests = async () => {
     setLoading(true);
@@ -282,11 +301,7 @@ export function NurseChangeRequests() {
           onClose={() => setSelectedRequest(null)}
           title={`Review Nurse Replacement Request - ${selectedRequest.id}`}
           maxWidth="700px"
-          footer={
-            <Button variant="ghost" size="sm" onClick={() => setSelectedRequest(null)}>
-              Close Window
-            </Button>
-          }
+          footer={null}
         >
           <div className="review-modal-content">
             {/* Header banner */}
@@ -373,16 +388,8 @@ export function NurseChangeRequests() {
                 />
               </div>
 
-              {/* Status Action Buttons */}
+              {/* ONLY APPROVE BUTTON */}
               <div className="status-buttons-row">
-                <Button
-                  variant="outline"
-                  size="sm"
-                  loading={updating}
-                  onClick={() => handleStatusUpdate('Under Review')}
-                >
-                  Mark Under Review
-                </Button>
                 <Button
                   variant="primary"
                   size="sm"
@@ -391,23 +398,6 @@ export function NurseChangeRequests() {
                   onClick={() => handleStatusUpdate('Approved')}
                 >
                   Approve Replacement
-                </Button>
-                <Button
-                  variant="secondary"
-                  size="sm"
-                  loading={updating}
-                  onClick={() => handleStatusUpdate('Resolved')}
-                >
-                  Mark Resolved
-                </Button>
-                <Button
-                  variant="danger"
-                  size="sm"
-                  loading={updating}
-                  icon={XCircle}
-                  onClick={() => handleStatusUpdate('Rejected')}
-                >
-                  Reject Request
                 </Button>
               </div>
             </div>

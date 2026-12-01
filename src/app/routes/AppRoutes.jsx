@@ -30,7 +30,7 @@ import Patients from '../../modules/admin/pages/Patients/Patients';
 import Ratings from '../../modules/admin/pages/Ratings/Ratings';
 import NurseChangeRequests from '../../modules/admin/pages/NurseChangeRequests/NurseChangeRequests';
 import JobApplications from '../../modules/admin/pages/JobApplications/JobApplications';
-import Settings from '../../modules/admin/pages/Settings/Settings';
+import NewNurse from '../../modules/admin/pages/AddNewNurse/NewNurse';
 import Profile from '../../modules/admin/pages/Profile/Profile';
 
 // Nurse Dashboard Layout & Pages
@@ -140,7 +140,7 @@ export function AppRoutes() {
           <Route path="ratings" element={<Ratings />} />
           <Route path="nurse-change-requests" element={<NurseChangeRequests />} />
           <Route path="job-applications" element={<JobApplications />} />
-          <Route path="settings" element={<Settings />} />
+          <Route path="new-nurse" element={<NewNurse />} />
           <Route path="profile" element={<Profile />} />
         </Route>
 

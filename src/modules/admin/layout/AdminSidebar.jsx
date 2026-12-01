@@ -1,97 +1,73 @@
-import React from "react";
-import { NavLink, useNavigate } from "react-router-dom";
-import {
-  LayoutGrid,
-  Users,
-  Star,
-  RefreshCw,
-  Briefcase,
-  Settings,
-  User,
-  Globe,
-  LogOut,
-  HeartPulse,
-} from "lucide-react";
-import { useAuth } from "../../../context/AuthContext";
-import "./AdminSidebar.css";
+import React from 'react';
+import { NavLink, useNavigate } from 'react-router-dom';
+import './AdminSidebar.css';
 
-export function AdminSidebar() {
-  const { user, logout } = useAuth();
+const MENU = [
+  { to: '/admin/overview', label: 'Overview' },
+  { to: '/admin/patients', label: 'Patient Details' },
+  { to: '/admin/ratings', label: 'Ratings' },
+  { to: '/admin/nurse-change-requests', label: 'Nurse Change Requests' },
+  { to: '/admin/job-applications', label: 'Job Applications' },
+  { to: '/admin/settings', label: 'Settings' },
+  { to: '/admin/profile', label: 'Profile' },
+];
+
+export default function AdminSidebar() {
   const navigate = useNavigate();
-
-  const menu = [
-    { to: "/admin/overview", label: "Overview", icon: LayoutGrid },
-    { to: "/admin/patients", label: "Patient Details", icon: Users },
-    { to: "/admin/ratings", label: "Ratings", icon: Star },
-    { to: "/admin/nurse-change-requests", label: "Nurse Change Requests", icon: RefreshCw },
-    { to: "/admin/job-applications", label: "Job Applications", icon: Briefcase },
-    { to: "/admin/settings", label: "Settings", icon: Settings },
-    { to: "/admin/profile", label: "Profile", icon: User },
-  ];
-
-  const handleLogout = () => {
-    logout();
-    navigate("/admin/login");
+  const signOut = () => {
+    if (window.confirm('Are you sure you want to sign out?')) {
+      localStorage.clear();
+      navigate('/admin/login');
+    }
   };
 
   return (
-    <aside className="admin-sidebar">
-      {/* LOGO - WHITE PILL - NOW VISIBLE */}
-      <div className="admin-sidebar-logo-box" onClick={() => navigate("/admin/overview")}>
-        <div className="admin-sidebar-logo-icon">
-          <HeartPulse size={24} />
+    <aside className="as-sidebar">
+      {/* LOGO - KEPT */}
+      <div className="as-logo">
+        <span className="as-logo-icon">〰</span>
+        <div className="as-logo-text">
+          <b>CarePulse</b>
+          <small>CLINICAL ADMIN</small>
         </div>
-        <div className="admin-sidebar-logo-text">
-          <div>
-            <span className="logo-care">Care</span>
-            <span className="logo-pulse">Pulse</span>
-          </div>
-          <small>CLINICAL PORTAL</small>
-        </div>
+        <span className="as-collapse">‹</span>
       </div>
 
-      <p className="admin-sidebar-section-label">CLINICAL OPERATIONS</p>
+      <p className="as-section">CLINICAL OPERATIONS</p>
 
-      <nav className="admin-sidebar-nav">
-        {menu.map((item) => (
-          <NavLink
-            key={item.to}
-            to={item.to}
-            className={({ isActive }) =>
-              `admin-sidebar-link ${isActive ? "admin-sidebar-link-active" : ""}`
-            }
-          >
-            <item.icon size={19} />
-            <span>{item.label}</span>
+      {/* MENU - NO ICONS, ONLY TEXT */}
+      <nav className="as-nav">
+        {MENU.map((m) => (
+          <NavLink key={m.to} to={m.to} className={({ isActive }) => 'as-link' + (isActive ? ' as-active' : '')}>
+            {m.label}
           </NavLink>
         ))}
       </nav>
 
-      <div className="admin-sidebar-bottom">
-        <button className="admin-sidebar-public-btn" onClick={() => navigate("/")}>
-          <Globe size={17} /> View Public Website
-        </button>
+      <div className="as-spacer" />
 
-        <div className="admin-sidebar-user-card">
+      <button type="button" className="as-web-btn" onClick={() => window.open('/', '_blank')}>
+        ↗ View Public Website
+      </button>
+
+      {/* BOTTOM PROFILE - KEPT */}
+      <div className="as-bottom-profile" onClick={() => navigate('/admin/profile')}>
+        <span className="as-avatar-ring">
           <img
-            src={
-              user?.avatar ||
-              "https://images.unsplash.com/photo-1559839734-2b71ea197ec2?auto=format&fit=crop&w=100&q=80"
-            }
-            alt={user?.name || "Admin"}
+            className="as-bottom-avatar"
+            src="https://images.unsplash.com/photo-1559839734-2b71ea197ec2?w=100&h=100&fit=crop&crop=face"
+            alt="Sister Dr. Shalini Mukherjee"
           />
-          <div className="admin-sidebar-user-info">
-            <strong>{user?.name || "Sister Dr. Shalini"}</strong>
-            <span>Chief Clinical Supervisor</span>
-          </div>
+        </span>
+        <div className="as-bottom-text">
+          <b>Sister Dr. Shalini Mukh...</b>
+          <small>admin</small>
         </div>
-
-        <button className="admin-sidebar-logout-btn" onClick={handleLogout}>
-          <LogOut size={17} /> Sign Out
-        </button>
       </div>
+
+      <button type="button" className="as-signout" onClick={signOut}>
+        → Sign Out
+      </button>
     </aside>
   );
 }
-
-export default AdminSidebar;
