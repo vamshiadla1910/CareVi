@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../../../context/AuthContext';
 import { getInitials } from '../../../../utils/image';
 import { useNotification } from '../../../../context/NotificationContext';
@@ -18,13 +18,21 @@ import {
   RefreshCw,
   Clock,
   CheckCircle2,
-  Receipt
+  Receipt,
+  LogOut
 } from 'lucide-react';
 import './UserProfile.css';
 
 export function UserProfile() {
-  const { user, updateProfile, role } = useAuth();
+  const { user, updateProfile, role, logout } = useAuth();
   const { addToast } = useNotification();
+  const navigate = useNavigate();
+
+  const handleLogout = () => {
+    logout();
+    addToast('You have been logged out.', 'success');
+    navigate('/', { replace: true });
+  };
 
   const [isEditModalOpen, setIsEditModalOpen] = useState(false);
   const [formData, setFormData] = useState({
@@ -106,6 +114,17 @@ export function UserProfile() {
                 iconPosition="left"
               >
                 Edit Profile
+              </Button>
+              <Button
+                variant="outline"
+                size="sm"
+                fullWidth
+                onClick={handleLogout}
+                icon={LogOut}
+                iconPosition="left"
+                className="user-logout-btn"
+              >
+                Log Out
               </Button>
             </div>
           </Card>

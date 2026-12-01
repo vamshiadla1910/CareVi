@@ -92,6 +92,22 @@
 
 .user-id-actions {
   width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+
+/* Log Out: outline button in a soft red so it reads as "leave", without shouting */
+.user-id-actions .user-logout-btn {
+  color: #dc2626;
+  border-color: rgba(220, 38, 38, 0.45);
+  background: #fff;
+}
+
+.user-id-actions .user-logout-btn:hover:not(:disabled) {
+  color: #fff;
+  background: #dc2626;
+  border-color: #dc2626;
 }
 
 /* Details Column */
