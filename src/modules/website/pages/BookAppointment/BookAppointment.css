@@ -441,6 +441,9 @@
     linear-gradient(180deg, #eef8f8 0%, #f3f7ff 100%);
 }
 
+/* keep the form close to the hero */
+.appointment-form-section.section-padding { padding-top: 2rem; }
+
 .intake .appointment-form-card {
   position: relative;
   isolation: isolate;
@@ -598,31 +601,27 @@
 .intake .submit-privacy-note svg { flex-shrink: 0; }
 
 /* ---------- Entrance: card rises, then the fields follow one by one ---------- */
-.intake {
-  opacity: 0;
-  transform: translateY(60px);
-  transition: opacity 0.9s ease, transform 0.9s cubic-bezier(0.2, 0.8, 0.2, 1);
-}
-
-.intake.is-in { opacity: 1; transform: none; }
+.intake { animation: intakeCard 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
 
 .intake .appointment-form-header,
-.intake .appointment-form-grid > * { opacity: 0; }
-
-.intake.is-in .appointment-form-header,
-.intake.is-in .appointment-form-grid > * {
-  animation: intakeField 0.65s cubic-bezier(0.2, 0.8, 0.2, 1) 0.3s both;
+.intake .appointment-form-grid > * {
+  animation: intakeField 0.65s cubic-bezier(0.2, 0.8, 0.2, 1) 0.05s both;
 }
 
-.intake.is-in .appointment-form-grid > :nth-child(1) { animation-delay: 0.45s; }
-.intake.is-in .appointment-form-grid > :nth-child(2) { animation-delay: 0.55s; }
-.intake.is-in .appointment-form-grid > :nth-child(3) { animation-delay: 0.65s; }
-.intake.is-in .appointment-form-grid > :nth-child(4) { animation-delay: 0.75s; }
-.intake.is-in .appointment-form-grid > :nth-child(5) { animation-delay: 0.85s; }
-.intake.is-in .appointment-form-grid > :nth-child(6) { animation-delay: 0.95s; }
-.intake.is-in .appointment-form-grid > :nth-child(7) { animation-delay: 1.05s; }
-.intake.is-in .appointment-form-grid > :nth-child(8) { animation-delay: 1.15s; }
-.intake.is-in .appointment-form-grid > :nth-child(9) { animation-delay: 1.25s; }
+.intake .appointment-form-grid > :nth-child(1) { animation-delay: 0.12s; }
+.intake .appointment-form-grid > :nth-child(2) { animation-delay: 0.19s; }
+.intake .appointment-form-grid > :nth-child(3) { animation-delay: 0.26s; }
+.intake .appointment-form-grid > :nth-child(4) { animation-delay: 0.33s; }
+.intake .appointment-form-grid > :nth-child(5) { animation-delay: 0.40s; }
+.intake .appointment-form-grid > :nth-child(6) { animation-delay: 0.47s; }
+.intake .appointment-form-grid > :nth-child(7) { animation-delay: 0.54s; }
+.intake .appointment-form-grid > :nth-child(8) { animation-delay: 0.61s; }
+.intake .appointment-form-grid > :nth-child(9) { animation-delay: 0.68s; }
+
+@keyframes intakeCard {
+  from { opacity: 0; transform: translateY(30px); }
+  to { opacity: 1; transform: none; }
+}
 
 @keyframes intakeField {
   from { opacity: 0; transform: translateY(24px); }
@@ -630,6 +629,7 @@
 }
 
 @media (max-width: 576px) {
+  .appointment-form-section.section-padding { padding-top: 1.25rem; }
   .intake .appointment-form-card { padding-top: 1.9rem; border-radius: 22px; }
   .intake-logo-mark { width: 150px; height: 150px; }
   .intake-logo-tile { border-radius: 44px; }
@@ -638,11 +638,9 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .intake { opacity: 1; transform: none; transition: none; }
+  .intake,
   .intake .appointment-form-header,
-  .intake .appointment-form-grid > *,
-  .intake.is-in .appointment-form-header,
-  .intake.is-in .appointment-form-grid > * { opacity: 1; animation: none; }
+  .intake .appointment-form-grid > * { animation: none !important; }
   .intake .field-icon,
   .intake .appointment-submit-btn { transition: none; }
 }
