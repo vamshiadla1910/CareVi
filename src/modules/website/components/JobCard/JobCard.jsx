@@ -1,12 +1,9 @@
 import React from 'react';
 import {
-  Building2,
   MapPin,
   GraduationCap,
   Briefcase,
-  Wallet,
   ArrowRight,
-  CalendarDays,
   HeartPulse,
   HandHeart,
   Bandage,
@@ -42,45 +39,35 @@ export function JobCard({ job, onApply }) {
 
   return (
     <article className="jc">
-      <div className="jc-side">
-        <span className="jc-icon" aria-hidden="true">
-          <Icon size={34} />
-        </span>
+      <div className="jc-head">
         <span className="jc-type">{job.type}</span>
       </div>
+      <span className="jc-icon" aria-hidden="true">
+        <Icon size={34} />
+      </span>
 
-      <div className="jc-main">
+      <div className="jc-body">
         <h3 className="jc-title">{job.title}</h3>
-        <p className="jc-org">
-          <Building2 size={15} aria-hidden="true" />
-          <span>{job.organization}</span>
-        </p>
-        <p className="jc-desc">{job.description}</p>
-        <ul className="jc-meta" aria-label="Job details">
-          <li><MapPin size={16} aria-hidden="true" /> {job.location}</li>
-          <li><GraduationCap size={16} aria-hidden="true" /> {job.qualification}</li>
-          <li><Briefcase size={16} aria-hidden="true" /> {job.experience}</li>
-        </ul>
-      </div>
+        <p className="jc-org">{job.organization}</p>
+        {job.salary && <p className="jc-salary">{job.salary}</p>}
 
-      <div className="jc-end">
-        {job.salary && (
-          <p className="jc-salary">
-            <span><Wallet size={15} aria-hidden="true" /> Salary</span>
-            <strong>{job.salary}</strong>
-          </p>
-        )}
+        <ul className="jc-meta" aria-label="Job details">
+          <li><MapPin size={17} aria-hidden="true" /> <span>{job.location}</span></li>
+          <li><GraduationCap size={17} aria-hidden="true" /> <span>{job.qualification}</span></li>
+          <li><Briefcase size={17} aria-hidden="true" /> <span>{job.experience}</span></li>
+        </ul>
+
+        <p className="jc-desc">{job.description}</p>
+
         <button
           type="button"
           className="jc-apply"
           onClick={() => onApply(job)}
           aria-label={`Apply Now for ${job.title}`}
         >
-          Apply Now <ArrowRight size={16} aria-hidden="true" />
+          Apply Now <ArrowRight size={17} aria-hidden="true" />
         </button>
-        <span className="jc-date">
-          <CalendarDays size={14} aria-hidden="true" /> Posted {formatDate(job.postedDate)}
-        </span>
+        <span className="jc-date">Posted {formatDate(job.postedDate)}</span>
       </div>
     </article>
   );

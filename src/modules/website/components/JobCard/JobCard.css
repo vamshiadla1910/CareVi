@@ -1,194 +1,171 @@
 /* =========================================================
-   Job card (Nursing Jobs page): wide row with a theme side
-   panel, details in the middle, pay and Apply on the right.
+   Job card (Nursing Jobs page): curved theme top, round icon
+   over the curve, centred details, full-width Apply button.
    Classes use the "jc-" prefix.
    ========================================================= */
 
 .jc {
-  display: grid;
-  grid-template-columns: 150px minmax(0, 1fr) 250px;
-  border: 1px solid #DBE7EF;
-  border-radius: 24px;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  border-radius: 28px;
   background: #fff;
-  box-shadow: 0 10px 28px rgba(15, 23, 42, 0.06);
+  box-shadow: 0 14px 36px rgba(10, 42, 74, 0.1);
   overflow: hidden;
-  transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+  text-align: center;
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
 }
 
 .jc:hover {
-  transform: translateY(-4px);
-  border-color: #8CCBC6;
-  box-shadow: 0 20px 42px rgba(10, 42, 74, 0.13);
+  transform: translateY(-6px);
+  box-shadow: 0 24px 50px rgba(10, 42, 74, 0.17);
 }
 
-/* Left: theme panel */
-.jc-side {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 14px;
-  padding: 1.25rem 0.75rem;
-  background: linear-gradient(160deg, #007E76, #2563EB);
+/* curved theme top */
+.jc-head {
+  height: 128px;
+  padding-top: 20px;
+  border-radius: 0 0 50% 50% / 0 0 44px 44px;
+  background: linear-gradient(120deg, #007E76, #2563EB);
+  box-sizing: border-box;
+}
+
+.jc-type {
   color: #fff;
-  text-align: center;
+  font-size: 0.9rem;
+  font-weight: 700;
 }
 
 .jc-icon {
+  position: relative;
   display: grid;
   place-items: center;
-  width: 72px;
-  height: 72px;
-  border: 1px solid rgba(255, 255, 255, 0.4);
+  width: 84px;
+  height: 84px;
+  margin: -56px auto 0;
+  border: 6px solid #fff;
   border-radius: 50%;
-  background: rgba(255, 255, 255, 0.16);
-  transition: transform 0.3s ease;
+  background: #E8F7F5;
+  color: #007E76;
+  box-sizing: border-box;
+  box-shadow: 0 8px 20px rgba(10, 42, 74, 0.14);
+  transition: background-color 0.3s ease, color 0.3s ease;
 }
 
-.jc:hover .jc-icon { transform: scale(1.08); }
+.jc:hover .jc-icon { background: #007E76; color: #fff; }
 
-.jc-type {
-  font-size: 0.85rem;
-  font-weight: 700;
-  line-height: 1.3;
+.jc-body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  padding: 1rem 1.5rem 1.4rem;
 }
-
-/* Middle: details */
-.jc-main { padding: 1.6rem 1.75rem; }
 
 .jc-title {
   margin: 0;
   color: #0A2A4A;
   font-family: var(--font-heading, inherit);
-  font-size: 1.35rem;
+  font-size: 1.22rem;
   font-weight: 800;
   line-height: 1.3;
 }
 
 .jc-org {
-  display: flex;
-  align-items: flex-start;
-  gap: 6px;
   margin: 0.3rem 0 0;
+  color: #52667A;
+  font-size: 0.9rem;
+}
+
+.jc-salary {
+  margin: 0.85rem 0 0;
   color: #00756E;
-  font-size: 0.92rem;
-  font-weight: 600;
-}
-
-.jc-org svg { flex-shrink: 0; margin-top: 4px; }
-
-.jc-desc {
-  margin: 0.75rem 0 0.95rem;
-  color: #52667A;
-  font-size: 0.93rem;
-  line-height: 1.6;
-}
-
-.jc-meta {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem 1.4rem;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.jc-meta li {
-  display: inline-flex;
-  align-items: flex-start;
-  gap: 7px;
-  color: #123B5D;
-  font-size: 0.87rem;
-  font-weight: 600;
-  line-height: 1.4;
-}
-
-.jc-meta svg { flex-shrink: 0; margin-top: 2px; color: #008C83; }
-
-/* Right: pay and apply */
-.jc-end {
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  gap: 0.9rem;
-  padding: 1.5rem;
-  border-left: 1px solid #E1EDF2;
-  background: #F4FAFB;
-}
-
-.jc-salary { margin: 0; }
-
-.jc-salary span {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  margin-bottom: 0.25rem;
-  color: #52667A;
-  font-size: 0.82rem;
-  font-weight: 600;
-}
-
-.jc-salary strong {
-  display: block;
-  color: #0A2A4A;
   font-size: 1.05rem;
   font-weight: 800;
   line-height: 1.4;
 }
 
+/* details, one per line with a thin divider */
+.jc-meta {
+  margin: 1rem 0 0;
+  padding: 0;
+  border-top: 1px solid #E1EDF2;
+  list-style: none;
+  text-align: left;
+}
+
+.jc-meta li {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 0.6rem 0;
+  border-bottom: 1px solid #E1EDF2;
+  color: #123B5D;
+  font-size: 0.88rem;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.jc-meta svg { flex-shrink: 0; margin-top: 1px; color: #2563EB; }
+
+.jc-desc {
+  margin: 0.9rem 0 1.2rem;
+  color: #52667A;
+  font-size: 0.9rem;
+  line-height: 1.6;
+  text-align: left;
+}
+
 .jc-apply {
-  display: inline-flex;
+  display: flex;
   align-items: center;
   justify-content: center;
   gap: 8px;
   width: 100%;
-  min-height: 48px;
-  border: 0;
-  border-radius: 14px;
-  background: linear-gradient(90deg, #008C83, #2563EB);
-  color: #fff;
+  min-height: 50px;
+  margin-top: auto;
+  border: 2px solid #007E76;
+  border-radius: 999px;
+  background: #fff;
+  color: #007E76;
   font: inherit;
-  font-size: 0.95rem;
+  font-size: 0.97rem;
   font-weight: 700;
   cursor: pointer;
-  box-shadow: 0 8px 18px rgba(37, 99, 235, 0.22);
-  transition: box-shadow 0.2s ease;
 }
 
 .jc-apply svg { transition: transform 0.2s ease; }
-.jc-apply:hover { box-shadow: 0 12px 26px rgba(37, 99, 235, 0.36); }
+
+.jc-apply:hover,
+.jc:hover .jc-apply {
+  border-color: transparent;
+  background: linear-gradient(90deg, #007E76, #2563EB) border-box;
+  color: #fff;
+}
+
 .jc-apply:hover svg { transform: translateX(4px); }
 .jc-apply:focus-visible { outline: 2px solid #2563EB; outline-offset: 3px; }
 
 .jc-date {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 5px;
+  margin-top: 0.75rem;
   color: #52667A;
   font-size: 0.82rem;
 }
 
-/* Tablet: pay moves under the details */
-@media (max-width: 1000px) {
-  .jc { grid-template-columns: 130px minmax(0, 1fr); }
-  .jc-side { grid-row: span 2; }
-  .jc-end { border-left: 0; border-top: 1px solid #E1EDF2; padding: 1.2rem 1.75rem; }
+/* touch screens have no hover, so show the filled button */
+@media (hover: none) {
+  .jc-apply {
+    border-color: transparent;
+    background: linear-gradient(90deg, #007E76, #2563EB) border-box;
+    color: #fff;
+  }
 }
 
-/* Phone: panel becomes a band on top */
 @media (max-width: 600px) {
-  .jc { grid-template-columns: minmax(0, 1fr); border-radius: 20px; }
-  .jc-side { grid-row: auto; flex-direction: row; justify-content: flex-start; padding: 0.8rem 1.15rem; }
-  .jc-icon { width: 46px; height: 46px; }
-  .jc-icon svg { width: 24px; height: 24px; }
-  .jc-main { padding: 1.2rem 1.15rem; }
-  .jc-title { font-size: 1.2rem; }
-  .jc-meta { flex-direction: column; }
-  .jc-end { padding: 1.15rem; }
+  .jc { border-radius: 24px; }
+  .jc-body { padding-inline: 1.2rem; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .jc, .jc-icon, .jc-apply, .jc-apply svg { transition: none; }
-  .jc:hover, .jc:hover .jc-icon, .jc-apply:hover svg { transform: none; }
+  .jc, .jc-icon, .jc-apply svg { transition: none; }
+  .jc:hover, .jc-apply:hover svg { transform: none; }
 }

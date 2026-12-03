@@ -284,9 +284,20 @@
 }
 
 .jobs-cards-grid {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 22px;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center; /* keeps an incomplete last row centred */
+  gap: 26px;
+}
+
+.jobs-cards-grid > .jc { width: calc((100% - 52px) / 3); }
+
+@media (max-width: 1050px) {
+  .jobs-cards-grid > .jc { width: calc((100% - 26px) / 2); }
+}
+
+@media (max-width: 640px) {
+  .jobs-cards-grid > .jc { width: 100%; }
 }
 
 .jobs-loading,
