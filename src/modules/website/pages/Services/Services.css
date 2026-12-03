@@ -472,10 +472,10 @@
   .svc-reveal-inner { opacity: 1; transform: none; transition: none; }
 }
 
-/* ---------- Card photo: slow bottom-to-top reveal, just after the card starts rising ---------- */
+/* ---------- Card photo: slow top-to-bottom reveal, just after the card starts rising ---------- */
 .svc-reveal .svc-card-media { overflow: hidden; }
 .svc-reveal .svc-card-media img {
-  clip-path: inset(100% 0 0 0);
+  clip-path: inset(0 0 100% 0);
   transform: scale(1.18);
   transition:
     clip-path 1.8s cubic-bezier(.65, 0, .2, 1) .35s,
