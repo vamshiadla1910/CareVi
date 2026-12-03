@@ -424,3 +424,75 @@
 
   .jobs-portal-page { padding-top: 84px; }
 }
+
+/* ===== Heading above the job cards ===== */
+.jobs-portal-page .jobs-main-section {
+  padding-top: 48px;
+  scroll-margin-top: 72px; /* Explore Open Jobs: stop with the heading below the floating navbar */
+}
+
+.jobs-list-head {
+  max-width: 720px;
+  margin: 0 auto 34px;
+  text-align: center;
+}
+
+.jobs-list-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 7px 16px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #007E76, #2563EB);
+  box-shadow: 0 6px 16px rgba(37, 99, 235, 0.22);
+  color: #fff;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.jobs-list-head h2 {
+  margin: 14px 0 8px;
+  color: #123B5D;
+  font-size: clamp(1.8rem, 3.4vw, 2.6rem);
+  font-weight: 800;
+  line-height: 1.2;
+  letter-spacing: -0.025em;
+}
+
+.jobs-list-head h2 span {
+  background: linear-gradient(90deg, #007E76, #2563EB);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.jobs-list-head p {
+  margin: 0;
+  color: var(--jobs-muted);
+  font-size: 1.02rem;
+  line-height: 1.6;
+}
+
+@media (max-width: 600px) {
+  .jobs-portal-page .jobs-main-section { padding-top: 36px; }
+  .jobs-list-head { margin-bottom: 24px; }
+}
+
+@media (forced-colors: active) {
+  .jobs-list-head h2 span { background: none; color: CanvasText; }
+}
+
+/* Hero title in the website's teal-to-blue theme */
+.jobs-portal-page .jobs-hero-title {
+  padding-bottom: 0.12em; /* keeps the tail of "g" and "p" from being cut off */
+  background: linear-gradient(90deg, #007E76, #2563EB);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+@media (forced-colors: active) {
+  .jobs-portal-page .jobs-hero-title { background: none; color: CanvasText; }
+}

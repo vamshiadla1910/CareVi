@@ -223,6 +223,35 @@ const services = [
   },
 ];
 
+/** Wraps a card so it glides up the first time it is scrolled into view. */
+function Reveal({ children }) {
+  const ref = useRef(null);
+  const [shown, setShown] = useState(false);
+
+  useEffect(() => {
+    if (!("IntersectionObserver" in window)) {
+      setShown(true);
+      return undefined;
+    }
+    const io = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry.isIntersecting) return;
+        setShown(true);
+        io.disconnect();
+      },
+      { threshold: 0.12 }
+    );
+    io.observe(ref.current);
+    return () => io.disconnect();
+  }, []);
+
+  return (
+    <div ref={ref} className={`svc-reveal${shown ? " is-in" : ""}`}>
+      <div className="svc-reveal-inner">{children}</div>
+    </div>
+  );
+}
+
 /** One service card — photo on one side, details on the other. */
 function ServiceCard({ service, onView }) {
   const Icon = service.icon;
@@ -232,7 +261,7 @@ function ServiceCard({ service, onView }) {
         <img
           src={service.img}
           alt={service.alt}
-          loading="lazy"
+          loading="eager"
           decoding="async"
           style={service.imgPos ? { objectPosition: service.imgPos } : undefined}
         />
@@ -393,12 +422,22 @@ function ServicesPageSection() {
   return (
     <section
       className={`svc${isStandalonePage ? " svc--page" : ""}`}
-      aria-label="Nursing services"
+      aria-labelledby="svc-title"
     >
       <div className="svc-inner">
+        <header className="svc-intro">
+          <span className="svc-pill">Our Services</span>
+          <h1 id="svc-title" className="svc-title">
+            Expert Nursing Care, <span>Right at Your Home</span>
+          </h1>
+          <p>From daily support to clinical procedures, find the care your family needs.</p>
+        </header>
+
         <div className="svc-grid">
           {services.map((s) => (
-            <ServiceCard key={s.id} service={s} onView={openDetails} />
+            <Reveal key={s.id}>
+              <ServiceCard service={s} onView={openDetails} />
+            </Reveal>
           ))}
         </div>
       </div>

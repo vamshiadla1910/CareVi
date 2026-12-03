@@ -221,6 +221,16 @@ export function Jobs() {
       {/* 2. Jobs Listing Section */}
       <section id="jobs-listing-section" className="jobs-main-section section-padding">
         <div className="container">
+          <header className="jobs-list-head">
+            <span className="jobs-list-pill">
+              <Briefcase size={14} aria-hidden="true" /> Open Positions
+            </span>
+            <h2>
+              Find Your Next <span>Nursing Job</span>
+            </h2>
+            <p>Compare pay, location and shifts, then apply for the role that suits you.</p>
+          </header>
+
           {/* Results Count */}
           <div className="jobs-meta-header">
             <span>
