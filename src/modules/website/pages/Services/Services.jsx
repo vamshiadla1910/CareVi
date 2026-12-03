@@ -261,7 +261,7 @@ function ServiceCard({ service, onView }) {
         <img
           src={service.img}
           alt={service.alt}
-          loading="lazy"
+          loading="eager"
           decoding="async"
           style={service.imgPos ? { objectPosition: service.imgPos } : undefined}
         />
