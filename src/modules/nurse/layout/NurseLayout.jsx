@@ -9,6 +9,12 @@ import './NurseHeader.css';
 export default function NurseLayout() {
   const location = useLocation();
 
+  // Lock page scrolling only while the nurse dashboard is open
+  useEffect(() => {
+    document.documentElement.classList.add('nurse-shell');
+    return () => document.documentElement.classList.remove('nurse-shell');
+  }, []);
+
   useEffect(() => {
     const el = document.querySelector('.nl-content');
     if (el) el.scrollTop = 0;

@@ -1,5 +1,9 @@
-/* ===== RESET - NO BODY SCROLL AT ALL ===== */
-html, body, #root {
+/* ===== NO BODY SCROLL - only while the nurse dashboard is open =====
+   NurseLayout adds .nurse-shell to <html>. Without it, this would lock
+   scrolling on the whole website, because all CSS is bundled together. */
+html.nurse-shell,
+html.nurse-shell body,
+html.nurse-shell #root {
   height: 100%;
   margin: 0;
   padding: 0;

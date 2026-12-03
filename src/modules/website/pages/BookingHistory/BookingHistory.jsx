@@ -18,7 +18,6 @@ import {
   CheckCircle2,
   AlertCircle
 } from 'lucide-react';
-import PatientReviewCard from '../../components/PatientReviewCard/PatientReviewCard';
 import './BookingHistory.css';
 
 export function BookingHistory() {
@@ -163,11 +162,6 @@ export function BookingHistory() {
             </Button>
           </Card>
         )}
-
-        {/* Patient Review & Rating System */}
-        <div style={{ marginTop: '3rem' }}>
-          <PatientReviewCard />
-        </div>
       </div>
 
       {/* Booking Details Modal */}

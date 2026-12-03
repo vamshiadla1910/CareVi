@@ -1,244 +1,179 @@
 /* =========================================================
-   Job card (Nursing Jobs page) — no photo, icon-led design.
-   Classes use the "jc-" prefix. All cards share one teal theme.
+   Job card (Nursing Jobs page): curved theme top, round icon
+   over the curve, centred details, full-width Apply button.
+   Classes use the "jc-" prefix.
    ========================================================= */
 
 .jc {
-  --jc-accent: #008C83;
-  --jc-accent-soft: #E8F7F5;
-  --jc-navy: #0A2A4A;
-  --jc-muted: #64748B;
-  --jc-border: #DBE7EF;
-
   position: relative;
   display: flex;
   flex-direction: column;
-  gap: 0.85rem;
-  height: 100%;
-  padding: 1.4rem 1.35rem 1.25rem;
-  border: 1px solid var(--jc-border);
-  border-radius: 22px;
+  border-radius: 28px;
   background: #fff;
-  box-shadow: 0 10px 28px rgba(15, 23, 42, 0.06);
+  box-shadow: 0 14px 36px rgba(10, 42, 74, 0.1);
   overflow: hidden;
-  transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
-}
-
-/* coloured stripe along the top edge */
-.jc::before {
-  content: "";
-  position: absolute;
-  inset: 0 0 auto 0;
-  height: 4px;
-  background: linear-gradient(90deg, #008C83 0%, #2563EB 100%);
+  text-align: center;
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
 }
 
 .jc:hover {
-  transform: translateY(-4px);
-  border-color: color-mix(in srgb, var(--jc-accent) 35%, #DBE7EF);
-  box-shadow: 0 18px 38px rgba(15, 23, 42, 0.1);
+  transform: translateY(-6px);
+  box-shadow: 0 24px 50px rgba(10, 42, 74, 0.17);
 }
 
-/* Top row: specialty icon + job type */
-.jc-top {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.75rem;
-}
-
-.jc-icon {
-  width: 52px;
-  height: 52px;
-  border-radius: 16px;
-  display: grid;
-  place-items: center;
-  background: var(--jc-accent-soft);
-  color: var(--jc-accent);
-  transition: transform 0.3s ease;
-}
-
-.jc:hover .jc-icon {
-  transform: rotate(-6deg) scale(1.05);
+/* curved theme top */
+.jc-head {
+  height: 86px;
+  padding-top: 11px;
+  border-radius: 0 0 50% 50% / 0 0 30px 30px;
+  background: linear-gradient(120deg, #007E76, #2563EB);
+  box-sizing: border-box;
 }
 
 .jc-type {
-  padding: 5px 12px;
-  border-radius: 999px;
-  background: var(--jc-accent-soft);
-  color: var(--jc-accent);
-  font-size: 0.74rem;
-  font-weight: 800;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-  white-space: nowrap;
+  color: #fff;
+  font-size: 0.9rem;
+  font-weight: 700;
 }
 
-/* Title + organisation */
+.jc-icon {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 66px;
+  height: 66px;
+  margin: -44px auto 0;
+  border: 5px solid #fff;
+  border-radius: 50%;
+  background: #E8F7F5;
+  color: #007E76;
+  box-sizing: border-box;
+  box-shadow: 0 8px 20px rgba(10, 42, 74, 0.14);
+  transition: background-color 0.3s ease, color 0.3s ease;
+}
+
+.jc-icon svg { width: 27px; height: 27px; }
+
+.jc:hover .jc-icon { background: #007E76; color: #fff; }
+
+.jc-body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  padding: 0.55rem 1.35rem 0.9rem;
+}
+
 .jc-title {
-  margin: 0.15rem 0 0;
+  margin: 0;
+  color: #0A2A4A;
   font-family: var(--font-heading, inherit);
-  font-size: 1.15rem;
+  font-size: 1.12rem;
   font-weight: 800;
   line-height: 1.3;
-  color: var(--jc-navy);
 }
 
 .jc-org {
-  display: flex;
-  align-items: flex-start;
-  gap: 6px;
-  margin: -0.4rem 0 0;
-  font-size: 0.88rem;
-  color: var(--jc-muted);
+  margin: 0.1rem 0 0;
+  color: #52667A;
+  font-size: 0.86rem;
+  line-height: 1.4;
 }
 
-.jc-org svg {
-  flex-shrink: 0;
-  margin-top: 2px;
-}
-
-/* Salary highlight */
 .jc-salary {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  padding: 0.65rem 0.85rem;
-  border-radius: 12px;
-  background: var(--jc-accent-soft);
+  margin: 0.4rem 0 0;
   color: #00756E;
-  font-size: 0.92rem;
+  font-size: 0.95rem;
   font-weight: 800;
   line-height: 1.35;
 }
 
-.jc-salary svg {
-  flex-shrink: 0;
-}
-
-/* Detail chips */
+/* details, one per line */
 .jc-meta {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.45rem;
-  margin: 0;
-  padding: 0;
+  display: grid;
+  gap: 0.3rem;
+  margin: 0.65rem 0 0;
+  padding: 0.65rem 0 0;
+  border-top: 1px solid #E1EDF2;
   list-style: none;
+  text-align: left;
 }
 
 .jc-meta li {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  max-width: 100%;
-  padding: 0.35rem 0.65rem;
-  border-radius: 999px;
-  border: 1px solid var(--jc-border);
-  background: #F8FBFD;
-  color: #334155;
-  font-size: 0.8rem;
-  font-weight: 600;
-  line-height: 1.3;
-}
-
-.jc-meta li svg {
-  flex-shrink: 0;
-  color: var(--jc-accent);
-}
-
-/* Description */
-.jc-desc {
-  margin: 0;
-  font-size: 0.88rem;
-  line-height: 1.6;
-  color: var(--jc-muted);
-  display: -webkit-box;
-  -webkit-line-clamp: 3;
-  line-clamp: 3;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
-}
-
-/* Footer */
-.jc-foot {
   display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.75rem;
-  margin-top: auto;
-  padding-top: 0.95rem;
-  border-top: 1px dashed var(--jc-border);
+  align-items: flex-start;
+  gap: 9px;
+  color: #123B5D;
+  font-size: 0.85rem;
+  font-weight: 600;
+  line-height: 1.35;
 }
 
-.jc-date {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  font-size: 0.8rem;
-  color: #94A3B8;
+.jc-meta svg { flex-shrink: 0; margin-top: 1px; color: #2563EB; }
+
+.jc-desc {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  -webkit-box-orient: vertical;
+  margin: 0.55rem 0 0.8rem;
+  overflow: hidden;
+  color: #52667A;
+  font-size: 0.86rem;
+  line-height: 1.5;
+  text-align: left;
 }
 
 .jc-apply {
-  display: inline-flex;
+  display: flex;
   align-items: center;
-  gap: 6px;
-  min-height: 42px;
-  padding: 0 1.15rem;
-  border: 0;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 44px;
+  margin-top: auto;
+  border: 2px solid #007E76;
   border-radius: 999px;
-  background: linear-gradient(90deg, #008C83 0%, #2563EB 100%);
-  color: #fff;
+  background: #fff;
+  color: #007E76;
   font: inherit;
-  font-size: 0.9rem;
+  font-size: 0.97rem;
   font-weight: 700;
   cursor: pointer;
-  box-shadow: 0 8px 18px rgba(37, 99, 235, 0.22);
-  transition: transform 0.2s ease, box-shadow 0.2s ease;
 }
 
-.jc-apply svg {
-  transition: transform 0.2s ease;
+.jc-apply svg { transition: transform 0.2s ease; }
+
+.jc-apply:hover,
+.jc:hover .jc-apply {
+  border-color: transparent;
+  background: linear-gradient(90deg, #007E76, #2563EB) border-box;
+  color: #fff;
 }
 
-.jc-apply:hover {
-  transform: translateY(-1px);
-  box-shadow: 0 12px 24px rgba(37, 99, 235, 0.3);
+.jc-apply:hover svg { transform: translateX(4px); }
+.jc-apply:focus-visible { outline: 2px solid #2563EB; outline-offset: 3px; }
+
+.jc-date {
+  margin-top: 0.4rem;
+  color: #52667A;
+  font-size: 0.82rem;
 }
 
-.jc-apply:hover svg {
-  transform: translateX(3px);
-}
-
-.jc-apply:focus-visible {
-  outline: 2px solid #2563EB;
-  outline-offset: 3px;
+/* touch screens have no hover, so show the filled button */
+@media (hover: none) {
+  .jc-apply {
+    border-color: transparent;
+    background: linear-gradient(90deg, #007E76, #2563EB) border-box;
+    color: #fff;
+  }
 }
 
 @media (max-width: 600px) {
-  .jc {
-    padding: 1.2rem 1.1rem 1.1rem;
-    border-radius: 18px;
-  }
-
-  .jc-icon {
-    width: 46px;
-    height: 46px;
-    border-radius: 14px;
-  }
+  .jc { border-radius: 24px; }
+  .jc-body { padding-inline: 1.15rem; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .jc,
-  .jc-icon,
-  .jc-apply,
-  .jc-apply svg {
-    transition: none;
-  }
-
-  .jc:hover,
-  .jc:hover .jc-icon,
-  .jc-apply:hover,
-  .jc-apply:hover svg {
-    transform: none;
-  }
+  .jc, .jc-icon, .jc-apply svg { transition: none; }
+  .jc:hover, .jc-apply:hover svg { transform: none; }
 }
