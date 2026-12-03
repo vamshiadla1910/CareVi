@@ -7,7 +7,11 @@
 /* 1. Appointment Hero */
 .appointment-hero-section {
   /* same teal → blue theme as the Book Appointment button (teal deepened slightly for white-text contrast) */
-  background: linear-gradient(120deg, #007E76 0%, #008C83 30%, #2563EB 100%);
+  background:
+    /* see-through theme colours, dark enough to keep the white text readable over the photo */
+    linear-gradient(120deg, rgba(0, 84, 79, 0.82) 0%, rgba(0, 96, 100, 0.78) 45%, rgba(24, 64, 170, 0.8) 100%),
+    url("/assets/images/about-mission.jpg") center 22% / cover no-repeat,
+    #007E76;
   color: var(--color-white);
   padding: 4.5rem 1rem 3.5rem;
   position: relative;
