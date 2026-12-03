@@ -483,3 +483,16 @@
 @media (forced-colors: active) {
   .jobs-list-head h2 span { background: none; color: CanvasText; }
 }
+
+/* Hero title in the website's teal-to-blue theme */
+.jobs-portal-page .jobs-hero-title {
+  padding-bottom: 0.12em; /* keeps the tail of "g" and "p" from being cut off */
+  background: linear-gradient(90deg, #007E76, #2563EB);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+@media (forced-colors: active) {
+  .jobs-portal-page .jobs-hero-title { background: none; color: CanvasText; }
+}
