@@ -139,15 +139,15 @@ export function UserRegister() {
           <ArrowLeft size={16} />
           <span>Back to Home</span>
         </Link>
-
-        <div className="register-card">
-          <div className="register-header">
+<div className="register-header">
             <div className="register-logo-wrap">
               <Activity size={26} className="logo-icon" />
             </div>
             <h2>Create Your CarePulse Account</h2>
             <p>Book nursing care, follow visits, and request replacements.</p>
           </div>
+        <div className="register-card">
+          
 
           <form onSubmit={handleSubmit} className="register-form" noValidate>
             {/* 0. Profile photo (optional) — a <fieldset>, so the div-based grid rules below are unaffected */}
