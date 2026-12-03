@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { NURSING_SERVICES } from '../../../../services/mockData';
 import { submitPatientRequest } from '../../../../services/patientService';
@@ -19,10 +19,49 @@ import {
   AlertCircle,
   ShieldCheck,
   CheckCircle2,
-  Send,
-  HeartHandshake
+  Send
 } from 'lucide-react';
 import './BookAppointment.css';
+
+/** Form card: shows its entrance animation once, when it is scrolled into view. */
+function IntakeCard({ children }) {
+  const ref = useRef(null);
+  const [shown, setShown] = useState(false);
+
+  useEffect(() => {
+    if (!('IntersectionObserver' in window)) {
+      setShown(true);
+      return undefined;
+    }
+    const io = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry.isIntersecting) return;
+        setShown(true);
+        io.disconnect();
+      },
+      { threshold: 0.08 }
+    );
+    io.observe(ref.current);
+    return () => io.disconnect();
+  }, []);
+
+  return (
+    <div ref={ref} className={`intake${shown ? ' is-in' : ''}`}>
+      <Card className="appointment-form-card">
+        {/* Logo in the centre of the form background (decoration only) */}
+        <div className="intake-logo" aria-hidden="true">
+          <div className="intake-logo-mark">
+            <span className="intake-logo-ring" />
+            <span className="intake-logo-ring intake-logo-ring--late" />
+            <span className="intake-logo-tile">+</span>
+          </div>
+          <span className="intake-logo-name">Care<b>Pulse</b></span>
+        </div>
+        {children}
+      </Card>
+    </div>
+  );
+}
 
 export function BookAppointment() {
   const location = useLocation();
@@ -212,11 +251,8 @@ export function BookAppointment() {
               message="Thank you for choosing our nursing care services. Your request has been received and is currently awaiting review by our team."
             />
           ) : (
-            <Card className="appointment-form-card">
+            <IntakeCard>
               <div className="appointment-form-header">
-                <div className="header-icon-box">
-                  <HeartHandshake size={28} />
-                </div>
                 <div>
                   <h2 className="form-title">Patient Care Intake Form</h2>
                   <p className="form-subtitle">
@@ -441,7 +477,7 @@ export function BookAppointment() {
                   </p>
                 </div>
               </form>
-            </Card>
+            </IntakeCard>
           )}
         </div>
       </section>
