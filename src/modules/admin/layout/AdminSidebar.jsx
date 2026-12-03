@@ -1,5 +1,6 @@
 import React from 'react';
 import { NavLink, useNavigate } from 'react-router-dom';
+import { X } from 'lucide-react';
 import './AdminSidebar.css';
 
 const MENU = [
@@ -12,7 +13,7 @@ const MENU = [
   { to: '/admin/profile', label: 'Profile' },
 ];
 
-export default function AdminSidebar() {
+export default function AdminSidebar({ onClose }) {
   const navigate = useNavigate();
   const signOut = () => {
     if (window.confirm('Are you sure you want to sign out?')) {
@@ -23,6 +24,9 @@ export default function AdminSidebar() {
 
   return (
     <aside className="as-sidebar">
+      <button type="button" className="dash-close-btn" aria-label="Close menu" onClick={onClose}>
+        <X size={20} aria-hidden="true" />
+      </button>
       <div className="as-logo">
         <span className="as-logo-icon">〰</span>
         <div className="as-logo-text">

@@ -1,8 +1,9 @@
 import React from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
+import { Menu } from 'lucide-react';
 import './NurseHeader.css';
 
-export default function NurseHeader() {
+export default function NurseHeader({ menuOpen, onMenu }) {
   const navigate = useNavigate();
   const { pathname } = useLocation();
 
@@ -13,6 +14,15 @@ export default function NurseHeader() {
 
   return (
     <header className="nl-header">
+      <button
+        type="button"
+        className="dash-menu-btn"
+        aria-label="Open menu"
+        aria-expanded={menuOpen}
+        onClick={onMenu}
+      >
+        <Menu size={22} aria-hidden="true" />
+      </button>
       <div className="nl-header-left">
         <h1>{title}</h1>
         <p className="nl-live">● ACTIVE CLINICAL DUTY (ON SHIFT)</p>
