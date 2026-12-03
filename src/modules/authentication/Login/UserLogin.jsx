@@ -94,14 +94,16 @@ export function UserLogin() {
           <span>Back to Public Website</span>
         </Link>
 
-        <div className="login-card">
-          <div className="login-header">
+ <div className="login-header">
             <div className="login-logo-wrap">
               <Activity size={22} className="logo-icon" />
             </div>
             <h2>Sign In to CarePulse</h2>
             <p>Manage your care bookings and nurse shifts.</p>
           </div>
+
+        <div className="login-card">
+         
 
         
           {loginError && (

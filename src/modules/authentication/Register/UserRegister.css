@@ -233,7 +233,10 @@
 }
 
 /* Clear dev's fixed floating navbar (18px top + 70px pill + 16px gap) */
-.user-register-page { padding-top: 104px; }
+.user-register-page {
+  padding-top: 104px;
+  margin-bottom: 104px;
+}
 
 /* ===== MOBILE: readable text, 16px inputs (no iOS zoom), comfortable tap targets ===== */
 @media (max-width: 640px) {
