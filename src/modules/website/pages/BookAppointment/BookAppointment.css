@@ -8,8 +8,9 @@
 .appointment-hero-section {
   /* same teal → blue theme as the Book Appointment button (teal deepened slightly for white-text contrast) */
   background:
-    /* see-through theme colours, dark enough to keep the white text readable over the photo */
-    linear-gradient(120deg, rgba(0, 84, 79, 0.82) 0%, rgba(0, 96, 100, 0.78) 45%, rgba(24, 64, 170, 0.8) 100%),
+    /* soft dark centre keeps the white text readable; the theme colour over the photo is light */
+    radial-gradient(ellipse 48% 75% at 50% 58%, rgba(4, 36, 52, 0.6) 0%, rgba(4, 36, 52, 0.45) 55%, transparent 100%),
+    linear-gradient(120deg, rgba(0, 84, 79, 0.45) 0%, rgba(0, 96, 100, 0.4) 45%, rgba(24, 64, 170, 0.45) 100%),
     url("/assets/images/about-mission.jpg") center 22% / cover no-repeat,
     #007E76;
   color: var(--color-white);
@@ -40,6 +41,10 @@
   letter-spacing: -0.02em;
 }
 
+.appointment-hero-title,
+.appointment-hero-sub,
+.reassurance-pill { text-shadow: 0 1px 8px rgba(0, 24, 36, 0.6); }
+
 .appointment-hero-sub {
   font-size: 1.125rem;
   color: rgba(255, 255, 255, 0.92);
@@ -60,7 +65,7 @@
   display: inline-flex;
   align-items: center;
   gap: 0.5rem;
-  background: rgba(255, 255, 255, 0.1);
+  background: rgba(4, 36, 52, 0.45);
   backdrop-filter: blur(8px);
   border: 1px solid rgba(255, 255, 255, 0.2);
   padding: 0.45rem 1.15rem;
@@ -421,6 +426,14 @@
 .appointment-hero-section { padding-top: calc(104px + 3rem); }
 
 @media (max-width: 640px) {
+  .appointment-hero-section {
+    /* text fills the width on phones, so darken evenly */
+    background:
+      linear-gradient(rgba(4, 36, 52, 0.45), rgba(4, 36, 52, 0.45)),
+      linear-gradient(120deg, rgba(0, 84, 79, 0.45), rgba(24, 64, 170, 0.45)),
+      url("/assets/images/about-mission.jpg") center 22% / cover no-repeat,
+      #007E76;
+  }
   .appointment-hero-section { padding: calc(84px + 1.75rem) 1.25rem 2.5rem; }
 
   .hero-reassurance-pills { gap: 0.5rem; }
