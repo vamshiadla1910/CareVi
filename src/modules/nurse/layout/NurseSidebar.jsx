@@ -1,12 +1,16 @@
 import React from 'react';
 import { NavLink, useNavigate } from 'react-router-dom';
+import { X } from 'lucide-react';
 import './NurseSidebar.css';
 
-export default function NurseSidebar() {
+export default function NurseSidebar({ onClose }) {
   const navigate = useNavigate();
 
   return (
     <aside className="nurse-sidebar">
+      <button type="button" className="dash-close-btn" aria-label="Close menu" onClick={onClose}>
+        <X size={20} aria-hidden="true" />
+      </button>
       {/* TOP - LOGO WHITE CARD - SAME AS ADMIN */}
       <div className="nurse-side-top">
         <button type="button" className="nurse-logo-card" onClick={() => navigate('/nurse/overview')}>

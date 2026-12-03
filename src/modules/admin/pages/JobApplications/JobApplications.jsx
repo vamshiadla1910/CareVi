@@ -138,10 +138,10 @@ export default function JobApplications() {
       <div className="ja-card ja-table-card">
         <div className="ja-total">Total Candidate Applications: <b>{apps.length}</b></div>
         <div className="ja-table-wrap">
-          <table className="ja-table">
+          <table className="dash-table ja-table">
             <thead><tr><th>NAME</th><th>PHONE NUMBER</th><th>EMAIL</th><th>APPLIED JOB</th><th>QUALIFICATION</th><th>EXPERIENCE</th><th>APPLICATION DATE</th><th>ACTIONS</th></tr></thead>
             <tbody>
-              {filtered.map((a) => (<tr key={a.id}><td><b>{a.name}</b></td><td>{a.phone}</td><td>{a.email}</td><td><span className="ja-job-pill">{a.job}</span></td><td>{a.qualification}</td><td>{a.experience}</td><td>{a.date}</td><td><button type="button" className="ja-view" onClick={() => openView(a)}>👁 View</button></td></tr>))}
+              {filtered.map((a) => (<tr key={a.id}><td data-label="Name"><b>{a.name}</b></td><td data-label="Phone Number">{a.phone}</td><td data-label="Email">{a.email}</td><td data-label="Applied Job"><span className="ja-job-pill">{a.job}</span></td><td data-label="Qualification">{a.qualification}</td><td data-label="Experience">{a.experience}</td><td data-label="Application Date">{a.date}</td><td data-label="Actions"><button type="button" className="ja-view" onClick={() => openView(a)}>👁 View</button></td></tr>))}
               {filtered.length === 0 && <tr><td colSpan="8" className="ja-empty">No applications found.</td></tr>}
             </tbody>
           </table>

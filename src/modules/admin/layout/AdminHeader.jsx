@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
+import { Menu } from 'lucide-react';
 import './AdminHeader.css';
 
 const TITLES = {
@@ -84,7 +85,7 @@ function buildLocalNotifications() {
   return list;
 }
 
-export default function AdminHeader() {
+export default function AdminHeader({ menuOpen, onMenu }) {
   const { pathname } = useLocation();
   const navigate = useNavigate();
   const [title, sub] = TITLES[pathname] || ['Profile', 'CarePulse Clinical Portal > Profile'];
@@ -166,7 +167,16 @@ export default function AdminHeader() {
 
   return (
     <header className="ah-header">
-      <div>
+      <button
+        type="button"
+        className="dash-menu-btn"
+        aria-label="Open menu"
+        aria-expanded={menuOpen}
+        onClick={onMenu}
+      >
+        <Menu size={22} aria-hidden="true" />
+      </button>
+      <div className="ah-titles">
         <h1>{title}</h1>
         <p>{sub}</p>
       </div>

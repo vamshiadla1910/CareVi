@@ -226,7 +226,7 @@ export function NurseChangeRequests() {
           </div>
         ) : (
           <div className="table-responsive">
-            <table className="replacement-table">
+            <table className="dash-table replacement-table">
               <thead>
                 <tr>
                   <th>Request ID</th>
@@ -243,10 +243,10 @@ export function NurseChangeRequests() {
               <tbody>
                 {requests.map((req) => (
                   <tr key={req.id}>
-                    <td>
+                    <td data-label="Request ID">
                       <span className="req-id-tag">{req.id}</span>
                     </td>
-                    <td>
+                    <td data-label="Patient Details">
                       <div className="patient-col">
                         <strong className="patient-name">{req.patientName}</strong>
                         <span className="patient-phone">
@@ -254,29 +254,29 @@ export function NurseChangeRequests() {
                         </span>
                       </div>
                     </td>
-                    <td>
+                    <td data-label="Booking ID">
                       <span className="booking-badge">{req.bookingId}</span>
                     </td>
-                    <td>
+                    <td data-label="Current Nurse">
                       <span className="nurse-name">{req.currentNurseName}</span>
                     </td>
-                    <td>
+                    <td data-label="Service Name">
                       <span className="service-name">{req.serviceName}</span>
                     </td>
-                    <td>
+                    <td data-label="Reason for Replacement">
                       <p className="reason-summary" title={req.reason}>
                         {req.reason}
                       </p>
                     </td>
-                    <td>
+                    <td data-label="Date">
                       <span className="date-text">{req.requestDate}</span>
                     </td>
-                    <td>
+                    <td data-label="Status">
                       <span className={`status-tag ${getStatusClass(req.status)}`}>
                         {req.status}
                       </span>
                     </td>
-                    <td className="text-right">
+                    <td data-label="Action" className="text-right">
                       <Button
                         variant="primary"
                         size="sm"
