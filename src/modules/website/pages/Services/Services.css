@@ -426,3 +426,68 @@
     gap: .45rem 1rem;
   }
 }
+
+/* ---------- Page heading ---------- */
+.svc-intro {
+  max-width: 820px;
+  margin: 0 auto 2.75rem;
+  text-align: center;
+  animation: svcIntroIn .8s cubic-bezier(.2, .8, .2, 1) both;
+}
+.svc-intro .svc-title span {
+  padding-bottom: .12em; /* keeps the tail of "g" and "y" from being cut off */
+}
+.svc-intro p {
+  margin: .9rem 0 0;
+  font-size: 1.05rem;
+  line-height: 1.6;
+  color: var(--color-text-muted);
+}
+@keyframes svcIntroIn {
+  from { opacity: 0; transform: translateY(28px); }
+  to { opacity: 1; transform: none; }
+}
+
+/* ---------- Cards glide up on scroll ----------
+   The outer box stays still (it is what we watch); the inner box moves.
+   Kept off .svc-card itself so its hover lift still works. */
+.svc-reveal,
+.svc-reveal-inner { display: grid; min-width: 0; }
+.svc-reveal-inner {
+  opacity: 0;
+  transform: translateY(70px);
+  transition: opacity .9s ease, transform .9s cubic-bezier(.2, .8, .2, 1);
+}
+.svc-reveal.is-in .svc-reveal-inner { opacity: 1; transform: none; }
+/* two per row: the right-hand card follows just after the left */
+@media (min-width: 1101px) {
+  .svc-reveal:nth-child(even) .svc-reveal-inner { transition-delay: .15s; }
+}
+@media (max-width: 640px) {
+  .svc-intro { margin-bottom: 2rem; }
+  .svc-reveal-inner { transform: translateY(45px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .svc-intro { animation: none; }
+  .svc-reveal-inner { opacity: 1; transform: none; transition: none; }
+}
+
+/* ---------- Card photo: slow top-to-bottom reveal, just after the card starts rising ---------- */
+.svc-reveal .svc-card-media { overflow: hidden; }
+.svc-reveal .svc-card-media img {
+  clip-path: inset(0 0 100% 0);
+  transform: scale(1.18);
+  transition:
+    clip-path 1.8s cubic-bezier(.65, 0, .2, 1) .35s,
+    transform 2.4s cubic-bezier(.2, .7, .2, 1) .35s;
+}
+.svc-reveal.is-in .svc-card-media img {
+  clip-path: inset(0);
+  transform: none;
+}
+@media (min-width: 1101px) {
+  .svc-reveal:nth-child(even) .svc-card-media img { transition-delay: .5s; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .svc-reveal .svc-card-media img { clip-path: none; transform: none; transition: none; }
+}

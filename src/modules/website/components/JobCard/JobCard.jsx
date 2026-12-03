@@ -30,14 +30,6 @@ const getSpecialtyIcon = (job) => {
   return SPECIALTIES.find(({ keywords }) => keywords.some((k) => text.includes(k)))?.icon || Stethoscope;
 };
 
-/** "Full-time" → "full", "Part-time" → "part", "Contract / Per-Visit" → "contract" */
-const getTypeTone = (type = '') => {
-  const t = type.toLowerCase();
-  if (t.includes('part')) return 'part';
-  if (t.includes('contract') || t.includes('visit')) return 'contract';
-  return 'full';
-};
-
 /** "2026-11-10" → "10 Nov 2026" (falls back to the raw value) */
 const formatDate = (value) => {
   const d = new Date(value);
@@ -47,10 +39,9 @@ const formatDate = (value) => {
 
 export function JobCard({ job, onApply }) {
   const Icon = getSpecialtyIcon(job);
-  const tone = getTypeTone(job.type);
 
   return (
-    <article className={`jc jc--${tone}`}>
+    <article className="jc">
       <div className="jc-top">
         <span className="jc-icon" aria-hidden="true">
           <Icon size={24} />
