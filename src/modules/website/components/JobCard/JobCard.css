@@ -1,187 +1,260 @@
-/* Job Card Styles */
-.job-card {
-  min-width: 0;
+/* =========================================================
+   Job card (Nursing Jobs page) — no photo, icon-led design.
+   Classes use the "jc-" prefix. Tone per job type:
+   full = teal, part = blue, contract = amber.
+   ========================================================= */
+
+.jc {
+  --jc-accent: #008C83;
+  --jc-accent-soft: #E8F7F5;
+  --jc-navy: #0A2A4A;
+  --jc-muted: #64748B;
+  --jc-border: #DBE7EF;
+
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
   height: 100%;
-  display: flex;
-  flex-direction: column;
+  padding: 1.4rem 1.35rem 1.25rem;
+  border: 1px solid var(--jc-border);
+  border-radius: 22px;
+  background: #fff;
+  box-shadow: 0 10px 28px rgba(15, 23, 42, 0.06);
   overflow: hidden;
-  padding: 0;
-  border: 1px solid var(--jobs-border, var(--border-color));
-  border-radius: 16px;
-  background-color: var(--jobs-surface, var(--color-white));
-  box-shadow: 0 8px 22px rgba(22, 57, 69, 0.06);
-  transition: transform 200ms ease, box-shadow 200ms ease, border-color 200ms ease;
+  transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
 }
 
-.job-card-image {
-  display: block;
-  width: 100%;
-  height: 176px;
-  flex: 0 0 auto;
-  object-fit: cover;
-  background: #e8f7f5;
+/* coloured stripe along the top edge */
+.jc::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 4px;
+  background: var(--jc-accent);
 }
 
-.job-card-content {
-  display: flex;
-  min-width: 0;
-  flex: 1;
-  flex-direction: column;
-  padding: 1.25rem;
+.jc:hover {
+  transform: translateY(-4px);
+  border-color: color-mix(in srgb, var(--jc-accent) 35%, #DBE7EF);
+  box-shadow: 0 18px 38px rgba(15, 23, 42, 0.1);
 }
 
-.job-card.custom-card-hoverable:hover,
-.job-card.custom-card-hoverable:focus-within {
-  transform: translateY(-5px);
-  border-color: rgba(8, 127, 140, 0.38);
-  box-shadow: 0 16px 32px rgba(22, 57, 69, 0.13);
+.jc--full {
+  --jc-accent: #008C83;
+  --jc-accent-soft: #E8F7F5;
 }
 
-.job-card-header {
-  margin-bottom: 0.9rem;
-  padding: 0.85rem 0.9rem;
-  border: 1px solid rgba(8, 127, 140, 0.14);
-  border-radius: 12px;
-  background: linear-gradient(135deg, #e8f7f5 0%, #f5fbfb 100%);
+.jc--part {
+  --jc-accent: #2563EB;
+  --jc-accent-soft: #EEF4FF;
 }
 
-.job-type-badge {
-  display: inline-block;
-  font-size: 0.7rem;
-  font-weight: 700;
-  text-transform: uppercase;
-  color: var(--color-primary-blue);
-  background-color: var(--color-light-blue);
-  padding: 0.25rem 0.6rem;
-  border-radius: var(--radius-full);
-  margin-bottom: 0.5rem;
+.jc--contract {
+  --jc-accent: #D97706;
+  --jc-accent-soft: #FEF3C7;
 }
 
-.job-title {
-  margin: 0 0 0.35rem;
-  color: #123d4c;
-  font-size: 1.12rem;
-  line-height: 1.35;
-  display: -webkit-box;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
-  overflow: hidden;
-}
-
-.job-org-row {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  min-width: 0;
-  color: var(--jobs-muted, var(--color-text-muted));
-  font-size: 0.84rem;
-  font-weight: 500;
-}
-
-.job-org {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.job-meta-icon {
-  color: var(--jobs-primary, var(--color-primary-blue));
-  flex-shrink: 0;
-}
-
-.job-meta-grid {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 0.6rem 0.75rem;
-  padding: 0.8rem;
-  border: 1px solid rgba(8, 127, 140, 0.08);
-  border-radius: 11px;
-  background-color: #f4f9fa;
-  margin-bottom: 0.9rem;
-}
-
-@media (max-width: 600px) {
-  .job-meta-grid {
-    grid-template-columns: 1fr;
-  }
-}
-
-.job-meta-item {
-  display: flex;
-  min-width: 0;
-  align-items: center;
-  gap: 0.4rem;
-  color: var(--jobs-ink, var(--color-text-main));
-  font-size: 0.8rem;
-  font-weight: 500;
-}
-
-.job-meta-item span {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.job-salary-item {
-  color: #059669;
-  font-weight: 600;
-}
-
-.job-description {
-  display: -webkit-box;
-  overflow: hidden;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 3;
-  flex-grow: 1;
-  margin: 0 0 1rem;
-  color: var(--jobs-muted, var(--color-text-muted));
-  font-size: 0.85rem;
-  line-height: 1.5;
-}
-
-.job-card-footer {
+/* Top row: specialty icon + job type */
+.jc-top {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 0.75rem;
-  padding-top: 0.8rem;
-  border-top: 1px solid var(--border-color);
-  margin-top: auto;
 }
 
-.job-posted-date {
-  color: var(--jobs-muted, var(--color-text-light));
-  font-size: 0.72rem;
+.jc-icon {
+  width: 52px;
+  height: 52px;
+  border-radius: 16px;
+  display: grid;
+  place-items: center;
+  background: var(--jc-accent-soft);
+  color: var(--jc-accent);
+  transition: transform 0.3s ease;
+}
+
+.jc:hover .jc-icon {
+  transform: rotate(-6deg) scale(1.05);
+}
+
+.jc-type {
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: var(--jc-accent-soft);
+  color: var(--jc-accent);
+  font-size: 0.74rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+/* Title + organisation */
+.jc-title {
+  margin: 0.15rem 0 0;
+  font-family: var(--font-heading, inherit);
+  font-size: 1.15rem;
+  font-weight: 800;
+  line-height: 1.3;
+  color: var(--jc-navy);
+}
+
+.jc-org {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  margin: -0.4rem 0 0;
+  font-size: 0.88rem;
+  color: var(--jc-muted);
+}
+
+.jc-org svg {
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+/* Salary highlight */
+.jc-salary {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0.65rem 0.85rem;
+  border-radius: 12px;
+  background: #ECFDF5;
+  color: #047857;
+  font-size: 0.92rem;
+  font-weight: 800;
+  line-height: 1.35;
+}
+
+.jc-salary svg {
+  flex-shrink: 0;
+}
+
+/* Detail chips */
+.jc-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.jc-meta li {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  max-width: 100%;
+  padding: 0.35rem 0.65rem;
+  border-radius: 999px;
+  border: 1px solid var(--jc-border);
+  background: #F8FBFD;
+  color: #334155;
+  font-size: 0.8rem;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.jc-meta li svg {
+  flex-shrink: 0;
+  color: var(--jc-accent);
+}
+
+/* Description */
+.jc-desc {
+  margin: 0;
+  font-size: 0.88rem;
+  line-height: 1.6;
+  color: var(--jc-muted);
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+/* Footer */
+.jc-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-top: auto;
+  padding-top: 0.95rem;
+  border-top: 1px dashed var(--jc-border);
+}
+
+.jc-date {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 0.8rem;
+  color: #94A3B8;
+}
+
+.jc-apply {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 42px;
+  padding: 0 1.15rem;
+  border: 0;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #008C83 0%, #2563EB 100%);
+  color: #fff;
+  font: inherit;
+  font-size: 0.9rem;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 8px 18px rgba(37, 99, 235, 0.22);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.jc-apply svg {
+  transition: transform 0.2s ease;
+}
+
+.jc-apply:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 12px 24px rgba(37, 99, 235, 0.3);
+}
+
+.jc-apply:hover svg {
+  transform: translateX(3px);
+}
+
+.jc-apply:focus-visible {
+  outline: 2px solid #2563EB;
+  outline-offset: 3px;
 }
 
 @media (max-width: 600px) {
-  .job-card-content {
-    padding: 1rem;
+  .jc {
+    padding: 1.2rem 1.1rem 1.1rem;
+    border-radius: 18px;
+  }
+
+  .jc-icon {
+    width: 46px;
+    height: 46px;
+    border-radius: 14px;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .job-card {
+  .jc,
+  .jc-icon,
+  .jc-apply,
+  .jc-apply svg {
     transition: none;
   }
-}
 
-/* ===== MOBILE: wrap job details instead of cutting them off with "…" ===== */
-@media (max-width: 600px) {
-  .job-org,
-  .job-meta-item span {
-    overflow: visible;
-    text-overflow: clip;
-    white-space: normal;
-  }
-
-  .job-meta-item {
-    align-items: flex-start;
-    font-size: 0.86rem;
-    line-height: 1.4;
-  }
-
-  .job-meta-item .job-meta-icon {
-    margin-top: 2px;
+  .jc:hover,
+  .jc:hover .jc-icon,
+  .jc-apply:hover,
+  .jc-apply:hover svg {
+    transform: none;
   }
 }

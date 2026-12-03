@@ -78,7 +78,6 @@
   box-shadow:0 8px 18px rgba(37,99,235,.25);
   display:block;
 }
-.contact-card-btn.light{ background:#E8F5F3; color:#008C83; box-shadow:none; }
 
 /* ===== BOTTOM - FIND US EASILY ONLY ===== */
 .contact-bottom{
@@ -201,14 +200,7 @@
   animation:cardShine .7s ease;
 }
 
-/* Available Now button - pulse on hover */
-.contact-card-btn.light{
-  transition:transform .3s ease, background .3s ease;
-}
-.contact-card:hover .contact-card-btn.light{
-  background:#D1FAE5; transform:translateY(-2px) scale(1.02);
-}
-
+.contact-card:hover 
 /* Find Us card - soft lift on hover */
 .find-card{
   transition:transform .35s ease, box-shadow .35s ease;

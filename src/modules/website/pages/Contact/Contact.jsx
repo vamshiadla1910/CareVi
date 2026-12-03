@@ -1,6 +1,7 @@
 import React from "react";
 import "./Contact.css";
 
+
 export default function Contact() {
   return (
     <div className="contact-page">
@@ -52,7 +53,14 @@ export default function Contact() {
           <p className="contact-card-desc">Our nurses and support team are available round the clock.</p>
           <p className="contact-card-main">Open 24 / 7</p>
           <p className="contact-card-sub">Nurses available <b>Day & Night</b></p>
-          <button className="contact-card-btn light">● Available Now</button>
+          {/* Same theme as the other card buttons; open 24/7, so it calls the round-the-clock line */}
+          <a
+            className="contact-card-btn"
+            href="tel:+9102228549900"
+            aria-label="Available now — call our 24/7 line"
+          >
+            ● Available Now
+          </a>
         </div>
       </section>
 

@@ -1,6 +1,11 @@
 * { box-sizing: border-box; }
 
-html, body, #root {
+/* Only while the admin dashboard is open (AdminLayout adds .admin-shell to <html>).
+   Unscoped, this locked scrolling on the whole public website, because every
+   page's CSS is bundled together. */
+html.admin-shell,
+html.admin-shell body,
+html.admin-shell #root {
   margin: 0;
   padding: 0;
   width: 100%;

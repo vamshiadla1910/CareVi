@@ -21,12 +21,8 @@ export function AuthProvider({ children }) {
     return res;
   };
 
-  const register = async (userData) => {
-    const res = await authService.register(userData);
-    setUser(res.user);
-    setIsAuthenticated(true);
-    return res;
-  };
+  // Creates the account only; the person signs in afterwards on the Login page
+  const register = async (userData) => authService.register(userData);
 
   const logout = () => {
     authService.logout();

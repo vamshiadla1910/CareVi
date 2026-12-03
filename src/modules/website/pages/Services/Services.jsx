@@ -236,7 +236,6 @@ function ServiceCard({ service, onView }) {
           decoding="async"
           style={service.imgPos ? { objectPosition: service.imgPos } : undefined}
         />
-        <span className="svc-card-tag">{service.tag}</span>
       </div>
 
       <div className="svc-card-body">

@@ -10,29 +10,16 @@ const INITIAL_PROFILE = {
   memberSince: 'January 2024',
 };
 
-const INITIAL_SOCIAL = {
-  facebook: 'https://facebook.com/carepulse',
-  instagram: 'https://instagram.com/carepulse',
-  linkedin: 'https://linkedin.com/company/carepulse',
-  x: 'https://x.com/carepulse',
-  youtube: 'https://youtube.com/@carepulse',
-  whatsapp: 'https://wa.me/919845012345',
-};
-
 export default function Profile() {
   const [profile, setProfile] = useState(INITIAL_PROFILE);
-  const [social, setSocial] = useState(INITIAL_SOCIAL);
   const [showEdit, setShowEdit] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
-  const [showSocial, setShowSocial] = useState(false);
   const [edit, setEdit] = useState(INITIAL_PROFILE);
-  const [socialEdit, setSocialEdit] = useState(INITIAL_SOCIAL);
   const [pwd, setPwd] = useState({ current: '', next: '', confirm: '' });
   const [pwdError, setPwdError] = useState('');
   const [savedMsg, setSavedMsg] = useState('');
 
   const openEdit = () => { setEdit(profile); setShowEdit(true); };
-  const openSocial = () => { setSocialEdit(social); setShowSocial(true); };
 
   const saveProfile = (e) => {
     e.preventDefault();
@@ -42,14 +29,6 @@ export default function Profile() {
     setProfile({ ...edit, phone: '+91 ' + edit.phone.replace(/\D/g, '').slice(-10) });
     setShowEdit(false);
     setSavedMsg('Profile updated successfully ✓');
-    setTimeout(() => setSavedMsg(''), 3000);
-  };
-
-  const saveSocial = (e) => {
-    e.preventDefault();
-    setSocial(socialEdit);
-    setShowSocial(false);
-    setSavedMsg('Social media links updated ✓');
     setTimeout(() => setSavedMsg(''), 3000);
   };
 
@@ -72,15 +51,6 @@ export default function Profile() {
     }
   };
 
-  const socials = [
-    { key: 'facebook', label: 'Facebook', icon: 'f', cls: 'fb', url: social.facebook },
-    { key: 'instagram', label: 'Instagram', icon: '◎', cls: 'ig', url: social.instagram },
-    { key: 'linkedin', label: 'LinkedIn', icon: 'in', cls: 'li', url: social.linkedin },
-    { key: 'x', label: 'X (Twitter)', icon: '𝕏', cls: 'x', url: social.x },
-    { key: 'youtube', label: 'YouTube', icon: '▶', cls: 'yt', url: social.youtube },
-    { key: 'whatsapp', label: 'WhatsApp', icon: '✆', cls: 'wa', url: social.whatsapp },
-  ];
-
   return (
     <div className="ap-page">
       <h1 className="ap-title">Administrator Profile &amp; Governance</h1>
@@ -88,6 +58,7 @@ export default function Profile() {
       {savedMsg && <div className="ap-saved">{savedMsg}</div>}
 
       <div className="ap-grid">
+        {/* LEFT CARD */}
         <div className="ap-card ap-left">
           <div className="ap-avatar-wrap">
             <img className="ap-avatar" src="https://images.unsplash.com/photo-1559839734-2b71ea197ec2?w=200&h=200&fit=crop&crop=face" alt={profile.name} />
@@ -101,6 +72,7 @@ export default function Profile() {
           <button type="button" className="ap-btn ap-btn-red" onClick={logout}>→ Log Out</button>
         </div>
 
+        {/* RIGHT SIDE */}
         <div className="ap-right">
           <div className="ap-card">
             <h3 className="ap-card-title">Verified Contact &amp; Identity Information</h3>
@@ -114,22 +86,6 @@ export default function Profile() {
             </div>
           </div>
 
-          <div className="ap-card">
-            <div className="ap-social-head">
-              <h3 className="ap-card-title">Social Media</h3>
-              <button type="button" className="ap-edit-link" onClick={openSocial}>✎ Edit Links</button>
-            </div>
-            <div className="ap-social-grid">
-              {socials.map((s) => (
-                <a key={s.key} className={`ap-social-item ap-social-${s.cls}`} href={s.url} target="_blank" rel="noreferrer">
-                  <span className="ap-social-icon">{s.icon}</span>
-                  <span className="ap-social-text"><b>{s.label}</b><small>{s.url.replace('https://', '')}</small></span>
-                  <span className="ap-social-arrow">↗</span>
-                </a>
-              ))}
-            </div>
-          </div>
-
           <div className="ap-card ap-privacy">
             <span className="ap-shield">🛡</span>
             <div>
@@ -140,6 +96,7 @@ export default function Profile() {
         </div>
       </div>
 
+      {/* EDIT PROFILE */}
       {showEdit && (
         <div className="ap-overlay" onClick={() => setShowEdit(false)}>
           <div className="ap-modal" onClick={(e) => e.stopPropagation()}>
@@ -159,25 +116,7 @@ export default function Profile() {
         </div>
       )}
 
-      {showSocial && (
-        <div className="ap-overlay" onClick={() => setShowSocial(false)}>
-          <div className="ap-modal" onClick={(e) => e.stopPropagation()}>
-            <div className="ap-modal-head"><h3>Edit Social Media Links</h3><button type="button" className="ap-close" onClick={() => setShowSocial(false)}>✕</button></div>
-            <form onSubmit={saveSocial}>
-              <div className="ap-form-grid ap-form-one">
-                <label><span className="ap-label-fb">● Facebook</span><input value={socialEdit.facebook} onChange={(e) => setSocialEdit({ ...socialEdit, facebook: e.target.value })} placeholder="https://facebook.com/carepulse" /></label>
-                <label><span className="ap-label-ig">● Instagram</span><input value={socialEdit.instagram} onChange={(e) => setSocialEdit({ ...socialEdit, instagram: e.target.value })} placeholder="https://instagram.com/carepulse" /></label>
-                <label><span className="ap-label-li">● LinkedIn</span><input value={socialEdit.linkedin} onChange={(e) => setSocialEdit({ ...socialEdit, linkedin: e.target.value })} placeholder="https://linkedin.com/company/carepulse" /></label>
-                <label><span className="ap-label-x">● X (Twitter)</span><input value={socialEdit.x} onChange={(e) => setSocialEdit({ ...socialEdit, x: e.target.value })} placeholder="https://x.com/carepulse" /></label>
-                <label><span className="ap-label-yt">● YouTube</span><input value={socialEdit.youtube} onChange={(e) => setSocialEdit({ ...socialEdit, youtube: e.target.value })} placeholder="https://youtube.com/@carepulse" /></label>
-                <label><span className="ap-label-wa">● WhatsApp</span><input value={socialEdit.whatsapp} onChange={(e) => setSocialEdit({ ...socialEdit, whatsapp: e.target.value })} placeholder="https://wa.me/919845012345" /></label>
-              </div>
-              <div className="ap-form-actions"><button type="button" className="ap-cancel" onClick={() => setShowSocial(false)}>Cancel</button><button type="submit" className="ap-save">Save Links</button></div>
-            </form>
-          </div>
-        </div>
-      )}
-
+      {/* PASSWORD */}
       {showPassword && (
         <div className="ap-overlay" onClick={() => setShowPassword(false)}>
           <div className="ap-modal ap-modal-small" onClick={(e) => e.stopPropagation()}>
