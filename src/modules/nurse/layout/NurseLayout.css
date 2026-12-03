@@ -1,48 +1,141 @@
-.nurse-app-layout {
-  display: flex;
-  min-height: 100vh;
-  background-color: var(--color-bg-light, #F5FAFD);
-  position: relative;
+/* ===== NO BODY SCROLL - only while the nurse dashboard is open =====
+   NurseLayout adds .nurse-shell to <html>. Without it, this would lock
+   scrolling on the whole website, because all CSS is bundled together. */
+html.nurse-shell,
+html.nurse-shell body,
+html.nurse-shell #root {
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
 }
+* { box-sizing: border-box; }
 
-.nurse-main-wrapper {
+/* ===== LAYOUT - SIDEBAR + MAIN SIDE BY SIDE, NO OVERLAP ===== */
+.nl-layout {
+  display: flex;
+  width: 100%;
+  height: 100vh;
+  height: 100dvh;
+  overflow: hidden;
+  background: #F4FBF4;
+  font-family: Inter, system-ui, Arial, sans-serif;
+}
+.nl-main {
   flex: 1;
+  min-width: 0;
   display: flex;
   flex-direction: column;
-  min-width: 0;
-  margin-left: 260px;
-  transition: margin-left 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  height: 100vh;
+  height: 100dvh;
+  overflow: hidden;
 }
 
-.layout-sidebar-collapsed .nurse-main-wrapper {
-  margin-left: 80px;
-}
-
-.nurse-page-content {
+/* ===== ONLY THIS SCROLLS - SCROLLBAR HIDDEN CLEAN ===== */
+.nl-content {
   flex: 1;
-  padding: 32px 36px 60px;
-  max-width: 1400px;
-  width: 100%;
-  margin: 0 auto;
+  overflow-y: auto;
+  overflow-x: hidden;
+  overscroll-behavior: contain;
+  min-height: 0;
+  padding: 0;
+  /* HIDE SCROLLBAR - CLEAN LOOK */
+  scrollbar-width: none;
+  -ms-overflow-style: none;
 }
-
-.nurse-mobile-backdrop {
-  position: fixed;
-  inset: 0;
-  background: rgba(18, 59, 93, 0.45);
-  backdrop-filter: blur(2px);
-  z-index: 998;
+.nl-content::-webkit-scrollbar {
+  width: 0;
+  height: 0;
   display: none;
 }
 
-@media (max-width: 1024px) {
-  .nurse-main-wrapper {
-    margin-left: 0 !important;
-  }
-  .nurse-mobile-backdrop {
-    display: block;
-  }
-  .nurse-page-content {
-    padding: 20px 16px 40px;
-  }
+/* WHEN POPUP OPEN - FREEZE CONTENT */
+body.cp-popup-open .nl-content {
+  overflow: hidden !important;
+}
+
+/* ===== HEADER ===== */
+.nl-header {
+  height: 72px;
+  min-height: 72px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 0 26px;
+  background: #fff;
+  border-bottom: 1px solid #E2E8F0;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+}
+.nl-header > div:first-child {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+.nl-header h1 {
+  margin: 0;
+  font-size: 22px;
+  font-weight: 800;
+  line-height: 1.2;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  background: linear-gradient(90deg, #008C83, #2563EB);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.nl-header p { margin: 0; line-height: 1; }
+.nl-live { font-size: 11px; font-weight: 800; letter-spacing: 0.5px; color: #15803D; }
+.nl-header-right { display: flex; align-items: center; gap: 12px; flex-shrink: 0; }
+.nl-shift {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: #334155;
+  background: #fff;
+  border: 1px solid #E2E8F0;
+  border-radius: 999px;
+  padding: 8px 14px;
+  white-space: nowrap;
+}
+.nl-header-user {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  border: 1px solid #E2E8F0;
+  background: #fff;
+  border-radius: 12px;
+  padding: 5px 12px 5px 5px;
+  cursor: pointer;
+  font-family: inherit;
+  text-align: left;
+}
+.nl-header-user img {
+  width: 40px; height: 40px; min-width: 40px;
+  border-radius: 50%; object-fit: cover;
+  border: 2px solid #fff; box-shadow: 0 0 0 2px #008C83;
+}
+.nl-header-user span { display: flex; flex-direction: column; line-height: 1.2; }
+.nl-header-user b { font-size: 13.5px; color: #123B5D; white-space: nowrap; }
+.nl-header-user small { font-size: 11.5px; color: #64748B; font-weight: 600; }
+.nl-logout-icon {
+  width: 42px; height: 42px; min-width: 42px;
+  border: none; border-radius: 10px;
+  background: #FEE2E2; color: #DC2626;
+  font-size: 18px; font-weight: 800; cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+}
+@media (max-width: 900px) {
+  .nl-header { padding: 0 16px; }
+  .nl-header h1 { font-size: 18px; }
+  .nl-shift { display: none; }
+}
+@media (max-width: 600px) {
+  .nl-header-user span { display: none; }
+  .nl-header-user { padding: 5px; border-radius: 50%; border: none; }
+  .nl-header p { display: none; }
 }

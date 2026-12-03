@@ -1,339 +1,132 @@
-import React, { useState } from 'react';
-import Card from '../../../../components/Shared/Card/Card';
-import Button from '../../../../components/Button/Button';
-import Modal from '../../../../components/Shared/Modal/Modal';
-import { useAuth } from '../../../../context/AuthContext';
-import { useNotification } from '../../../../context/NotificationContext';
-import {
-  User,
-  Mail,
-  Phone,
-  ShieldCheck,
-  Award,
-  Clock,
-  Star,
-  Calendar,
-  Building,
-  Edit,
-  Save,
-  LogOut,
-  HeartPulse,
-  CheckCircle2
-} from 'lucide-react';
-import './NurseProfile.css';
+import React, { useState } from "react";
+import "./NurseProfile.css";
 
-export function NurseProfile() {
-  const { user, updateProfile, logout } = useAuth();
-  const { addToast } = useNotification();
-
-  const [isEditing, setIsEditing] = useState(false);
-  const [formData, setFormData] = useState({
-    name: user?.name || 'Staff Nurse Rajesh K.',
-    phone: user?.phone || '+91 98765 43210',
-    specialization: user?.specialization || 'Critical & Post-Operative Care',
-    qualification: user?.qualification || 'B.Sc Nursing, BLS/ACLS Certified',
-    shiftPreference: user?.shiftPreference || 'Morning / 12-Hour Day',
-    experience: user?.experience || '5 Years Experience',
-    department: user?.department || 'Home Critical & Wound Care Division',
+export default function NurseProfile() {
+  const [editOpen, setEditOpen] = useState(false);
+  const [form, setForm] = useState({
+    name: "Staff Nurse Rajesh K.",
+    email: "nurse@carepulse.com",
+    phone: "+91 98765 43210",
+    specialization: "Critical & Post-Operative Care",
+    qualification: "B.Sc Nursing, BLS/ACLS Certified",
+    department: "Home Critical & Wound Care Division",
   });
-  const [saving, setSaving] = useState(false);
-  const [showLogoutConfirm, setShowLogoutConfirm] = useState(false);
+  const [saved, setSaved] = useState(form);
+  const [savedMsg, setSavedMsg] = useState(false);
 
-  const handleChange = (e) => {
-    const { name, value } = e.target;
-    setFormData((prev) => ({ ...prev, [name]: value }));
-  };
+  const onChange = (e) => setForm((p) => ({ ...p, [e.target.name]: e.target.value }));
 
-  const handleSave = async (e) => {
+  const onSave = (e) => {
     e.preventDefault();
-    setSaving(true);
-    try {
-      if (updateProfile) {
-        await updateProfile(formData);
-      }
-      setIsEditing(false);
-      addToast('Nurse profile updated successfully!', 'success');
-    } catch (err) {
-      addToast(err.message || 'Failed to update profile.', 'error');
-    } finally {
-      setSaving(false);
-    }
+    setSaved(form);
+    setEditOpen(false);
+    setSavedMsg(true);
+    setTimeout(() => setSavedMsg(false), 2500);
   };
 
   return (
     <div className="nurse-profile-page">
-      {/* Header Profile Hero Card */}
-      <Card className="nurse-hero-card">
-        <div className="hero-flex">
-          <img
-            src={
-              user?.avatar ||
-              'https://images.unsplash.com/photo-1622253692010-333f2da6031d?auto=format&fit=crop&w=400&q=80'
-            }
-            alt={user?.name || 'Staff Nurse'}
-            className="nurse-hero-avatar"
-          />
-
-          <div className="nurse-hero-meta">
-            <div className="hero-badge-row">
-              <span className="badge-agent-id">{user?.nurseId || 'CP-AGT-01'}</span>
-              <span className="badge-role">
-                <ShieldCheck size={13} /> Registered Clinical Staff Nurse
-              </span>
-              <span className="badge-duty">
-                <span className="duty-dot"></span> On Duty
-              </span>
-            </div>
-
-            <h1 className="nurse-hero-name">{user?.name || 'Staff Nurse Rajesh K.'}</h1>
-            <p className="nurse-hero-qualification">
-              {formData.qualification} • {formData.specialization}
-            </p>
-
-            <div className="nurse-hero-quick-stats">
-              <div className="quick-stat-item">
-                <Star size={16} className="star-icon" fill="#F59E0B" />
-                <strong>{user?.rating || '4.9 / 5.0'}</strong>
-                <span>Clinical Rating</span>
-              </div>
-              <div className="quick-stat-item">
-                <Award size={16} className="award-icon" />
-                <strong>{formData.experience}</strong>
-                <span>Experience</span>
-              </div>
-              <div className="quick-stat-item">
-                <Clock size={16} className="clock-icon" />
-                <strong>{formData.shiftPreference}</strong>
-                <span>Preferred Shift</span>
-              </div>
-            </div>
-          </div>
-
-          <div className="hero-actions">
-            <Button
-              variant={isEditing ? 'ghost' : 'outline'}
-              size="sm"
-              icon={Edit}
-              onClick={() => setIsEditing(!isEditing)}
-            >
-              {isEditing ? 'Cancel Edit' : 'Edit Profile'}
-            </Button>
-          </div>
-        </div>
-      </Card>
-
-      {/* Main Content: Info Form & Credentials */}
-      <div className="profile-grid">
-        {/* Left Column: Clinical Credentials & Professional Details */}
-        <div className="profile-main-col">
-          <Card className="section-card">
-            <div className="section-card-header">
-              <h3 className="section-card-title">
-                <User size={18} /> Professional Clinical Credentials
-              </h3>
-              <p className="section-card-sub">
-                Official nursing license and clinical verification registered with CarePulse.
-              </p>
-            </div>
-
-            {isEditing ? (
-              <form onSubmit={handleSave} className="edit-profile-form">
-                <div className="form-grid">
-                  <div className="field-box">
-                    <label className="field-label">Full Name</label>
-                    <input
-                      type="text"
-                      name="name"
-                      value={formData.name}
-                      onChange={handleChange}
-                      className="profile-input"
-                      required
-                    />
-                  </div>
-
-                  <div className="field-box">
-                    <label className="field-label">Contact Phone</label>
-                    <input
-                      type="tel"
-                      name="phone"
-                      value={formData.phone}
-                      onChange={handleChange}
-                      className="profile-input"
-                      required
-                    />
-                  </div>
-
-                  <div className="field-box">
-                    <label className="field-label">Specialization</label>
-                    <input
-                      type="text"
-                      name="specialization"
-                      value={formData.specialization}
-                      onChange={handleChange}
-                      className="profile-input"
-                    />
-                  </div>
-
-                  <div className="field-box">
-                    <label className="field-label">Shift Preference</label>
-                    <input
-                      type="text"
-                      name="shiftPreference"
-                      value={formData.shiftPreference}
-                      onChange={handleChange}
-                      className="profile-input"
-                    />
-                  </div>
-
-                  <div className="field-box full">
-                    <label className="field-label">Clinical Qualification</label>
-                    <input
-                      type="text"
-                      name="qualification"
-                      value={formData.qualification}
-                      onChange={handleChange}
-                      className="profile-input"
-                    />
-                  </div>
-
-                  <div className="field-box full">
-                    <label className="field-label">Assigned Department</label>
-                    <input
-                      type="text"
-                      name="department"
-                      value={formData.department}
-                      onChange={handleChange}
-                      className="profile-input"
-                    />
-                  </div>
-                </div>
-
-                <div className="form-submit-row">
-                  <Button
-                    type="submit"
-                    variant="primary"
-                    size="md"
-                    loading={saving}
-                    icon={Save}
-                  >
-                    Save Profile Changes
-                  </Button>
-                </div>
-              </form>
-            ) : (
-              <div className="readonly-credentials-grid">
-                <div className="cred-item">
-                  <span className="cred-label">Registered Name</span>
-                  <span className="cred-val">{formData.name}</span>
-                </div>
-
-                <div className="cred-item">
-                  <span className="cred-label">Staff Agent ID</span>
-                  <span className="cred-val monospace">{user?.nurseId || 'CP-AGT-01'}</span>
-                </div>
-
-                <div className="cred-item">
-                  <span className="cred-label">Official Email</span>
-                  <span className="cred-val">{user?.email || 'nurse@carepulse.com'}</span>
-                </div>
-
-                <div className="cred-item">
-                  <span className="cred-label">Contact Phone</span>
-                  <span className="cred-val">{formData.phone}</span>
-                </div>
-
-                <div className="cred-item">
-                  <span className="cred-label">Specialization</span>
-                  <span className="cred-val">{formData.specialization}</span>
-                </div>
-
-                <div className="cred-item">
-                  <span className="cred-label">Qualifications</span>
-                  <span className="cred-val">{formData.qualification}</span>
-                </div>
-
-                <div className="cred-item">
-                  <span className="cred-label">Clinical Department</span>
-                  <span className="cred-val">{formData.department}</span>
-                </div>
-
-                <div className="cred-item">
-                  <span className="cred-label">Member Since</span>
-                  <span className="cred-val">{user?.joinedDate || 'March 2024'}</span>
-                </div>
-              </div>
-            )}
-          </Card>
-        </div>
-
-        {/* Right Column: Safety & Session Control */}
-        <div className="profile-side-col">
-          <Card className="side-card">
-            <h4 className="side-card-title">
-              <ShieldCheck size={18} className="shield-icon" /> Clinical Compliance
-            </h4>
-            <ul className="compliance-checklist">
-              <li>
-                <CheckCircle2 size={16} className="check-icon" /> Background Verified & Police Cleared
-              </li>
-              <li>
-                <CheckCircle2 size={16} className="check-icon" /> State Nursing Council Reg. Valid
-              </li>
-              <li>
-                <CheckCircle2 size={16} className="check-icon" /> BLS / ACLS Emergency Life Support Active
-              </li>
-              <li>
-                <CheckCircle2 size={16} className="check-icon" /> Annual Infection Control Audit Passed
-              </li>
-            </ul>
-          </Card>
-
-          <Card className="side-card session-card">
-            <h4 className="side-card-title">Portal Session</h4>
-            <p className="session-text">
-              Log out when your shift is completed or when stepping away from a shared device.
-            </p>
-            <Button
-              variant="danger"
-              size="md"
-              fullWidth
-              icon={LogOut}
-              onClick={() => setShowLogoutConfirm(true)}
-            >
-              Sign Out from Portal
-            </Button>
-          </Card>
+      <div className="nurse-profile-top">
+        
+          
+        <div className="nurse-profile-top-right">
+          <span className="nurse-shift-pill">◷ Day Shift (8 AM - 8 PM)</span>
         </div>
       </div>
 
-      {/* Logout Modal */}
-      <Modal
-        isOpen={showLogoutConfirm}
-        onClose={() => setShowLogoutConfirm(false)}
-        title="Confirm Session Sign Out"
-        maxWidth="440px"
-        footer={
-          <>
-            <Button variant="ghost" size="sm" onClick={() => setShowLogoutConfirm(false)}>
-              Cancel
-            </Button>
-            <Button
-              variant="danger"
-              size="sm"
-              onClick={() => {
-                logout();
-                addToast('Logged out successfully.', 'info');
-              }}
-            >
-              Confirm Sign Out
-            </Button>
-          </>
-        }
-      >
-        <p>Are you sure you want to log out of your Nurse Staff session?</p>
-      </Modal>
+      {/* BANNER */}
+      <div className="nurse-profile-banner">
+        <div className="nurse-banner-left">
+          <img
+            src="https://images.unsplash.com/photo-1622253692010-333f2da6031d?w=200&q=80"
+            alt="Staff Nurse Rajesh K."
+            className="nurse-banner-photo"
+          />
+          <div>
+            <div className="nurse-banner-badges">
+              <span className="nurse-id-pill">CP-AGT-01</span>
+              <span className="nurse-role-pill">🛡 Registered Clinical Staff Nurse</span>
+              <span className="nurse-duty-pill">On Duty</span>
+            </div>
+            <h2>{saved.name}</h2>
+            <p className="nurse-banner-sub">{saved.qualification} • {saved.specialization}</p>
+            <div className="nurse-banner-stats">
+              <span>★ <b>4.9 / 5.0</b> Clinical Rating</span>
+              <span>🎖 <b>5 Years Experience</b></span>
+              <span>◷ <b>Morning / 12-Hour Day</b> Preferred Shift</span>
+            </div>
+          </div>
+        </div>
+        <button type="button" className="nurse-edit-btn" onClick={() => { setForm(saved); setEditOpen(true); }}>✎ Edit Profile</button>
+      </div>
+
+      {savedMsg && <div className="nurse-saved-msg">✓ Profile updated successfully</div>}
+
+      {/* CONTENT - EQUAL HEIGHT, NO EMPTY SPACE */}
+      <div className="nurse-profile-grid">
+        {/* LEFT - CREDENTIALS */}
+        <div className="nurse-cred-card">
+          <h3>Professional Clinical Credentials</h3>
+          <p className="nurse-cred-sub">Official nursing license and clinical verification registered with CarePulse.</p>
+          <div className="nurse-cred-grid">
+            <div><label>REGISTERED NAME</label><b>{saved.name}</b></div>
+            <div><label>STAFF AGENT ID</label><b className="blue">CP-AGT-01</b></div>
+            <div><label>OFFICIAL EMAIL</label><b className="plain">{saved.email}</b></div>
+            <div><label>CONTACT PHONE</label><b className="plain">{saved.phone}</b></div>
+            <div><label>SPECIALIZATION</label><b>{saved.specialization}</b></div>
+            <div><label>QUALIFICATIONS</label><b>{saved.qualification}</b></div>
+            <div><label>CLINICAL DEPARTMENT</label><b>{saved.department}</b></div>
+            <div><label>MEMBER SINCE</label><b>March 2024</b></div>
+          </div>
+        </div>
+
+        {/* RIGHT - 2 CARDS STACKED */}
+        <div className="nurse-right-col">
+          <div className="nurse-compliance-card">
+            <h3>✓ Clinical Compliance</h3>
+            <ul>
+              <li>✓ Background Verified &amp; Police Cleared</li>
+              <li>✓ State Nursing Council Reg. Valid</li>
+              <li>✓ BLS / ACLS Emergency Life Support Active</li>
+              <li>✓ Annual Infection Control Audit Passed</li>
+            </ul>
+          </div>
+
+          <div className="nurse-session-card">
+            <h3>Portal Session</h3>
+            <p>Log out when your shift is completed or when stepping away from a shared device.</p>
+            <button type="button" className="nurse-signout-btn">↩ Sign Out from Portal</button>
+          </div>
+        </div>
+      </div>
+
+      {/* EDIT POPUP */}
+      {editOpen && (
+        <div className="nurse-overlay" onClick={() => setEditOpen(false)}>
+          <form className="nurse-modal" onClick={(e) => e.stopPropagation()} onSubmit={onSave}>
+            <div className="nurse-modal-head">
+              <h3>Edit Profile</h3>
+              <button type="button" className="nurse-close" onClick={() => setEditOpen(false)}>✕</button>
+            </div>
+            <label>Full Name</label>
+            <input name="name" value={form.name} onChange={onChange} required />
+            <label>Official Email</label>
+            <input name="email" type="email" value={form.email} onChange={onChange} required />
+            <label>Contact Phone</label>
+            <input name="phone" value={form.phone} onChange={onChange} required />
+            <label>Specialization</label>
+            <input name="specialization" value={form.specialization} onChange={onChange} />
+            <label>Qualifications</label>
+            <input name="qualification" value={form.qualification} onChange={onChange} />
+            <label>Clinical Department</label>
+            <input name="department" value={form.department} onChange={onChange} />
+            <div className="nurse-modal-actions">
+              <button type="button" className="nurse-cancel" onClick={() => setEditOpen(false)}>Cancel</button>
+              <button type="submit" className="nurse-save">Save Changes</button>
+            </div>
+          </form>
+        </div>
+      )}
     </div>
   );
 }
-
-export default NurseProfile;

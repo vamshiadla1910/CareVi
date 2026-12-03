@@ -1,165 +1,56 @@
-import React, { useState } from 'react';
-import { NavLink, Link, useNavigate } from 'react-router-dom';
-import { NURSE_SIDEBAR_LINKS } from '../../../app/config/navigation';
-import { useAuth } from '../../../context/AuthContext';
-import { useNotification } from '../../../context/NotificationContext';
-import Modal from '../../../components/Shared/Modal/Modal';
-import Button from '../../../components/Button/Button';
-import {
-  HeartPulse,
-  LayoutDashboard,
-  UserCheck,
-  User,
-  LogOut,
-  ChevronLeft,
-  ChevronRight,
-  ExternalLink,
-  ShieldCheck
-} from 'lucide-react';
+import React from 'react';
+import { NavLink, useNavigate } from 'react-router-dom';
 import './NurseSidebar.css';
 
-const ICON_MAP = {
-  LayoutDashboard,
-  UserCheck,
-  User,
-};
-
-export function NurseSidebar({ collapsed, onToggleCollapse, isMobileOpen, onCloseMobile }) {
-  const { logout, user } = useAuth();
-  const { addToast } = useNotification();
+export default function NurseSidebar() {
   const navigate = useNavigate();
-  const [showLogoutConfirm, setShowLogoutConfirm] = useState(false);
-
-  const handleConfirmLogout = () => {
-    logout();
-    setShowLogoutConfirm(false);
-    addToast('You have been logged out safely.', 'info');
-    navigate('/login');
-  };
 
   return (
-    <>
-      <aside
-        className={`nurse-sidebar ${collapsed ? 'sidebar-collapsed' : ''} ${
-          isMobileOpen ? 'sidebar-mobile-open' : ''
-        }`}
-      >
-        {/* Brand Header */}
-        <div className="nurse-sidebar-brand">
-          <Link to="/nurse/overview" className="nurse-logo-link">
-            <div className="nurse-logo-icon">
-              <HeartPulse size={22} />
-            </div>
-            {!collapsed && (
-              <div className="nurse-brand-text">
-                <span className="brand-title">Care<span>Pulse</span></span>
-                <span className="brand-sub">Nurse Portal</span>
-              </div>
-            )}
-          </Link>
-          <button
-            className="collapse-toggle-btn"
-            onClick={onToggleCollapse}
-            aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
-          >
-            {collapsed ? <ChevronRight size={18} /> : <ChevronLeft size={18} />}
-          </button>
-        </div>
+    <aside className="nurse-sidebar">
+      {/* TOP - LOGO WHITE CARD - SAME AS ADMIN */}
+      <div className="nurse-side-top">
+        <button type="button" className="nurse-logo-card" onClick={() => navigate('/nurse/overview')}>
+          <span className="nurse-logo-icon">~</span>
+          <span className="nurse-logo-text">
+            <b>CarePulse</b>
+            <small>NURSE PORTAL</small>
+          </span>
+          <span className="nurse-logo-arrow">‹</span>
+        </button>
 
-        {/* Navigation Menu */}
-        <nav className="nurse-sidebar-nav">
-          <div className="sidebar-section-label">
-            {!collapsed ? 'Clinical Nursing Desk' : '•••'}
-          </div>
-          <ul className="nurse-menu-list">
-            {NURSE_SIDEBAR_LINKS.map((item) => {
-              const Icon = ICON_MAP[item.icon] || LayoutDashboard;
-              return (
-                <li key={item.path}>
-                  <NavLink
-                    to={item.path}
-                    className={({ isActive }) =>
-                      `nurse-nav-item ${isActive ? 'nurse-item-active' : ''}`
-                    }
-                    onClick={onCloseMobile}
-                    title={collapsed ? item.label : undefined}
-                  >
-                    <Icon size={20} className="nav-item-icon" />
-                    {!collapsed && <span className="nav-item-label">{item.label}</span>}
-                  </NavLink>
-                </li>
-              );
-            })}
-          </ul>
+        <p className="nurse-side-label">NURSING DUTY</p>
+
+        <nav className="nurse-side-menu">
+          <NavLink to="/nurse/overview" className={({ isActive }) => `nurse-side-item ${isActive ? 'active' : ''}`}>
+            Nurse Dashboard Overview
+          </NavLink>
+          <NavLink to="/nurse/assigned-patients" className={({ isActive }) => `nurse-side-item ${isActive ? 'active' : ''}`}>
+            Assigned Patient Details
+          </NavLink>
+          <NavLink to="/nurse/profile" className={({ isActive }) => `nurse-side-item ${isActive ? 'active' : ''}`}>
+            Profile
+          </NavLink>
         </nav>
+      </div>
 
-        {/* Public Website Preview Link */}
-        <div className="nurse-external-wrap">
-          <Link
-            to="/"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="nurse-site-preview-btn"
-            title="Open Public Website in new tab"
-          >
-            <ExternalLink size={16} />
-            {!collapsed && <span>CarePulse Home</span>}
-          </Link>
+      {/* BOTTOM - SAME AS ADMIN */}
+      <div className="nurse-side-bottom">
+        <button type="button" className="nurse-home-btn" onClick={() => navigate('/')}>
+          ↗ CarePulse Home
+        </button>
+
+        <div className="nurse-side-profile">
+          <img src="https://images.unsplash.com/photo-1622253692010-333f2da6031d?w=100&h=100&fit=crop&crop=face" alt="Rajesh K." />
+          <div>
+            <b>Staff Nurse Rajesh K.</b>
+            <span>CP-AGT-01</span>
+          </div>
         </div>
 
-        {/* Nurse Profile & Logout Section */}
-        <div className="nurse-sidebar-footer">
-          {!collapsed && (
-            <div className="nurse-profile-chip">
-              <img
-                src={
-                  user?.avatar ||
-                  'https://images.unsplash.com/photo-1622253692010-333f2da6031d?auto=format&fit=crop&w=150&q=80'
-                }
-                alt={user?.name || 'Staff Nurse'}
-                className="nurse-avatar-thumb"
-              />
-              <div className="nurse-chip-meta">
-                <strong className="nurse-chip-name">{user?.name || 'Staff Nurse'}</strong>
-                <span className="nurse-chip-dept">
-                  <ShieldCheck size={12} /> {user?.specialization || 'Clinical Care'}
-                </span>
-              </div>
-            </div>
-          )}
-
-          <button
-            className="nurse-logout-btn"
-            onClick={() => setShowLogoutConfirm(true)}
-            title="Sign out of Nurse Portal"
-          >
-            <LogOut size={18} />
-            {!collapsed && <span>Sign Out</span>}
-          </button>
-        </div>
-      </aside>
-
-      {/* Logout Confirmation Modal */}
-      <Modal
-        isOpen={showLogoutConfirm}
-        onClose={() => setShowLogoutConfirm(false)}
-        title="Confirm Nurse Session Logout"
-        maxWidth="440px"
-        footer={
-          <>
-            <Button variant="ghost" size="sm" onClick={() => setShowLogoutConfirm(false)}>
-              Cancel
-            </Button>
-            <Button variant="danger" size="sm" onClick={handleConfirmLogout}>
-              Confirm Sign Out
-            </Button>
-          </>
-        }
-      >
-        <p>Are you sure you want to end your active nurse dispatch session?</p>
-      </Modal>
-    </>
+        <button type="button" className="nurse-signout" onClick={() => navigate('/')}>
+          ← Sign Out
+        </button>
+      </div>
+    </aside>
   );
 }
-
-export default NurseSidebar;

@@ -1,468 +1,255 @@
-import React, { useState, useEffect } from 'react';
-import Card from '../../../../components/Shared/Card/Card';
-import Button from '../../../../components/Button/Button';
-import Modal from '../../../../components/Shared/Modal/Modal';
-import VisitModal from '../../components/VisitModal/VisitModal';
-import { getAssignedPatients, startVisit } from '../../../../services/nurseService';
-import { useNotification } from '../../../../context/NotificationContext';
-import PaymentStatusBadge from '../../../admin/components/PaymentStatusBadge/PaymentStatusBadge';
-import {
-  Search,
-  Filter,
-  Play,
-  CheckCircle,
-  Eye,
-  Clock,
-  Phone,
-  MapPin,
-  HeartPulse,
-  Calendar,
-  FileText,
-  Camera,
-  User,
-  ShieldCheck,
-  RefreshCw,
-  AlertCircle,
-  Sparkles
-} from 'lucide-react';
-import './AssignedPatients.css';
+import React, { useState, useRef, useEffect } from "react";
+import "./AssignedPatients.css";
 
-export function AssignedPatients() {
-  const { addToast } = useNotification();
+const PATIENTS = [
+  {
+    id: "PT-1004",
+    name: "Meenakshi Sundaram",
+    phone: "+91 94440 33221",
+    service: "Infusion / IV Therapy",
+    time: "Evening 06:00 PM (Daily 1 Hour)",
+    date: "Today",
+    address: "24/B, Gandhi Nagar, Adyar, Chennai - 600020",
+    condition: "Prescribed 7-day course of IV Ceftriaxone antibiotic through peripheral line for severe urinary tract infection.",
+    lastVisit: "Visit Completed (1 hr 10 mins) — Started: 2026-11-19 06:05 PM | Ended: 2026-11-19 07:15 PM",
+    payment: "PAYMENT SUCCESSFUL",
+    status: "COMPLETED",
+  },
+];
 
-  const [patients, setPatients] = useState([]);
-  const [loading, setLoading] = useState(true);
+function fmtTime(d) {
+  return d.toLocaleString("en-IN", { year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hour12: true });
+}
+function fmtElapsed(sec) {
+  const h = String(Math.floor(sec / 3600)).padStart(2, "0");
+  const m = String(Math.floor((sec % 3600) / 60)).padStart(2, "0");
+  const s = String(sec % 60).padStart(2, "0");
+  return `${h} : ${m} : ${s}`;
+}
 
-  // Filters
-  const [search, setSearch] = useState('');
-  const [statusFilter, setStatusFilter] = useState('All');
+export default function AssignedPatients() {
+  const [search, setSearch] = useState("");
+  const [visitStatus, setVisitStatus] = useState("All Statuses");
+  const [patients, setPatients] = useState(PATIENTS);
 
-  // Modals
-  const [selectedPatientForView, setSelectedPatientForView] = useState(null);
-  const [patientForEndVisit, setPatientForEndVisit] = useState(null);
-  const [startingVisitId, setStartingVisitId] = useState(null);
+  const [startPatient, setStartPatient] = useState(null);
+  const [detailPatient, setDetailPatient] = useState(null);
+  const [stopPatient, setStopPatient] = useState(null);
 
-  const fetchPatients = async () => {
-    setLoading(true);
-    try {
-      const data = await getAssignedPatients({ search, status: statusFilter });
-      setPatients(data);
-    } catch (err) {
-      console.error(err);
-      addToast('Failed to load assigned patient roster.', 'error');
-    } finally {
-      setLoading(false);
-    }
-  };
+  const [photo, setPhoto] = useState(null);
+  const [photoError, setPhotoError] = useState("");
+  const [cameraOn, setCameraOn] = useState(false);
+  const [cameraError, setCameraError] = useState("");
+
+  const [running, setRunning] = useState({});
+  const videoRef = useRef(null);
+  const canvasRef = useRef(null);
+  const streamRef = useRef(null);
 
   useEffect(() => {
-    fetchPatients();
-  }, [search, statusFilter]);
+    const open = startPatient || stopPatient || detailPatient;
+    document.body.style.overflow = open ? "hidden" : "";
+    return () => { document.body.style.overflow = ""; };
+  }, [startPatient, stopPatient, detailPatient]);
 
-  // Real-time synchronization
   useEffect(() => {
-    const handleUpdate = () => fetchPatients();
-    window.addEventListener('carepulse_nurse_updated', handleUpdate);
-    return () => window.removeEventListener('carepulse_nurse_updated', handleUpdate);
-  }, [search, statusFilter]);
+    if (!Object.keys(running).length) return;
+    const t = setInterval(() => {
+      setRunning((prev) => {
+        const next = { ...prev };
+        Object.keys(next).forEach((id) => {
+          next[id] = { ...next[id], elapsed: Math.floor((Date.now() - next[id].startedAt) / 1000) };
+        });
+        return next;
+      });
+    }, 1000);
+    return () => clearInterval(t);
+  }, [Object.keys(running).length]);
 
-  const handleStartVisit = async (patient) => {
-    setStartingVisitId(patient.id);
+  const startCamera = async () => {
+    setCameraError(""); setPhoto(null);
     try {
-      const tracking = await startVisit(patient.id);
-      addToast(`Visit started for ${patient.patientName} at ${tracking.startTime}!`, 'success');
-      fetchPatients();
-    } catch (err) {
-      addToast(err.message || 'Failed to start visit.', 'error');
-    } finally {
-      setStartingVisitId(null);
-    }
+      const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "user" }, audio: false });
+      streamRef.current = stream; setCameraOn(true);
+      setTimeout(() => { if (videoRef.current) videoRef.current.srcObject = stream; }, 50);
+    } catch { setCameraError("Camera not allowed. Please allow camera permission and try again."); setCameraOn(false); }
+  };
+  const stopCamera = () => {
+    if (streamRef.current) streamRef.current.getTracks().forEach((tr) => tr.stop());
+    streamRef.current = null; setCameraOn(false);
+  };
+  const capturePhoto = () => {
+    const video = videoRef.current, canvas = canvasRef.current;
+    if (!video || !canvas) return;
+    canvas.width = video.videoWidth || 640; canvas.height = video.videoHeight || 480;
+    canvas.getContext("2d").drawImage(video, 0, 0, canvas.width, canvas.height);
+    setPhoto(canvas.toDataURL("image/jpeg", 0.85));
+    setPhotoError(""); stopCamera();
+  };
+  const retakePhoto = () => { setPhoto(null); startCamera(); };
+
+  const openStart = (p) => { setStartPatient(p); setPhoto(null); setPhotoError(""); setCameraError(""); setCameraOn(false); };
+  const closeStart = () => { stopCamera(); setStartPatient(null); setPhoto(null); };
+
+  const submitAndStart = () => {
+    if (!photo) { setPhotoError("Please take a selfie to start the visit."); return; }
+    setRunning((prev) => ({ ...prev, [startPatient.id]: { startedAt: Date.now(), elapsed: 0, photo } }));
+    closeStart();
   };
 
-  const getStatusBadge = (status) => {
-    switch (status) {
-      case 'In Progress':
-        return (
-          <span className="status-tag status-in-progress">
-            <span className="pulse-dot" /> In Progress
-          </span>
-        );
-      case 'Completed':
-        return <span className="status-tag status-completed">Completed</span>;
-      case 'Pending':
-      default:
-        return <span className="status-tag status-pending">Pending Visit</span>;
-    }
+  const openStop = (p) => setStopPatient(p);
+  const confirmStop = () => {
+    const run = running[stopPatient.id];
+    const mins = Math.max(1, Math.round(run.elapsed / 60));
+    const durText = Math.floor(mins / 60) > 0 ? `${Math.floor(mins / 60)} hr ${mins % 60} mins` : `${mins} mins`;
+    const summary = `Visit Completed (${durText}) — Started: ${fmtTime(new Date(run.startedAt))} | Ended: ${fmtTime(new Date())}`;
+    setPatients((prev) => prev.map((p) => p.id === stopPatient.id ? { ...p, lastVisit: summary, status: "COMPLETED", visitPhoto: run.photo } : p));
+    setRunning((prev) => { const n = { ...prev }; delete n[stopPatient.id]; return n; });
+    setStopPatient(null);
   };
+
+  const filtered = patients.filter((p) => {
+    const q = search.toLowerCase();
+    const matchQ = !q || p.name.toLowerCase().includes(q) || p.id.toLowerCase().includes(q) || p.phone.includes(q) || p.service.toLowerCase().includes(q);
+    const matchS = visitStatus === "All Statuses" || (visitStatus === "Completed" && p.status === "COMPLETED") || (visitStatus === "In Progress" && running[p.id]);
+    return matchQ && matchS;
+  });
 
   return (
-    <div className="assigned-patients-page">
-      {/* Header */}
-      <div className="patients-page-header">
+    <div className="assigned-page">
+      <div className="ap-page-head">
         <div>
-          <h1 className="page-heading">Assigned Patient Details & Visit Tracking</h1>
-          <p className="page-subheading">
-            Review assigned patient medical requirements, record visit start and end times, and capture photo documentation.
-          </p>
+          <h2>Assigned Patient Details &amp; Visit Tracking</h2>
+          <p>Review assigned patient medical requirements, record visit start and end times, and capture photo documentation.</p>
         </div>
-        <Button
-          variant="outline"
-          size="sm"
-          icon={RefreshCw}
-          onClick={fetchPatients}
-          loading={loading}
-        >
-          Refresh Roster
-        </Button>
+        <button type="button" className="ap-refresh" onClick={() => window.location.reload()}>↻ Refresh Roster</button>
       </div>
 
-      {/* Search and Filters */}
-      <Card className="roster-filters-card">
-        <div className="filters-container">
-          <div className="search-field-wrap">
-            <Search size={18} className="search-icon" />
-            <input
-              type="text"
-              placeholder="Search by patient name, ID, contact number or service..."
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              className="search-field"
-            />
-          </div>
-
-          <div className="filter-field-wrap">
-            <label className="filter-label">Visit Status:</label>
-            <select
-              value={statusFilter}
-              onChange={(e) => setStatusFilter(e.target.value)}
-              className="filter-dropdown"
-            >
-              <option value="All">All Statuses</option>
-              <option value="Pending">Pending Visit</option>
-              <option value="In Progress">In Progress</option>
-              <option value="Completed">Completed</option>
-            </select>
-          </div>
-
-          {(search || statusFilter !== 'All') && (
-            <Button
-              variant="ghost"
-              size="sm"
-              onClick={() => {
-                setSearch('');
-                setStatusFilter('All');
-              }}
-            >
-              Reset
-            </Button>
-          )}
-        </div>
-      </Card>
-
-      {/* Patient Cards / List */}
-      <div className="patients-roster-list">
-        {loading ? (
-          <Card className="state-card">
-            <RefreshCw size={28} className="spin-icon" />
-            <p>Loading assigned patients...</p>
-          </Card>
-        ) : patients.length === 0 ? (
-          <Card className="state-card">
-            <User size={40} className="empty-icon" />
-            <h3>No Patients Found</h3>
-            <p>No assigned patients match your search criteria or filter status.</p>
-          </Card>
-        ) : (
-          patients.map((patient) => (
-            <Card key={patient.id} className="patient-card-item">
-              <div className="card-top-row">
-                <div className="patient-primary-meta">
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
-                    <span className="patient-id-badge">{patient.id}</span>
-                    {(patient.assignmentStatus === 'Nurse Assigned' || patient.status === 'Nurse Assigned') && (
-                      <span className="nurse-new-assignment-badge">
-                        <Sparkles size={12} /> New Assignment
-                      </span>
-                    )}
-                  </div>
-                  <h3 className="patient-name-title">{patient.patientName}</h3>
-                </div>
-                <div className="card-top-badges">
-                  {patient.paymentStatus && (
-                    <PaymentStatusBadge status={patient.paymentStatus} size="sm" />
-                  )}
-                  {getStatusBadge(patient.visitStatus)}
-                </div>
-              </div>
-
-              {/* Patient Core Details Grid */}
-              <div className="patient-info-matrix">
-                <div className="info-cell">
-                  <span className="info-cell-label">
-                    <Phone size={13} /> Phone Number
-                  </span>
-                  <strong className="info-cell-value">{patient.phone}</strong>
-                </div>
-
-                <div className="info-cell">
-                  <span className="info-cell-label">
-                    <HeartPulse size={13} /> Purpose / Service
-                  </span>
-                  <strong className="info-cell-value service-name-highlight">
-                    {patient.purpose}
-                  </strong>
-                </div>
-
-                <div className="info-cell">
-                  <span className="info-cell-label">
-                    <Clock size={13} /> Treatment Time
-                  </span>
-                  <strong className="info-cell-value">{patient.treatmentTime}</strong>
-                </div>
-
-                <div className="info-cell">
-                  <span className="info-cell-label">
-                    <Calendar size={13} /> Assigned Date
-                  </span>
-                  <strong className="info-cell-value">
-                    {patient.assignedDate || patient.createdDate || 'Today'}
-                  </strong>
-                </div>
-
-                <div className="info-cell full-width">
-                  <span className="info-cell-label">
-                    <MapPin size={13} /> Patient Residence Address
-                  </span>
-                  <span className="info-cell-value address-value">{patient.address}</span>
-                </div>
-
-                <div className="info-cell full-width">
-                  <span className="info-cell-label">
-                    <FileText size={13} /> Clinical Condition / Description
-                  </span>
-                  <p className="patient-desc-text">{patient.description}</p>
-                </div>
-              </div>
-
-              {/* Visit Tracking State Banner */}
-              <div className="visit-state-bar">
-                {patient.visitStatus === 'In Progress' && (
-                  <div className="tracking-live-alert">
-                    <Clock size={16} />
-                    <span>
-                      Visit In Progress — Started at <strong>{patient.visitStartTime}</strong>
-                    </span>
-                  </div>
-                )}
-
-                {patient.visitStatus === 'Completed' && (
-                  <div className="tracking-completed-alert">
-                    <CheckCircle size={16} className="check-icon" />
-                    <span>
-                      Visit Completed ({patient.visitDuration || '1 hr'}) — Started:{' '}
-                      {patient.visitStartTime} | Ended: {patient.visitEndTime}
-                    </span>
-                    {patient.visitPhotoUrl && (
-                      <span className="photo-tag">
-                        <Camera size={13} /> Photo Verified
-                      </span>
-                    )}
-                  </div>
-                )}
-
-                {patient.visitStatus === 'Pending' && (
-                  <div className="tracking-pending-alert">
-                    <Clock size={16} />
-                    <span>Visit not yet started for this patient.</span>
-                  </div>
-                )}
-
-                {/* Visit Action Controls */}
-                <div className="tracking-action-buttons">
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    icon={Eye}
-                    onClick={() => setSelectedPatientForView(patient)}
-                  >
-                    View Details
-                  </Button>
-
-                  {patient.visitStatus === 'Pending' && (
-                    <Button
-                      variant="primary"
-                      size="sm"
-                      icon={Play}
-                      loading={startingVisitId === patient.id}
-                      onClick={() => handleStartVisit(patient)}
-                    >
-                      Start Visit
-                    </Button>
-                  )}
-
-                  {patient.visitStatus === 'In Progress' && (
-                    <Button
-                      variant="success"
-                      size="sm"
-                      icon={CheckCircle}
-                      onClick={() => setPatientForEndVisit(patient)}
-                    >
-                      End Visit & Upload Photo
-                    </Button>
-                  )}
-
-                  {patient.visitStatus === 'Completed' && (
-                    <Button
-                      variant="ghost"
-                      size="sm"
-                      icon={Play}
-                      onClick={() => handleStartVisit(patient)}
-                    >
-                      Start Follow-up Visit
-                    </Button>
-                  )}
-                </div>
-              </div>
-            </Card>
-          ))
-        )}
+      <div className="assigned-toolbar">
+        <div className="assigned-search">🔍 <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search by patient name, ID, contact number or service..." /></div>
+        <label className="visit-label">Visit Status:</label>
+        <select className="visit-select" value={visitStatus} onChange={(e) => setVisitStatus(e.target.value)}>
+          <option>All Statuses</option><option>Completed</option><option>In Progress</option>
+        </select>
       </div>
 
-      {/* End Visit & Photo Upload Modal */}
-      {patientForEndVisit && (
-        <VisitModal
-          isOpen={Boolean(patientForEndVisit)}
-          onClose={() => setPatientForEndVisit(null)}
-          patient={patientForEndVisit}
-          onVisitCompleted={() => {
-            fetchPatients();
-          }}
-        />
+      {filtered.map((p) => {
+        const run = running[p.id];
+        return (
+          <div key={p.id} className="patient-card">
+            <div className="patient-card-top">
+              <div><span className="patient-id">{p.id}</span><span className="patient-new">✦ New Assignment</span></div>
+              <div className="patient-badges"><span className="badge-pay">{p.payment}</span><span className="badge-status">{run ? "IN PROGRESS" : p.status}</span></div>
+            </div>
+            <h3 className="patient-name">{p.name}</h3>
+            <div className="patient-grid">
+              <div><label>📞 PHONE NUMBER</label><b>{p.phone}</b></div>
+              <div><label>♡ PURPOSE / SERVICE</label><b className="blue">{p.service}</b></div>
+              <div><label>◷ TREATMENT TIME</label><b>{p.time}</b></div>
+              <div><label>📅 ASSIGNED DATE</label><b>{p.date}</b></div>
+            </div>
+            <div className="patient-block"><label>⬆ PATIENT RESIDENCE ADDRESS</label><p>{p.address}</p></div>
+            <div className="patient-block"><label>▦ CLINICAL CONDITION / DESCRIPTION</label><p className="condition-box">{p.condition}</p></div>
+
+            {run && (
+              <div className="timer-bar">
+                <div className="timer-left">
+                  {run.photo && <img src={run.photo} alt="Visit selfie" className="timer-photo" />}
+                  <div><span className="timer-label"><span className="live-dot" /> VISIT IN PROGRESS</span><b className="timer-time">{fmtElapsed(run.elapsed)}</b><span className="timer-started">Started: {fmtTime(new Date(run.startedAt))}</span></div>
+                </div>
+                <button type="button" className="btn-stop" onClick={() => openStop(p)}>■ Stop Visit</button>
+              </div>
+            )}
+
+            <div className="patient-footer">
+              <div className="visit-done"><span className="check">✓</span><span>{p.lastVisit}</span><span className="photo-verified">📷 Photo Verified</span></div>
+              <div className="patient-actions">
+                <button type="button" className="btn-view" onClick={() => setDetailPatient(p)}>👁 View Details</button>
+                {run ? <button type="button" className="btn-stop-small" onClick={() => openStop(p)}>■ Stop Visit</button>
+                : <button type="button" className="btn-start" onClick={() => openStart(p)}>▶ Start Follow-up Visit</button>}
+              </div>
+            </div>
+          </div>
+        );
+      })}
+
+      {/* ===== VIEW DETAILS POPUP - NO START BUTTON, ONLY CLOSE ===== */}
+      {detailPatient && (
+        <div className="np-overlay" onClick={() => setDetailPatient(null)}>
+          <div className="np-modal np-detail-modal" onClick={(e) => e.stopPropagation()}>
+            <button type="button" className="np-close np-close-abs" onClick={() => setDetailPatient(null)}>✕</button>
+            <div className="np-detail-top">
+              <span className="patient-id">{detailPatient.id}</span>
+              <span className="badge-pay">{detailPatient.payment}</span>
+              <span className="badge-status">{detailPatient.status}</span>
+            </div>
+            <h3 className="np-detail-name">{detailPatient.name}</h3>
+            <div className="np-detail-grid">
+              <div><label>📞 PHONE NUMBER</label><b>{detailPatient.phone}</b></div>
+              <div><label>♡ PURPOSE / SERVICE</label><b className="blue">{detailPatient.service}</b></div>
+              <div><label>◷ TREATMENT TIME</label><b>{detailPatient.time}</b></div>
+              <div><label>📅 ASSIGNED DATE</label><b>{detailPatient.date}</b></div>
+            </div>
+            <div className="patient-block"><label>⬆ PATIENT RESIDENCE ADDRESS</label><p>{detailPatient.address}</p></div>
+            <div className="patient-block"><label>▦ CLINICAL CONDITION / DESCRIPTION</label><p className="condition-box">{detailPatient.condition}</p></div>
+            <div className="np-detail-visit"><span className="check">✓</span><span>{detailPatient.lastVisit}</span><span className="photo-verified">📷 Photo Verified</span></div>
+            {detailPatient.visitPhoto && <img src={detailPatient.visitPhoto} alt="Visit" className="np-detail-photo" />}
+            <div className="np-modal-actions np-only-close">
+              <button type="button" className="np-btn-close-full" onClick={() => setDetailPatient(null)}>Close</button>
+            </div>
+          </div>
+        </div>
       )}
 
-      {/* Complete Patient Details Modal */}
-      {selectedPatientForView && (
-        <Modal
-          isOpen={Boolean(selectedPatientForView)}
-          onClose={() => setSelectedPatientForView(null)}
-          title={`Patient Clinical Record - ${selectedPatientForView.id}`}
-          maxWidth="700px"
-          footer={
-            <Button
-              variant="primary"
-              size="sm"
-              onClick={() => setSelectedPatientForView(null)}
-            >
-              Close
-            </Button>
-          }
-        >
-          <div className="details-modal-body">
-            {/* Header summary */}
-            <div className="modal-patient-header">
-              <div>
-                <span className="modal-id">{selectedPatientForView.id}</span>
-                <h3 className="modal-name">{selectedPatientForView.patientName}</h3>
-                <span className="modal-phone">
-                  <Phone size={13} /> {selectedPatientForView.phone}
-                </span>
-              </div>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
-                {selectedPatientForView.paymentStatus && (
-                  <PaymentStatusBadge status={selectedPatientForView.paymentStatus} size="sm" />
-                )}
-                {getStatusBadge(selectedPatientForView.visitStatus)}
-              </div>
+      {/* ===== START POPUP - SELFIE ONLY, NO UPLOAD, NO CANCEL CAMERA, RETAKE KEPT ===== */}
+      {startPatient && (
+        <div className="np-overlay" onClick={closeStart}>
+          <div className="np-modal" onClick={(e) => e.stopPropagation()}>
+            <div className="np-modal-head">
+              <div><h3>Start Follow-up Visit</h3><p>{startPatient.name} • {startPatient.id} • {startPatient.service}</p></div>
+              <button type="button" className="np-close" onClick={closeStart}>✕</button>
             </div>
-
-            {/* Medical Info Grid */}
-            <div className="modal-info-grid">
-              <div className="modal-info-cell">
-                <span className="modal-cell-label">Care Service / Purpose</span>
-                <span className="modal-cell-val highlight">{selectedPatientForView.purpose}</span>
-              </div>
-
-              <div className="modal-info-cell">
-                <span className="modal-cell-label">Treatment Time</span>
-                <span className="modal-cell-val">{selectedPatientForView.treatmentTime}</span>
-              </div>
-
-              <div className="modal-info-cell full">
-                <span className="modal-cell-label">Residence Address</span>
-                <span className="modal-cell-val">{selectedPatientForView.address}</span>
-              </div>
-
-              <div className="modal-info-cell full">
-                <span className="modal-cell-label">Clinical Condition & Directives</span>
-                <p className="modal-desc">{selectedPatientForView.description}</p>
-              </div>
+            <p className="np-instruction">📷 Take a selfie at the patient's home. Timer starts only after you submit.</p>
+            <div className="np-photo-area">
+              {photo ? <img src={photo} alt="Captured" className="np-preview" />
+              : cameraOn ? <video ref={videoRef} autoPlay playsInline muted className="np-video" />
+              : <div className="np-placeholder"><span className="np-placeholder-icon">📷</span><b>No photo yet</b><p>Take a selfie to start the visit</p></div>}
+              <canvas ref={canvasRef} style={{ display: "none" }} />
             </div>
-
-            {/* Visit Details Section */}
-            <div className="modal-visit-details-card">
-              <h4 className="visit-details-title">
-                <Clock size={16} /> Visit Tracking & Clinical Logs
-              </h4>
-
-              <div className="visit-meta-grid">
-                <div className="visit-meta-item">
-                  <span className="v-label">Current Status</span>
-                  <span className="v-value">{selectedPatientForView.visitStatus}</span>
-                </div>
-
-                <div className="visit-meta-item">
-                  <span className="v-label">Start Time</span>
-                  <span className="v-value">
-                    {selectedPatientForView.visitStartTime || 'Not started'}
-                  </span>
-                </div>
-
-                <div className="visit-meta-item">
-                  <span className="v-label">End Time</span>
-                  <span className="v-value">
-                    {selectedPatientForView.visitEndTime || 'Not recorded'}
-                  </span>
-                </div>
-
-                <div className="visit-meta-item">
-                  <span className="v-label">Total Duration</span>
-                  <span className="v-value">
-                    {selectedPatientForView.visitDuration || 'N/A'}
-                  </span>
-                </div>
-              </div>
-
-              {selectedPatientForView.visitNotes && (
-                <div className="visit-notes-box">
-                  <span className="notes-tag">Nurse Notes:</span>
-                  <p className="notes-text">{selectedPatientForView.visitNotes}</p>
-                </div>
-              )}
-
-              {/* Uploaded Photo Preview */}
-              {selectedPatientForView.visitPhotoUrl ? (
-                <div className="uploaded-photo-preview-wrap">
-                  <span className="photo-label">
-                    <Camera size={14} /> Attached Visit Documentation Photo:
-                  </span>
-                  <img
-                    src={selectedPatientForView.visitPhotoUrl}
-                    alt="Visit Documentation"
-                    className="modal-visit-photo"
-                  />
-                </div>
-              ) : (
-                <div className="no-photo-hint">
-                  <Camera size={16} />
-                  <span>No visit photo uploaded yet for this session.</span>
-                </div>
-              )}
+            <div className="np-photo-btns">
+              {!cameraOn && !photo && <button type="button" className="np-btn-camera" onClick={startCamera}>📷 Take Selfie</button>}
+              {cameraOn && !photo && <button type="button" className="np-btn-capture" onClick={capturePhoto}>● Click Photo</button>}
+              {/* ❌ CANCEL CAMERA REMOVED */}
+              {photo && <button type="button" className="np-btn-retake" onClick={retakePhoto}>↻ Retake</button>}
+            </div>
+            {cameraError && <p className="np-error">{cameraError}</p>}
+            {photoError && <p className="np-error">{photoError}</p>}
+            <div className="np-modal-actions">
+              <button type="button" className="np-btn-cancel" onClick={closeStart}>Cancel</button>
+              <button type="button" className="np-btn-submit" onClick={submitAndStart}>Submit &amp; Start Timer →</button>
             </div>
           </div>
-        </Modal>
+        </div>
+      )}
+
+      {/* ===== STOP POPUP ===== */}
+      {stopPatient && running[stopPatient.id] && (
+        <div className="np-overlay" onClick={() => setStopPatient(null)}>
+          <div className="np-modal np-stop-modal" onClick={(e) => e.stopPropagation()}>
+            <button type="button" className="np-close np-close-abs" onClick={() => setStopPatient(null)}>✕</button>
+            <div className="np-stop-icon">■</div>
+            <h3>Stop Visit?</h3>
+            <p className="np-stop-sub">{stopPatient.name} • {stopPatient.id}</p>
+            <div className="np-stop-time"><span>Total Time</span><b>{fmtElapsed(running[stopPatient.id].elapsed)}</b><small>Started: {fmtTime(new Date(running[stopPatient.id].startedAt))}</small></div>
+            {running[stopPatient.id].photo && <img src={running[stopPatient.id].photo} alt="Visit" className="np-stop-photo" />}
+            <p className="np-stop-note">Work completed? Stopping will mark this visit as completed with photo proof.</p>
+            <div className="np-modal-actions">
+              <button type="button" className="np-btn-cancel" onClick={() => setStopPatient(null)}>Continue Visit</button>
+              <button type="button" className="np-btn-stop" onClick={confirmStop}>■ Stop &amp; Complete Visit</button>
+            </div>
+          </div>
+        </div>
       )}
     </div>
   );
 }
-
-export default AssignedPatients;
