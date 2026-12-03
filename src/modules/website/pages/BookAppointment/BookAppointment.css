@@ -431,8 +431,7 @@
 }
 
 /* =========================================================
-   Intake form design: logo in the centre of the background,
-   theme colours and a one-by-one entrance
+   Intake form design: theme colours and a one-by-one entrance
    ========================================================= */
 .appointment-form-section {
   background:
@@ -462,55 +461,6 @@
   height: 6px;
   background: linear-gradient(90deg, #008C83, #2563EB);
 }
-
-/* ---------- Centre logo ---------- */
-.intake-logo {
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 1.5rem;
-  opacity: 0.17;
-  pointer-events: none;
-  user-select: none;
-}
-
-.intake-logo-mark {
-  position: relative;
-  width: 210px;
-  height: 210px;
-}
-
-.intake-logo-tile {
-  position: absolute;
-  inset: 0;
-  border-radius: 62px;
-}
-
-.intake-logo-tile {
-  display: grid;
-  place-items: center;
-  padding-bottom: 18px;
-  background: linear-gradient(135deg, #008C83, #2563EB);
-  color: #fff;
-  font-size: 150px;
-  font-weight: 800;
-  line-height: 1;
-  box-sizing: border-box;
-}
-
-.intake-logo-name {
-  color: #0A2A4A;
-  font-family: var(--font-heading);
-  font-size: 4.4rem;
-  font-weight: 800;
-  line-height: 1;
-}
-
-.intake-logo-name b { color: #008C83; }
 
 /* ---------- Header ---------- */
 .intake .appointment-form-header {
@@ -548,7 +498,7 @@
 .intake .form-textarea {
   border-color: #cfe1ea;
   border-radius: 16px;
-  background-color: rgba(255, 255, 255, 0.62); /* lets the logo show through */
+  background-color: #fff;
 }
 
 .intake .form-input:hover,
@@ -631,10 +581,6 @@
 @media (max-width: 576px) {
   .appointment-form-section.section-padding { padding-top: 1.25rem; }
   .intake .appointment-form-card { padding-top: 1.9rem; border-radius: 22px; }
-  .intake-logo-mark { width: 150px; height: 150px; }
-  .intake-logo-tile { border-radius: 44px; }
-  .intake-logo-tile { padding-bottom: 12px; font-size: 108px; }
-  .intake-logo-name { font-size: 3rem; }
 }
 
 @media (prefers-reduced-motion: reduce) {

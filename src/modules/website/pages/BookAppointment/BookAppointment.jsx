@@ -23,18 +23,11 @@ import {
 } from 'lucide-react';
 import './BookAppointment.css';
 
-/** Form card with the logo behind it; its entrance plays as soon as the page opens. */
+/** Form card; its entrance plays as soon as the page opens. */
 function IntakeCard({ children }) {
   return (
     <div className="intake">
       <Card className="appointment-form-card">
-        {/* Logo in the centre of the form background (decoration only) */}
-        <div className="intake-logo" aria-hidden="true">
-          <div className="intake-logo-mark">
-            <span className="intake-logo-tile">+</span>
-          </div>
-          <span className="intake-logo-name">Care<b>Pulse</b></span>
-        </div>
         {children}
       </Card>
     </div>
