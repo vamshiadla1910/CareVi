@@ -38,6 +38,36 @@
   margin: 0;
 }
 
+/* Heading in the website theme (teal to blue) */
+.booking-history-page .header-text-row h1 {
+  width: fit-content;
+  max-width: 100%;
+  margin: 0.25rem 0 0.9rem;
+  padding-bottom: 0.1em; /* keeps the tail of the "y" and "g" visible */
+  background: linear-gradient(90deg, #007E76, #2563EB);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  font-size: clamp(1.8rem, 4vw, 2.75rem);
+  font-weight: 800;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+}
+
+.booking-history-page .header-text-row p {
+  max-width: 600px;
+  padding-left: 1rem;
+  border-left: 4px solid;
+  border-image: linear-gradient(180deg, #008C83, #2563EB) 1;
+  color: #123B5D;
+  font-size: 1.05rem;
+  line-height: 1.6;
+}
+
+@media (forced-colors: active) {
+  .booking-history-page .header-text-row h1 { background: none; color: CanvasText; }
+}
+
 .bookings-loading {
   text-align: center;
   padding: 3rem;
