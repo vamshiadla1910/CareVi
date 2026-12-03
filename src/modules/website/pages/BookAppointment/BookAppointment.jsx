@@ -51,8 +51,6 @@ function IntakeCard({ children }) {
         {/* Logo in the centre of the form background (decoration only) */}
         <div className="intake-logo" aria-hidden="true">
           <div className="intake-logo-mark">
-            <span className="intake-logo-ring" />
-            <span className="intake-logo-ring intake-logo-ring--late" />
             <span className="intake-logo-tile">+</span>
           </div>
           <span className="intake-logo-name">Care<b>Pulse</b></span>
