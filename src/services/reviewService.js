@@ -2,14 +2,46 @@ import { apiClient, isBackendConnected } from './api';
 import { INITIAL_REVIEWS } from './mockExtendedData';
 import authService from './authService';
 
-let memoryReviews = [...INITIAL_REVIEWS];
-let reviewCounter = 305;
+const STORAGE_KEY = 'carepulse_reviews';
+
+/** Reviews saved in this browser, or the sample reviews the first time */
+const loadReviews = () => {
+  try {
+    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
+    if (Array.isArray(saved)) return saved;
+  } catch {
+    // storage blocked or unreadable: use the samples
+  }
+  return [...INITIAL_REVIEWS];
+};
+
+const saveReviews = () => {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(memoryReviews));
+  } catch {
+    // storage full or blocked: the review still shows until the page is reloaded
+  }
+};
+
+const nextReviewId = () =>
+  `REV-${Math.max(304, ...memoryReviews.map((r) => Number(String(r.id).replace(/\D/g, '')) || 0)) + 1}`;
+
+let memoryReviews = loadReviews();
 
 const notifyReviewListeners = () => {
   if (typeof window !== 'undefined') {
     window.dispatchEvent(new CustomEvent('carepulse_reviews_updated'));
   }
 };
+
+// A review added in another tab shows up here too (for example in the admin dashboard)
+if (typeof window !== 'undefined') {
+  window.addEventListener('storage', (e) => {
+    if (e.key !== STORAGE_KEY) return;
+    memoryReviews = loadReviews();
+    notifyReviewListeners();
+  });
+}
 
 /**
  * Submit Patient Review
@@ -29,9 +61,9 @@ export async function submitPatientReview(reviewData) {
   const formattedDate = now.toISOString().split('T')[0];
 
   const newReview = {
-    id: `REV-${reviewCounter++}`,
+    id: nextReviewId(),
     userId: currentUser?.id || 'guest',
-    userName: currentUser?.name || currentUser?.fullName || reviewData.userName || 'Verified Patient',
+    userName: reviewData.userName?.trim() || currentUser?.name || currentUser?.fullName || 'Patient',
     nurseId: reviewData.nurseId || 'agt-1',
     nurseName: reviewData.nurseName.trim(),
     serviceName: reviewData.serviceName.trim(),
@@ -41,7 +73,8 @@ export async function submitPatientReview(reviewData) {
     status: 'Approved',
   };
 
-  memoryReviews.unshift(newReview);
+  memoryReviews = [newReview, ...memoryReviews];
+  saveReviews();
   notifyReviewListeners();
   return { success: true, review: newReview };
 }

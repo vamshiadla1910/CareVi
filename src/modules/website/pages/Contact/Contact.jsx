@@ -1,4 +1,5 @@
 import React from "react";
+import ContactReviews from "../../components/ContactReviews/ContactReviews";
 import "./Contact.css";
 
 
@@ -88,6 +89,8 @@ export default function Contact() {
           </div>
         </div>
       </section>
+
+      <ContactReviews />
 
     </div>
   );
