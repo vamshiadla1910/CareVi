@@ -3,6 +3,7 @@ import { Star, Send, CheckCircle2, AlertCircle, HeartHandshake, User, Award } fr
 import Button from '../../../../components/Button/Button';
 import Card from '../../../../components/Shared/Card/Card';
 import { submitPatientReview } from '../../../../services/reviewService';
+import authService from '../../../../services/authService';
 import { useNotification } from '../../../../context/NotificationContext';
 import './PatientReviewCard.css';
 
@@ -26,7 +27,7 @@ const AVAILABLE_SERVICES = [
   'Other Specialized Nursing Care',
 ];
 
-export function PatientReviewCard() {
+export function PatientReviewCard({ onSubmitted }) {
   const { addToast } = useNotification();
 
   const [formData, setFormData] = useState({
@@ -35,7 +36,7 @@ export function PatientReviewCard() {
     serviceName: '',
     rating: 0,
     description: '',
-    userName: '',
+    userName: authService.getCurrentUser()?.name || authService.getCurrentUser()?.fullName || '',
   });
 
   const [hoverRating, setHoverRating] = useState(0);
@@ -73,6 +74,9 @@ export function PatientReviewCard() {
 
   const validate = () => {
     const errs = {};
+    if (formData.userName.trim().length < 3) {
+      errs.userName = 'Please enter your name (at least 3 letters)';
+    }
     if (!formData.nurseName) {
       errs.nurseName = 'Please select the nurse who attended to you or your family';
     }
@@ -113,6 +117,7 @@ export function PatientReviewCard() {
         userName: '',
       });
       setErrors({});
+      onSubmitted?.(res.review);
     } catch (err) {
       addToast(err.message || 'Failed to submit review.', 'error');
     } finally {
@@ -201,17 +206,19 @@ export function PatientReviewCard() {
         {/* Optional Patient Name */}
         <div className="form-field-group">
           <label htmlFor="revUserName" className="field-label">
-            Your Name / Patient Name <span className="field-optional">(Optional)</span>
+            Your Name / Patient Name <span className="field-required">*</span>
           </label>
           <input
             type="text"
             id="revUserName"
             name="userName"
-            placeholder="e.g. Ananya Deshpande (or leave blank for account name)"
+            placeholder="e.g. Ananya Deshpande"
             value={formData.userName}
             onChange={handleChange}
-            className="field-input"
+            maxLength={60}
+            className={`field-input ${errors.userName ? 'field-error' : ''}`}
           />
+          {errors.userName && <span className="field-error-msg">{errors.userName}</span>}
         </div>
 
         {/* Grid for Nurse and Service */}
