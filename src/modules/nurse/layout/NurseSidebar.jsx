@@ -1,10 +1,15 @@
 import React from 'react';
 import { NavLink, useNavigate } from 'react-router-dom';
 import { X } from 'lucide-react';
+import { useAuth } from '../../../context/AuthContext';
+import { getInitials } from '../../../utils/image';
+import { getNurseProfile } from './nurseProfile';
 import './NurseSidebar.css';
 
 export default function NurseSidebar({ onClose }) {
   const navigate = useNavigate();
+  const { user } = useAuth();
+  const nurse = getNurseProfile(user);
 
   return (
     <aside className="nurse-sidebar">
@@ -44,10 +49,12 @@ export default function NurseSidebar({ onClose }) {
         </button>
 
         <div className="nurse-side-profile">
-          <img src="https://images.unsplash.com/photo-1622253692010-333f2da6031d?w=100&h=100&fit=crop&crop=face" alt="Rajesh K." />
+          {nurse.avatar
+            ? <img src={nurse.avatar} alt="" />
+            : <span className="nurse-avatar-initials" aria-hidden="true">{getInitials(nurse.name)}</span>}
           <div>
-            <b>Staff Nurse Rajesh K.</b>
-            <span>CP-AGT-01</span>
+            <b>{nurse.name}</b>
+            <span>{nurse.nurseId}</span>
           </div>
         </div>
 

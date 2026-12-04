@@ -139,3 +139,26 @@ body.cp-popup-open .nl-content {
   .nl-header-user { padding: 5px; border-radius: 50%; border: none; }
   .nl-header p { display: none; }
 }
+
+/* Nurse with no photo: initials in a round badge (top bar + side menu) */
+.nl-header-user span.nurse-avatar-initials,
+.nurse-side-profile span.nurse-avatar-initials {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #008C83, #2563EB);
+  color: #fff;
+  font-weight: 800;
+  line-height: 1;
+}
+.nl-header-user span.nurse-avatar-initials {
+  width: 40px; height: 40px; min-width: 40px;
+  font-size: 14px;
+  border: 2px solid #fff; box-shadow: 0 0 0 2px #008C83;
+}
+.nurse-side-profile span.nurse-avatar-initials {
+  width: 44px; height: 44px; min-width: 44px;
+  font-size: 15px;
+  border: 2px solid rgba(255, 255, 255, 0.9);
+}
