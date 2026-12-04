@@ -472,21 +472,18 @@
   .svc-reveal-inner { opacity: 1; transform: none; transition: none; }
 }
 
-/* ---------- Card photo: slow top-to-bottom reveal, just after the card starts rising ---------- */
+/* ---------- Card photo: quick top-to-bottom reveal (done within 0.5s) ---------- */
 .svc-reveal .svc-card-media { overflow: hidden; }
 .svc-reveal .svc-card-media img {
   clip-path: inset(0 0 100% 0);
   transform: scale(1.18);
   transition:
-    clip-path 1.8s cubic-bezier(.65, 0, .2, 1) .35s,
-    transform 2.4s cubic-bezier(.2, .7, .2, 1) .35s;
+    clip-path .5s cubic-bezier(.65, 0, .2, 1),
+    transform .5s cubic-bezier(.2, .7, .2, 1);
 }
 .svc-reveal.is-in .svc-card-media img {
   clip-path: inset(0);
   transform: none;
-}
-@media (min-width: 1101px) {
-  .svc-reveal:nth-child(even) .svc-card-media img { transition-delay: .5s; }
 }
 @media (prefers-reduced-motion: reduce) {
   .svc-reveal .svc-card-media img { clip-path: none; transform: none; transition: none; }
