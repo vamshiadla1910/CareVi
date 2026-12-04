@@ -1,6 +1,9 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { Menu } from 'lucide-react';
+import { useAuth } from '../../../context/AuthContext';
+import { getInitials } from '../../../utils/image';
+import { getAdminProfile } from './adminProfile';
 import './AdminHeader.css';
 
 const TITLES = {
@@ -88,6 +91,8 @@ function buildLocalNotifications() {
 export default function AdminHeader({ menuOpen, onMenu }) {
   const { pathname } = useLocation();
   const navigate = useNavigate();
+  const { user } = useAuth();
+  const admin = getAdminProfile(user);
   const [title, sub] = TITLES[pathname] || ['Profile', 'CarePulse Clinical Portal > Profile'];
 
   const [open, setOpen] = useState(false);
@@ -222,11 +227,13 @@ export default function AdminHeader({ menuOpen, onMenu }) {
         {/* TOP PROFILE - KEPT */}
         <button type="button" className="ah-profile" onClick={() => navigate('/admin/profile')}>
           <span className="ah-avatar-ring">
-            <img className="ah-avatar" src="https://images.unsplash.com/photo-1559839734-2b71ea197ec2?w=100&h=100&fit=crop&crop=face" alt="Sister Dr. Shalini Mukherjee" />
+            {admin.avatar
+              ? <img className="ah-avatar" src={admin.avatar} alt="" />
+              : <span className="ah-avatar admin-avatar-initials" aria-hidden="true">{getInitials(admin.name)}</span>}
           </span>
           <span className="ah-profile-text">
-            <b>Sister Dr. Shalini Mukherjee</b>
-            <small>Chief Clinical Supervisor</small>
+            <b>{admin.name}</b>
+            <small>{admin.designation}</small>
           </span>
           <span className="ah-arrow">⌄</span>
         </button>

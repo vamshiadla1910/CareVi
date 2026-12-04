@@ -1,6 +1,9 @@
 import React from 'react';
 import { NavLink, useNavigate } from 'react-router-dom';
 import { X } from 'lucide-react';
+import { useAuth } from '../../../context/AuthContext';
+import { getInitials } from '../../../utils/image';
+import { getAdminProfile } from './adminProfile';
 import './AdminSidebar.css';
 
 const MENU = [
@@ -15,9 +18,12 @@ const MENU = [
 
 export default function AdminSidebar({ onClose }) {
   const navigate = useNavigate();
+  const { user, logout } = useAuth();
+  const admin = getAdminProfile(user);
   const signOut = () => {
     if (window.confirm('Are you sure you want to sign out?')) {
-      localStorage.clear();
+      // signs out only — keeps saved reviews, accounts and profile edits
+      logout();
       navigate('/admin/login');
     }
   };
@@ -54,14 +60,12 @@ export default function AdminSidebar({ onClose }) {
 
       <div className="as-bottom-profile" onClick={() => navigate('/admin/profile')}>
         <span className="as-avatar-ring">
-          <img
-            className="as-bottom-avatar"
-            src="https://images.unsplash.com/photo-1559839734-2b71ea197ec2?w=100&h=100&fit=crop&crop=face"
-            alt="Sister Dr. Shalini Mukherjee"
-          />
+          {admin.avatar
+            ? <img className="as-bottom-avatar" src={admin.avatar} alt="" />
+            : <span className="as-bottom-avatar admin-avatar-initials" aria-hidden="true">{getInitials(admin.name)}</span>}
         </span>
         <div className="as-bottom-text">
-          <b>Sister Dr. Shalini Mukh...</b>
+          <b>{admin.name}</b>
           <small>admin</small>
         </div>
       </div>

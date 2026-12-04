@@ -1,35 +1,86 @@
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { Camera, X } from 'lucide-react';
+import { useAuth } from '../../../../context/AuthContext';
+import { ALLOWED_IMAGE_TYPES, MAX_IMAGE_BYTES, resizeImageToDataUrl, getInitials } from '../../../../utils/image';
+import { getAdminProfile } from '../../layout/adminProfile';
 import './Profile.css';
 
-const INITIAL_PROFILE = {
-  name: 'Sister Dr. Shalini Mukherjee',
-  email: 'admin@carepulse.com',
-  phone: '+91 98450 12345',
-  role: 'admin',
-  division: 'Nursing Operations & Quality Assurance',
-  memberSince: 'January 2024',
-};
+// The signed-in admin account → the fields this page shows and edits
+function toProfile(user) {
+  const a = getAdminProfile(user);
+  return {
+    name: a.name,
+    email: a.email,
+    phone: a.phone,
+    role: a.roleTitle || 'admin',
+    division: a.department,
+    memberSince: a.joinedDate,
+    avatar: a.avatar || '',
+  };
+}
 
 export default function Profile() {
-  const [profile, setProfile] = useState(INITIAL_PROFILE);
+  const navigate = useNavigate();
+  const { user, updateProfile, logout: signOut } = useAuth();
+  const profile = toProfile(user);
   const [showEdit, setShowEdit] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
-  const [edit, setEdit] = useState(INITIAL_PROFILE);
+  const [edit, setEdit] = useState(profile);
+  const [saving, setSaving] = useState(false);
+  const [photoBusy, setPhotoBusy] = useState(false);
+  const [photoError, setPhotoError] = useState('');
+  const photoInputRef = useRef(null);
   const [pwd, setPwd] = useState({ current: '', next: '', confirm: '' });
   const [pwdError, setPwdError] = useState('');
   const [savedMsg, setSavedMsg] = useState('');
 
-  const openEdit = () => { setEdit(profile); setShowEdit(true); };
+  const openEdit = () => { setEdit(profile); setPhotoError(''); setShowEdit(true); };
 
-  const saveProfile = (e) => {
+  const handlePhotoChange = async (e) => {
+    const file = e.target.files?.[0];
+    e.target.value = ''; // allow picking the same file again
+    if (!file) return;
+    if (!ALLOWED_IMAGE_TYPES.includes(file.type)) { setPhotoError('Please choose a JPG, PNG or WEBP image'); return; }
+    if (file.size > MAX_IMAGE_BYTES) { setPhotoError('Image must be 5 MB or smaller'); return; }
+    setPhotoBusy(true);
+    try {
+      const avatar = await resizeImageToDataUrl(file);
+      setEdit((p) => ({ ...p, avatar }));
+      setPhotoError('');
+    } catch (err) {
+      setPhotoError(err.message);
+    } finally {
+      setPhotoBusy(false);
+    }
+  };
+
+  const saveProfile = async (e) => {
     e.preventDefault();
     if (!/^[A-Za-z .]{3,}$/.test(edit.name.trim())) return alert('Enter valid name');
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(edit.email.trim())) return alert('Enter valid email');
     if (!/^[6-9]\d{9}$/.test(edit.phone.replace(/\D/g, '').slice(-10))) return alert('Enter valid 10-digit phone');
-    setProfile({ ...edit, phone: '+91 ' + edit.phone.replace(/\D/g, '').slice(-10) });
-    setShowEdit(false);
-    setSavedMsg('Profile updated successfully ✓');
-    setTimeout(() => setSavedMsg(''), 3000);
+    if (user?.role !== 'admin') { setPhotoError('Sign in with the admin account to change this profile'); return; }
+    const digits = edit.phone.replace(/\D/g, '').slice(-10);
+    setSaving(true);
+    try {
+      await updateProfile({
+        name: edit.name.trim(),
+        email: edit.email.trim(),
+        phone: `+91 ${digits.slice(0, 5)} ${digits.slice(5)}`,
+        roleTitle: edit.role, // shown text only — never changes the account's real role
+        department: edit.division,
+        joinedDate: edit.memberSince,
+        avatar: edit.avatar,
+      });
+      setShowEdit(false);
+      setSavedMsg('Profile updated successfully ✓');
+      setTimeout(() => setSavedMsg(''), 3000);
+    } catch (err) {
+      setPhotoError(err.message || 'Could not save your profile');
+    } finally {
+      setSaving(false);
+    }
   };
 
   const changePassword = (e) => {
@@ -46,8 +97,9 @@ export default function Profile() {
 
   const logout = () => {
     if (window.confirm('Are you sure you want to log out?')) {
-      localStorage.clear();
-      window.location.href = '/admin/login';
+      // signs out only — keeps saved reviews, accounts and profile edits
+      signOut();
+      navigate('/admin/login', { replace: true });
     }
   };
 
@@ -61,7 +113,9 @@ export default function Profile() {
         {/* LEFT CARD */}
         <div className="ap-card ap-left">
           <div className="ap-avatar-wrap">
-            <img className="ap-avatar" src="https://images.unsplash.com/photo-1559839734-2b71ea197ec2?w=200&h=200&fit=crop&crop=face" alt={profile.name} />
+            {profile.avatar
+              ? <img className="ap-avatar" src={profile.avatar} alt={profile.name} />
+              : <span className="ap-avatar ap-avatar-initials" aria-hidden="true">{getInitials(profile.name)}</span>}
             <span className="ap-dot" />
           </div>
           <h3 className="ap-name">{profile.name}</h3>
@@ -102,6 +156,44 @@ export default function Profile() {
           <div className="ap-modal" onClick={(e) => e.stopPropagation()}>
             <div className="ap-modal-head"><h3>Edit Profile</h3><button type="button" className="ap-close" onClick={() => setShowEdit(false)}>✕</button></div>
             <form onSubmit={saveProfile}>
+              <p className="ap-photo-label" id="adminPhotoLabel">Profile Photo</p>
+              <div className="ap-photo-row" role="group" aria-labelledby="adminPhotoLabel">
+                <button
+                  type="button"
+                  className="ap-photo-preview"
+                  onClick={() => photoInputRef.current?.click()}
+                  aria-label={edit.avatar ? 'Change profile photo' : 'Upload profile photo'}
+                  disabled={photoBusy}
+                >
+                  {edit.avatar
+                    ? <img src={edit.avatar} alt="Profile photo preview" />
+                    : <span className="ap-photo-initials" aria-hidden="true">{getInitials(edit.name)}</span>}
+                  <span className="ap-photo-badge" aria-hidden="true"><Camera size={13} /></span>
+                </button>
+                <div className="ap-photo-actions">
+                  <div className="ap-photo-buttons">
+                    <button type="button" className="ap-photo-btn" onClick={() => photoInputRef.current?.click()} disabled={photoBusy}>
+                      {photoBusy ? 'Processing…' : edit.avatar ? 'Change photo' : 'Upload photo'}
+                    </button>
+                    {edit.avatar && (
+                      <button type="button" className="ap-photo-remove" onClick={() => { setEdit((p) => ({ ...p, avatar: '' })); setPhotoError(''); }}>
+                        <X size={13} aria-hidden="true" /> Remove
+                      </button>
+                    )}
+                  </div>
+                  <small className="ap-photo-hint">JPG, PNG or WEBP · max 5 MB</small>
+                </div>
+                <input
+                  ref={photoInputRef}
+                  type="file"
+                  accept="image/jpeg,image/png,image/webp"
+                  className="ap-photo-input"
+                  onChange={handlePhotoChange}
+                  tabIndex={-1}
+                  aria-hidden="true"
+                />
+              </div>
+              {photoError && <p className="ap-error" role="alert">{photoError}</p>}
               <div className="ap-form-grid">
                 <label>Full Name <span>*</span><input value={edit.name} onChange={(e) => setEdit({ ...edit, name: e.target.value.replace(/[^A-Za-z .]/g, '') })} placeholder="Enter full name" /></label>
                 <label>Work Email <span>*</span><input type="email" value={edit.email} onChange={(e) => setEdit({ ...edit, email: e.target.value })} placeholder="Enter email" /></label>
@@ -110,7 +202,7 @@ export default function Profile() {
                 <label className="ap-full">Clinical Division <span>*</span><input value={edit.division} onChange={(e) => setEdit({ ...edit, division: e.target.value })} placeholder="e.g. Nursing Operations & Quality Assurance" /></label>
                 <label className="ap-full">Member Since<input value={edit.memberSince} onChange={(e) => setEdit({ ...edit, memberSince: e.target.value })} placeholder="e.g. January 2024" /></label>
               </div>
-              <div className="ap-form-actions"><button type="button" className="ap-cancel" onClick={() => setShowEdit(false)}>Cancel</button><button type="submit" className="ap-save">Save Changes</button></div>
+              <div className="ap-form-actions"><button type="button" className="ap-cancel" onClick={() => setShowEdit(false)}>Cancel</button><button type="submit" className="ap-save" disabled={saving || photoBusy}>{saving ? 'Saving…' : 'Save Changes'}</button></div>
             </form>
           </div>
         </div>
