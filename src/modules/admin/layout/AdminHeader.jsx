@@ -32,51 +32,56 @@ function timeAgo(dateStr) {
   return `${Math.floor(h / 24)} days ago`;
 }
 
-/* ---------- FALLBACK: build notifications from localStorage (your existing data) ---------- */
+/* ---------- FALLBACK: build notifications from the website forms saved in this browser ---------- */
+function readSaved(key) {
+  try {
+    const list = JSON.parse(localStorage.getItem(key) || '[]');
+    return Array.isArray(list) ? list : [];
+  } catch {
+    return [];
+  }
+}
+
 function buildLocalNotifications() {
   const list = [];
-  try {
-    const patients = JSON.parse(localStorage.getItem('carepulse_patients') || '[]');
-    patients.slice(-3).reverse().forEach((p) => {
-      list.push({
-        id: `patient-${p.id || p.phone}`,
-        type: 'patient',
-        icon: '👥',
-        title: `New Patient Request - ${p.name || 'New Patient'}`,
-        text: `${p.service || 'Nursing Care'} • ${p.location || 'Hyderabad'}`,
-        time: timeAgo(p.createdAt),
-        link: '/admin/patients',
-      });
+  // only real submissions carry createdAt (the built-in demo records don't)
+  readSaved('carepulse_patients_db').filter((p) => p.createdAt).slice(0, 3).forEach((p) => {
+    list.push({
+      id: `patient-${p.id}`,
+      type: 'patient',
+      icon: '👥',
+      title: `New Patient Request - ${p.patientName || 'New Patient'}`,
+      text: p.purpose || 'Nursing Care',
+      time: timeAgo(p.createdAt),
+      createdAt: p.createdAt,
+      link: '/admin/patients',
     });
-  } catch {}
-  try {
-    const jobs = JSON.parse(localStorage.getItem('carepulse_job_applications') || '[]');
-    jobs.slice(-3).reverse().forEach((j) => {
-      list.push({
-        id: `job-${j.id || j.phone}`,
-        type: 'job',
-        icon: '💼',
-        title: `New Job Application - ${j.name || 'Nurse'}`,
-        text: `${j.role || j.appliedJob || 'Nurse'} • ${j.experience || ''} experience`,
-        time: timeAgo(j.createdAt),
-        link: '/admin/job-applications',
-      });
+  });
+  readSaved('carepulse_job_applications_db').filter((j) => j.createdAt).slice(0, 3).forEach((j) => {
+    list.push({
+      id: `job-${j.id}`,
+      type: 'job',
+      icon: '💼',
+      title: `New Job Application - ${j.candidateName || 'Nurse'}`,
+      text: `${j.jobTitle || 'Nurse'}${j.experience ? ` • ${j.experience}` : ''}`,
+      time: timeAgo(j.createdAt),
+      createdAt: j.createdAt,
+      link: '/admin/job-applications',
     });
-  } catch {}
-  try {
-    const reqs = JSON.parse(localStorage.getItem('carepulse_nurse_change_requests') || '[]');
-    reqs.slice(-3).reverse().forEach((r) => {
-      list.push({
-        id: `nurse-${r.id || r.patientName}`,
-        type: 'nurse',
-        icon: '⇄',
-        title: `Nurse Change Request - ${r.patientName || 'Patient'}`,
-        text: r.reason || 'Replacement requested',
-        time: timeAgo(r.createdAt),
-        link: '/admin/nurse-change-requests',
-      });
+  });
+  readSaved('carepulse_replacements_db').filter((r) => r.createdAt).slice(0, 3).forEach((r) => {
+    list.push({
+      id: `nurse-${r.id}`,
+      type: 'nurse',
+      icon: '⇄',
+      title: `Nurse Change Request - ${r.patientName || 'Patient'}`,
+      text: r.reason || 'Replacement requested',
+      time: timeAgo(r.createdAt),
+      createdAt: r.createdAt,
+      link: '/admin/nurse-change-requests',
     });
-  } catch {}
+  });
+  list.sort((a, b) => String(b.createdAt).localeCompare(String(a.createdAt)));
 
   if (list.length === 0) {
     list.push(
@@ -132,6 +137,13 @@ export default function AdminHeader({ menuOpen, onMenu }) {
   }, []);
 
   useEffect(() => { loadNotifications(); }, [loadNotifications]);
+
+  /* A new form submission (this tab or another) shows in the bell straight away */
+  useEffect(() => {
+    const events = ['carepulse_patients_updated', 'carepulse_jobs_updated', 'carepulse_replacements_updated'];
+    events.forEach((ev) => window.addEventListener(ev, loadNotifications));
+    return () => events.forEach((ev) => window.removeEventListener(ev, loadNotifications));
+  }, [loadNotifications]);
 
   /* Auto-refresh every 30 sec - backend polling */
   useEffect(() => {
