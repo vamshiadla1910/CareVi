@@ -87,8 +87,10 @@ export function UserRegister() {
 
     if (!formData.phone.trim()) {
       errs.phone = 'Phone number is required';
-    } else if (!/^[0-9+ \-()]{8,15}$/.test(formData.phone.trim())) {
-      errs.phone = 'Enter a valid phone number (minimum 8-10 digits)';
+    } else if (formData.phone.length !== 10) {
+      errs.phone = 'Phone number must be exactly 10 digits';
+    } else if (!/^[6-9]/.test(formData.phone)) {
+      errs.phone = 'Enter a valid Indian mobile number (starts with 6, 7, 8 or 9)';
     }
 
     if (!formData.password) {
@@ -121,7 +123,9 @@ export function UserRegister() {
 
     setLoading(true);
     try {
-      await register({ ...formData, avatar });
+      // Save as "+91 98765 43210", the same format as the rest of the site
+      const phone = `+91 ${formData.phone.slice(0, 5)} ${formData.phone.slice(5)}`;
+      await register({ ...formData, phone, avatar });
       addToast('Account created! Please sign in to continue.', 'success');
       // Not signed in yet — go to Login with the new email filled in
       navigate('/login', { replace: true, state: { registeredEmail: formData.email.trim().toLowerCase() } });
@@ -251,15 +255,18 @@ export function UserRegister() {
             {/* 3. Phone Number */}
             <div className="form-group">
               <label htmlFor="regPhone">Phone Number *</label>
-              <div className="input-wrap">
+              <div className="input-wrap input-wrap--phone">
                 <Phone size={18} className="field-icon" />
+                <span className="phone-country" aria-hidden="true">+91</span>
                 <input
                   type="tel"
                   id="regPhone"
                   name="phone"
                   inputMode="numeric"
                   maxLength={10}
-                  placeholder="10-digit phone number"
+                  placeholder="10-digit mobile number"
+                  aria-label="Phone number, India +91, 10 digits"
+                  autoComplete="tel-national"
                   value={formData.phone}
                   onChange={(e) => {
                     const digitsOnly = e.target.value.replace(/\D/g, "").slice(0, 10);
@@ -271,7 +278,9 @@ export function UserRegister() {
                   className={`field-input ${errors.phone ? "field-error" : ""}`}
                 />
               </div>
-              {errors.phone && <span className="error-text">{errors.phone}</span>}
+              {errors.phone
+                ? <span className="error-text">{errors.phone}</span>
+                : <small className="phone-hint">India (+91) · {formData.phone.length}/10 digits</small>}
             </div>
 
             {/* 4. Password */}
