@@ -84,6 +84,7 @@ export function NurseReplacement() {
     try {
       const res = await submitReplacementRequest({
         bookingId: activeBooking.id,
+        bookingUserId: activeBooking.userId,
         patientName: activeBooking.patientName,
         patientPhone: activeBooking.patientPhone,
         currentNurseId: activeBooking.nurseId,

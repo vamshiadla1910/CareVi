@@ -39,12 +39,17 @@ export async function submitReplacementRequest(data) {
   const now = new Date();
   const formattedDate = `${now.toISOString().split('T')[0]} ${now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}`;
 
+  // A new patient has no booking of their own yet, so the page shows the demo booking.
+  // Then the request must carry the signed-in patient's own name and phone, not the demo ones.
+  const userName = currentUser?.name || currentUser?.fullName || '';
+  const usesDemoBooking = Boolean(currentUser && data.bookingUserId && data.bookingUserId !== currentUser.id);
+
   const newRequest = {
     id: `REP-${replacementCounter++}`,
     userId: currentUser?.id || 'usr-101',
-    userName: currentUser?.name || currentUser?.fullName || 'Verified Patient',
-    patientName: data.patientName || 'Assigned Family Member',
-    patientPhone: data.patientPhone || currentUser?.phone || '+91 98201 55667',
+    userName: userName || 'Verified Patient',
+    patientName: (usesDemoBooking ? userName : data.patientName) || data.patientName || 'Assigned Family Member',
+    patientPhone: (usesDemoBooking ? currentUser.phone : data.patientPhone) || data.patientPhone || currentUser?.phone || '+91 98201 55667',
     bookingId: data.bookingId || 'BK-8001',
     currentNurseId: data.currentNurseId || 'agt-1',
     currentNurseName: data.currentNurseName.trim(),
