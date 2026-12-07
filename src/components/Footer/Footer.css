@@ -283,3 +283,13 @@
     line-height: 1.35 !important;
   }
 }
+
+/* Footer logo is a link to Home (like the navbar logo) */
+a.cp-logo {
+  width: fit-content;
+  text-decoration: none !important;
+  border-radius: 12px;
+  transition: opacity 0.2s ease;
+}
+a.cp-logo:hover { opacity: 0.85; }
+a.cp-logo:focus-visible { outline: 3px solid rgba(255, 255, 255, 0.7); outline-offset: 4px; }
