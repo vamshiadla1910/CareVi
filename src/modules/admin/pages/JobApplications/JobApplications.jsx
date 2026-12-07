@@ -273,7 +273,7 @@ export default function JobApplications() {
 
       {viewApp && !confirm && (
         <div className="ja-overlay" onClick={closeView}>
-          <div className="ja-modal ja-view-modal" onClick={(e) => e.stopPropagation()}>
+          <div className={`ja-modal ja-view-modal${showResume && resumeDoc && isPdf(viewApp) ? ' ja-view-modal--wide' : ''}`} onClick={(e) => e.stopPropagation()}>
             <div className="ja-modal-head ja-view-head"><h3>Job Application: {viewApp.id} – {viewApp.name}</h3><button type="button" className="ja-close" onClick={closeView}>✕</button></div>
             <div className="ja-view-scroll">
               <div className="ja-target-card"><span className="ja-target-label">TARGET ROLE:</span><div className="ja-target-row"><b>{viewApp.job}</b><span className="ja-target-date">Applied: {viewApp.date}</span><span className={`ja-status-pill ja-status-${viewApp.status.replace(/ /g, '-')}`}>● {viewApp.status}</span></div></div>
@@ -301,11 +301,17 @@ export default function JobApplications() {
                   ) : !resumeDoc ? (
                     <p className="ja-resume-note">Loading resume…</p>
                   ) : isPdf(viewApp) ? (
-                    <iframe className="ja-resume-frame" src={resumeDoc.url} title={`Resume of ${viewApp.name}`} />
+                    // no thumbnail sidebar, page fitted to the frame's width so the text is readable
+                    <iframe className="ja-resume-frame" src={`${resumeDoc.url}#navpanes=0&view=FitH&zoom=page-width`} title={`Resume of ${viewApp.name}`} />
                   ) : (
                     <p className="ja-resume-note">Word documents can't be previewed in the browser. Download the file to open it in Word.</p>
                   )}
-                  <div className="ja-resume-foot"><button type="button" className="ja-download" onClick={downloadResume} disabled={!resumeDoc}>⬇ Download Resume</button></div>
+                  <div className="ja-resume-foot">
+                    {resumeDoc && isPdf(viewApp) && (
+                      <a className="ja-open-full" href={resumeDoc.url} target="_blank" rel="noopener noreferrer">⤢ Open full screen</a>
+                    )}
+                    <button type="button" className="ja-download" onClick={downloadResume} disabled={!resumeDoc}>⬇ Download Resume</button>
+                  </div>
                 </div>
               )}
               {showResume && !viewApp.hasResumeFile && (
