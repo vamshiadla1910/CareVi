@@ -174,3 +174,20 @@
   padding-top: 1rem;
   border-top: 1px solid var(--border-color);
 }
+
+/* Phone: fixed India +91 prefix inside the box */
+.job-phone-wrap { position: relative; display: flex; align-items: center; }
+.job-phone-wrap .form-input { width: 100%; padding-left: 3.6rem; letter-spacing: 0.04em; }
+.job-phone-code {
+  position: absolute;
+  left: 0.85rem;
+  top: 50%;
+  transform: translateY(-50%);
+  padding-right: 0.55rem;
+  border-right: 1px solid var(--border-color);
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: var(--color-dark-blue, #123B5D);
+  pointer-events: none;
+}
+.job-phone-hint { font-size: 0.75rem; color: var(--color-text-light, #64748B); }

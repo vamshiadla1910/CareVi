@@ -23,10 +23,12 @@ export function JobApplicationModal({ isOpen, onClose, job }) {
   const validate = () => {
     const errs = {};
     if (!formData.fullName.trim()) errs.fullName = 'Full Name is required';
-    if (!formData.phone.trim()) {
+    if (!formData.phone) {
       errs.phone = 'Phone number is required';
-    } else if (!/^[0-9+ \-()]{8,15}$/.test(formData.phone)) {
-      errs.phone = 'Enter a valid phone number (minimum 8-10 digits)';
+    } else if (formData.phone.length !== 10) {
+      errs.phone = 'Phone number must be exactly 10 digits';
+    } else if (!/^[6-9]/.test(formData.phone)) {
+      errs.phone = 'Enter a valid Indian mobile number (starts with 6, 7, 8 or 9)';
     }
     if (!formData.email.trim()) {
       errs.email = 'Email address is required';
@@ -52,6 +54,10 @@ export function JobApplicationModal({ isOpen, onClose, job }) {
   const handleFileChange = (e) => {
     const file = e.target.files[0];
     if (file) {
+      if (!/\.(pdf|docx?)$/i.test(file.name)) {
+        setErrors((prev) => ({ ...prev, resume: 'Please upload a PDF or Word (DOC/DOCX) file' }));
+        return;
+      }
       if (file.size > 5 * 1024 * 1024) {
         setErrors((prev) => ({ ...prev, resume: 'File size must be under 5MB' }));
         return;
@@ -69,6 +75,9 @@ export function JobApplicationModal({ isOpen, onClose, job }) {
     try {
       await submitJobApplication({
         ...formData,
+        // saved as "+91 98765 43210", the same style as the rest of the site
+        phone: `+91 ${formData.phone.slice(0, 5)} ${formData.phone.slice(5)}`,
+        resumeFile,
         jobId: job?.id || 'gen',
         jobTitle: job?.title || 'General Nursing Role',
         resumeFileName: resumeFile?.name || 'Candidate_Resume.pdf',
@@ -142,13 +151,17 @@ export function JobApplicationModal({ isOpen, onClose, job }) {
               Phone Number <span className="req">*</span>
             </label>
 
+            <div className="job-phone-wrap">
+            <span className="job-phone-code" aria-hidden="true">+91</span>
             <input
               id="phone"
               name="phone"
               type="tel"
               inputMode="numeric"
+              autoComplete="tel-national"
               maxLength={10}
-              placeholder="Enter 10-digit phone number"
+              aria-label="Phone number, India +91, 10 digits"
+              placeholder="10-digit mobile number"
               className={`form-input ${errors.phone ? "input-error" : ""}`}
               value={formData.phone}
               onChange={(e) => {
@@ -159,8 +172,11 @@ export function JobApplicationModal({ isOpen, onClose, job }) {
                 });
               }}
             />
+            </div>
 
-            {errors.phone && <span className="error-text">{errors.phone}</span>}
+            {errors.phone
+              ? <span className="error-text">{errors.phone}</span>
+              : <small className="job-phone-hint">India (+91) · {formData.phone.length}/10 digits</small>}
           </div>
           {/* Email */}
           <div className="form-group">

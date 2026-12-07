@@ -1,6 +1,7 @@
 import { apiClient, isBackendConnected } from './api';
 import { SAMPLE_JOBS, INITIAL_JOB_APPLICATIONS } from './mockData';
 import { loadList, saveList, onOtherTabChange, nextIdNumber } from './sharedStore';
+import { saveFile } from './fileStore';
 
 // Saved in this browser so job applications reach the admin dashboard
 const STORAGE_KEY = 'carepulse_job_applications_db';
@@ -99,10 +100,21 @@ export async function submitJobApplication(applicationData) {
     experience: applicationData.experience.trim(),
     location: applicationData.location.trim(),
     resumeFileName: applicationData.resumeFileName || 'Candidate_Resume.pdf',
+    hasResumeFile: false,
     applicationDate: formattedDate,
     createdAt: now.toISOString(),
     status: 'Submitted',
   };
+
+  // Keep the uploaded resume itself, so the admin can open the same file
+  const file = applicationData.resumeFile;
+  if (file) {
+    await saveFile(newApplication.id, file);
+    newApplication.hasResumeFile = true;
+    newApplication.resumeFileName = file.name;
+    newApplication.resumeFileType = file.type || '';
+    newApplication.resumeFileSize = file.size || 0;
+  }
 
   memoryApplications.unshift(newApplication);
   notifyJobListeners();
