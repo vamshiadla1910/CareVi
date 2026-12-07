@@ -165,8 +165,8 @@ export default function AssignedPatients() {
               <div className="visit-done"><span className="check">✓</span><span>{p.lastVisit}</span><span className="photo-verified">📷 Photo Verified</span></div>
               <div className="patient-actions">
                 <button type="button" className="btn-view" onClick={() => setDetailPatient(p)}>👁 View Details</button>
-                {run ? <button type="button" className="btn-stop-small" onClick={() => openStop(p)}>■ Stop Visit</button>
-                : <button type="button" className="btn-start" onClick={() => openStart(p)}>▶ Start Follow-up Visit</button>}
+                {/* while a visit runs, its only Stop button is in the timer bar above */}
+                {!run && <button type="button" className="btn-start" onClick={() => openStart(p)}>▶ Start Follow-up Visit</button>}
               </div>
             </div>
           </div>

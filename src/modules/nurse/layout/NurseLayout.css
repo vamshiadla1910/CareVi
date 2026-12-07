@@ -70,10 +70,12 @@ body.cp-popup-open .nl-content {
   top: 0;
   z-index: 100;
 }
-.nl-header > div:first-child {
+/* title + "ACTIVE CLINICAL DUTY" line (the ☰ button is the first child on small screens) */
+.nl-header .nl-header-left {
   display: flex;
+  justify-content: center;
   flex-direction: column;
-  gap: 3px;
+  gap: 7px;
   min-width: 0;
 }
 .nl-header h1 {
