@@ -1,5 +1,5 @@
 import React, { useRef, useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../../context/AuthContext';
 import { useNotification } from '../../../context/NotificationContext';
 import Button from '../../../components/Button/Button';
@@ -20,7 +20,11 @@ import './UserRegister.css';
 
 export function UserRegister() {
   const navigate = useNavigate();
+  const location = useLocation();
   const { register } = useAuth();
+  // where to go after signing in (e.g. back to a filled Book Appointment form)
+  const from = location.state?.from;
+  const fromBooking = Boolean(location.state?.fromBooking);
   const { addToast } = useNotification();
 
   const [formData, setFormData] = useState({
@@ -128,7 +132,7 @@ export function UserRegister() {
       await register({ ...formData, phone, avatar });
       addToast('Account created! Please sign in to continue.', 'success');
       // Not signed in yet — go to Login with the new email filled in
-      navigate('/login', { replace: true, state: { registeredEmail: formData.email.trim().toLowerCase() } });
+      navigate('/login', { replace: true, state: { registeredEmail: formData.email.trim().toLowerCase(), from, fromBooking } });
     } catch (err) {
       addToast(err.message || 'Registration failed', 'error');
     } finally {
@@ -151,6 +155,12 @@ export function UserRegister() {
             <p>Book nursing care, follow visits, and request replacements.</p>
           </div>
         <div className="register-card">
+          {fromBooking && (
+            <div className="register-booking-note" role="status">
+              <b>One more step to send your appointment request.</b> Create your account; your form details are saved
+              and will be filled in again after you sign in.
+            </div>
+          )}
           
 
           <form onSubmit={handleSubmit} className="register-form" noValidate>
@@ -350,7 +360,7 @@ export function UserRegister() {
 
           <div className="register-footer">
             <span>Already have an account?</span>
-            <Link to="/login" className="login-link">
+            <Link to="/login" state={{ from, fromBooking }} className="login-link">
               Sign In here &rarr;
             </Link>
           </div>

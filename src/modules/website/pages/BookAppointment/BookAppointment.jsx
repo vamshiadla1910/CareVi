@@ -34,13 +34,26 @@ function IntakeCard({ children }) {
   );
 }
 
+// A signed-out visitor's filled form waits here while they sign up / sign in
+const DRAFT_KEY = 'carepulse_booking_draft';
+
+function readDraft() {
+  try {
+    const d = JSON.parse(sessionStorage.getItem(DRAFT_KEY) || 'null');
+    return d && typeof d === 'object' ? d : null;
+  } catch {
+    return null;
+  }
+}
+
 export function BookAppointment() {
   const location = useLocation();
   const navigate = useNavigate();
   const { addToast } = useNotification();
   const { user, isAuthenticated } = useAuth();
 
-  const [formData, setFormData] = useState({
+  const [restoredDraft] = useState(() => Boolean(readDraft()));
+  const [formData, setFormData] = useState(() => ({
     patientName: '',
     phone: '',
     address: '',
@@ -49,7 +62,8 @@ export function BookAppointment() {
     description: '',
     treatmentTime: '',
     preferredDate: '',
-  });
+    ...(readDraft() || {}),
+  }));
 
   const [errors, setErrors] = useState({});
   const [loading, setLoading] = useState(false);
@@ -145,6 +159,14 @@ export function BookAppointment() {
       return;
     }
 
+    // Not signed in: keep the filled form and go to Sign Up; it comes back filled after signing in
+    if (!isAuthenticated) {
+      try { sessionStorage.setItem(DRAFT_KEY, JSON.stringify(formData)); } catch { /* storage blocked */ }
+      addToast('Please create an account to send your request. Your details are saved.', 'info');
+      navigate('/register', { state: { from: { pathname: '/book-appointment' }, fromBooking: true } });
+      return;
+    }
+
     setLoading(true);
     try {
       const response = await submitPatientRequest({
@@ -158,6 +180,7 @@ export function BookAppointment() {
         preferredDate: formData.preferredDate || null,
       });
 
+      try { sessionStorage.removeItem(DRAFT_KEY); } catch { /* storage blocked */ }
       setSubmissionSuccess(response.patient);
       addToast('Appointment request submitted successfully! Awaiting clinical approval.', 'success');
 
@@ -231,6 +254,13 @@ export function BookAppointment() {
                   </p>
                 </div>
               </div>
+
+              {restoredDraft && isAuthenticated && (
+                <div className="appointment-draft-banner" role="status">
+                  <CheckCircle2 size={20} aria-hidden="true" />
+                  <span>Welcome! Your details are filled in. Check them and click <b>Submit Appointment Request</b>.</span>
+                </div>
+              )}
 
               {submitError && (
                 <div className="appointment-error-banner" role="alert">

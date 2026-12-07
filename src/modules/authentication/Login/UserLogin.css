@@ -322,3 +322,15 @@
     line-height: 1.5;
   }
 }
+
+/* Came here from Book Appointment while signed out */
+.login-booking-note {
+  margin-bottom: 1rem;
+  padding: 0.75rem 0.9rem;
+  border: 1px solid #BFDBFE;
+  border-radius: 10px;
+  background: #EFF6FF;
+  color: #1E3A8A;
+  font-size: 0.85rem;
+  line-height: 1.5;
+}
