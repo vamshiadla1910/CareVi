@@ -549,3 +549,18 @@
   color: var(--color-text-muted);
   margin: 0;
 }
+
+
+/* ===== CTA box: shorter (less padding, tighter spacing) ===== */
+.home-cta-section { padding-top: 8px; padding-bottom: 56px; }
+.home-cta-box { padding: 26px 36px; gap: 28px; }
+.cta-mini-tag { padding: 5px 12px; font-size: 10.5px; }
+.cta-headline { font-size: 27px; margin: 10px 0 6px; }
+.cta-sub { font-size: 14.5px; line-height: 1.55; margin-bottom: 12px; }
+.cta-phone-highlight { padding: 8px 14px; gap: 10px; border-radius: 10px; }
+.cta-phone-highlight strong { font-size: 17px; }
+.cta-right { gap: 8px; }
+@media (max-width: 900px) {
+  .home-cta-box { padding: 22px 20px; gap: 18px; }
+  .cta-headline { font-size: 23px; }
+}

@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { getJobApplications } from '../../../../services/jobService';
+import { getFile } from '../../../../services/fileStore';
 import './JobApplications.css';
 
 /* ===== DROPDOWNS ===== */
@@ -57,6 +58,9 @@ function toRow(a) {
     date: a.applicationDate,
     status: a.status || 'Submitted',
     resumeFileName: a.resumeFileName,
+    hasResumeFile: Boolean(a.hasResumeFile),
+    resumeFileType: a.resumeFileType || '',
+    resumeFileSize: a.resumeFileSize || 0,
   };
 }
 
@@ -66,6 +70,9 @@ function mergeApplications(current, saved) {
   const fresh = saved.filter((a) => !known.has(a.id)).map(toRow);
   return fresh.length ? [...fresh, ...current] : current;
 }
+
+const isPdf = (a) => /pdf/i.test(a.resumeFileType) || /\.pdf$/i.test(a.resumeFileName || '');
+const formatSize = (bytes) => (bytes >= 1024 * 1024 ? `${(bytes / (1024 * 1024)).toFixed(1)} MB` : `${Math.max(1, Math.round(bytes / 1024))} KB`);
 
 const FILTERS = ['All', 'Submitted', 'Under Review', 'Shortlisted', 'Accepted', 'Rejected'];
 
@@ -84,6 +91,24 @@ export default function JobApplications() {
   const [filter, setFilter] = useState('All');
   const [viewApp, setViewApp] = useState(null);
   const [showResume, setShowResume] = useState(false);
+  // The real file the applicant uploaded (website Apply Now form): { url, name, type, size }
+  const [resumeDoc, setResumeDoc] = useState(null);
+  const [resumeMissing, setResumeMissing] = useState(false);
+
+  useEffect(() => {
+    setResumeDoc(null);
+    setResumeMissing(false);
+    if (!viewApp?.hasResumeFile) return undefined;
+    let url = '';
+    let alive = true;
+    getFile(viewApp.id).then((rec) => {
+      if (!alive) return;
+      if (!rec?.blob) { setResumeMissing(true); return; }
+      url = URL.createObjectURL(rec.blob);
+      setResumeDoc({ url, name: rec.name, type: rec.type || rec.blob.type, size: rec.size });
+    });
+    return () => { alive = false; if (url) URL.revokeObjectURL(url); };
+  }, [viewApp]);
   const [showForm, setShowForm] = useState(false);
   const [confirm, setConfirm] = useState(null);
   const [form, setForm] = useState({ name: '', phone: '', email: '', location: '', job: '', qualification: '', experience: '' });
@@ -148,6 +173,11 @@ export default function JobApplications() {
 
   const downloadResume = () => {
     if (!viewApp) return;
+    if (resumeDoc) { // the applicant's own file
+      const a = document.createElement('a');
+      a.href = resumeDoc.url; a.download = resumeDoc.name; a.click();
+      return;
+    }
     const text = `RESUME - ${viewApp.name}\nApplication ID: ${viewApp.id}\nPhone: ${viewApp.phone}\nEmail: ${viewApp.email}\nLocation: ${viewApp.location}\nApplied Job: ${viewApp.job}\nQualification: ${viewApp.qualification}\nExperience: ${viewApp.experience}\nApplication Date: ${viewApp.date}\nStatus: ${viewApp.status}\n\nPROFESSIONAL SUMMARY\nCertified registered nursing professional with ${viewApp.experience}. Experienced in acute patient assessment, aseptic wound management, vital telemetry, and compassionate doctor-coordinated bedside care.\n\nDECLARATION\nI hereby declare that the above information is true to the best of my knowledge.\n- ${viewApp.name}`;
     const blob = new Blob([text], { type: 'text/plain' });
     const url = URL.createObjectURL(blob);
@@ -243,7 +273,7 @@ export default function JobApplications() {
 
       {viewApp && !confirm && (
         <div className="ja-overlay" onClick={closeView}>
-          <div className="ja-modal ja-view-modal" onClick={(e) => e.stopPropagation()}>
+          <div className={`ja-modal ja-view-modal${showResume && resumeDoc && isPdf(viewApp) ? ' ja-view-modal--wide' : ''}`} onClick={(e) => e.stopPropagation()}>
             <div className="ja-modal-head ja-view-head"><h3>Job Application: {viewApp.id} – {viewApp.name}</h3><button type="button" className="ja-close" onClick={closeView}>✕</button></div>
             <div className="ja-view-scroll">
               <div className="ja-target-card"><span className="ja-target-label">TARGET ROLE:</span><div className="ja-target-row"><b>{viewApp.job}</b><span className="ja-target-date">Applied: {viewApp.date}</span><span className={`ja-status-pill ja-status-${viewApp.status.replace(/ /g, '-')}`}>● {viewApp.status}</span></div></div>
@@ -256,10 +286,35 @@ export default function JobApplications() {
                 <div className="ja-field"><span>💼 CLINICAL EXPERIENCE</span><b>{viewApp.experience}</b></div>
               </div>
               <div className="ja-resume-file">
-                <div className="ja-resume-file-left"><span className="ja-pdf-icon">📄</span><div><b>{viewApp.name.replace(/ /g, '_')}_Resume.pdf</b><p>Verified PDF document • Uploaded by applicant</p></div></div>
+                <div className="ja-resume-file-left"><span className="ja-pdf-icon">📄</span><div>
+                  <b>{viewApp.hasResumeFile ? viewApp.resumeFileName : `${viewApp.name.replace(/ /g, '_')}_Resume.pdf`}</b>
+                  <p>{viewApp.hasResumeFile
+                    ? `${isPdf(viewApp) ? 'PDF document' : 'Word document'} • ${formatSize(viewApp.resumeFileSize)} • Uploaded by applicant`
+                    : 'Verified PDF document • Uploaded by applicant'}</p>
+                </div></div>
                 <button type="button" className="ja-view-resume-btn" onClick={() => setShowResume((v) => !v)}>👁 {showResume ? 'Hide Resume Preview' : 'View Resume'}</button>
               </div>
-              {showResume && (
+              {showResume && viewApp.hasResumeFile && (
+                <div className="ja-resume-preview">
+                  {resumeMissing ? (
+                    <p className="ja-resume-note">This resume file isn't available in this browser. It was uploaded on another device or browser.</p>
+                  ) : !resumeDoc ? (
+                    <p className="ja-resume-note">Loading resume…</p>
+                  ) : isPdf(viewApp) ? (
+                    // no thumbnail sidebar, page fitted to the frame's width so the text is readable
+                    <iframe className="ja-resume-frame" src={`${resumeDoc.url}#navpanes=0&view=FitH&zoom=page-width`} title={`Resume of ${viewApp.name}`} />
+                  ) : (
+                    <p className="ja-resume-note">Word documents can't be previewed in the browser. Download the file to open it in Word.</p>
+                  )}
+                  <div className="ja-resume-foot">
+                    {resumeDoc && isPdf(viewApp) && (
+                      <a className="ja-open-full" href={resumeDoc.url} target="_blank" rel="noopener noreferrer">⤢ Open full screen</a>
+                    )}
+                    <button type="button" className="ja-download" onClick={downloadResume} disabled={!resumeDoc}>⬇ Download Resume</button>
+                  </div>
+                </div>
+              )}
+              {showResume && !viewApp.hasResumeFile && (
                 <div className="ja-resume-preview">
                   <div className="ja-resume-paper">
                     <h4>{viewApp.name}</h4><p className="ja-paper-sub">{viewApp.qualification} | {viewApp.phone} | {viewApp.email}</p><p className="ja-paper-sub">Location: {viewApp.location}</p><hr />

@@ -610,3 +610,44 @@
 
 /* No empty strip under the form card */
 .appointment-form-section.section-padding { padding-bottom: 1.5rem; }
+
+/* Shown after a signed-out visitor signs in and comes back to their filled form */
+.appointment-draft-banner {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin-bottom: 1.25rem;
+  padding: 0.85rem 1rem;
+  border: 1px solid #A7F3D0;
+  border-radius: 12px;
+  background: #ECFDF5;
+  color: #065F46;
+  font-size: 0.92rem;
+  line-height: 1.5;
+}
+.appointment-draft-banner svg { flex-shrink: 0; margin-top: 1px; color: #059669; }
+
+/* Phone: fixed India +91 after the icon tile */
+.input-wrap--phone .phone-code {
+  position: absolute;
+  top: 50%;
+  left: 3.55rem;
+  z-index: 1;
+  transform: translateY(-50%);
+  padding-right: 0.6rem;
+  border-right: 1px solid #cfe1ea;
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: #123B5D;
+  pointer-events: none;
+}
+.intake .input-wrap--phone .form-input {
+  padding-left: 6.6rem !important;
+  letter-spacing: 0.04em;
+}
+.phone-hint {
+  display: block;
+  margin-top: 0.3rem;
+  font-size: 0.78rem;
+  color: #64748b;
+}

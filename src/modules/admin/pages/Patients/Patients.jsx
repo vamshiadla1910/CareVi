@@ -1,6 +1,6 @@
 import React, { useState, useMemo, useEffect } from "react";
 import { createPortal } from "react-dom";
-import { getPatients } from "../../../../services/patientService";
+import { getPatients, acceptPatientRequest, rejectPatientRequest } from "../../../../services/patientService";
 import "./Patients.css";
 
 // ===== BACKGROUND LOCK - INSIDE SAME FILE =====
@@ -106,11 +106,19 @@ function toRow(p) {
   };
 }
 
-// Newest first; rows already on screen keep any changes made on this page
+// Newest first. Website requests (they carry createdAt) also pick up decisions
+// saved elsewhere, e.g. Accept / Reject from the Overview page.
 function mergeRequests(current, saved) {
+  const byId = new Map(saved.map((p) => [p.id, p]));
   const known = new Set(current.map((r) => r.id));
   const fresh = saved.filter((p) => !known.has(p.id)).map(toRow);
-  return fresh.length ? [...fresh, ...current] : current;
+  const updated = current.map((r) => {
+    const p = byId.get(r.id);
+    if (!p?.createdAt) return r;
+    const row = toRow(p);
+    return { ...r, status: row.status, notes: row.notes, payment: r.payment === "Paid" ? r.payment : row.payment };
+  });
+  return [...fresh, ...updated];
 }
 
 export default function Patients() {
@@ -217,7 +225,7 @@ export default function Patients() {
         </div>
         <div className="pd-foot"><button className="pd-close" onClick={() => setSelected(null)}>Close</button><button className="pd-reject" onClick={() => setConfirmAction("Rejected")}>⊘ Reject Request</button><button className="pd-accept" onClick={() => setConfirmAction("Accepted")}>✓ Accept Request</button></div>
       </div></div>, document.body)}
-      {selected && confirmAction && createPortal(<div className="pd-confirm-overlay" onClick={() => setConfirmAction(null)}><div className="pd-confirm" onClick={(e) => e.stopPropagation()}><h4>{confirmAction === "Accepted" ? "Accept Request?" : "Reject Request?"}</h4><p>Are you sure you want to <b>{confirmAction} {selected.name}</b>?</p><div className="pd-confirm-btns"><button className="pd-cancel" onClick={() => setConfirmAction(null)}>Cancel</button><button className={confirmAction === "Accepted" ? "pd-accept" : "pd-reject"} onClick={() => { setPatients((prev) => prev.map((x) => x.id === selected.id ? { ...x, status: confirmAction } : x)); setSelected(null); setConfirmAction(null); }}>{confirmAction === "Accepted" ? "✓ Yes, Accept" : "✕ Yes, Reject"}</button></div></div></div>, document.body)}
+      {selected && confirmAction && createPortal(<div className="pd-confirm-overlay" onClick={() => setConfirmAction(null)}><div className="pd-confirm" onClick={(e) => e.stopPropagation()}><h4>{confirmAction === "Accepted" ? "Accept Request?" : "Reject Request?"}</h4><p>Are you sure you want to <b>{confirmAction} {selected.name}</b>?</p><div className="pd-confirm-btns"><button className="pd-cancel" onClick={() => setConfirmAction(null)}>Cancel</button><button className={confirmAction === "Accepted" ? "pd-accept" : "pd-reject"} onClick={() => { setPatients((prev) => prev.map((x) => x.id === selected.id ? { ...x, status: confirmAction } : x)); (confirmAction === "Accepted" ? acceptPatientRequest(selected.id) : rejectPatientRequest(selected.id)).catch(() => {}); setSelected(null); setConfirmAction(null); }}>{confirmAction === "Accepted" ? "✓ Yes, Accept" : "✕ Yes, Reject"}</button></div></div></div>, document.body)}
       {assignPatient && <AssignAgentModal patient={assignPatient} mode={assignMode} onClose={() => setAssignPatient(null)} onConfirm={handleAssignConfirm} />}
     </div>
   );

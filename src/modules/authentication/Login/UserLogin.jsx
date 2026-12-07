@@ -106,6 +106,12 @@ export function UserLogin() {
          
 
         
+          {location.state?.fromBooking && !loginError && (
+            <div className="login-booking-note" role="status">
+              Sign in to send your appointment request. Your form details are saved.
+            </div>
+          )}
+
           {loginError && (
             <div className="login-error-alert" role="alert">
               <span>{loginError}</span>
@@ -195,7 +201,7 @@ export function UserLogin() {
 
           <div className="login-footer">
             <span>Don't have an account yet?</span>
-            <Link to="/register" className="register-link">
+            <Link to="/register" state={{ from: location.state?.from, fromBooking: location.state?.fromBooking }} className="register-link">
               Register now &rarr;
             </Link>
           </div>

@@ -1,9 +1,16 @@
 import React from "react";
-import { Link } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 import { Phone, Mail, MapPin, ShieldCheck, Activity } from "lucide-react";
 import "./Footer.css";
 
 function Footer() {
+  const { pathname } = useLocation();
+
+  // Same as the navbar logo: go to Home. Already on Home → glide back to the top.
+  const onLogoClick = () => {
+    if (pathname === "/" || pathname === "/home") window.scrollTo({ top: 0, behavior: "smooth" });
+  };
+
   return (
     <footer className="cp-footer">
       <div className="cp-footer-wrap">
@@ -11,10 +18,10 @@ function Footer() {
 
           {/* 1 - BRAND */}
           <div className="cp-col cp-brand">
-            <div className="cp-logo">
+            <Link to="/" className="cp-logo" onClick={onLogoClick} aria-label="CarePulse Nursing Consultancy – Home">
               <span className="cp-logo-icon"><Activity size={26} /></span>
               <div><strong>CarePulse</strong><small>NURSING CONSULTANCY</small></div>
-            </div>
+            </Link>
             <p>Premier clinical nursing consultancy dedicated to providing certified, compassionate, and doctor-coordinated nursing care at home and across healthcare institutions.</p>
             <div className="cp-badge"><ShieldCheck size={16} /> NABH &amp; ISO 9001:2015 Compliant Standards</div>
           </div>

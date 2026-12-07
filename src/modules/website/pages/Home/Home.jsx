@@ -4,6 +4,7 @@ import Hero from '../../components/Hero/Hero';
 import WhyChooseUs from '../../components/WhyChooseUs/WhyChooseUs';
 import Services from '../Services/Services';
 import HowItWorks from '../../components/HowItWorks/HowItWorks';
+import HomeFaq from '../../components/HomeFaq/HomeFaq';
 import ServiceCard from '../../components/ServiceCard/ServiceCard';
 import NurseCard from '../../components/NurseCard/NurseCard';
 import Button from '../../../../components/Button/Button';
@@ -115,7 +116,10 @@ export function Home() {
         </div>
       </section>
 
-      {/* 7. Call-to-Action Section */}
+      {/* 7. Frequently Asked Questions */}
+      <HomeFaq />
+
+      {/* 8. Call-to-Action Section */}
       <section className="home-cta-section">
         <div className="container">
           <div className="home-cta-box">
