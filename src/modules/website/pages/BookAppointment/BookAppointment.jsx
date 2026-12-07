@@ -37,6 +37,16 @@ function IntakeCard({ children }) {
 // A signed-out visitor's filled form waits here while they sign up / sign in
 const DRAFT_KEY = 'carepulse_booking_draft';
 
+/** "+91 98201 55667" / "919820155667" / "9820155667" → "9820155667" (the 10 digits after +91) */
+function toLocalTen(phone) {
+  const raw = String(phone || '');
+  const digits = raw.replace(/\D/g, '');
+  // drop the country code only when it is really there ("+91 …" or a full 12-digit 91XXXXXXXXXX);
+  // otherwise just ignore digits past the 10th
+  const hasCode = digits.startsWith('91') && (raw.trim().startsWith('+') || digits.length === 12);
+  return (hasCode ? digits.slice(2) : digits).slice(0, 10);
+}
+
 function readDraft() {
   try {
     const d = JSON.parse(sessionStorage.getItem(DRAFT_KEY) || 'null');
@@ -75,7 +85,7 @@ export function BookAppointment() {
     setFormData((prev) => ({
       ...prev,
       patientName: prev.patientName || user?.name || user?.fullName || '',
-      phone: prev.phone || user?.phone || '',
+      phone: prev.phone || toLocalTen(user?.phone),
       address: prev.address || user?.address || '',
       serviceRequired: location.state?.purpose || location.state?.service || prev.serviceRequired || '',
       purpose: location.state?.purpose || prev.purpose || '',
@@ -93,10 +103,12 @@ export function BookAppointment() {
     }
 
     // 2. Phone Number
-    if (!formData.phone.trim()) {
+    if (!formData.phone) {
       errs.phone = 'Phone Number is required';
-    } else if (!/^[0-9+ \-()]{8,15}$/.test(formData.phone.trim())) {
-      errs.phone = 'Please enter a valid phone number (minimum 8-10 digits)';
+    } else if (formData.phone.length !== 10) {
+      errs.phone = 'Phone number must be exactly 10 digits';
+    } else if (!/^[6-9]/.test(formData.phone)) {
+      errs.phone = 'Enter a valid Indian mobile number (starts with 6, 7, 8 or 9)';
     }
 
     // 3. Address
@@ -171,7 +183,8 @@ export function BookAppointment() {
     try {
       const response = await submitPatientRequest({
         patientName: formData.patientName,
-        phone: formData.phone,
+        // saved as "+91 98765 43210", the same style as the rest of the site
+        phone: `+91 ${formData.phone.slice(0, 5)} ${formData.phone.slice(5)}`,
         address: formData.address,
         serviceRequired: formData.serviceRequired,
         purpose: formData.purpose,
@@ -308,29 +321,32 @@ export function BookAppointment() {
                       2. Phone Number <span className="req">*</span>
                     </label>
 
-                    <div className="input-wrap">
+                    <div className="input-wrap input-wrap--phone">
                       <Phone size={18} className="field-icon" />
+                      <span className="phone-code" aria-hidden="true">+91</span>
 
                       <input
                         type="tel"
                         id="phone"
                         name="phone"
-                        placeholder="Enter 10 digit phone number"
+                        inputMode="numeric"
+                        autoComplete="tel-national"
+                        aria-label="Phone number, India +91, 10 digits"
+                        placeholder="10-digit mobile number"
                         value={formData.phone || ''}
-                        maxLength={10}
                         onChange={(e) => {
-                          const value = e.target.value;
-
-                          if (/^\d{0,10}$/.test(value)) {
-                            handleChange(e);
-                          }
+                          // digits only, at most 10 (no maxLength, so a pasted "+91 98765 43210" isn't cut short first)
+                          const digits = toLocalTen(e.target.value);
+                          handleChange({ target: { name: 'phone', value: digits } });
                         }}
                         className={`form-input ${errors.phone ? 'input-error' : ''}`}
                       />
                     </div>
 
-                    {errors.phone && (
+                    {errors.phone ? (
                       <span className="error-text">{errors.phone}</span>
+                    ) : (
+                      <small className="phone-hint">India (+91) · {(formData.phone || '').length}/10 digits</small>
                     )}
                   </div>
                   
