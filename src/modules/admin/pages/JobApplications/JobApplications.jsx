@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
+import { getJobApplications } from '../../../../services/jobService';
 import './JobApplications.css';
 
 /* ===== DROPDOWNS ===== */
@@ -42,10 +43,43 @@ const INITIAL = [
   { id: 'APP-503', name: 'Monika Sen', phone: '+91 98112 77889', email: 'monika.sen@email.com', location: 'Hyderabad', job: 'Surgical & Wound Care Specialist', qualification: 'B.Sc Nursing, Wound Care Certified', experience: '5 Years post-op surgical ward', date: '2026-11-18 09:45 AM', status: 'Submitted' },
 ];
 
+// An application saved by the website's Apply Now form → this table's row shape
+function toRow(a) {
+  return {
+    id: a.id,
+    name: a.candidateName,
+    phone: a.phone,
+    email: a.email,
+    location: a.location,
+    job: a.jobTitle,
+    qualification: a.qualification,
+    experience: a.experience,
+    date: a.applicationDate,
+    status: a.status || 'Submitted',
+    resumeFileName: a.resumeFileName,
+  };
+}
+
+// Newest first; rows already on screen keep any changes made on this page
+function mergeApplications(current, saved) {
+  const known = new Set(current.map((r) => r.id));
+  const fresh = saved.filter((a) => !known.has(a.id)).map(toRow);
+  return fresh.length ? [...fresh, ...current] : current;
+}
+
 const FILTERS = ['All', 'Submitted', 'Under Review', 'Shortlisted', 'Accepted', 'Rejected'];
 
 export default function JobApplications() {
   const [apps, setApps] = useState(INITIAL);
+
+  // Apply Now applications from the website's Jobs page appear here (also live from other tabs)
+  useEffect(() => {
+    let alive = true;
+    const load = () => getJobApplications().then((saved) => { if (alive) setApps((cur) => mergeApplications(cur, saved)); }).catch(() => {});
+    load();
+    window.addEventListener('carepulse_jobs_updated', load);
+    return () => { alive = false; window.removeEventListener('carepulse_jobs_updated', load); };
+  }, []);
   const [search, setSearch] = useState('');
   const [filter, setFilter] = useState('All');
   const [viewApp, setViewApp] = useState(null);
@@ -100,7 +134,7 @@ export default function JobApplications() {
     if (!validate()) return;
     const now = new Date();
     const date = now.toLocaleDateString('en-IN', { year: 'numeric', month: '2-digit', day: '2-digit' }) + ' ' + now.toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' });
-    const fresh = { id: 'APP-' + (504 + apps.length - 3), name: form.name.trim(), phone: '+91 ' + form.phone.replace(/\D/g, '').slice(-10), email: form.email.trim(), location: form.location, job: form.job, qualification: form.qualification, experience: form.experience, date, status: 'Submitted' };
+    const fresh = { id: 'APP-' + Math.max(504, ...apps.map((a) => parseInt(a.id.replace(/\D/g, ''), 10) + 1 || 0)), name: form.name.trim(), phone: '+91 ' + form.phone.replace(/\D/g, '').slice(-10), email: form.email.trim(), location: form.location, job: form.job, qualification: form.qualification, experience: form.experience, date, status: 'Submitted' };
     setApps((p) => [fresh, ...p]);
     setShowForm(false);
     setFilter('All');

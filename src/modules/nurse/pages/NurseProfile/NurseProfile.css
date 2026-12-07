@@ -47,3 +47,51 @@
 .nurse-save { flex: 1.4; border: none; background: linear-gradient(90deg, #008C83, #2563EB); color: #fff; border-radius: 10px; padding: 12px; font-size: 14px; font-weight: 800; cursor: pointer; font-family: inherit; }
 @media (max-width: 1000px) { .nurse-profile-grid { grid-template-columns: 1fr; } .nurse-right-col { flex-direction: row; } .nurse-compliance-card, .nurse-session-card { flex: 1; } }
 @media (max-width: 700px) { .nurse-profile-page { padding: 14px; } .nurse-profile-banner { flex-direction: column; } .nurse-banner-left { flex-direction: column; } .nurse-cred-grid { grid-template-columns: 1fr; } .nurse-right-col { flex-direction: column; } .nurse-profile-top { flex-direction: column; } }
+
+/* No photo: initials in the banner circle */
+.nurse-banner-initials {
+  display: grid; place-items: center;
+  background: linear-gradient(135deg, #008C83, #2563EB);
+  color: #fff; font-size: 36px; font-weight: 800; box-sizing: border-box;
+}
+
+/* ---------- Edit Profile: upload photo ---------- */
+.nurse-photo-row { display: flex; align-items: center; gap: 16px; }
+.nurse-photo-preview {
+  position: relative; flex-shrink: 0;
+  width: 72px; height: 72px; padding: 0;
+  border: 2px solid #fff; border-radius: 50%;
+  background: linear-gradient(135deg, #008C83, #2563EB);
+  box-shadow: 0 0 0 2px rgba(0, 140, 131, 0.35), 0 6px 16px rgba(10, 42, 74, 0.15);
+  cursor: pointer;
+}
+.nurse-photo-preview img { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; display: block; }
+.nurse-photo-initials { display: grid; place-items: center; width: 100%; height: 100%; color: #fff; font-size: 22px; font-weight: 800; }
+.nurse-photo-badge {
+  position: absolute; right: -2px; bottom: -2px;
+  display: grid; place-items: center;
+  width: 26px; height: 26px;
+  border: 2px solid #fff; border-radius: 50%;
+  background: #0A2A4A; color: #fff;
+}
+.nurse-photo-preview:disabled { cursor: wait; opacity: 0.75; }
+.nurse-photo-actions { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.nurse-photo-buttons { display: flex; flex-wrap: wrap; gap: 8px; }
+.nurse-photo-btn,
+.nurse-photo-remove {
+  display: inline-flex; align-items: center; gap: 4px;
+  min-height: 36px; padding: 0 14px;
+  border-radius: 999px;
+  font-size: 13px; font-weight: 700; font-family: inherit;
+  cursor: pointer;
+}
+.nurse-photo-btn { border: none; background: linear-gradient(90deg, #008C83, #2563EB); color: #fff; }
+.nurse-photo-btn:disabled { opacity: 0.7; cursor: wait; }
+.nurse-photo-remove { border: 1px solid #f1c4c4; background: #fff; color: #c0392b; }
+.nurse-photo-btn:focus-visible,
+.nurse-photo-remove:focus-visible,
+.nurse-photo-preview:focus-visible { outline: 3px solid rgba(37, 99, 235, 0.45); outline-offset: 2px; }
+.nurse-photo-hint { font-size: 12px; color: #64748B; }
+.nurse-photo-input { display: none; }
+.nurse-photo-error { display: block; margin-top: 6px; font-size: 12.5px; font-weight: 600; color: #c0392b; }
+.nurse-save:disabled { opacity: 0.7; cursor: wait; }

@@ -5,7 +5,7 @@ const SESSION_KEY = 'carepulse_admin_user';
 const TOKEN_KEY = 'carepulse_admin_token';
 
 // Demo admin identity
-const DEFAULT_ADMIN = {
+export const DEFAULT_ADMIN = {
   id: 'adm-001',
   name: 'Sister Dr. Shalini Mukherjee',
   email: 'admin@carepulse.com',
@@ -42,8 +42,33 @@ function saveRegisteredUsers() {
 
 let registeredUsers = loadRegisteredUsers();
 
+// DEMO ONLY: the nurse's own profile edits (name, photo, phone…) are kept in
+// this browser so they survive a refresh and the next sign-in.
+const NURSE_EDITS_KEY = 'carepulse_nurse_profile';
+
+function loadNurseEdits() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(NURSE_EDITS_KEY) || 'null');
+    return saved && typeof saved === 'object' ? saved : {};
+  } catch {
+    return {};
+  }
+}
+
+// Same for the admin's own profile edits (admin portal → Edit Profile)
+const ADMIN_EDITS_KEY = 'carepulse_admin_profile';
+
+function loadAdminEdits() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(ADMIN_EDITS_KEY) || 'null');
+    return saved && typeof saved === 'object' ? saved : {};
+  } catch {
+    return {};
+  }
+}
+
 let nursesPool = [
-  { ...DEFAULT_NURSE, password: 'Nurse@1234' }
+  { ...DEFAULT_NURSE, ...loadNurseEdits(), password: 'Nurse@1234' }
 ];
 
 /**
@@ -118,8 +143,9 @@ export async function login(identifier, password, rememberMe = false) {
     const storage = rememberMe ? localStorage : sessionStorage;
     const token = 'mock_admin_token_' + Date.now();
     storage.setItem(TOKEN_KEY, token);
-    storage.setItem(SESSION_KEY, JSON.stringify(DEFAULT_ADMIN));
-    return { success: true, user: DEFAULT_ADMIN, token };
+    const adminUser = { ...DEFAULT_ADMIN, ...loadAdminEdits(), role: 'admin' };
+    storage.setItem(SESSION_KEY, JSON.stringify(adminUser));
+    return { success: true, user: adminUser, token };
   }
 
   // 2. Nurse login check
@@ -130,7 +156,7 @@ export async function login(identifier, password, rememberMe = false) {
   if (matchedNurse || ((cleanId === 'nurse@carepulse.com' || cleanId === '+91 98765 43210') && password === 'Nurse@1234')) {
     // never keep the password in the signed-in session
     // eslint-disable-next-line no-unused-vars
-    const { password: _pw, ...nurseUser } = matchedNurse || DEFAULT_NURSE;
+    const { password: _pw, ...nurseUser } = matchedNurse || nursesPool[0];
     const storage = rememberMe ? localStorage : sessionStorage;
     const token = 'mock_nurse_token_' + Date.now();
     storage.setItem(TOKEN_KEY, token);
@@ -227,6 +253,25 @@ export async function updateProfile(updatedData) {
   if (idx !== -1) {
     registeredUsers[idx] = { ...registeredUsers[idx], ...updatedData };
     saveRegisteredUsers();
+  }
+
+  if (merged.role === 'admin') {
+    try {
+      localStorage.setItem(ADMIN_EDITS_KEY, JSON.stringify({ ...loadAdminEdits(), ...updatedData }));
+    } catch {
+      // storage full or blocked — the edit still shows until the page reloads
+    }
+  }
+
+  // same for the nurse account (nurse portal → Edit Profile)
+  const nIdx = merged.role === 'nurse' ? nursesPool.findIndex((n) => n.id === merged.id) : -1;
+  if (nIdx !== -1) {
+    nursesPool[nIdx] = { ...nursesPool[nIdx], ...updatedData };
+    try {
+      localStorage.setItem(NURSE_EDITS_KEY, JSON.stringify({ ...loadNurseEdits(), ...updatedData }));
+    } catch {
+      // storage full or blocked — the edit still shows until the page reloads
+    }
   }
 
   return merged;

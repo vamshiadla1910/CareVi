@@ -76,3 +76,15 @@ html.admin-shell #root {
 .al-wrap { display: flex; min-height: 100vh; background: #F4FBF4; font-family: Inter, system-ui, Arial, sans-serif; }
 .al-main { flex: 1; min-width: 0; display: flex; flex-direction: column; }
 .al-content { flex: 1; padding: 24px 28px 28px; overflow-y: auto; }
+
+/* Admin with no photo: initials in the round avatar (top bar + side menu) */
+.admin-avatar-initials {
+  display: grid;
+  place-items: center;
+  box-sizing: border-box;
+  background: linear-gradient(135deg, #008C83, #2563EB);
+  color: #fff;
+  font-size: 14px;
+  font-weight: 800;
+  line-height: 1;
+}

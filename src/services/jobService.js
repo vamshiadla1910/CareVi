@@ -1,11 +1,22 @@
 import { apiClient, isBackendConnected } from './api';
 import { SAMPLE_JOBS, INITIAL_JOB_APPLICATIONS } from './mockData';
+import { loadList, saveList, onOtherTabChange, nextIdNumber } from './sharedStore';
+
+// Saved in this browser so job applications reach the admin dashboard
+const STORAGE_KEY = 'carepulse_job_applications_db';
 
 let memoryJobs = [...SAMPLE_JOBS];
-let memoryApplications = [...INITIAL_JOB_APPLICATIONS];
-let applicationIdCounter = 504;
+let memoryApplications = loadList(STORAGE_KEY, INITIAL_JOB_APPLICATIONS);
+let applicationIdCounter = nextIdNumber(memoryApplications, 504);
+
+onOtherTabChange(STORAGE_KEY, () => {
+  memoryApplications = loadList(STORAGE_KEY, INITIAL_JOB_APPLICATIONS);
+  applicationIdCounter = nextIdNumber(memoryApplications, 504);
+  window.dispatchEvent(new CustomEvent('carepulse_jobs_updated'));
+});
 
 const notifyJobListeners = () => {
+  saveList(STORAGE_KEY, memoryApplications);
   if (typeof window !== 'undefined') {
     window.dispatchEvent(new CustomEvent('carepulse_jobs_updated'));
   }
@@ -89,6 +100,7 @@ export async function submitJobApplication(applicationData) {
     location: applicationData.location.trim(),
     resumeFileName: applicationData.resumeFileName || 'Candidate_Resume.pdf',
     applicationDate: formattedDate,
+    createdAt: now.toISOString(),
     status: 'Submitted',
   };
 

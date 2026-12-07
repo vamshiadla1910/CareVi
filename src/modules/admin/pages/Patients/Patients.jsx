@@ -1,5 +1,6 @@
 import React, { useState, useMemo, useEffect } from "react";
 import { createPortal } from "react-dom";
+import { getPatients } from "../../../../services/patientService";
 import "./Patients.css";
 
 // ===== BACKGROUND LOCK - INSIDE SAME FILE =====
@@ -85,8 +86,44 @@ const INITIAL = [
   { id: "PT-1004", name: "Meenakshi Sundaram", phone: "+91 94440 33221", address: "24/B, Gandhi Nagar, Adyar, Chennai - 600040", purpose: "Infusion / IV Therapy", description: "Prescribed 7-day course of IV antibiotics for severe infection.", treatment: "Evening 06:00 PM (Daily 1 Hour)", date: "2026-11-15 11:20 AM", status: "Nurse Assigned", payment: "Paid", amount: 12000, txn: "TXN-98234411", nurse: "Sister Neha Kapoor", notes: "Gentle handling required." },
 ];
 
+// A request saved by the website's Book Appointment form → this table's row shape
+function toRow(p) {
+  return {
+    id: p.id,
+    name: p.patientName,
+    phone: p.phone,
+    address: p.address,
+    purpose: p.purpose || p.serviceRequired,
+    description: p.description,
+    treatment: p.treatmentTime + (p.preferredDate ? ` (start ${p.preferredDate})` : ""),
+    date: p.requestDate,
+    status: p.status || "Pending Approval",
+    payment: p.paymentStatus || "Not Initiated",
+    amount: p.numericAmount || 0,
+    txn: p.transactionId || "—",
+    nurse: p.assignedAgent?.name || "Not yet assigned",
+    notes: p.adminNotes || "—",
+  };
+}
+
+// Newest first; rows already on screen keep any changes made on this page
+function mergeRequests(current, saved) {
+  const known = new Set(current.map((r) => r.id));
+  const fresh = saved.filter((p) => !known.has(p.id)).map(toRow);
+  return fresh.length ? [...fresh, ...current] : current;
+}
+
 export default function Patients() {
   const [patients, setPatients] = useState(INITIAL);
+
+  // Book Appointment requests from the website appear here (also live from other tabs)
+  useEffect(() => {
+    let alive = true;
+    const load = () => getPatients().then((saved) => { if (alive) setPatients((cur) => mergeRequests(cur, saved)); }).catch(() => {});
+    load();
+    window.addEventListener("carepulse_patients_updated", load);
+    return () => { alive = false; window.removeEventListener("carepulse_patients_updated", load); };
+  }, []);
   const [search, setSearch] = useState("");
   const [filter, setFilter] = useState("All");
   const [selected, setSelected] = useState(null);

@@ -1,27 +1,72 @@
-import React, { useState } from "react";
+import React, { useRef, useState } from "react";
+import { Camera, X } from "lucide-react";
+import { useAuth } from "../../../../context/AuthContext";
+import { ALLOWED_IMAGE_TYPES, MAX_IMAGE_BYTES, resizeImageToDataUrl, getInitials } from "../../../../utils/image";
+import { getNurseProfile } from "../../layout/nurseProfile";
 import "./NurseProfile.css";
 
 export default function NurseProfile() {
+  const { user, updateProfile } = useAuth();
+  const saved = getNurseProfile(user);
+
   const [editOpen, setEditOpen] = useState(false);
-  const [form, setForm] = useState({
-    name: "Staff Nurse Rajesh K.",
-    email: "nurse@carepulse.com",
-    phone: "+91 98765 43210",
-    specialization: "Critical & Post-Operative Care",
-    qualification: "B.Sc Nursing, BLS/ACLS Certified",
-    department: "Home Critical & Wound Care Division",
-  });
-  const [saved, setSaved] = useState(form);
+  const [form, setForm] = useState(saved);
+  const [saving, setSaving] = useState(false);
   const [savedMsg, setSavedMsg] = useState(false);
+  const [photoBusy, setPhotoBusy] = useState(false);
+  const [photoError, setPhotoError] = useState("");
+  const photoInputRef = useRef(null);
 
   const onChange = (e) => setForm((p) => ({ ...p, [e.target.name]: e.target.value }));
 
-  const onSave = (e) => {
+  const openEdit = () => {
+    setForm(saved);
+    setPhotoError("");
+    setEditOpen(true);
+  };
+
+  const handlePhotoChange = async (e) => {
+    const file = e.target.files?.[0];
+    e.target.value = ""; // allow picking the same file again
+    if (!file) return;
+    if (!ALLOWED_IMAGE_TYPES.includes(file.type)) {
+      setPhotoError("Please choose a JPG, PNG or WEBP image");
+      return;
+    }
+    if (file.size > MAX_IMAGE_BYTES) {
+      setPhotoError("Image must be 5 MB or smaller");
+      return;
+    }
+    setPhotoBusy(true);
+    try {
+      const avatar = await resizeImageToDataUrl(file);
+      setForm((p) => ({ ...p, avatar }));
+      setPhotoError("");
+    } catch (err) {
+      setPhotoError(err.message);
+    } finally {
+      setPhotoBusy(false);
+    }
+  };
+
+  const onSave = async (e) => {
     e.preventDefault();
-    setSaved(form);
-    setEditOpen(false);
-    setSavedMsg(true);
-    setTimeout(() => setSavedMsg(false), 2500);
+    if (user?.role !== "nurse") {
+      setPhotoError("Sign in with a nurse account to change this profile");
+      return;
+    }
+    setSaving(true);
+    try {
+      const { name, email, phone, specialization, qualification, department, avatar } = form;
+      await updateProfile({ name, email, phone, specialization, qualification, department, avatar });
+      setEditOpen(false);
+      setSavedMsg(true);
+      setTimeout(() => setSavedMsg(false), 2500);
+    } catch (err) {
+      setPhotoError(err.message || "Could not save your profile");
+    } finally {
+      setSaving(false);
+    }
   };
 
   return (
@@ -37,14 +82,14 @@ export default function NurseProfile() {
       {/* BANNER */}
       <div className="nurse-profile-banner">
         <div className="nurse-banner-left">
-          <img
-            src="https://images.unsplash.com/photo-1622253692010-333f2da6031d?w=200&q=80"
-            alt="Staff Nurse Rajesh K."
-            className="nurse-banner-photo"
-          />
+          {saved.avatar ? (
+            <img src={saved.avatar} alt={saved.name} className="nurse-banner-photo" />
+          ) : (
+            <span className="nurse-banner-photo nurse-banner-initials" aria-hidden="true">{getInitials(saved.name)}</span>
+          )}
           <div>
             <div className="nurse-banner-badges">
-              <span className="nurse-id-pill">CP-AGT-01</span>
+              <span className="nurse-id-pill">{saved.nurseId}</span>
               <span className="nurse-role-pill">🛡 Registered Clinical Staff Nurse</span>
               <span className="nurse-duty-pill">On Duty</span>
             </div>
@@ -57,7 +102,7 @@ export default function NurseProfile() {
             </div>
           </div>
         </div>
-        <button type="button" className="nurse-edit-btn" onClick={() => { setForm(saved); setEditOpen(true); }}>✎ Edit Profile</button>
+        <button type="button" className="nurse-edit-btn" onClick={openEdit}>✎ Edit Profile</button>
       </div>
 
       {savedMsg && <div className="nurse-saved-msg">✓ Profile updated successfully</div>}
@@ -70,7 +115,7 @@ export default function NurseProfile() {
           <p className="nurse-cred-sub">Official nursing license and clinical verification registered with CarePulse.</p>
           <div className="nurse-cred-grid">
             <div><label>REGISTERED NAME</label><b>{saved.name}</b></div>
-            <div><label>STAFF AGENT ID</label><b className="blue">CP-AGT-01</b></div>
+            <div><label>STAFF AGENT ID</label><b className="blue">{saved.nurseId}</b></div>
             <div><label>OFFICIAL EMAIL</label><b className="plain">{saved.email}</b></div>
             <div><label>CONTACT PHONE</label><b className="plain">{saved.phone}</b></div>
             <div><label>SPECIALIZATION</label><b>{saved.specialization}</b></div>
@@ -106,8 +151,50 @@ export default function NurseProfile() {
           <form className="nurse-modal" onClick={(e) => e.stopPropagation()} onSubmit={onSave}>
             <div className="nurse-modal-head">
               <h3>Edit Profile</h3>
-              <button type="button" className="nurse-close" onClick={() => setEditOpen(false)}>✕</button>
+              <button type="button" className="nurse-close" onClick={() => setEditOpen(false)} aria-label="Close">✕</button>
             </div>
+
+            <label id="nursePhotoLabel">Profile Photo</label>
+            <div className="nurse-photo-row" role="group" aria-labelledby="nursePhotoLabel">
+              <button
+                type="button"
+                className="nurse-photo-preview"
+                onClick={() => photoInputRef.current?.click()}
+                aria-label={form.avatar ? "Change profile photo" : "Upload profile photo"}
+                disabled={photoBusy}
+              >
+                {form.avatar ? (
+                  <img src={form.avatar} alt="Profile photo preview" />
+                ) : (
+                  <span className="nurse-photo-initials" aria-hidden="true">{getInitials(form.name)}</span>
+                )}
+                <span className="nurse-photo-badge" aria-hidden="true"><Camera size={13} /></span>
+              </button>
+              <div className="nurse-photo-actions">
+                <div className="nurse-photo-buttons">
+                  <button type="button" className="nurse-photo-btn" onClick={() => photoInputRef.current?.click()} disabled={photoBusy}>
+                    {photoBusy ? "Processing…" : form.avatar ? "Change photo" : "Upload photo"}
+                  </button>
+                  {form.avatar && (
+                    <button type="button" className="nurse-photo-remove" onClick={() => { setForm((p) => ({ ...p, avatar: "" })); setPhotoError(""); }}>
+                      <X size={13} aria-hidden="true" /> Remove
+                    </button>
+                  )}
+                </div>
+                <small className="nurse-photo-hint">JPG, PNG or WEBP · max 5 MB</small>
+              </div>
+              <input
+                ref={photoInputRef}
+                type="file"
+                accept="image/jpeg,image/png,image/webp"
+                className="nurse-photo-input"
+                onChange={handlePhotoChange}
+                tabIndex={-1}
+                aria-hidden="true"
+              />
+            </div>
+            {photoError && <span className="nurse-photo-error" role="alert">{photoError}</span>}
+
             <label>Full Name</label>
             <input name="name" value={form.name} onChange={onChange} required />
             <label>Official Email</label>
@@ -122,7 +209,7 @@ export default function NurseProfile() {
             <input name="department" value={form.department} onChange={onChange} />
             <div className="nurse-modal-actions">
               <button type="button" className="nurse-cancel" onClick={() => setEditOpen(false)}>Cancel</button>
-              <button type="submit" className="nurse-save">Save Changes</button>
+              <button type="submit" className="nurse-save" disabled={saving || photoBusy}>{saving ? "Saving…" : "Save Changes"}</button>
             </div>
           </form>
         </div>

@@ -1,7 +1,7 @@
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../../../../context/AuthContext';
-import { getInitials } from '../../../../utils/image';
+import { ALLOWED_IMAGE_TYPES, MAX_IMAGE_BYTES, resizeImageToDataUrl, getInitials } from '../../../../utils/image';
 import { useNotification } from '../../../../context/NotificationContext';
 import Card from '../../../../components/Shared/Card/Card';
 import Button from '../../../../components/Button/Button';
@@ -12,7 +12,9 @@ import {
   Phone,
   MapPin,
   Edit3,
-  LogOut
+  LogOut,
+  Camera,
+  X
 } from 'lucide-react';
 import './UserProfile.css';
 
@@ -35,6 +37,33 @@ export function UserProfile() {
     avatar: user?.avatar || '',
   });
   const [loading, setLoading] = useState(false);
+  const [photoBusy, setPhotoBusy] = useState(false);
+  const [photoError, setPhotoError] = useState('');
+  const photoInputRef = useRef(null);
+
+  const handlePhotoChange = async (e) => {
+    const file = e.target.files?.[0];
+    e.target.value = ''; // allow picking the same file again
+    if (!file) return;
+    if (!ALLOWED_IMAGE_TYPES.includes(file.type)) {
+      setPhotoError('Please choose a JPG, PNG or WEBP image');
+      return;
+    }
+    if (file.size > MAX_IMAGE_BYTES) {
+      setPhotoError('Image must be 5 MB or smaller');
+      return;
+    }
+    setPhotoBusy(true);
+    try {
+      const avatar = await resizeImageToDataUrl(file);
+      setFormData((prev) => ({ ...prev, avatar }));
+      setPhotoError('');
+    } catch (err) {
+      setPhotoError(err.message);
+    } finally {
+      setPhotoBusy(false);
+    }
+  };
 
   const handleOpenEdit = () => {
     setFormData({
@@ -43,6 +72,7 @@ export function UserProfile() {
       address: user?.address || 'Flat 702, Sea Green Apts, Worli, Mumbai - 400018',
       avatar: user?.avatar || '',
     });
+    setPhotoError('');
     setIsEditModalOpen(true);
   };
 
@@ -232,14 +262,57 @@ export function UserProfile() {
           </div>
 
           <div className="form-group">
-            <label>Profile Picture URL</label>
-            <input
-              type="url"
-              value={formData.avatar}
-              onChange={(e) => setFormData({ ...formData, avatar: e.target.value })}
-              className="form-input"
-              placeholder="https://..."
-            />
+            <label id="editPhotoLabel">Profile Photo</label>
+            <div className="edit-photo-row" aria-labelledby="editPhotoLabel" role="group">
+              <button
+                type="button"
+                className="edit-photo-preview"
+                onClick={() => photoInputRef.current?.click()}
+                aria-label={formData.avatar ? 'Change profile photo' : 'Upload profile photo'}
+                disabled={photoBusy}
+              >
+                {formData.avatar ? (
+                  <img src={formData.avatar} alt="Profile photo preview" />
+                ) : (
+                  <span className="edit-photo-initials" aria-hidden="true">{getInitials(formData.name)}</span>
+                )}
+                <span className="edit-photo-badge" aria-hidden="true"><Camera size={13} /></span>
+              </button>
+
+              <div className="edit-photo-actions">
+                <div className="edit-photo-buttons">
+                  <button
+                    type="button"
+                    className="edit-photo-btn"
+                    onClick={() => photoInputRef.current?.click()}
+                    disabled={photoBusy}
+                  >
+                    {photoBusy ? 'Processing…' : formData.avatar ? 'Change photo' : 'Upload photo'}
+                  </button>
+                  {formData.avatar && (
+                    <button
+                      type="button"
+                      className="edit-photo-remove"
+                      onClick={() => { setFormData((prev) => ({ ...prev, avatar: '' })); setPhotoError(''); }}
+                    >
+                      <X size={13} aria-hidden="true" /> Remove
+                    </button>
+                  )}
+                </div>
+                <small className="edit-photo-hint">JPG, PNG or WEBP · max 5 MB</small>
+              </div>
+
+              <input
+                ref={photoInputRef}
+                type="file"
+                accept="image/jpeg,image/png,image/webp"
+                className="edit-photo-input"
+                onChange={handlePhotoChange}
+                tabIndex={-1}
+                aria-hidden="true"
+              />
+            </div>
+            {photoError && <span className="edit-photo-error" role="alert">{photoError}</span>}
           </div>
         </form>
       </Modal>

@@ -4,29 +4,25 @@ import { createPaymentRequest } from './paymentService';
 import { assignNurse } from './nurseAssignmentService';
 import { createBookingFromPatientAssignment } from './bookingService';
 import authService from './authService';
+import { loadList, saveList, onOtherTabChange, nextIdNumber } from './sharedStore';
 
-// In-memory runtime state with session persistence
+// Saved in this browser (localStorage) so Book Appointment requests reach the admin dashboard
 const STORAGE_KEY = 'carepulse_patients_db';
 
-function loadPatients() {
-  if (typeof window !== 'undefined') {
-    try {
-      const saved = sessionStorage.getItem(STORAGE_KEY);
-      if (saved) return JSON.parse(saved);
-    } catch (e) {}
-  }
-  return [...INITIAL_PATIENTS];
-}
-
-function persistPatients(data) {
-  if (typeof window !== 'undefined') {
-    try { sessionStorage.setItem(STORAGE_KEY, JSON.stringify(data)); } catch (e) {}
-  }
-}
+const loadPatients = () => loadList(STORAGE_KEY, INITIAL_PATIENTS);
+const persistPatients = (data) => saveList(STORAGE_KEY, data);
 
 let memoryPatients = loadPatients();
 let memoryAgents = [...AVAILABLE_AGENTS];
-let patientIdCounter = Math.max(1005, ...memoryPatients.map((p) => parseInt(p.id?.replace(/\D/g, '') || '0', 10) + 1));
+let patientIdCounter = nextIdNumber(memoryPatients, 1005);
+
+// A request sent from another tab: reload and refresh any open admin page
+onOtherTabChange(STORAGE_KEY, () => {
+  memoryPatients = loadPatients();
+  patientIdCounter = nextIdNumber(memoryPatients, 1005);
+  window.dispatchEvent(new CustomEvent('carepulse_patients_updated'));
+  window.dispatchEvent(new CustomEvent('carepulse_nurse_updated'));
+});
 
 const notifyListeners = () => {
   persistPatients(memoryPatients);
@@ -70,6 +66,7 @@ export async function submitPatientRequest(data) {
     description: data.description.trim(),
     treatmentTime: data.treatmentTime.trim(),
     requestDate: formattedDate,
+    createdAt: now.toISOString(),
     status: 'Pending Approval',
     requestStatus: 'Pending Approval',
     paymentStatus: 'Not Initiated',

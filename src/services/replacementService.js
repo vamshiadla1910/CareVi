@@ -1,11 +1,22 @@
 import { apiClient, isBackendConnected } from './api';
 import { INITIAL_REPLACEMENTS } from './mockExtendedData';
 import authService from './authService';
+import { loadList, saveList, onOtherTabChange, nextIdNumber } from './sharedStore';
 
-let memoryReplacements = [...INITIAL_REPLACEMENTS];
-let replacementCounter = 102;
+// Saved in this browser so nurse change requests reach the admin dashboard
+const STORAGE_KEY = 'carepulse_replacements_db';
+
+let memoryReplacements = loadList(STORAGE_KEY, INITIAL_REPLACEMENTS);
+let replacementCounter = nextIdNumber(memoryReplacements, 102);
+
+onOtherTabChange(STORAGE_KEY, () => {
+  memoryReplacements = loadList(STORAGE_KEY, INITIAL_REPLACEMENTS);
+  replacementCounter = nextIdNumber(memoryReplacements, 102);
+  window.dispatchEvent(new CustomEvent('carepulse_replacements_updated'));
+});
 
 const notifyReplacementListeners = () => {
+  saveList(STORAGE_KEY, memoryReplacements);
   if (typeof window !== 'undefined') {
     window.dispatchEvent(new CustomEvent('carepulse_replacements_updated'));
   }
@@ -41,6 +52,7 @@ export async function submitReplacementRequest(data) {
     serviceName: data.serviceName.trim(),
     reason: data.reason.trim(),
     requestDate: formattedDate,
+    createdAt: now.toISOString(),
     status: 'Pending Review',
     adminNotes: '',
     replacementNurse: null,
