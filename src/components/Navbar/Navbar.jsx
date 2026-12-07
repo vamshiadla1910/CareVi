@@ -63,7 +63,10 @@ const Navbar = () => {
   const fullName = user?.name || user?.fullName || "My Account";
   const firstName = fullName.split(" ")[0];
   const profilePath = PROFILE_PATH[role] || "/profile";
-  const accountLinks = ACCOUNT_LINKS.map((l) => ({ ...l, to: l.to || profilePath }));
+  // Admin and nurse accounts only get "My Profile"; bookings and replacements are patient features
+  const accountLinks = ACCOUNT_LINKS
+    .filter((l) => role === "user" || l.key === "profile")
+    .map((l) => ({ ...l, to: l.to || profilePath }));
 
   // Close both menus whenever the route changes
   useEffect(() => {
