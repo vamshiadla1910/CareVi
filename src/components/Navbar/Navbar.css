@@ -119,6 +119,22 @@
   color: #fff
 }
 
+/* keep the text white on hover (the global a:hover would turn it dark navy) */
+.navbar__btn--book {
+  transition: transform .2s ease, box-shadow .2s ease, filter .2s ease
+}
+.navbar__btn--book:hover,
+.navbar__btn--book:focus-visible,
+.navbar__btn--book:active {
+  color: #fff;
+  filter: brightness(1.08);
+  box-shadow: 0 8px 18px rgba(37, 99, 235, .28);
+  transform: translateY(-1px)
+}
+@media (prefers-reduced-motion: reduce) {
+  .navbar__btn--book:hover { transform: none }
+}
+
 .navbar__btn--login {
   color: #0A2A4A;
   border: 1px solid #E2E8F0;
