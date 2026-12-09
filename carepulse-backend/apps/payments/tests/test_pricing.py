@@ -1,0 +1,1 @@
+"""Tests: pricing (Payments app)."""

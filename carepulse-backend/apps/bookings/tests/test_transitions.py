@@ -1,0 +1,1 @@
+"""Tests: transitions (Bookings app)."""
