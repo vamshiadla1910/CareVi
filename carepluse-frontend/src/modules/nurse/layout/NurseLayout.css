@@ -1,0 +1,166 @@
+/* ===== NO BODY SCROLL - only while the nurse dashboard is open =====
+   NurseLayout adds .nurse-shell to <html>. Without it, this would lock
+   scrolling on the whole website, because all CSS is bundled together. */
+html.nurse-shell,
+html.nurse-shell body,
+html.nurse-shell #root {
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+}
+* { box-sizing: border-box; }
+
+/* ===== LAYOUT - SIDEBAR + MAIN SIDE BY SIDE, NO OVERLAP ===== */
+.nl-layout {
+  display: flex;
+  width: 100%;
+  height: 100vh;
+  height: 100dvh;
+  overflow: hidden;
+  background: #F4FBF4;
+  font-family: Inter, system-ui, Arial, sans-serif;
+}
+.nl-main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  height: 100dvh;
+  overflow: hidden;
+}
+
+/* ===== ONLY THIS SCROLLS - SCROLLBAR HIDDEN CLEAN ===== */
+.nl-content {
+  flex: 1;
+  overflow-y: auto;
+  overflow-x: hidden;
+  overscroll-behavior: contain;
+  min-height: 0;
+  padding: 0;
+  /* HIDE SCROLLBAR - CLEAN LOOK */
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+.nl-content::-webkit-scrollbar {
+  width: 0;
+  height: 0;
+  display: none;
+}
+
+/* WHEN POPUP OPEN - FREEZE CONTENT */
+body.cp-popup-open .nl-content {
+  overflow: hidden !important;
+}
+
+/* ===== HEADER ===== */
+.nl-header {
+  height: 72px;
+  min-height: 72px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 0 26px;
+  background: #fff;
+  border-bottom: 1px solid #E2E8F0;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+}
+/* title + "ACTIVE CLINICAL DUTY" line (the ☰ button is the first child on small screens) */
+.nl-header .nl-header-left {
+  display: flex;
+  justify-content: center;
+  flex-direction: column;
+  gap: 7px;
+  min-width: 0;
+}
+.nl-header h1 {
+  margin: 0;
+  font-size: 22px;
+  font-weight: 800;
+  line-height: 1.2;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  background: linear-gradient(90deg, #008C83, #2563EB);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.nl-header p { margin: 0; line-height: 1; }
+.nl-live { font-size: 11px; font-weight: 800; letter-spacing: 0.5px; color: #15803D; }
+.nl-header-right { display: flex; align-items: center; gap: 12px; flex-shrink: 0; }
+.nl-shift {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: #334155;
+  background: #fff;
+  border: 1px solid #E2E8F0;
+  border-radius: 999px;
+  padding: 8px 14px;
+  white-space: nowrap;
+}
+.nl-header-user {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  border: 1px solid #E2E8F0;
+  background: #fff;
+  border-radius: 12px;
+  padding: 5px 12px 5px 5px;
+  cursor: pointer;
+  font-family: inherit;
+  text-align: left;
+}
+.nl-header-user img {
+  width: 40px; height: 40px; min-width: 40px;
+  border-radius: 50%; object-fit: cover;
+  border: 2px solid #fff; box-shadow: 0 0 0 2px #008C83;
+}
+.nl-header-user span { display: flex; flex-direction: column; line-height: 1.2; }
+.nl-header-user b { font-size: 13.5px; color: #123B5D; white-space: nowrap; }
+.nl-header-user small { font-size: 11.5px; color: #64748B; font-weight: 600; }
+.nl-logout-icon {
+  width: 42px; height: 42px; min-width: 42px;
+  border: none; border-radius: 10px;
+  background: #FEE2E2; color: #DC2626;
+  font-size: 18px; font-weight: 800; cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+}
+@media (max-width: 900px) {
+  .nl-header { padding: 0 16px; }
+  .nl-header h1 { font-size: 18px; }
+  .nl-shift { display: none; }
+}
+@media (max-width: 600px) {
+  .nl-header-user span { display: none; }
+  .nl-header-user { padding: 5px; border-radius: 50%; border: none; }
+  .nl-header p { display: none; }
+}
+
+/* Nurse with no photo: initials in a round badge (top bar + side menu) */
+.nl-header-user span.nurse-avatar-initials,
+.nurse-side-profile span.nurse-avatar-initials {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #008C83, #2563EB);
+  color: #fff;
+  font-weight: 800;
+  line-height: 1;
+}
+.nl-header-user span.nurse-avatar-initials {
+  width: 40px; height: 40px; min-width: 40px;
+  font-size: 14px;
+  border: 2px solid #fff; box-shadow: 0 0 0 2px #008C83;
+}
+.nurse-side-profile span.nurse-avatar-initials {
+  width: 44px; height: 44px; min-width: 44px;
+  font-size: 15px;
+  border: 2px solid rgba(255, 255, 255, 0.9);
+}

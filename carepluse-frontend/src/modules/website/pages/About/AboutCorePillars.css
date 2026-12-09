@@ -1,0 +1,194 @@
+/* Core Pillars has its own section, continuing the Mission & Vision Book Appointment background */
+.acp-section {
+  background: var(--cp-book-page-bg);
+}
+.acp-section.section-padding {
+  padding-top: 0;
+}
+
+/* =========================================================
+   Core Pillars — intro left, 2×2 numbered cards right
+   Book Appointment theme: #007E76 → #2563EB · #FFFFFF · #F0F7FF
+   ========================================================= */
+.acp {
+  display: grid;
+  grid-template-columns: minmax(280px, .85fr) 1.4fr;
+  gap: 3.5rem;
+  align-items: center;
+}
+
+/* ---------- Intro ---------- */
+.acp-intro {
+  display: flex;
+  flex-direction: column;
+  gap: 1.1rem;
+}
+.acp-badge {
+  align-self: flex-start;
+  padding: 7px 16px;
+  border-radius: 999px;
+  background: var(--cp-book-grad);
+  color: #FFFFFF;
+  font-size: .78rem;
+  font-weight: 700;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  box-shadow: 0 6px 16px rgba(37, 99, 235, .22);
+}
+.acp-title {
+  margin: 0;
+  font-family: var(--font-heading);
+  font-size: clamp(1.9rem, 3vw, 2.6rem);
+  font-weight: 800;
+  line-height: 1.15;
+  letter-spacing: -.025em;
+  color: var(--color-dark-blue);
+}
+.acp-title span {
+  color: var(--cp-book-teal-deep);
+}
+@supports (-webkit-background-clip: text) or (background-clip: text) {
+  .acp-title span {
+    background: linear-gradient(90deg var(--in-oklab), var(--cp-book-teal-deep) 0%, var(--cp-book-blue) 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+}
+.acp-sub {
+  margin: 0;
+  max-width: 420px;
+  font-size: 1.02rem;
+  line-height: 1.7;
+  color: var(--color-text-muted);
+}
+
+/* numbered list of the four pillars */
+.acp-index {
+  list-style: none;
+  margin: .6rem 0 0;
+  padding: 0;
+  border-top: 1px solid var(--cp-book-border);
+}
+.acp-index li {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: .75rem 0;
+  border-bottom: 1px solid var(--cp-book-border);
+  font-family: var(--font-heading);
+  font-size: .98rem;
+  font-weight: 700;
+  color: var(--color-dark-blue);
+}
+.acp-index li span {
+  min-width: 28px;
+  font-size: .8rem;
+  font-weight: 800;
+  color: var(--cp-book-teal-deep);
+}
+.acp-index li:nth-child(2) span,
+.acp-index li:nth-child(3) span { color: var(--cp-book-blue); }
+
+/* ---------- Cards ---------- */
+.acp-grid {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 1.1rem;
+}
+.acp-card {
+  --acp-accent: var(--cp-book-teal-deep);
+  --acp-icon-grad: linear-gradient(135deg var(--in-oklab), #007E76 0%, #1A7A9E 100%);
+
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  padding: 1.5rem 1.5rem 1.6rem;
+  background: var(--cp-book-surface);
+  border: 1px solid var(--cp-book-border);
+  border-radius: 18px;
+  box-shadow: var(--cp-book-shadow);
+  transition: transform .25s ease, box-shadow .25s ease, border-color .25s ease;
+}
+.acp-card::before {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  top: 0;
+  height: 4px;
+  background: var(--cp-book-grad);
+}
+.acp-card:hover {
+  transform: translateY(-4px);
+  border-color: var(--cp-book-border-strong);
+  box-shadow: var(--cp-book-shadow-hover);
+}
+.acp-card--blue {
+  --acp-accent: var(--cp-book-blue);
+  --acp-icon-grad: var(--cp-book-grad-diag);
+}
+
+.acp-card-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  margin-bottom: 1.1rem;
+}
+.acp-icon {
+  width: 48px;
+  height: 48px;
+  border-radius: 14px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--acp-icon-grad);
+  color: #FFFFFF;
+  box-shadow: 0 8px 18px rgba(37, 99, 235, .22);
+}
+
+.acp-card-title {
+  margin: 0 0 .5rem;
+  font-family: var(--font-heading);
+  font-size: 1.15rem;
+  font-weight: 800;
+  color: var(--color-dark-blue);
+}
+.acp-card-text {
+  margin: 0;
+  font-size: .9rem;
+  line-height: 1.65;
+  color: var(--color-text-muted);
+}
+
+/* ---------- Responsive ---------- */
+@media (max-width: 1024px) {
+  .acp { grid-template-columns: 1fr; gap: 2.25rem; }
+  .acp-sub { max-width: 620px; }
+  .acp-index { display: none; }
+}
+@media (max-width: 600px) {
+  .acp-grid { grid-template-columns: 1fr; }
+  .acp-card { padding: 1.25rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .acp-card { transition: none; }
+  .acp-card:hover { transform: none; }
+}
+@media (forced-colors: active) {
+  .acp-title span {
+    background: none;
+    -webkit-text-fill-color: CanvasText;
+    color: CanvasText;
+  }
+  .acp-badge,
+  .acp-card,
+  .acp-icon {
+    border: 1px solid CanvasText;
+    box-shadow: none;
+  }
+  .acp-card::before { background: Highlight; }
+}

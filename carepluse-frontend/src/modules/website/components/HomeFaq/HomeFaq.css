@@ -1,0 +1,276 @@
+/* ===== Home page FAQs (between "Why Professional Nursing Care Matters" and the CTA) ===== */
+.hfaq-section {
+  position: relative;
+  width: 100%;
+  padding: 72px 0 64px;
+  overflow: hidden;
+  font-family: Inter, system-ui, sans-serif;
+  background:
+    radial-gradient(ellipse at 8% 12%, rgba(0, 140, 131, 0.10), transparent 42%),
+    radial-gradient(ellipse at 95% 90%, rgba(37, 99, 235, 0.10), transparent 45%),
+    linear-gradient(180deg, #f7fbff 0%, #ffffff 100%);
+}
+
+.hfaq-container {
+  max-width: 1200px;
+  width: calc(100% - 40px);
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+  gap: 56px;
+  align-items: start;
+}
+
+/* ---- left: heading + help card ---- */
+.hfaq-intro {
+  padding-top: 6px;
+}
+
+.hfaq-title {
+  margin: 16px 0 14px;
+  font-size: clamp(30px, 4vw, 44px);
+  line-height: 1.12;
+  font-weight: 800;
+  letter-spacing: -1px;
+  color: #0a2540;
+}
+
+.hfaq-lead {
+  margin: 0 0 28px;
+  max-width: 420px;
+  font-size: 16px;
+  line-height: 1.7;
+  color: #667085;
+}
+
+.hfaq-help {
+  display: flex;
+  gap: 14px;
+  padding: 20px;
+  border-radius: 18px;
+  background: #123B5D;
+  color: #fff;
+  box-shadow: 0 18px 40px rgba(18, 59, 93, 0.22);
+}
+
+.hfaq-help-icon {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  background: linear-gradient(135deg, #008C83, #2563EB);
+}
+
+.hfaq-help h3 {
+  margin: 2px 0 4px;
+  font-size: 17px;
+  font-weight: 800;
+  color: #fff;
+}
+
+.hfaq-help p {
+  margin: 0 0 14px;
+  font-size: 14px;
+  line-height: 1.55;
+  color: rgba(255, 255, 255, 0.82);
+}
+
+.hfaq-help-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 16px;
+  align-items: center;
+}
+
+.hfaq-help-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 38px;
+  padding: 0 16px;
+  border-radius: 999px;
+  background: #fff;
+  color: #123B5D;
+  font-size: 14px;
+  font-weight: 800;
+  text-decoration: none;
+  transition: transform 0.2s ease;
+}
+.hfaq-help-link:hover { transform: translateY(-2px); }
+
+.hfaq-help-phone {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: #fff;
+  font-size: 14px;
+  font-weight: 700;
+  text-decoration: none;
+}
+.hfaq-help-phone:hover { text-decoration: underline; }
+
+/* ---- right: accordion ---- */
+.hfaq-list {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.hfaq-item {
+  position: relative;
+  border: 1px solid #e3ecf2;
+  border-radius: 18px;
+  background: #fff;
+  box-shadow: 0 4px 14px rgba(10, 37, 64, 0.05);
+  transition: border-color 0.3s ease, box-shadow 0.3s ease, transform 0.3s ease;
+  animation: hfaqIn 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  animation-delay: calc(var(--i) * 0.08s);
+}
+
+/* theme stripe on the open card */
+.hfaq-item::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 14px;
+  bottom: 14px;
+  width: 4px;
+  border-radius: 0 4px 4px 0;
+  background: linear-gradient(180deg, #008C83, #2563EB);
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+
+.hfaq-item:hover {
+  border-color: #c9dde8;
+  box-shadow: 0 10px 26px rgba(10, 37, 64, 0.08);
+}
+
+.hfaq-item.is-open {
+  border-color: rgba(0, 140, 131, 0.35);
+  box-shadow: 0 16px 36px rgba(0, 140, 131, 0.12);
+}
+.hfaq-item.is-open::before { opacity: 1; }
+
+.hfaq-q { margin: 0; }
+
+.hfaq-q button {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  width: 100%;
+  padding: 20px 22px;
+  border: none;
+  background: transparent;
+  text-align: left;
+  font: inherit;
+  cursor: pointer;
+  border-radius: 18px;
+}
+.hfaq-q button:focus-visible {
+  outline: 3px solid rgba(37, 99, 235, 0.45);
+  outline-offset: 2px;
+}
+
+.hfaq-num {
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  background: #eef7f6;
+  color: #008C83;
+  font-size: 14px;
+  font-weight: 800;
+  transition: background 0.3s ease, color 0.3s ease;
+}
+.hfaq-item.is-open .hfaq-num {
+  background: linear-gradient(135deg, #008C83, #2563EB);
+  color: #fff;
+}
+
+.hfaq-q-text {
+  flex: 1;
+  min-width: 0;
+  font-size: 16.5px;
+  font-weight: 700;
+  line-height: 1.4;
+  color: #123B5D;
+}
+
+.hfaq-toggle {
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 1px solid #d6e4ec;
+  color: #123B5D;
+  transition: transform 0.35s ease, background 0.3s ease, color 0.3s ease, border-color 0.3s ease;
+}
+.hfaq-item.is-open .hfaq-toggle {
+  transform: rotate(45deg);
+  background: #123B5D;
+  border-color: #123B5D;
+  color: #fff;
+}
+
+/* smooth open/close: 0fr → 1fr rows */
+.hfaq-panel {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 0.4s ease;
+}
+.hfaq-item.is-open .hfaq-panel { grid-template-rows: 1fr; }
+
+.hfaq-panel-inner { overflow: hidden; }
+
+.hfaq-panel p {
+  margin: 0;
+  padding: 0 22px 22px 78px; /* lines up with the question text */
+  font-size: 15px;
+  line-height: 1.75;
+  color: #5b6b7a;
+  opacity: 0;
+  transform: translateY(-6px);
+  transition: opacity 0.3s ease, transform 0.3s ease;
+}
+.hfaq-item.is-open .hfaq-panel p {
+  opacity: 1;
+  transform: none;
+  transition-delay: 0.1s;
+}
+
+@keyframes hfaqIn {
+  from { opacity: 0; transform: translateY(18px); }
+  to { opacity: 1; transform: none; }
+}
+
+/* ---- tablet / phone ---- */
+@media (max-width: 900px) {
+  .hfaq-section { padding: 56px 0 48px; }
+  .hfaq-container { grid-template-columns: 1fr; gap: 28px; }
+  .hfaq-intro { padding-top: 0; }
+  .hfaq-lead { margin-bottom: 20px; }
+}
+
+@media (max-width: 600px) {
+  .hfaq-container { width: calc(100% - 32px); }
+  .hfaq-q button { gap: 12px; padding: 16px; }
+  .hfaq-num { width: 34px; height: 34px; border-radius: 10px; font-size: 13px; }
+  .hfaq-q-text { font-size: 15px; }
+  .hfaq-toggle { width: 30px; height: 30px; }
+  .hfaq-panel p { padding: 0 16px 18px; font-size: 14.5px; }
+  .hfaq-help { padding: 16px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hfaq-item { animation: none; }
+  .hfaq-panel,
+  .hfaq-panel p,
+  .hfaq-toggle { transition: none; }
+}

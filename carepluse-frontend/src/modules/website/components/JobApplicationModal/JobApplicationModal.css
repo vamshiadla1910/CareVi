@@ -1,0 +1,193 @@
+/* Job Application Modal Styles */
+.job-app-form {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+.form-info-box {
+  background-color: var(--color-light-bg);
+  border-left: 3px solid var(--color-primary-blue);
+  padding: 0.75rem 1rem;
+  border-radius: var(--radius-xs);
+  font-size: 0.85rem;
+  color: var(--color-text-main);
+}
+
+.form-info-box p {
+  margin: 0;
+}
+
+.form-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem;
+}
+
+@media (max-width: 600px) {
+  .form-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.form-label {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--color-dark-blue);
+}
+
+.req {
+  color: var(--color-danger);
+}
+
+.job-app-form .form-input,
+.job-app-form .form-select {
+  padding: 0.65rem 0.85rem;
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-sm);
+  background-color: var(--color-white);
+  color: var(--color-text-main);
+  font-size: 0.9rem;
+  transition: all var(--transition-fast);
+}
+
+.job-app-form .form-input:focus,
+.job-app-form .form-select:focus {
+  outline: none;
+  border-color: var(--color-primary-blue);
+  box-shadow: 0 0 0 3px rgba(41, 152, 216, 0.15);
+}
+
+.input-error {
+  border-color: var(--color-danger) !important;
+  background-color: #FFFDFD;
+}
+
+.error-text {
+  font-size: 0.775rem;
+  color: var(--color-danger);
+  font-weight: 500;
+}
+
+/* File Drop Zone */
+.file-upload-group {
+  margin-top: 0.25rem;
+}
+
+.file-drop-zone {
+  position: relative;
+  border: 2px dashed var(--border-color-dark);
+  border-radius: var(--radius-md);
+  background-color: var(--color-light-bg);
+  transition: all var(--transition-fast);
+}
+
+.file-drop-zone:hover {
+  border-color: var(--color-primary-blue);
+  background-color: #F0F8FD;
+}
+
+.file-input-hidden {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  width: 100%;
+  height: 100%;
+  cursor: pointer;
+  z-index: 2;
+}
+
+.file-drop-label {
+  display: block;
+  padding: 1.25rem;
+  cursor: pointer;
+}
+
+.file-prompt {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.4rem;
+  text-align: center;
+}
+
+.upload-icon {
+  color: var(--color-primary-blue);
+}
+
+.file-prompt span {
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--color-dark-blue);
+}
+
+.file-prompt small {
+  font-size: 0.75rem;
+  color: var(--color-text-light);
+}
+
+.file-selected-info {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  background-color: var(--color-white);
+  padding: 0.75rem;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-color);
+}
+
+.file-icon {
+  color: var(--color-primary-blue);
+}
+
+.file-selected-info div {
+  flex-grow: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+.file-selected-info strong {
+  font-size: 0.85rem;
+  color: var(--color-dark-blue);
+}
+
+.file-selected-info span {
+  font-size: 0.75rem;
+  color: var(--color-text-muted);
+}
+
+.file-success-icon {
+  color: var(--color-success);
+}
+
+.modal-actions-bar {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.75rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--border-color);
+}
+
+/* Phone: fixed India +91 prefix inside the box */
+.job-phone-wrap { position: relative; display: flex; align-items: center; }
+.job-phone-wrap .form-input { width: 100%; padding-left: 3.6rem; letter-spacing: 0.04em; }
+.job-phone-code {
+  position: absolute;
+  left: 0.85rem;
+  top: 50%;
+  transform: translateY(-50%);
+  padding-right: 0.55rem;
+  border-right: 1px solid var(--border-color);
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: var(--color-dark-blue, #123B5D);
+  pointer-events: none;
+}
+.job-phone-hint { font-size: 0.75rem; color: var(--color-text-light, #64748B); }

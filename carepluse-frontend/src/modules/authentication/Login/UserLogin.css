@@ -1,0 +1,336 @@
+
+
+
+/* User Login Styles */
+
+.user-login-page {
+  min-height: calc(100vh - var(--navbar-height, 76px) - 28px);
+  min-height: calc(100svh - var(--navbar-height, 76px) - 28px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: var(--color-light-bg);
+  padding: 0.25rem 0.75rem;
+}
+
+.user-login-container {
+  width: 100%;
+  max-width: 380px;
+}
+
+.back-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--color-text-muted);
+  margin-bottom: 0.25rem;
+  transition: color var(--transition-fast);
+}
+
+.back-link:hover {
+  color: var(--color-primary-blue);
+}
+
+.login-card {
+  background-color: var(--color-white);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-xl);
+  padding: 0.3rem 0.65rem;
+  box-shadow: var(--shadow-xl);
+  transition: transform 220ms ease, box-shadow 220ms ease, border-color 220ms ease;
+}
+
+.login-card:hover,
+.login-card:focus-within {
+  transform: translateY(-2px);
+  border-color: rgba(41, 152, 216, 0.35);
+  box-shadow: 0 16px 36px rgba(18, 59, 93, 0.14);
+}
+
+@media (max-width: 480px) {
+  .login-card {
+    padding: 0.35rem;
+  }
+}
+
+.login-header {
+  text-align: center;
+  margin-bottom: 0.15rem;
+}
+
+.login-logo-wrap {
+  width: 24px;
+  height: 24px;
+  border-radius: var(--radius-md);
+  background: linear-gradient(135deg, var(--color-primary-blue), #1e83bc);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 auto 0.15rem;
+  box-shadow: 0 4px 12px rgba(41, 152, 216, 0.3);
+}
+
+.logo-icon {
+  color: var(--color-white);
+}
+
+.login-header h2 {
+  font-size: 1rem;
+  color: var(--color-dark-blue);
+  margin-bottom: 0.1rem;
+}
+
+.login-header p {
+  font-size: 0.66rem;
+  color: var(--color-text-muted);
+  line-height: 1.2;
+  margin: 0;
+}
+
+
+.login-error-alert {
+  background-color: var(--color-danger-bg);
+  border: 1px solid rgba(239, 68, 68, 0.3);
+  color: var(--color-danger);
+  padding: 0.4rem 0.6rem;
+  border-radius: var(--radius-sm);
+  font-size: 0.85rem;
+  margin-bottom: 0.75rem;
+}
+
+.login-form {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+}
+
+.label-with-action {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.label-with-action label,
+.form-group label {
+  font-size: 0.74rem;
+  font-weight: 600;
+  color: var(--color-dark-blue);
+}
+
+.forgot-text {
+  font-size: 0.68rem;
+  color: var(--color-text-muted);
+  cursor: pointer;
+}
+
+.input-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.user-login-page .field-icon {
+  position: absolute;
+  top: 50%;
+  left: 14px;
+  color: var(--color-text-light);
+  transform: translateY(-50%);
+  z-index: 1;
+  pointer-events: none;
+}
+
+.user-login-page .field-input {
+  width: 100%;
+  min-width: 0;
+  min-height: 33px;
+  padding: 0.2rem 2.9rem 0.2rem 2.8rem;
+  border: 1px solid var(--border-color);
+  border-radius: 10px;
+  font-size: 0.82rem;
+  color: var(--color-text-main);
+  background-color: #fff;
+  box-sizing: border-box;
+  transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
+}
+
+.user-login-page .field-input:focus {
+  outline: none;
+  border-color: var(--color-primary-blue);
+  box-shadow: 0 0 0 3px rgba(41, 152, 216, 0.15);
+}
+
+.field-error {
+  border-color: var(--color-danger) !important;
+  background-color: #FFFDFD;
+}
+
+.error-text {
+  font-size: 0.72rem;
+  color: var(--color-danger);
+  font-weight: 500;
+}
+
+.user-login-page .eye-toggle {
+  position: absolute;
+  top: 50%;
+  right: 8px;
+  z-index: 1;
+  width: 24px;
+  height: 24px;
+  color: var(--color-text-muted);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 4px;
+  border: 0;
+  border-radius: var(--radius-xs);
+  background: transparent;
+  transform: translateY(-50%);
+  cursor: pointer;
+}
+
+.remember-row {
+  display: flex;
+  align-items: center;
+}
+
+.remember-label {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.74rem;
+  color: var(--color-text-main);
+  cursor: pointer;
+}
+
+.remember-checkbox {
+  width: 14px;
+  height: 14px;
+  cursor: pointer;
+  accent-color: var(--color-primary-blue);
+}
+
+.submit-btn {
+  margin-top: 0;
+}
+
+.login-footer {
+  margin-top: 0.15rem;
+  padding-top: 0.15rem;
+  border-top: 1px solid var(--border-color);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+  font-size: 0.72rem;
+  line-height: 1.25;
+  color: var(--color-text-muted);
+}
+
+.register-link {
+  font-weight: 700;
+  color: var(--color-primary-blue);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .login-card {
+    transition: none;
+  }
+}
+/* Clear dev's fixed floating navbar (18px top + 70px pill + 16px gap) */
+.user-login-page {
+  padding-top: 104px;
+  margin-bottom: 104px;
+}
+
+/* ===== MOBILE: readable text, 16px inputs (no iOS zoom), comfortable tap targets ===== */
+@media (max-width: 640px) {
+  .user-login-page {
+    padding: 88px 16px 40px;
+    min-height: auto;
+    align-items: flex-start;
+  }
+
+  .user-login-page .back-link {
+    font-size: 0.9rem;
+    margin-bottom: 0.75rem;
+  }
+
+  .user-login-page .login-card {
+    padding: 1.5rem 1.25rem;
+    border-radius: 20px;
+  }
+
+  .user-login-page .login-card:hover,
+  .user-login-page .login-card:focus-within {
+    transform: none;
+  }
+
+  .user-login-page .login-header h2 {
+    font-size: 1.4rem;
+    line-height: 1.25;
+  }
+
+  .user-login-page .login-header p {
+    font-size: 0.9rem;
+    line-height: 1.45;
+  }
+
+  .user-login-page .form-group label,
+  .user-login-page .remember-label {
+    font-size: 0.9rem;
+  }
+
+  .user-login-page .forgot-text {
+    font-size: 0.85rem;
+  }
+
+  .user-login-page .field-input {
+    min-height: 48px;
+    font-size: 16px;
+    border-radius: 12px;
+  }
+
+  .user-login-page .eye-toggle {
+    min-width: 44px;
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .user-login-page .error-text {
+    font-size: 0.82rem;
+  }
+
+  .user-login-page .submit-btn {
+    min-height: 50px;
+    font-size: 1rem;
+  }
+
+  .user-login-page .login-footer {
+    font-size: 0.9rem;
+    line-height: 1.5;
+  }
+}
+
+/* Came here from Book Appointment while signed out */
+.login-booking-note {
+  margin-bottom: 1rem;
+  padding: 0.75rem 0.9rem;
+  border: 1px solid #BFDBFE;
+  border-radius: 10px;
+  background: #EFF6FF;
+  color: #1E3A8A;
+  font-size: 0.85rem;
+  line-height: 1.5;
+}

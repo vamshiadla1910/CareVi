@@ -1,0 +1,56 @@
+/* AdminPaymentCard - Heading Gradient + Subheading #123B5D */
+.admin-payment-card { background:#fff; border:1px solid #E2E8F0; border-radius:12px; padding:20px; margin-top:16px; box-shadow:0 2px 10px rgba(18,59,93,.03); font-family:Inter,system-ui,Arial,sans-serif; }
+.admin-payment-card * { font-family:Inter,system-ui,Arial,sans-serif; }
+
+/* HEADING = GRADIENT */
+.heading-gradient {
+  background:linear-gradient(90deg,#008C83 0%,#2563EB 100%);
+  -webkit-background-clip:text; background-clip:text;
+  color:transparent !important; -webkit-text-fill-color:transparent;
+}
+/* SUBHEADING = HASH COLOR */
+.sub-hash { color:#123B5D !important; -webkit-text-fill-color:#123B5D !important; background:none !important; }
+
+.payment-card-header { display:flex; justify-content:space-between; align-items:center; margin-bottom:14px; padding-bottom:10px; border-bottom:1px solid #F1F5F9; }
+.payment-header-left { display:flex; align-items:center; gap:8px; }
+.payment-card-icon { color:#008C83; }
+.payment-title { font-size:1.05rem; font-weight:800; margin:0; }
+.payment-alert { display:flex; align-items:center; gap:10px; padding:10px 14px; border-radius:8px; font-size:.86rem; margin-bottom:12px; }
+.alert-warning { background:#FFFBEB; color:#B45309; border:1px solid #FDE68A; }
+.alert-danger { background:#FEF2F2; color:#B91C1C; border:1px solid #FECACA; }
+.payment-success-box { background:#F0FDF4; border:1px solid #BBF7D0; border-radius:10px; padding:16px; }
+.success-badge-top { display:flex; align-items:center; gap:8px; margin-bottom:12px; color:#15803D; }
+.payment-pending-box { background:#FFFDF5; border:1px solid #FDE68A; border-radius:10px; padding:16px; }
+.pending-badge-top { display:flex; align-items:center; gap:8px; margin-bottom:12px; color:#B45309; }
+.payment-meta-grid { display:grid; grid-template-columns:repeat(2,1fr); gap:10px 16px; }
+.meta-item { display:flex; flex-direction:column; gap:2px; }
+.meta-item.full { grid-column:span 2; }
+.meta-label { font-size:.74rem; text-transform:uppercase; font-weight:800; }
+.meta-val { font-size:.94rem; font-weight:700; color:#123B5D; }
+.meta-val.monospace { font-family:monospace; letter-spacing:.05em; }
+.meta-desc { margin:2px 0 0; font-size:.86rem; color:#475569; line-height:1.4; }
+.pending-actions { margin-top:12px; display:flex; justify-content:flex-end; }
+
+/* ALL BUTTONS = GRADIENT ONLY */
+.admin-payment-card button {
+  background:linear-gradient(90deg,#008C83 0%,#2563EB 100%) !important;
+  color:#fff !important; border:none !important; border-radius:10px !important;
+  font-weight:800 !important; box-shadow:0 8px 18px rgba(0,140,131,.28) !important;
+}
+.admin-payment-card button:hover { transform:translateY(-1px); filter:brightness(1.06); }
+.admin-payment-card button:disabled { opacity:.6; cursor:not-allowed; transform:none; }
+
+.admin-payment-form { display:flex; flex-direction:column; gap:12px; background:#F8FBFE; border:1px solid #DFF3FF; border-radius:10px; padding:16px; }
+.form-row { display:flex; gap:14px; }
+.flex-1 { flex:1; }
+.form-group { display:flex; flex-direction:column; gap:4px; }
+.field-label { font-size:.82rem; font-weight:800; }
+.req { color:#DC2626; }
+.input-with-symbol { position:relative; display:flex; align-items:center; }
+.currency-symbol { position:absolute; left:12px; color:#008C83; font-weight:800; }
+.payment-input { width:100%; padding:8px 12px; border:1.5px solid #CBD5E1; border-radius:8px; font-size:.9rem; color:#1E293B; background:#fff; outline:none; }
+.input-with-symbol .payment-input { padding-left:28px; }
+.payment-input:focus, .payment-textarea:focus { border-color:#2563EB; box-shadow:0 0 0 3px rgba(37,99,235,.15); }
+.payment-textarea { width:100%; padding:8px 12px; border:1.5px solid #CBD5E1; border-radius:8px; font-size:.88rem; color:#1E293B; background:#fff; outline:none; resize:vertical; }
+.form-actions-row { display:flex; justify-content:flex-end; gap:10px; margin-top:4px; }
+@media (max-width:640px){ .form-row{flex-direction:column;} .payment-meta-grid{grid-template-columns:1fr;} .meta-item.full{grid-column:span 1;} }

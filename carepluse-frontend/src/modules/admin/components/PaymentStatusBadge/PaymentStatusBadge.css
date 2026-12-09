@@ -1,0 +1,21 @@
+.payment-status-badge {
+  display:inline-flex; align-items:center; justify-content:center;
+  font-family:Inter,system-ui,Arial,sans-serif; font-weight:800; border-radius:20px;
+  text-transform:uppercase; letter-spacing:.04em; white-space:nowrap; line-height:1;
+  background:#fff; border:1.5px solid #008C83;
+  /* Subheading hash color text - solid #123B5D, not gradient */
+  color:#123B5D !important;
+}
+.payment-status-badge.size-sm { font-size:.72rem; padding:4px 10px; }
+.payment-status-badge.size-md { font-size:.8rem; padding:6px 12px; }
+.payment-status-badge.size-lg { font-size:.88rem; padding:8px 16px; }.payment-status-badge {
+  display:inline-flex; align-items:center; justify-content:center;
+  font-family:Inter,system-ui,Arial,sans-serif; font-weight:800; border-radius:20px;
+  text-transform:uppercase; letter-spacing:.04em; white-space:nowrap; line-height:1;
+  background:#fff; border:1.5px solid #008C83;
+  /* Subheading hash color text - solid #123B5D, not gradient */
+  color:#123B5D !important;
+}
+.payment-status-badge.size-sm { font-size:.72rem; padding:4px 10px; }
+.payment-status-badge.size-md { font-size:.8rem; padding:6px 12px; }
+.payment-status-badge.size-lg { font-size:.88rem; padding:8px 16px; }

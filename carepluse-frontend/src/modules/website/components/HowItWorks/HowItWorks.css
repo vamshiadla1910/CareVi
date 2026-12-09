@@ -1,0 +1,377 @@
+:root {
+  --teal: #008C83;
+  --blue: #2563EB;
+
+  --grad: linear-gradient(135deg, #008C83, #2563EB);
+}
+
+.cp-how {
+  width: 100%;
+  padding: 48px 0 56px;
+  font-family: Inter, system-ui, sans-serif;
+  text-align: center;
+   
+  overflow: hidden;
+}
+
+/* SAME AS NAVBAR */
+.cp-how-inner {
+  max-width: 1320px;
+  width: calc(100% - 40px);
+  margin: 0 auto;
+  box-sizing: border-box;
+}
+
+.cp-how-pill {
+  display: inline-block;
+  background: linear-gradient(90deg, #008C83, #2563EB);
+  color: #ffffff;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 1.5px;
+  padding: 8px 16px;
+  border-radius: 999px;
+  animation: cpPop 0.6s ease both;
+  box-shadow: 0 6px 16px rgba(0, 140, 131, 0.25);
+}
+
+.cp-how-title {
+  font-size: 44px !important;
+  line-height: 1.05;
+  margin: 14px 0 10px;
+  letter-spacing: -1px;
+  font-weight: 800;
+  background: linear-gradient(90deg, #008C83, #2563EB, #00b8ad, #2563EB, #008C83);
+  background-size: 300% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  color: transparent;
+  animation: cpGradMove 4s linear infinite, cpTitleUp 0.7s ease both;
+}
+
+.cp-grad-text {
+  background: linear-gradient(90deg, #008C83, #2563EB, #00b8ad, #2563EB, #008C83);
+  background-size: 300% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  animation: cpGradMove 4s linear infinite;
+}
+
+.cp-how-sub {
+  max-width: 660px;
+  margin: 0 auto 6px;
+  color: #667085;
+  font-size: 15px;
+  line-height: 1.6;
+  animation: cpTitleUp 0.7s 0.1s ease both;
+}
+
+.cp-how-wrap {
+  position: relative;
+  width: 100%;
+  margin-top: 14px;
+  padding: 34px 0 0;
+  box-sizing: border-box;
+}
+
+.cp-how-line {
+  position: absolute;
+  top: 50%;
+  left: 0;
+  width: 100%;
+  height: 180px;
+  transform: translateY(-50%);
+  z-index: 0;
+  opacity: 1;
+  pointer-events: none;
+}
+
+.cp-how-line path {
+  stroke: #2563EB;
+  stroke-width: 2.2;
+  stroke-dasharray: 8 8;
+  stroke-linecap: round;
+  opacity: 0.85;
+  /* fade in, then let the dashes flow slowly from step 01 towards step 04 */
+  animation: cpLineDraw 1.4s ease both, cpDashFlow 1.4s linear infinite;
+}
+
+.cp-how-grid {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 12px;
+  align-items: start;
+  text-align: center;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+/* CIRCLE CARD - BIGGER */
+.cp-how-card {
+  background: #ffffff;
+  border: 1px solid #e6edff;
+  border-radius: 50%;
+  aspect-ratio: 1 / 1;
+  width: 100%;
+  max-width: 360px;
+  margin: 0 auto;
+  padding: 48px 44px;
+  box-shadow: 0 12px 28px rgba(37, 99, 235, 0.12);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  overflow: hidden;
+  opacity: 0; /* revealed by .is-in when the step scrolls into view */
+  transition: transform 0.35s ease, box-shadow 0.35s ease;
+  box-sizing: border-box;
+}
+
+/* Scroll reveal: rise + gentle scale, one step after another (01 → 04) */
+.cp-how-card.is-in {
+  animation: cpRevealIn 0.85s cubic-bezier(0.2, 0.8, 0.2, 1) var(--d) both;
+}
+
+.cp-how-card:hover {
+  box-shadow: 0 24px 44px rgba(0, 140, 131, 0.22), 0 10px 24px rgba(37, 99, 235, 0.15);
+  border-color: #c7d2fe;
+}
+
+.cp-how-card.cp-up {
+  transform: translateY(0);
+  margin-top: 0;
+  z-index: 1;
+}
+
+.cp-how-card.cp-up:hover {
+  transform: translateY(-8px) !important;
+  z-index: 3;
+}
+
+/* The stagger comes from margin-top; hover lifts 8px like the cp-up cards */
+.cp-how-card.cp-down {
+  margin-top: 110px;
+  z-index: 2;
+}
+
+.cp-how-card.cp-down:hover {
+  transform: translateY(-8px) !important;
+  z-index: 3;
+}
+
+.cp-how-icon {
+  width: 58px;
+  height: 58px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #008C83, #2563EB);
+  color: #fff;
+  display: grid;
+  place-items: center;
+  font-size: 24px;
+  flex-shrink: 0;
+  box-shadow: 0 8px 18px rgba(0, 140, 131, 0.25);
+  position: relative;
+  transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+/* Hover: icon tilts up a little and a soft ring ripples out once */
+.cp-how-icon::after {
+  content: "";
+  position: absolute;
+  inset: -6px;
+  border-radius: 50%;
+  border: 2px solid rgba(37, 99, 235, 0.45);
+  opacity: 0;
+  pointer-events: none;
+}
+
+.cp-how-card:hover .cp-how-icon {
+  transform: scale(1.08) rotate(-6deg);
+}
+
+.cp-how-card:hover .cp-how-icon::after {
+  animation: cpRing 0.9s ease-out;
+}
+
+.cp-how-card:nth-child(2) .cp-how-icon { background: linear-gradient(135deg, #ec4899, #2563EB); }
+.cp-how-card:nth-child(3) .cp-how-icon { background: linear-gradient(135deg, #00b8ad, #008C83); }
+.cp-how-card:nth-child(4) .cp-how-icon { background: linear-gradient(135deg, #f59e0b, #2563EB); }
+
+.cp-how-no {
+  font-size: 34px;
+  font-weight: 800;
+  line-height: 1;
+  margin-top: 14px;
+  letter-spacing: -0.5px;
+  background: linear-gradient(90deg, #008C83, #2563EB);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  color: transparent;
+}
+
+.cp-how-tag {
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 1.4px;
+  margin: 12px 0 6px;
+  background: linear-gradient(90deg, #008C83, #2563EB);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  color: transparent;
+}
+
+.cp-how-card h3 {
+  font-size: 21px;
+  line-height: 1.25;
+  margin: 0;
+  font-weight: 800;
+  max-width: 230px;
+  background: linear-gradient(90deg, #0a2540 0%, #008C83 45%, #2563EB 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  color: transparent;
+}
+
+.cp-how-desc {
+  font-size: 14.5px;
+  line-height: 1.6;
+  margin: 10px 0 0;
+  max-width: 240px;
+  background: linear-gradient(90deg, #475569, #008C83 60%, #2563EB);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  color: transparent;
+}
+
+@keyframes cpUpIn {
+  from { opacity: 0; transform: translateY(60px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes cpTitleUp {
+  from { opacity: 0; transform: translateY(24px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes cpPop {
+  from { opacity: 0; transform: scale(0.85); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+@keyframes cpFloat {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-4px); }
+}
+
+@keyframes cpGradMove {
+  0% { background-position: 0% 50%; }
+  100% { background-position: 300% 50%; }
+}
+
+@keyframes cpLineDraw {
+  from { opacity: 0; }
+  to { opacity: 0.85; }
+}
+
+@keyframes cpRevealIn {
+  from { opacity: 0; transform: translateY(48px) scale(0.94); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@keyframes cpDashFlow {
+  to { stroke-dashoffset: -16; }
+}
+
+@keyframes cpRing {
+  0% { opacity: 0.9; transform: scale(1); }
+  100% { opacity: 0; transform: scale(1.6); }
+}
+
+@media (max-width: 1000px) {
+  .cp-how-grid {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 28px;
+  }
+  .cp-how-line { display: none; }
+  .cp-how-card.cp-down { transform: none; margin-top: 0; }
+  .cp-how-card { max-width: 320px; }
+  .cp-how-title { font-size: 34px !important; }
+  .cp-how-wrap { padding-bottom: 20px; }
+}
+
+@media (max-width: 560px) {
+  .cp-how-grid {
+    grid-template-columns: 1fr;
+    gap: 22px;
+  }
+  .cp-how-inner { width: calc(100% - 32px); }
+  .cp-how-title { font-size: 28px !important; }
+  .cp-how-wrap { padding-bottom: 16px; }
+  .cp-how-card { max-width: 320px; }
+}
+
+/* ===== MOBILE: circles squeeze the text against the curve; use rounded cards ===== */
+@media (max-width: 560px) {
+  .cp-how {
+    padding: 40px 0 56px;
+  }
+
+  .cp-how-wrap {
+    padding-top: 20px;
+  }
+
+  .cp-how-grid {
+    gap: 14px;
+  }
+
+  .cp-how-card,
+  .cp-how-card.cp-up,
+  .cp-how-card.cp-down {
+    border-radius: 22px;
+    aspect-ratio: auto;
+    max-width: none;
+    padding: 22px 20px 24px;
+    transform: none;
+    margin-top: 0;
+  }
+
+  .cp-how-card h3,
+  .cp-how-desc {
+    max-width: none;
+  }
+}
+
+@media (max-width: 560px) {
+  .cp-how-card.cp-up:hover,
+  .cp-how-card.cp-down:hover {
+    transform: none !important;
+  }
+}
+
+/* Phones: cards are stacked, so each one reveals as you reach it — no stagger delay */
+@media (max-width: 560px) {
+  .cp-how-card.is-in { animation-delay: 0s; }
+  .cp-how-card:hover .cp-how-icon { transform: none; }
+}
+
+/* Respect reduced-motion settings: show everything, no movement */
+@media (prefers-reduced-motion: reduce) {
+  .cp-how-card,
+  .cp-how-card.is-in {
+    opacity: 1;
+    animation: none;
+  }
+  .cp-how-line path { animation: none; }
+  .cp-how-icon,
+  .cp-how-card:hover .cp-how-icon { transition: none; transform: none; }
+  .cp-how-card:hover .cp-how-icon::after { animation: none; }
+}

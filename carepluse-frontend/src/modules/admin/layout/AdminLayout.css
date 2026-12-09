@@ -1,0 +1,90 @@
+* { box-sizing: border-box; }
+
+/* Only while the admin dashboard is open (AdminLayout adds .admin-shell to <html>).
+   Unscoped, this locked scrolling on the whole public website, because every
+   page's CSS is bundled together. */
+html.admin-shell,
+html.admin-shell body,
+html.admin-shell #root {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden !important;
+  overscroll-behavior: none;
+  font-family: Inter, system-ui, Arial, sans-serif;
+  background: #F1F5F9;
+}
+
+.admin-layout {
+  display: flex;
+  width: 100%;
+  height: 100vh;
+  height: 100dvh;
+  overflow: hidden;
+  background: #F1F5F9;
+}
+
+/* Sidebar - FIXED LEFT, never moves */
+.admin-layout > .admin-sidebar {
+  flex: 0 0 268px;
+  width: 268px;
+  height: 100vh;
+  height: 100dvh;
+  flex-shrink: 0;
+  position: sticky;
+  top: 0;
+  left: 0;
+  overflow: hidden;
+}
+
+.admin-right {
+  flex: 1;
+  min-width: 0;
+  height: 100vh;
+  height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+/* Header - FIXED TOP, never moves */
+.admin-right > .admin-header {
+  flex-shrink: 0;
+}
+
+/* ONLY this part scrolls */
+.admin-main {
+  flex: 1;
+  min-width: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  overscroll-behavior: contain;
+  padding: 18px 20px 20px 20px;
+  background: #F1F5F9;
+  scrollbar-width: thin;
+  scrollbar-color: #CBD5E1 transparent;
+}
+.admin-main::-webkit-scrollbar { width: 8px; }
+.admin-main::-webkit-scrollbar-thumb { background: #CBD5E1; border-radius: 999px; }
+.admin-main::-webkit-scrollbar-track { background: transparent; }
+
+@media (max-width: 900px) {
+  .admin-layout > .admin-sidebar { flex: 0 0 240px; width: 240px; }
+  .admin-main { padding: 14px; }
+}
+.al-wrap { display: flex; min-height: 100vh; background: #F4FBF4; font-family: Inter, system-ui, Arial, sans-serif; }
+.al-main { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.al-content { flex: 1; padding: 24px 28px 28px; overflow-y: auto; }
+
+/* Admin with no photo: initials in the round avatar (top bar + side menu) */
+.admin-avatar-initials {
+  display: grid;
+  place-items: center;
+  box-sizing: border-box;
+  background: linear-gradient(135deg, #008C83, #2563EB);
+  color: #fff;
+  font-size: 14px;
+  font-weight: 800;
+  line-height: 1;
+}

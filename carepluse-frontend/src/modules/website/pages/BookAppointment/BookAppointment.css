@@ -1,0 +1,653 @@
+/* Book Appointment Page Styles */
+.book-appointment-page {
+  background-color: var(--color-light-bg);
+  min-height: calc(100vh - 200px);
+}
+
+/* 1. Appointment Hero */
+.appointment-hero-section {
+  /* same teal → blue theme as the Book Appointment button (teal deepened slightly for white-text contrast) */
+  background:
+    /* soft dark centre keeps the white text readable; the theme colour over the photo is light */
+    radial-gradient(ellipse 48% 75% at 50% 58%, rgba(4, 36, 52, 0.6) 0%, rgba(4, 36, 52, 0.45) 55%, transparent 100%),
+    linear-gradient(120deg, rgba(0, 84, 79, 0.45) 0%, rgba(0, 96, 100, 0.4) 45%, rgba(24, 64, 170, 0.45) 100%),
+    url("/assets/images/about-mission.jpg") center 22% / cover no-repeat,
+    #007E76;
+  color: var(--color-white);
+  padding: 4.5rem 1rem 3.5rem;
+  position: relative;
+  overflow: hidden;
+}
+
+.appointment-hero-section::before {
+  content: '';
+  position: absolute;
+  top: -40%;
+  right: -10%;
+  width: 500px;
+  height: 500px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 255, 255, 0.14) 0%, transparent 70%);
+  pointer-events: none;
+}
+
+.appointment-hero-title {
+  font-family: var(--font-heading);
+  font-size: 2.5rem;
+  font-weight: 800;
+  color: var(--color-white);
+  margin: 1rem auto 0.75rem;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+}
+
+.appointment-hero-title,
+.appointment-hero-sub,
+.reassurance-pill { text-shadow: 0 1px 8px rgba(0, 24, 36, 0.6); }
+
+.appointment-hero-sub {
+  font-size: 1.125rem;
+  color: rgba(255, 255, 255, 0.92);
+  max-width: 680px;
+  margin: 0 auto 2rem;
+  line-height: 1.6;
+}
+
+.hero-reassurance-pills {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 1rem;
+}
+
+.reassurance-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  background: rgba(4, 36, 52, 0.45);
+  backdrop-filter: blur(8px);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  padding: 0.45rem 1.15rem;
+  border-radius: var(--radius-full);
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--color-white);
+}
+
+.reassurance-pill svg {
+  color: #ffffff;
+}
+
+/* 2. Main Appointment Form Section */
+.appointment-form-section {
+  background: linear-gradient(180deg, #f1f8fc 0%, #f8fafc 100%);
+}
+
+.appointment-container-narrow {
+  width: 100%;
+  max-width: 960px;
+  margin: 0 auto;
+}
+
+.appointment-form-card {
+  background: var(--color-white);
+  border-radius: 22px;
+  box-shadow: 0 18px 48px rgba(15, 23, 42, 0.1), 0 2px 8px rgba(15, 23, 42, 0.04);
+  border: 1px solid #dbe7ef;
+  padding: 2.25rem;
+  min-height: 600px;
+  box-sizing: border-box;
+}
+
+.appointment-form-header {
+  display: flex;
+  align-items: flex-start;
+  gap: 1.25rem;
+  padding-bottom: 1.25rem;
+  border-bottom: 1px solid var(--border-color);
+  margin-bottom: 1.5rem;
+}
+
+.form-title {
+  font-family: var(--font-heading);
+  font-size: 1.65rem;
+  font-weight: 800;
+  color: var(--color-dark-blue);
+  margin-bottom: 0.35rem;
+}
+
+.form-subtitle {
+  font-size: 0.95rem;
+  color: var(--color-text-muted);
+  line-height: 1.5;
+  margin: 0;
+}
+
+/* Form Grid */
+.appointment-form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.15rem 1.5rem;
+}
+
+.appointment-form-grid > * { min-width: 0; }
+
+.form-group-full {
+  grid-column: span 2;
+}
+
+.field-label {
+  display: block;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--color-dark-blue);
+  margin-bottom: 0.45rem;
+}
+
+.field-label .req {
+  color: var(--color-danger);
+  font-weight: 700;
+}
+
+/* Input Wrapper & Independent Icon Positioning */
+.appointment-form-card .input-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+  width: 100%;
+}
+
+.appointment-form-card .field-icon {
+  position: absolute;
+  left: 1.15rem;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 18px;
+  height: 18px;
+  color: #64748b;
+  pointer-events: none;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: color var(--transition-fast);
+}
+
+.appointment-form-card .input-wrap:focus-within .field-icon {
+  color: var(--color-primary-blue);
+}
+
+/* Text Inputs and Selects with generous left padding to prevent any icon overlap */
+.appointment-form-card .form-input {
+  width: 100%;
+  height: 48px;
+  min-height: 48px;
+  padding: 0.75rem 1rem 0.75rem 3.15rem !important;
+  font-size: 0.95rem;
+  color: var(--color-text-main);
+  background-color: #f8fafc;
+  border: 1.5px solid #e2e8f0;
+  border-radius: var(--radius-md);
+  transition: all var(--transition-fast);
+  outline: none;
+  box-sizing: border-box;
+  line-height: normal;
+}
+
+.appointment-form-card .form-select {
+  width: 100%;
+  height: 48px;
+  min-height: 48px;
+  padding: 0.75rem 2.5rem 0.75rem 3.15rem !important;
+  font-size: 0.95rem;
+  color: var(--color-text-main);
+  background-color: #f8fafc;
+  border: 1.5px solid #e2e8f0;
+  border-radius: var(--radius-md);
+  transition: all var(--transition-fast);
+  outline: none;
+  box-sizing: border-box;
+  cursor: pointer;
+  appearance: none;
+  -webkit-appearance: none;
+  -moz-appearance: none;
+  background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2364748b' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3e%3cpolyline points='6 9 12 15 18 9'%3e%3c/polyline%3e%3c/svg%3e");
+  background-repeat: no-repeat;
+  background-position: right 1rem center;
+  background-size: 16px 16px;
+}
+
+.appointment-form-card .form-textarea {
+  width: 100%;
+  padding: 0.85rem 1.15rem !important;
+  font-size: 0.95rem;
+  color: var(--color-text-main);
+  background-color: #f8fafc;
+  border: 1.5px solid #e2e8f0;
+  border-radius: var(--radius-md);
+  transition: all var(--transition-fast);
+  outline: none;
+  font-family: inherit;
+  resize: vertical;
+  min-height: 112px;
+  box-sizing: border-box;
+  line-height: 1.5;
+}
+
+.appointment-form-card .form-input:focus,
+.appointment-form-card .form-select:focus,
+.appointment-form-card .form-textarea:focus {
+  background-color: var(--color-white);
+  border-color: var(--color-primary-blue);
+  box-shadow: 0 0 0 3px rgba(41, 152, 216, 0.16);
+}
+
+.appointment-form-card .form-input::placeholder,
+.appointment-form-card .form-textarea::placeholder {
+  color: #94a3b8;
+  opacity: 1;
+}
+
+.appointment-form-card input[type="date"].form-input {
+  color: var(--color-text-main);
+  font-size: 0.9rem;
+}
+
+.input-error {
+  border-color: var(--color-danger) !important;
+  background-color: #fef2f2 !important;
+}
+
+.error-text {
+  display: block;
+  font-size: 0.8rem;
+  color: var(--color-danger);
+  font-weight: 600;
+  margin-top: 0.35rem;
+}
+
+.appointment-error-banner {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  background-color: #fef2f2;
+  border: 1px solid #fecaca;
+  color: #991b1b;
+  padding: 0.85rem 1rem;
+  border-radius: var(--radius-md);
+  margin-bottom: 1.5rem;
+  font-size: 0.9rem;
+}
+
+/* Submit row */
+.form-submit-full {
+  grid-column: span 2;
+  margin-top: 0.75rem;
+  /* centre the submit button instead of stretching it edge to edge */
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.appointment-submit-btn {
+  min-width: 300px;
+  padding-left: 2rem;
+  padding-right: 2rem;
+}
+
+/* Phones: hug the text so the button stays centred with space on both sides */
+@media (max-width: 640px) {
+  .appointment-submit-btn {
+    min-width: 0;
+    padding-left: 1.1rem;
+    padding-right: 1.1rem;
+    font-size: 0.86rem;
+  }
+}
+
+.submit-privacy-note {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  font-size: 0.8rem;
+  color: var(--color-text-light);
+  margin-top: 0.85rem;
+  text-align: center;
+}
+
+/* 3. Reassurance Section */
+.appointment-reassurance-section {
+  background-color: var(--color-white);
+  border-top: 1px solid var(--border-color);
+}
+
+.reassurance-header {
+  max-width: 680px;
+  margin: 0 auto 3rem;
+}
+
+.workflow-steps-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 1.5rem;
+}
+
+.step-card {
+  background-color: var(--color-light-bg);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-lg);
+  padding: 1.75rem 1.5rem;
+  position: relative;
+  transition: transform var(--transition-normal);
+}
+
+.step-card:hover {
+  transform: translateY(-4px);
+  border-color: rgba(41, 152, 216, 0.4);
+}
+
+.step-number {
+  font-family: var(--font-heading);
+  font-size: 1.75rem;
+  font-weight: 900;
+  color: var(--color-primary-blue);
+  opacity: 0.7;
+  margin-bottom: 0.5rem;
+}
+
+.step-card h3 {
+  font-family: var(--font-heading);
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: var(--color-dark-blue);
+  margin-bottom: 0.5rem;
+}
+
+.step-card p {
+  font-size: 0.875rem;
+  color: var(--color-text-muted);
+  line-height: 1.5;
+  margin: 0;
+}
+
+/* Responsive */
+@media (max-width: 860px) {
+  .appointment-form-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .form-group-full,
+  .form-submit-full {
+    grid-column: span 1;
+  }
+
+  .workflow-steps-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .appointment-form-card {
+    padding: 2rem;
+    min-height: 0;
+  }
+}
+
+@media (max-width: 576px) {
+  .appointment-hero-title {
+    font-size: 1.85rem;
+  }
+
+  .workflow-steps-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .appointment-form-header {
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+
+  .appointment-form-card {
+    padding: 1.25rem;
+    border-radius: 16px;
+  }
+
+  .appointment-form-grid {
+    gap: 1.15rem;
+  }
+
+  .form-title {
+    font-size: 1.4rem;
+  }
+}
+
+/* Clear dev's fixed floating navbar (18px top + 70px pill + 16px gap).
+   The offset lives inside the dark hero so no white strip shows above it. */
+.appointment-hero-section { padding-top: calc(104px + 3rem); }
+
+@media (max-width: 640px) {
+  .appointment-hero-section {
+    /* text fills the width on phones, so darken evenly */
+    background:
+      linear-gradient(rgba(4, 36, 52, 0.45), rgba(4, 36, 52, 0.45)),
+      linear-gradient(120deg, rgba(0, 84, 79, 0.45), rgba(24, 64, 170, 0.45)),
+      url("/assets/images/about-mission.jpg") center 22% / cover no-repeat,
+      #007E76;
+  }
+  .appointment-hero-section { padding: calc(84px + 1.75rem) 1.25rem 2.5rem; }
+
+  .hero-reassurance-pills { gap: 0.5rem; }
+
+  .appointment-form-section { padding-top: 1.5rem; padding-bottom: 2.5rem; }
+
+  .appointment-container-narrow { padding-inline: 1rem; }
+}
+
+/* =========================================================
+   Intake form design: theme colours and a one-by-one entrance
+   ========================================================= */
+.appointment-form-section {
+  background:
+    radial-gradient(620px 420px at 6% 12%, rgba(0, 140, 131, 0.16), transparent 65%),
+    radial-gradient(680px 460px at 96% 88%, rgba(37, 99, 235, 0.16), transparent 65%),
+    linear-gradient(180deg, #eef8f8 0%, #f3f7ff 100%);
+}
+
+/* keep the form close to the hero */
+.appointment-form-section.section-padding { padding-top: 2rem; }
+
+.intake .appointment-form-card {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  padding-top: 2.6rem;
+  border: 1px solid #d3e6ea;
+  border-radius: 28px;
+  box-shadow: 0 26px 60px rgba(10, 42, 74, 0.13);
+}
+
+/* theme stripe along the top edge */
+.intake .appointment-form-card::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto;
+  height: 6px;
+  background: linear-gradient(90deg, #008C83, #2563EB);
+}
+
+/* ---------- Header ---------- */
+.intake .appointment-form-header {
+  justify-content: center;
+  border-bottom: 0;
+  padding-bottom: 0.4rem;
+  text-align: center;
+}
+
+.intake .form-title {
+  width: fit-content;
+  margin: 0 auto 0.5rem;
+  padding-bottom: 0.1em;
+  background: linear-gradient(90deg, #007E76, #2563EB);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  font-size: clamp(1.5rem, 3vw, 2.1rem);
+}
+
+.intake .form-subtitle {
+  max-width: 640px;
+  margin: 0 auto;
+}
+
+/* ---------- Fields ---------- */
+.intake .form-input,
+.intake .form-select {
+  height: 54px;
+  padding-left: 4.1rem !important;
+}
+
+.intake .form-input,
+.intake .form-select,
+.intake .form-textarea {
+  border-color: #cfe1ea;
+  border-radius: 16px;
+  background-color: #fff;
+}
+
+.intake .form-input:hover,
+.intake .form-select:hover,
+.intake .form-textarea:hover { border-color: #7cc4be; }
+
+.intake .form-input:focus,
+.intake .form-select:focus,
+.intake .form-textarea:focus {
+  border-color: #008C83;
+  background-color: #fff;
+  box-shadow: 0 0 0 4px rgba(0, 140, 131, 0.14);
+}
+
+.intake .form-input::placeholder,
+.intake .form-textarea::placeholder { color: #64748b; }
+
+/* theme-coloured icon tile inside each field */
+.intake .field-icon {
+  left: 8px;
+  width: 38px;
+  height: 38px;
+  padding: 10px;
+  box-sizing: border-box;
+  border-radius: 11px;
+  background: linear-gradient(135deg, #008C83, #2563EB);
+  color: #fff;
+  transition: transform 0.25s ease;
+}
+
+.intake .input-wrap:focus-within .field-icon {
+  color: #fff;
+  transform: translateY(-50%) scale(1.1) rotate(-6deg);
+}
+
+.intake .appointment-submit-btn {
+  border: 0;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #008C83, #2563EB);
+  box-shadow: 0 12px 26px rgba(37, 99, 235, 0.26);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.intake .appointment-submit-btn:hover:not(:disabled) {
+  transform: translateY(-2px);
+  box-shadow: 0 18px 32px rgba(37, 99, 235, 0.34);
+}
+
+.intake .submit-privacy-note { color: #52667a; }
+.intake .submit-privacy-note svg { flex-shrink: 0; }
+
+/* ---------- Entrance: card rises, then the fields follow one by one ---------- */
+.intake { animation: intakeCard 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+
+.intake .appointment-form-header,
+.intake .appointment-form-grid > * {
+  animation: intakeField 0.65s cubic-bezier(0.2, 0.8, 0.2, 1) 0.05s both;
+}
+
+.intake .appointment-form-grid > :nth-child(1) { animation-delay: 0.12s; }
+.intake .appointment-form-grid > :nth-child(2) { animation-delay: 0.19s; }
+.intake .appointment-form-grid > :nth-child(3) { animation-delay: 0.26s; }
+.intake .appointment-form-grid > :nth-child(4) { animation-delay: 0.33s; }
+.intake .appointment-form-grid > :nth-child(5) { animation-delay: 0.40s; }
+.intake .appointment-form-grid > :nth-child(6) { animation-delay: 0.47s; }
+.intake .appointment-form-grid > :nth-child(7) { animation-delay: 0.54s; }
+.intake .appointment-form-grid > :nth-child(8) { animation-delay: 0.61s; }
+.intake .appointment-form-grid > :nth-child(9) { animation-delay: 0.68s; }
+
+@keyframes intakeCard {
+  from { opacity: 0; transform: translateY(30px); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes intakeField {
+  from { opacity: 0; transform: translateY(24px); }
+  to { opacity: 1; transform: none; }
+}
+
+@media (max-width: 576px) {
+  .appointment-form-section.section-padding { padding-top: 1.25rem; }
+  .intake .appointment-form-card { padding-top: 1.9rem; border-radius: 22px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .intake,
+  .intake .appointment-form-header,
+  .intake .appointment-form-grid > * { animation: none !important; }
+  .intake .field-icon,
+  .intake .appointment-submit-btn { transition: none; }
+}
+
+@media (forced-colors: active) {
+  .intake .form-title { background: none; color: CanvasText; }
+}
+
+/* No empty strip under the form card */
+.appointment-form-section.section-padding { padding-bottom: 1.5rem; }
+
+/* Shown after a signed-out visitor signs in and comes back to their filled form */
+.appointment-draft-banner {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin-bottom: 1.25rem;
+  padding: 0.85rem 1rem;
+  border: 1px solid #A7F3D0;
+  border-radius: 12px;
+  background: #ECFDF5;
+  color: #065F46;
+  font-size: 0.92rem;
+  line-height: 1.5;
+}
+.appointment-draft-banner svg { flex-shrink: 0; margin-top: 1px; color: #059669; }
+
+/* Phone: fixed India +91 after the icon tile */
+.input-wrap--phone .phone-code {
+  position: absolute;
+  top: 50%;
+  left: 3.55rem;
+  z-index: 1;
+  transform: translateY(-50%);
+  padding-right: 0.6rem;
+  border-right: 1px solid #cfe1ea;
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: #123B5D;
+  pointer-events: none;
+}
+.intake .input-wrap--phone .form-input {
+  padding-left: 6.6rem !important;
+  letter-spacing: 0.04em;
+}
+.phone-hint {
+  display: block;
+  margin-top: 0.3rem;
+  font-size: 0.78rem;
+  color: #64748b;
+}
