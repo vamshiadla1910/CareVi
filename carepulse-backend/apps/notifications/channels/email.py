@@ -1,0 +1,1 @@
+"""Channels: email (Notifications app)."""
