@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import { useNavigate } from "react-router-dom";
 import "./HomeServices.css";
 
 const services = [
@@ -99,6 +100,13 @@ const services = [
  */
 export default function HomeServices() {
   const [selected, setSelected] = useState(null);
+  const navigate = useNavigate();
+
+  const bookSelectedService = () => {
+    const service = selected;
+    setSelected(null);
+    navigate("/book-appointment", { state: { purpose: service.title } });
+  };
 
   return (
     <section className="cp-serv" aria-label="Nursing services">
@@ -179,7 +187,9 @@ export default function HomeServices() {
               <button className="cp-modal-cancel" onClick={() => setSelected(null)}>
                 Close
               </button>
-              <button className="cp-modal-book">Book This Service</button>
+              <button className="cp-modal-book" onClick={bookSelectedService}>
+                Book This Service
+              </button>
             </div>
           </div>
         </div>
