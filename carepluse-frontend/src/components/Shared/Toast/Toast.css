@@ -1,0 +1,99 @@
+.toast-container {
+  position: fixed;
+  /* sit just below the floating navbar (18px + 70px pill + 16px) so toasts never cover its buttons */
+  top: 104px;
+  right: 1.5rem;
+  z-index: 9999;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  max-width: 420px;
+  width: calc(100% - 3rem);
+  pointer-events: none;
+}
+
+.toast-item {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.875rem 1.125rem;
+  background-color: var(--color-white);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-lg);
+  border-left: 4px solid var(--color-primary-blue);
+  pointer-events: auto;
+  animation: slideIn 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.toast-item.toast-success {
+  border-left-color: var(--color-success);
+}
+.toast-item.toast-success .toast-icon {
+  color: var(--color-success);
+}
+
+.toast-item.toast-error {
+  border-left-color: var(--color-danger);
+}
+.toast-item.toast-error .toast-icon {
+  color: var(--color-danger);
+}
+
+.toast-item.toast-warning {
+  border-left-color: var(--color-warning);
+}
+.toast-item.toast-warning .toast-icon {
+  color: var(--color-warning);
+}
+
+.toast-item.toast-info {
+  border-left-color: var(--color-primary-blue);
+}
+.toast-item.toast-info .toast-icon {
+  color: var(--color-primary-blue);
+}
+
+.toast-icon {
+  flex-shrink: 0;
+}
+
+.toast-message {
+  flex: 1;
+  font-size: 0.925rem;
+  color: var(--color-text-main);
+  line-height: 1.4;
+  font-weight: 500;
+}
+
+.toast-close {
+  color: var(--color-text-muted);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 4px;
+  border-radius: var(--radius-xs);
+  transition: all var(--transition-fast);
+}
+
+.toast-close:hover {
+  color: var(--color-dark-blue);
+  background-color: var(--color-light-bg);
+}
+
+@keyframes slideIn {
+  from {
+    transform: translateX(100%);
+    opacity: 0;
+  }
+  to {
+    transform: translateX(0);
+    opacity: 1;
+  }
+}
+
+/* Phones: the navbar pill is 12px + 64px tall there */
+@media (max-width: 640px) {
+  .toast-container {
+    top: 88px;
+  }
+}

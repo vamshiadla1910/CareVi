@@ -1,0 +1,98 @@
+/* Design Tokens & Theme Variables for CarePulse Nursing Consultancy */
+:root {
+  /* Core Brand Colors */
+  --color-primary-blue: #2998D8;
+  --color-primary-hover: #1e83bc;
+  --color-dark-blue: #123B5D;
+  --color-dark-blue-hover: #0c273e;
+  --color-light-blue: #DFF3FF;
+  --color-light-blue-hover: #c9ebff;
+  --color-light-bg: #F5FAFD;
+  --color-white: #FFFFFF;
+  --color-text-main: #34495E;
+  --color-text-muted: #6B7C8E;
+  --color-text-light: #94A3B8;
+
+  /* Book Appointment Button Theme Tokens */
+  --in-oklab: ;
+  --cp-book-teal: #007E76;
+  --cp-book-teal-deep: #00756E;
+  --cp-book-blue: #2563EB;
+  --cp-book-blue-deep: #1D4ED8;
+  --cp-book-grad: linear-gradient(90deg var(--in-oklab), var(--cp-book-teal) 0%, var(--cp-book-blue) 100%);
+  --cp-book-grad-hover: linear-gradient(90deg var(--in-oklab), var(--cp-book-teal-deep) 0%, var(--cp-book-blue-deep) 100%);
+  --cp-book-grad-diag: linear-gradient(135deg var(--in-oklab), var(--cp-book-teal) 0%, var(--cp-book-blue) 100%);
+  --cp-book-grad-hero: linear-gradient(90deg var(--in-oklab), var(--cp-book-teal) 0%, #1A7A9E 45%, var(--cp-book-blue) 100%);
+  --cp-book-page-bg:
+    radial-gradient(ellipse at 88% 8%, rgba(129, 219, 207, 0.28), transparent 34%),
+    linear-gradient(125deg var(--in-oklab), #e9f7f6 0%, #f5fbfb 54%, #e6f3f5 100%);
+  --cp-book-surface: #FFFFFF;
+  --cp-book-surface-tint: #F0F7FF;
+  --cp-book-border: #DBEAFE;
+  --cp-book-border-strong: #BFDBFE;
+  --cp-book-pill-bg: #E0F2FE;
+  --cp-book-pill-border: #BFDBFE;
+  --cp-book-pill-text: #00756E;
+  --cp-book-shadow: 0 14px 34px rgba(10, 37, 64, 0.08);
+  --cp-book-shadow-hover: 0 22px 44px rgba(37, 99, 235, 0.16);
+  --cp-book-btn-shadow: 0 10px 22px rgba(37, 99, 235, 0.26);
+  --cp-book-btn-shadow-hover: 0 14px 28px rgba(37, 99, 235, 0.36);
+
+  /* State & Semantic Colors */
+  --color-success: #10B981;
+  --color-success-bg: #ECFDF5;
+  --color-warning: #F59E0B;
+  --color-warning-bg: #FFFBEB;
+  --color-danger: #EF4444;
+  --color-danger-bg: #FEF2F2;
+  --color-info: #0284C7;
+  --color-info-bg: #E0F2FE;
+
+  /* Status Colors for Patient & Job Workflow */
+  --status-new-text: #0284C7;
+  --status-new-bg: #E0F2FE;
+  --status-contacted-text: #D97706;
+  --status-contacted-bg: #FEF3C7;
+  --status-confirmed-text: #059669;
+  --status-confirmed-bg: #D1FAE5;
+  --status-assigned-text: #4F46E5;
+  --status-assigned-bg: #EEF2FF;
+
+  /* Typography */
+  --font-heading: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+  --font-body: 'Inter', system-ui, -apple-system, sans-serif;
+
+  /* Shadows */
+  --shadow-xs: 0 1px 2px rgba(18, 59, 93, 0.05);
+  --shadow-sm: 0 2px 4px rgba(18, 59, 93, 0.06);
+  --shadow-md: 0 4px 12px rgba(18, 59, 93, 0.08);
+  --shadow-lg: 0 10px 25px rgba(18, 59, 93, 0.10);
+  --shadow-xl: 0 20px 35px rgba(18, 59, 93, 0.12);
+
+  /* Borders & Radius */
+  --border-color: #E2EEF5;
+  --border-color-dark: #CBDCE7;
+  --radius-xs: 4px;
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-xl: 24px;
+  --radius-full: 9999px;
+
+  /* Transitions */
+  --transition-fast: 0.15s ease;
+  --transition-normal: 0.25s ease;
+  --transition-smooth: 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+
+  /* Layout Spacing */
+  --container-max-width: 1240px;
+  --navbar-height: 76px;
+  --admin-sidebar-width: 260px;
+  --admin-sidebar-collapsed-width: 80px;
+}
+
+@supports (background: linear-gradient(in oklab, white, black)) {
+  :root {
+    --in-oklab: in oklab;
+  }
+}

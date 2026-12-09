@@ -1,0 +1,425 @@
+.user-requests-page { background-color: var(--color-bg-light, #F5FAFD); min-height: calc(100vh - 80px); }
+
+.requests-header-block { margin-bottom: 28px; }
+
+.back-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--color-primary-blue, #2998D8);
+  font-size: 0.88rem;
+  font-weight: 700;
+  text-decoration: none;
+  margin-bottom: 16px;
+  transition: transform 0.2s ease;
+}
+
+.back-link:hover { transform: translateX(-4px); }
+
+.header-flex-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+
+.header-flex-row h1 { font-size: 1.85rem; font-weight: 800; color: var(--color-dark-blue, #123B5D); margin: 6px 0 8px; }
+
+.header-flex-row p { color: #556B82; font-size: 0.96rem; max-width: 680px; margin: 0; }
+
+/* Dedicated Payment Successful Screen (Section 8) */
+.payment-success-screen {
+  background: #ffffff;
+  border-radius: 16px;
+  padding: 36px 32px;
+  box-shadow: 0 4px 24px rgba(22, 101, 52, 0.08);
+  border: 2px solid #86EFAC;
+  text-align: center;
+  margin-bottom: 32px;
+  animation: fadeIn 0.3s ease;
+}
+
+.success-icon-badge {
+  width: 76px;
+  height: 76px;
+  border-radius: 50%;
+  background: #DCFCE7;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 auto 18px;
+}
+
+.success-icon-green { color: #16A34A; }
+
+.payment-success-screen h2 { font-size: 1.75rem; font-weight: 800; color: #14532D; margin-bottom: 8px; }
+
+.success-lead-message {
+  font-size: 1rem;
+  color: #166534;
+  max-width: 600px;
+  margin: 0 auto 24px;
+  line-height: 1.5;
+}
+
+.success-receipt-card {
+  background: #F0FDF4;
+  border: 1px solid #BBF7D0;
+  border-radius: 12px;
+  padding: 18px 24px;
+  max-width: 520px;
+  margin: 0 auto 24px;
+  text-align: left;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.receipt-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 0.9rem;
+  padding-bottom: 6px;
+  border-bottom: 1px dashed #A7F3D0;
+}
+
+.receipt-row:last-child { border-bottom: none; padding-bottom: 0; }
+
+.receipt-lbl { color: #166534; font-weight: 600; font-size: 0.84rem; }
+
+.receipt-val { color: #14532D; font-weight: 700; }
+
+.receipt-val.monospace { font-family: monospace; }
+
+.receipt-val.text-green { font-size: 1.15rem; color: #15803D; }
+
+.success-screen-actions { display: flex; justify-content: center; }
+
+/* Master Cards Stack */
+.requests-cards-stack { display: flex; flex-direction: column; gap: 24px; }
+
+.request-master-card {
+  background: #ffffff;
+  border-radius: 16px;
+  padding: 28px;
+  border: 1px solid #E2E8F0;
+  box-shadow: 0 2px 14px rgba(18, 59, 93, 0.04);
+  transition: all 0.2s ease;
+}
+
+.request-master-card.target-highlighted { border-color: var(--color-primary-blue, #2998D8); box-shadow: 0 4px 20px rgba(41, 152, 216, 0.15); }
+
+.request-card-top-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 18px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid #F1F5F9;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.req-id-wrap { display: flex; flex-direction: column; gap: 4px; }
+
+.req-id-tag {
+  font-family: monospace;
+  font-size: 0.8rem;
+  font-weight: 800;
+  color: var(--color-primary-blue, #2998D8);
+  background: #DFF3FF;
+  padding: 2px 8px;
+  border-radius: 4px;
+  width: fit-content;
+}
+
+.req-patient-name { font-size: 1.35rem; font-weight: 800; color: var(--color-dark-blue, #123B5D); margin: 0; }
+
+/* Lifecycle Badges */
+.lifecycle-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 14px;
+  border-radius: 20px;
+  font-size: 0.8rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.badge-pending { background-color: #FEF3C7; color: #92400E; }
+
+.badge-accepted { background-color: #DCFCE7; color: #15803D; }
+
+.badge-rejected { background-color: #FEE2E2; color: #B91C1C; }
+
+.badge-payment-pending { background-color: #FEF3C7; color: #B45309; border: 1px solid #FDE68A; }
+
+.badge-paid { background-color: #DCFCE7; color: #15803D; }
+
+.badge-assigned { background-color: #EDE9FE; color: #5B21B6; }
+
+/* Clinical Info Grid */
+.request-clinical-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 12px 18px;
+  margin-bottom: 20px;
+  background: #FAFCFE;
+  border: 1px solid #DFF3FF;
+  border-radius: 12px;
+  padding: 16px 20px;
+}
+
+.c-item { display: flex; flex-direction: column; gap: 2px; }
+
+.c-item.full { grid-column: 1 / -1; }
+
+.c-label { font-size: 0.74rem; text-transform: uppercase; font-weight: 700; color: #64748B; }
+
+.c-val { font-size: 0.92rem; color: #123B5D; }
+
+.c-desc { font-size: 0.88rem; color: #475569; margin: 0; line-height: 1.4; }
+
+/* Stage Cards */
+.stage-card {
+  border-radius: 12px;
+  padding: 18px 20px;
+  display: flex;
+  gap: 16px;
+  margin-top: 14px;
+}
+
+.stage-pending-approval { background: #FFFDF5; border: 1px solid #FDE68A; }
+
+.stage-icon-amber { color: #D97706; }
+
+.stage-accepted { background: #F0FDF4; border: 1px solid #BBF7D0; }
+
+.stage-rejected { background: #FEF2F2; border: 1px solid #FECACA; }
+
+.stage-icon-red { color: #DC2626; }
+
+.rejection-reason-text {
+  font-size: 0.92rem;
+  color: #991B1B;
+  background: #ffffff;
+  padding: 10px 14px;
+  border-radius: 6px;
+  border-left: 3px solid #DC2626;
+  margin: 6px 0;
+}
+
+.rejected-date-text { font-size: 0.78rem; color: #991B1B; }
+
+.stage-icon-green { color: #16A34A; }
+
+.stage-text-col { display: flex; flex-direction: column; gap: 4px; flex: 1; }
+
+.stage-text-col h4 { font-size: 1.05rem; font-weight: 800; color: #123B5D; margin: 0; }
+
+.stage-text-col p { font-size: 0.9rem; color: #475569; margin: 0; line-height: 1.5; }
+
+/* Payment Request Card Stage */
+.stage-payment-request { background: #FFFDF5; border: 2px solid #FCD34D; padding: 0; overflow: hidden; }
+
+.payment-request-card-inner {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 20px;
+}
+
+.p-req-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 14px;
+}
+
+.p-req-title-wrap { display: flex; align-items: center; gap: 12px; }
+
+.receipt-icon { color: #D97706; }
+
+.p-req-title-wrap h4 { font-size: 1.15rem; font-weight: 800; color: #92400E; margin: 0; }
+
+.p-req-sub { font-size: 0.84rem; color: #B45309; margin: 2px 0 0; }
+
+.p-req-amount-box { display: flex; flex-direction: column; align-items: flex-end; }
+
+.p-req-amount-label { font-size: 0.76rem; text-transform: uppercase; color: #B45309; font-weight: 700; }
+
+.p-req-amount { font-size: 1.65rem; font-weight: 800; color: #92400E; line-height: 1.1; }
+
+.p-req-desc-box {
+  background: #ffffff;
+  border: 1px solid #FDE68A;
+  padding: 10px 14px;
+  border-radius: 8px;
+  font-size: 0.88rem;
+  color: #78350F;
+}
+
+.p-req-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding-top: 10px;
+  border-top: 1px dashed #FDE68A;
+}
+
+.p-req-date-meta { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; }
+.p-req-date-text { font-size: 0.82rem; color: #92400E; }
+
+/* Payment Cleared Stage */
+.stage-payment-cleared { background: #F0FDF4; border: 1px solid #BBF7D0; }
+
+.cleared-header-row { display: flex; justify-content: space-between; align-items: center; }
+
+.cleared-header-row h4 { color: #15803D; }
+
+.txn-id-tag {
+  font-family: monospace;
+  font-size: 0.82rem;
+  background: #DCFCE7;
+  color: #166534;
+  padding: 2px 8px;
+  border-radius: 4px;
+  font-weight: 700;
+}
+
+.cleared-meta-row {
+  display: flex;
+  gap: 16px;
+  font-size: 0.82rem;
+  color: #166534;
+  margin-top: 4px;
+}
+
+/* Nurse Assigned Stage */
+.stage-nurse-assigned { background: #F5F3FF; border: 1px solid #DDD6FE; flex-direction: column; gap: 14px; }
+
+.nurse-assigned-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-bottom: 8px;
+  border-bottom: 1px solid #E0E7FF;
+}
+
+.nurse-badge-heading { display: flex; align-items: center; gap: 8px; }
+
+.nurse-check-icon { color: #6D28D9; }
+
+.nurse-badge-heading h4 { font-size: 1.05rem; font-weight: 800; color: #4C1D95; margin: 0; }
+
+.booking-active-badge {
+  background: #EDE9FE;
+  color: #5B21B6;
+  font-size: 0.78rem;
+  font-weight: 700;
+  padding: 3px 10px;
+  border-radius: 12px;
+}
+
+.assigned-nurse-card {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  background: #ffffff;
+  border: 1px solid #C4B5FD;
+  border-radius: 12px;
+  padding: 16px 20px;
+}
+
+.assigned-nurse-photo {
+  width: 76px;
+  height: 76px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 3px solid #EDE9FE;
+  box-shadow: 0 2px 8px rgba(76, 29, 149, 0.12);
+  flex-shrink: 0;
+}
+
+.assigned-nurse-details { display: flex; flex-direction: column; gap: 4px; flex: 1; }
+
+.nurse-name-line { display: flex; align-items: center; gap: 10px; }
+
+.assigned-nurse-name { font-size: 1.15rem; font-weight: 800; color: #1E1B4B; }
+
+.nurse-agent-id {
+  font-family: monospace;
+  font-size: 0.78rem;
+  color: #6D28D9;
+  background: #EDE9FE;
+  padding: 1px 6px;
+  border-radius: 4px;
+}
+
+.nurse-creds-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin: 2px 0;
+}
+
+.cred-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 0.8rem;
+  color: #4C1D95;
+}
+
+.cred-chip.rating { color: #D97706; font-weight: 700; }
+
+.nurse-contact-bar {
+  display: flex;
+  gap: 16px;
+  font-size: 0.82rem;
+  color: #6B7280;
+  margin-top: 2px;
+}
+
+.empty-requests-card {
+  padding: 60px 20px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+}
+
+.empty-icon { color: var(--color-primary-blue, #2998D8); }
+
+.spin-slow { animation: spin 3s linear infinite; }
+
+@keyframes spin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@media (max-width: 1024px) {
+.request-clinical-grid { grid-template-columns: repeat(2, 1fr); }
+}
+
+@media (max-width: 640px) {
+.request-clinical-grid { grid-template-columns: 1fr; }
+.assigned-nurse-card { flex-direction: column; text-align: center; }
+.nurse-creds-row { justify-content: center; }
+.nurse-contact-bar { flex-direction: column; gap: 4px; }
+}

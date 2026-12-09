@@ -1,0 +1,173 @@
+/* About Nurses Section */
+.about-nurses-section {
+  background: var(--cp-book-page-bg);
+}
+
+/* =========================================================
+   Meet Our Expert Specialists
+   Book Appointment theme: #007E76 → #2563EB · #FFFFFF · #F0F7FF
+   ========================================================= */
+/* lives in the "Our Clinical Team" section (#our-team) */
+
+.sp-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 1.5rem 3rem;
+  margin-bottom: 2.25rem;
+}
+.sp-title {
+  margin: 0;
+  font-family: var(--font-heading);
+  font-size: clamp(1.9rem, 3.4vw, 2.6rem);
+  font-weight: 600;
+  line-height: 1.15;
+  letter-spacing: -.02em;
+  color: var(--color-dark-blue);
+}
+.sp-title span {
+  display: block;
+  font-weight: 800;
+  color: var(--cp-book-teal-deep);
+}
+@supports (-webkit-background-clip: text) or (background-clip: text) {
+  .sp-title span {
+    background: linear-gradient(90deg var(--in-oklab), var(--cp-book-teal-deep) 0%, var(--cp-book-blue) 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+}
+
+.sp-head-right {
+  display: flex;
+  align-items: center;
+  gap: 1.75rem;
+  max-width: 560px;
+}
+.sp-head-right p {
+  margin: 0;
+  font-size: 1rem;
+  line-height: 1.7;
+  color: var(--color-text-muted);
+}
+.sp-arrow {
+  width: 60px;
+  height: 60px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--cp-book-grad-diag);
+  color: #FFFFFF;
+  text-decoration: none;
+  box-shadow: var(--cp-book-btn-shadow);
+  transition: transform .25s ease, box-shadow .25s ease, background .25s ease;
+}
+.sp-arrow:hover {
+  background: var(--cp-book-grad-hover);
+  color: #FFFFFF;
+  transform: translateY(-2px);
+  box-shadow: var(--cp-book-btn-shadow-hover);
+}
+
+/* Cards */
+.sp-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 1.25rem;
+}
+.sp-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  padding: 1.5rem 1.25rem 1.6rem;
+  background: var(--cp-book-surface);
+  border: 1px solid var(--cp-book-border);
+  border-radius: 18px;
+  box-shadow: var(--cp-book-shadow);
+  transition: transform .25s ease, box-shadow .25s ease, border-color .25s ease;
+}
+.sp-card:hover {
+  transform: translateY(-4px);
+  border-color: var(--cp-book-border-strong);
+  box-shadow: var(--cp-book-shadow-hover);
+}
+
+.sp-photo {
+  width: 150px;
+  height: 150px;
+  border-radius: 50%;
+  overflow: hidden;
+  background: var(--cp-book-pill-bg);
+  border: 3px solid var(--cp-book-border);
+  margin-bottom: 1.25rem;
+}
+.sp-photo img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 20%;
+}
+
+.sp-name {
+  margin: 0 0 .35rem;
+  font-family: var(--font-heading);
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: var(--color-dark-blue);
+}
+.sp-role {
+  margin: 0 0 .6rem;
+  font-size: .9rem;
+  font-weight: 600;
+  color: var(--cp-book-blue);
+}
+.sp-desc {
+  margin: 0;
+  font-size: .85rem;
+  line-height: 1.6;
+  color: var(--color-text-muted);
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.sp-arrow:focus-visible {
+  outline: 3px solid var(--cp-book-blue);
+  outline-offset: 3px;
+}
+
+/* Responsive */
+@media (max-width: 1080px) {
+  .sp-grid { grid-template-columns: repeat(2, 1fr); }
+}
+@media (max-width: 560px) {
+  .sp-head-right { gap: 1rem; }
+  .sp-arrow { width: 50px; height: 50px; }
+  .sp-grid { grid-template-columns: 1fr; }
+  .sp-photo { width: 130px; height: 130px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sp-arrow,
+  .sp-card { transition: none; }
+  .sp-arrow:hover,
+  .sp-card:hover { transform: none; }
+}
+@media (forced-colors: active) {
+  .sp-title span {
+    background: none;
+    -webkit-text-fill-color: CanvasText;
+    color: CanvasText;
+  }
+  .sp-arrow,
+  .sp-card {
+    border: 1px solid CanvasText;
+    box-shadow: none;
+  }
+}

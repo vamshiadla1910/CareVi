@@ -1,0 +1,179 @@
+/* =========================================================
+   Job card (Nursing Jobs page): curved theme top, round icon
+   over the curve, centred details, full-width Apply button.
+   Classes use the "jc-" prefix.
+   ========================================================= */
+
+.jc {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  border-radius: 28px;
+  background: #fff;
+  box-shadow: 0 14px 36px rgba(10, 42, 74, 0.1);
+  overflow: hidden;
+  text-align: center;
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.jc:hover {
+  transform: translateY(-6px);
+  box-shadow: 0 24px 50px rgba(10, 42, 74, 0.17);
+}
+
+/* curved theme top */
+.jc-head {
+  height: 86px;
+  padding-top: 11px;
+  border-radius: 0 0 50% 50% / 0 0 30px 30px;
+  background: linear-gradient(120deg, #007E76, #2563EB);
+  box-sizing: border-box;
+}
+
+.jc-type {
+  color: #fff;
+  font-size: 0.9rem;
+  font-weight: 700;
+}
+
+.jc-icon {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 66px;
+  height: 66px;
+  margin: -44px auto 0;
+  border: 5px solid #fff;
+  border-radius: 50%;
+  background: #E8F7F5;
+  color: #007E76;
+  box-sizing: border-box;
+  box-shadow: 0 8px 20px rgba(10, 42, 74, 0.14);
+  transition: background-color 0.3s ease, color 0.3s ease;
+}
+
+.jc-icon svg { width: 27px; height: 27px; }
+
+.jc:hover .jc-icon { background: #007E76; color: #fff; }
+
+.jc-body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  padding: 0.55rem 1.35rem 0.9rem;
+}
+
+.jc-title {
+  margin: 0;
+  color: #0A2A4A;
+  font-family: var(--font-heading, inherit);
+  font-size: 1.12rem;
+  font-weight: 800;
+  line-height: 1.3;
+}
+
+.jc-org {
+  margin: 0.1rem 0 0;
+  color: #52667A;
+  font-size: 0.86rem;
+  line-height: 1.4;
+}
+
+.jc-salary {
+  margin: 0.4rem 0 0;
+  color: #00756E;
+  font-size: 0.95rem;
+  font-weight: 800;
+  line-height: 1.35;
+}
+
+/* details, one per line */
+.jc-meta {
+  display: grid;
+  gap: 0.3rem;
+  margin: 0.65rem 0 0;
+  padding: 0.65rem 0 0;
+  border-top: 1px solid #E1EDF2;
+  list-style: none;
+  text-align: left;
+}
+
+.jc-meta li {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  color: #123B5D;
+  font-size: 0.85rem;
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+.jc-meta svg { flex-shrink: 0; margin-top: 1px; color: #2563EB; }
+
+.jc-desc {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  -webkit-box-orient: vertical;
+  margin: 0.55rem 0 0.8rem;
+  overflow: hidden;
+  color: #52667A;
+  font-size: 0.86rem;
+  line-height: 1.5;
+  text-align: left;
+}
+
+.jc-apply {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 44px;
+  margin-top: auto;
+  border: 2px solid #007E76;
+  border-radius: 999px;
+  background: #fff;
+  color: #007E76;
+  font: inherit;
+  font-size: 0.97rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.jc-apply svg { transition: transform 0.2s ease; }
+
+.jc-apply:hover,
+.jc:hover .jc-apply {
+  border-color: transparent;
+  background: linear-gradient(90deg, #007E76, #2563EB) border-box;
+  color: #fff;
+}
+
+.jc-apply:hover svg { transform: translateX(4px); }
+.jc-apply:focus-visible { outline: 2px solid #2563EB; outline-offset: 3px; }
+
+.jc-date {
+  margin-top: 0.4rem;
+  color: #52667A;
+  font-size: 0.82rem;
+}
+
+/* touch screens have no hover, so show the filled button */
+@media (hover: none) {
+  .jc-apply {
+    border-color: transparent;
+    background: linear-gradient(90deg, #007E76, #2563EB) border-box;
+    color: #fff;
+  }
+}
+
+@media (max-width: 600px) {
+  .jc { border-radius: 24px; }
+  .jc-body { padding-inline: 1.15rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .jc, .jc-icon, .jc-apply svg { transition: none; }
+  .jc:hover, .jc-apply:hover svg { transform: none; }
+}

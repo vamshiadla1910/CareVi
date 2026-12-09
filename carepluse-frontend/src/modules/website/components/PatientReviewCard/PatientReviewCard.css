@@ -1,0 +1,422 @@
+/* =========================================================
+   Patient Feedback & Ratings (Booking History page)
+   Every rule is scoped under .patient-review-card, because the
+   field class names (.field-input, .field-label …) are shared
+   with other pages.
+   Brand: teal #008C83 → blue #2563EB, navy #0A2A4A
+   ========================================================= */
+
+.patient-review-card {
+  --rv-teal: #008C83;
+  --rv-blue: #2563EB;
+  --rv-navy: #0A2A4A;
+  --rv-muted: #64748B;
+  --rv-border: #DBE7EF;
+  --rv-soft: #F5FAFD;
+  --rv-star: #F59E0B;
+
+  margin-top: 44px;
+  padding: 0 !important;
+  overflow: hidden;
+  border: 1px solid var(--rv-border) !important;
+  border-radius: 24px !important;
+  background: #fff;
+  box-shadow: 0 18px 44px rgba(15, 23, 42, 0.08) !important;
+}
+
+/* ---------- Gradient header band ---------- */
+.patient-review-card .review-card-header {
+  position: relative;
+  padding: 1.9rem 2.1rem 1.7rem;
+  background: linear-gradient(120deg, #007E76 0%, #008C83 30%, #2563EB 100%);
+  color: #fff;
+  overflow: hidden;
+}
+
+.patient-review-card .review-card-header::after {
+  content: "";
+  position: absolute;
+  right: -60px;
+  top: -70px;
+  width: 220px;
+  height: 220px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.1);
+  pointer-events: none;
+}
+
+.patient-review-card .review-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 0.8rem;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.16);
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  color: #fff;
+  font-size: 0.74rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.patient-review-card .review-title {
+  margin: 0 0 0.4rem;
+  font-family: var(--font-heading, inherit);
+  font-size: clamp(1.35rem, 2.4vw, 1.75rem);
+  font-weight: 800;
+  line-height: 1.2;
+  color: #fff;
+}
+
+.patient-review-card .review-subtitle {
+  position: relative;
+  z-index: 1;
+  max-width: 640px;
+  margin: 0;
+  font-size: 0.95rem;
+  line-height: 1.6;
+  color: rgba(255, 255, 255, 0.9);
+}
+
+/* ---------- Success banner ---------- */
+.patient-review-card .review-success-banner {
+  display: flex;
+  gap: 0.9rem;
+  margin: 1.5rem 2.1rem 0;
+  padding: 1rem 1.15rem;
+  border: 1px solid #A7F3D0;
+  border-radius: 16px;
+  background: #ECFDF5;
+  animation: rvFadeIn 0.3s ease;
+}
+
+.patient-review-card .review-success-icon {
+  flex-shrink: 0;
+  color: #059669;
+}
+
+.patient-review-card .review-success-body strong {
+  display: block;
+  color: #065F46;
+}
+
+.patient-review-card .review-success-body p {
+  margin: 0.25rem 0 0.6rem;
+  font-size: 0.9rem;
+  line-height: 1.5;
+  color: #047857;
+}
+
+.patient-review-card .write-another-btn {
+  padding: 6px 14px;
+  border: 1px solid #6EE7B7;
+  border-radius: 999px;
+  background: #fff;
+  color: #047857;
+  font: inherit;
+  font-size: 0.84rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.patient-review-card .write-another-btn:hover {
+  background: #D1FAE5;
+}
+
+/* ---------- Form ---------- */
+.patient-review-card .patient-review-form {
+  display: flex;
+  flex-direction: column;
+  gap: 1.35rem;
+  padding: 1.75rem 2.1rem 2rem;
+}
+
+.patient-review-card .field-label {
+  display: block;
+  margin-bottom: 0.45rem;
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: var(--rv-navy);
+}
+
+.patient-review-card .field-required {
+  color: #DC2626;
+}
+
+.patient-review-card .field-optional {
+  font-weight: 500;
+  color: var(--rv-muted);
+}
+
+/* Star rating panel */
+.patient-review-card .rating-select-group {
+  padding: 1.1rem 1.25rem 1.2rem;
+  border: 1px solid #FDE68A;
+  border-radius: 18px;
+  background: linear-gradient(135deg, #FFFBEB 0%, #FFF7ED 100%);
+}
+
+.patient-review-card .stars-interactive-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+
+.patient-review-card .star-btn {
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  padding: 0;
+  border: 0;
+  border-radius: 12px;
+  background: transparent;
+  color: #CBD5E1;
+  cursor: pointer;
+  transition: transform 0.15s ease, background 0.15s ease;
+}
+
+.patient-review-card .star-btn svg {
+  width: 32px;
+  height: 32px;
+  stroke: #CBD5E1;
+  transition: stroke 0.15s ease, filter 0.15s ease;
+}
+
+.patient-review-card .star-btn:hover {
+  transform: scale(1.15);
+  background: rgba(245, 158, 11, 0.1);
+}
+
+.patient-review-card .star-btn.star-active svg {
+  stroke: var(--rv-star);
+  filter: drop-shadow(0 3px 6px rgba(245, 158, 11, 0.35));
+}
+
+.patient-review-card .star-btn:focus-visible {
+  outline: 2px solid var(--rv-blue);
+  outline-offset: 2px;
+}
+
+.patient-review-card .rating-text-feedback {
+  margin-left: 0.6rem;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: #fff;
+  border: 1px solid #FDE68A;
+  font-size: 0.88rem;
+  color: #92400E;
+}
+
+.patient-review-card .rating-text-feedback strong {
+  color: #B45309;
+}
+
+/* Two-column nurse / service row */
+.patient-review-card .review-inputs-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.1rem 1.25rem;
+}
+
+.patient-review-card .form-field-group {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+/* Inputs, selects, textarea */
+.patient-review-card .field-input,
+.patient-review-card .field-select,
+.patient-review-card .field-textarea {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 0.85rem 1rem;
+  border: 1.5px solid var(--rv-border);
+  border-radius: 14px;
+  background: #fff;
+  font: inherit;
+  font-size: 0.95rem;
+  color: var(--rv-navy);
+  transition: border-color 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+}
+
+.patient-review-card .field-input::placeholder,
+.patient-review-card .field-textarea::placeholder {
+  color: #94A3B8;
+}
+
+.patient-review-card .field-input:hover,
+.patient-review-card .field-select:hover,
+.patient-review-card .field-textarea:hover {
+  border-color: #B8D3E2;
+}
+
+.patient-review-card .field-input:focus,
+.patient-review-card .field-select:focus,
+.patient-review-card .field-textarea:focus {
+  outline: none;
+  border-color: var(--rv-blue);
+  box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.12);
+}
+
+.patient-review-card .field-select {
+  appearance: none;
+  -webkit-appearance: none;
+  padding-right: 2.75rem;
+  cursor: pointer;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18' viewBox='0 0 24 24' fill='none' stroke='%23008C83' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 1rem center;
+}
+
+.patient-review-card .field-textarea {
+  min-height: 130px;
+  resize: vertical;
+  line-height: 1.55;
+}
+
+.patient-review-card .field-error,
+.patient-review-card .field-error:hover {
+  border-color: #DC2626;
+  background-color: #FFFBFB;
+}
+
+.patient-review-card .field-error:focus {
+  box-shadow: 0 0 0 4px rgba(220, 38, 38, 0.12);
+}
+
+.patient-review-card .field-error-msg {
+  margin-top: 0.4rem;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: #DC2626;
+}
+
+.patient-review-card .review-field-foot {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 0.75rem;
+}
+
+.patient-review-card .review-field-foot .field-error-msg {
+  margin-top: 0.4rem;
+}
+
+.patient-review-card .review-hint {
+  margin-top: 0.4rem;
+  font-size: 0.8rem;
+  color: var(--rv-muted);
+}
+
+.patient-review-card .review-counter {
+  flex-shrink: 0;
+  margin-top: 0.4rem;
+  font-size: 0.78rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--rv-muted);
+}
+
+.patient-review-card .review-counter.is-ok {
+  color: var(--rv-teal);
+  font-weight: 700;
+}
+
+/* Submit */
+.patient-review-card .review-submit-wrap {
+  display: flex;
+  justify-content: flex-end;
+  padding-top: 1.1rem;
+  border-top: 1px dashed var(--rv-border);
+}
+
+.patient-review-card .review-submit-wrap .btn {
+  min-height: 48px;
+  padding-left: 1.6rem;
+  padding-right: 1.6rem;
+  border: 0;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #008C83 0%, #2563EB 100%);
+  box-shadow: 0 10px 22px rgba(37, 99, 235, 0.22);
+}
+
+.patient-review-card .review-submit-wrap .btn:hover:not(:disabled) {
+  transform: translateY(-1px);
+  box-shadow: 0 14px 28px rgba(37, 99, 235, 0.3);
+}
+
+@keyframes rvFadeIn {
+  from { opacity: 0; transform: translateY(-6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* ---------- Responsive ---------- */
+@media (max-width: 760px) {
+  .patient-review-card .review-inputs-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 640px) {
+  .patient-review-card {
+    margin-top: 32px;
+    border-radius: 20px !important;
+  }
+
+  .patient-review-card .review-card-header {
+    padding: 1.4rem 1.25rem 1.3rem;
+  }
+
+  .patient-review-card .patient-review-form {
+    padding: 1.3rem 1.25rem 1.4rem;
+  }
+
+  .patient-review-card .review-success-banner {
+    margin: 1.2rem 1.25rem 0;
+  }
+
+  .patient-review-card .rating-select-group {
+    padding: 0.9rem 0.9rem 1rem;
+  }
+
+  .patient-review-card .star-btn {
+    width: 40px;
+    height: 40px;
+  }
+
+  .patient-review-card .star-btn svg {
+    width: 28px;
+    height: 28px;
+  }
+
+  .patient-review-card .rating-text-feedback {
+    margin: 0.4rem 0 0;
+  }
+
+  .patient-review-card .review-submit-wrap {
+    justify-content: center;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .patient-review-card .star-btn,
+  .patient-review-card .star-btn svg,
+  .patient-review-card .field-input,
+  .patient-review-card .field-select,
+  .patient-review-card .field-textarea {
+    transition: none;
+  }
+
+  .patient-review-card .star-btn:hover,
+  .patient-review-card .review-submit-wrap .btn:hover:not(:disabled) {
+    transform: none;
+  }
+
+  .patient-review-card .review-success-banner {
+    animation: none;
+  }
+}

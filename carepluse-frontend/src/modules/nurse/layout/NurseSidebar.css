@@ -1,0 +1,94 @@
+.nurse-sidebar {
+  width: 280px;
+  min-width: 280px;
+  max-width: 280px;
+  height: 100vh;
+  height: 100dvh;
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  background: linear-gradient(180deg, #008C83 0%, #0EA5A0 28%, #2563EB 100%);
+  padding: 14px 14px 16px;
+  overflow-y: auto;
+  overflow-x: hidden;
+  position: relative;
+  z-index: 101;
+  font-family: Inter, system-ui, Arial, sans-serif;
+  box-sizing: border-box;
+  /* HIDE SIDEBAR SCROLLBAR TOO */
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+.nurse-sidebar::-webkit-scrollbar { width: 0; display: none; }
+.nurse-side-top { display: flex; flex-direction: column; }
+.nurse-logo-card {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  background: #fff;
+  border: none;
+  border-radius: 14px;
+  padding: 13px 14px;
+  cursor: pointer;
+  font-family: inherit;
+  text-align: left;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.12);
+}
+.nurse-logo-icon {
+  width: 42px; height: 42px; min-width: 42px;
+  border-radius: 12px;
+  background: linear-gradient(135deg, #008C83, #2563EB);
+  color: #fff; font-size: 26px; font-weight: 900;
+  display: flex; align-items: center; justify-content: center;
+}
+.nurse-logo-text { flex: 1; display: flex; flex-direction: column; line-height: 1.2; }
+.nurse-logo-text b {
+  font-size: 20px;
+  background: linear-gradient(90deg, #008C83, #2563EB);
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+}
+.nurse-logo-text small { font-size: 10.5px; font-weight: 800; letter-spacing: 1.2px; color: #64748B; }
+.nurse-logo-arrow { font-size: 20px; color: #94A3B8; }
+.nurse-side-label {
+  margin: 22px 0 12px 8px;
+  font-size: 11px; font-weight: 800; letter-spacing: 1.5px;
+  color: rgba(255, 255, 255, 0.85);
+}
+.nurse-side-menu { display: flex; flex-direction: column; gap: 6px; }
+.nurse-side-item {
+  display: block; padding: 13px 16px; border-radius: 10px;
+  color: #fff; text-decoration: none; font-size: 14.5px; font-weight: 600;
+}
+.nurse-side-item:hover { background: rgba(255, 255, 255, 0.15); }
+.nurse-side-item.active {
+  background: #fff; color: #123B5D; font-weight: 700;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.12);
+}
+.nurse-side-bottom {
+  display: flex; flex-direction: column; gap: 12px;
+  margin-top: 20px; padding-top: 16px;
+  border-top: 1px solid rgba(255, 255, 255, 0.18);
+}
+.nurse-home-btn {
+  border: 1px solid rgba(255, 255, 255, 0.4);
+  background: rgba(255, 255, 255, 0.12);
+  color: #fff; border-radius: 10px; padding: 12px 14px;
+  font-size: 13.5px; font-weight: 700; cursor: pointer;
+  text-align: left; font-family: inherit;
+}
+.nurse-side-profile { display: flex; align-items: center; gap: 11px; padding: 4px 6px; }
+.nurse-side-profile img {
+  width: 44px; height: 44px; min-width: 44px;
+  border-radius: 50%; object-fit: cover;
+  border: 2px solid rgba(255, 255, 255, 0.9);
+}
+.nurse-side-profile div { display: flex; flex-direction: column; line-height: 1.3; min-width: 0; }
+.nurse-side-profile b { font-size: 13.5px; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.nurse-side-profile span { font-size: 12px; color: rgba(255, 255, 255, 0.85); }
+.nurse-signout {
+  border: none; background: transparent; color: #fff;
+  font-size: 14px; font-weight: 700; cursor: pointer;
+  text-align: left; padding: 6px 8px; font-family: inherit;
+}

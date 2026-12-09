@@ -1,0 +1,592 @@
+.navbar {
+  position: fixed;
+  top: 18px;
+  left: 0;
+  right: 0;
+  z-index: 100;
+  display: flex;
+  justify-content: center;
+  padding: 0 24px;
+  pointer-events: none
+}
+
+.navbar__pill {
+  height:70px;
+    pointer-events: auto;
+  width: 100%;
+  max-width: 1380px;
+  background: #f0fcf1;
+  border-radius: 999px;
+  box-shadow: 0 10px 30px rgba(10, 42, 74, .14);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 8px 8px 8px 14px
+}
+
+.navbar__logo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  text-decoration: none;
+  flex-shrink: 0
+}
+
+.navbar__logo-icon {
+  width: 44px;
+  height: 44px;
+  border-radius: 14px;
+  background: linear-gradient(135deg, #008C83, #2563EB);
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 28px;
+  font-weight: 800
+}
+
+.navbar__logo-text-wrap {
+  display: flex;
+  flex-direction: column;
+  line-height: 1;
+  gap: 3px
+}
+
+.navbar__logo-text {
+  font-family: "Plus Jakarta Sans", sans-serif;
+  font-size: 24px;
+  font-weight: 800;
+  color: #0A2A4A
+}
+
+.navbar__logo-text span {
+  color: #008C83
+}
+
+.navbar__logo-sub {
+  font-family: "Inter", sans-serif;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 2.8px;
+  color: #64748B
+}
+
+.navbar__links {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  list-style: none;
+  margin: 0;
+  padding: 0
+}
+
+.navbar__link {
+  text-decoration: none;
+  font-family: "Inter", sans-serif;
+  font-size: 15px;
+  font-weight: 500;
+  color: #0A2A4A;
+  padding: 9px 13px;
+  border-radius: 999px;
+  white-space: nowrap
+}
+
+.navbar__link--active {
+  color: #008C83;
+  font-weight: 600
+}
+
+.navbar__actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0
+}
+
+.navbar__btn {
+  text-decoration: none;
+  font-family: "Inter", sans-serif;
+  font-size: 14px;
+  font-weight: 700;
+  padding: 12px 18px;
+  border-radius: 999px;
+  white-space: nowrap
+}
+
+.navbar__btn--book {
+  background:linear-gradient(90deg, #008C83 0%, #2563EB 100%);
+  color: #fff
+}
+
+/* keep the text white on hover (the global a:hover would turn it dark navy) */
+.navbar__btn--book {
+  transition: transform .2s ease, box-shadow .2s ease, filter .2s ease
+}
+.navbar__btn--book:hover,
+.navbar__btn--book:focus-visible,
+.navbar__btn--book:active {
+  color: #fff;
+  filter: brightness(1.08);
+  box-shadow: 0 8px 18px rgba(37, 99, 235, .28);
+  transform: translateY(-1px)
+}
+@media (prefers-reduced-motion: reduce) {
+  .navbar__btn--book:hover { transform: none }
+}
+
+.navbar__btn--login {
+  color: #0A2A4A;
+  border: 1px solid #E2E8F0;
+  background: #fff
+}
+
+
+/* ===== Mobile menu (hamburger) ===== */
+.navbar {
+  flex-direction: column;
+  align-items: center
+}
+
+.navbar__toggle {
+  display: none;
+  pointer-events: auto;
+  width: 46px;
+  height: 46px;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid #E2E8F0;
+  border-radius: 999px;
+  background: #fff;
+  color: #0A2A4A;
+  cursor: pointer
+}
+
+.navbar__toggle:focus-visible,
+.navbar__link:focus-visible,
+.navbar__btn:focus-visible {
+  outline: 2px solid #2563EB;
+  outline-offset: 2px
+}
+
+.navbar__mobile {
+  pointer-events: auto;
+  width: 100%;
+  max-width: 1380px;
+  margin-top: 10px;
+  background: #fff;
+  border-radius: 24px;
+  box-shadow: 0 18px 40px rgba(10, 42, 74, .18);
+  padding: 10px;
+  max-height: calc(100dvh - 120px);
+  overflow-y: auto;
+  animation: navbarMenuIn .18s ease-out
+}
+
+.navbar__mobile[hidden] {
+  display: none
+}
+
+.navbar__mobile-links {
+  list-style: none;
+  margin: 0;
+  padding: 0
+}
+
+.navbar__mobile-links .navbar__link {
+  display: block;
+  font-size: 16px;
+  padding: 14px 16px;
+  border-radius: 14px
+}
+
+.navbar__mobile-links .navbar__link--active {
+  background: #E8F7F5
+}
+
+.navbar__mobile-actions {
+  display: grid;
+  gap: 10px;
+  margin-top: 8px;
+  padding: 12px 6px 6px;
+  border-top: 1px solid #E2E8F0
+}
+
+.navbar__mobile-actions .navbar__btn {
+  display: block;
+  text-align: center;
+  font-size: 15px;
+  padding: 14px 18px
+}
+
+.navbar__backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background: rgba(10, 42, 74, .35);
+  pointer-events: auto
+}
+
+@keyframes navbarMenuIn {
+  from { opacity: 0; transform: translateY(-6px) }
+  to { opacity: 1; transform: translateY(0) }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .navbar__mobile { animation: none }
+}
+
+@media(max-width:1020px) {
+  .navbar__links {
+    display: none
+  }
+
+  .navbar__toggle {
+    display: inline-flex
+  }
+}
+
+@media(min-width:1021px) {
+  .navbar__mobile,
+  .navbar__backdrop {
+    display: none !important
+  }
+}
+
+@media(max-width:640px) {
+  .navbar {
+    top: 12px;
+    padding: 0 12px
+  }
+
+  .navbar__pill {
+    height: 64px;
+    padding: 8px 9px 8px 10px
+  }
+
+  .navbar__actions {
+    display: none
+  }
+
+  .navbar__logo-icon {
+    width: 40px;
+    height: 40px;
+    border-radius: 12px;
+    font-size: 24px
+  }
+
+  .navbar__logo-text {
+    font-size: 21px
+  }
+
+  .navbar__logo-sub {
+    font-size: 8px;
+    letter-spacing: 2.2px
+  }
+}
+/* Tablets: Book/Login stay visible in the bar, so don't repeat them in the menu */
+@media(min-width:641px) and (max-width:1020px) {
+  .navbar__mobile-actions {
+    display: none
+  }
+}
+
+/* ===== Signed-in user: photo + name instead of the Login button ===== */
+.navbar__avatar {
+  display: block;
+  flex-shrink: 0;
+  border-radius: 50%;
+  object-fit: cover;
+  background: #E8F7F5;
+}
+
+.navbar__avatar--initials {
+  display: grid;
+  place-items: center;
+  background: linear-gradient(135deg, #008C83, #2563EB);
+  color: #fff;
+  font-family: "Inter", sans-serif;
+  font-size: 14px;
+  font-weight: 800;
+  letter-spacing: .3px;
+}
+
+.navbar__user {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  max-width: 200px;
+  padding: 4px 16px 4px 4px;
+  border: 1px solid #E2E8F0;
+  border-radius: 999px;
+  background: #fff;
+  color: #0A2A4A;
+  text-decoration: none;
+  font-family: "Inter", sans-serif;
+  font-size: 14px;
+  font-weight: 700;
+  transition: border-color .2s ease, box-shadow .2s ease
+}
+
+.navbar__user:hover {
+  border-color: #008C83;
+  box-shadow: 0 6px 16px rgba(0, 140, 131, .15)
+}
+
+.navbar__user .navbar__avatar {
+  border: 2px solid #E8F7F5
+}
+
+.navbar__user-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap
+}
+
+.navbar__user:focus-visible,
+.navbar__user-compact:focus-visible,
+.navbar__mobile-user:focus-visible {
+  outline: 2px solid #2563EB;
+  outline-offset: 2px
+}
+
+/* Phone bar: photo-only button next to the menu toggle */
+.navbar__user-compact {
+  display: none;
+  pointer-events: auto;
+  flex-shrink: 0;
+  border-radius: 50%;
+  border: 2px solid #fff;
+  box-shadow: 0 0 0 1px #E2E8F0;
+  margin-left: auto
+}
+
+/* Inside the phone menu */
+.navbar__mobile-user {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px;
+  border: 1px solid #E2E8F0;
+  border-radius: 16px;
+  text-decoration: none;
+  color: #0A2A4A;
+  font-family: "Inter", sans-serif
+}
+
+.navbar__mobile-user span {
+  display: flex;
+  flex-direction: column;
+  min-width: 0
+}
+
+.navbar__mobile-user strong {
+  font-size: 15px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap
+}
+
+.navbar__mobile-user small {
+  font-size: 13px;
+  color: #008C83;
+  font-weight: 600
+}
+
+@media(max-width:640px) {
+  .navbar__user-compact {
+    display: block
+  }
+}
+
+/* ===== Signed-in user dropdown ===== */
+.navbar__pill {
+  position: relative
+}
+
+button.navbar__user,
+button.navbar__user-compact {
+  font: inherit;
+  cursor: pointer
+}
+
+button.navbar__user {
+  padding-right: 12px
+}
+
+.navbar__user.is-open {
+  border-color: #008C83;
+  box-shadow: 0 6px 16px rgba(0, 140, 131, .15)
+}
+
+.navbar__user-chevron {
+  flex-shrink: 0;
+  color: #64748B;
+  transition: transform .2s ease
+}
+
+.navbar__user.is-open .navbar__user-chevron {
+  transform: rotate(180deg)
+}
+
+button.navbar__user-compact {
+  padding: 0;
+  background: transparent
+}
+
+.navbar__user-menu {
+  position: absolute;
+  top: calc(100% + 10px);
+  right: 8px;
+  z-index: 5;
+  width: 290px;
+  max-width: calc(100vw - 24px);
+  padding: 8px;
+  border: 1px solid #E2E8F0;
+  border-radius: 20px;
+  background: #fff;
+  box-shadow: 0 20px 44px rgba(10, 42, 74, .18);
+  pointer-events: auto;
+  animation: navbarMenuIn .18s ease-out
+}
+
+.navbar__user-menu-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 6px;
+  padding: 10px 10px 14px;
+  border-bottom: 1px solid #EEF2F7
+}
+
+.navbar__user-menu-head span {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  font-family: "Inter", sans-serif
+}
+
+.navbar__user-menu-head strong {
+  font-size: 15px;
+  color: #0A2A4A;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap
+}
+
+.navbar__user-menu-head small {
+  font-size: 12.5px;
+  color: #64748B;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap
+}
+
+.navbar__user-menu-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 44px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 12px;
+  background: transparent;
+  color: #0A2A4A;
+  font-family: "Inter", sans-serif;
+  font-size: 14.5px;
+  font-weight: 600;
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background .15s ease, color .15s ease
+}
+
+.navbar__user-menu-item svg {
+  flex-shrink: 0;
+  color: #008C83
+}
+
+.navbar__user-menu-item:hover,
+.navbar__user-menu-item:focus-visible {
+  background: #E8F7F5;
+  outline: none
+}
+
+.navbar__user-menu-item.is-active {
+  background: #F1F8FC;
+  color: #008C83
+}
+
+.navbar__user-menu-divider {
+  height: 1px;
+  margin: 6px 4px;
+  background: #EEF2F7
+}
+
+.navbar__user-menu-item--logout,
+.navbar__user-menu-item--logout svg {
+  color: #DC2626
+}
+
+.navbar__user-menu-item--logout:hover,
+.navbar__user-menu-item--logout:focus-visible {
+  background: #FEF2F2
+}
+
+/* Phone menu: account links under the user's name */
+.navbar__mobile-account {
+  display: grid;
+  gap: 4px;
+  padding: 6px;
+  border: 1px solid #E2E8F0;
+  border-radius: 18px
+}
+
+.navbar__mobile-account .navbar__mobile-user {
+  border: 0;
+  padding: 8px 8px 12px;
+  border-bottom: 1px solid #EEF2F7;
+  border-radius: 0
+}
+
+.navbar__mobile-account-link {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 46px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 12px;
+  background: transparent;
+  color: #0A2A4A;
+  font-family: "Inter", sans-serif;
+  font-size: 15px;
+  font-weight: 600;
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer
+}
+
+.navbar__mobile-account-link svg {
+  color: #008C83
+}
+
+.navbar__mobile-account-link:hover {
+  background: #E8F7F5
+}
+
+.navbar__mobile-account-link--logout,
+.navbar__mobile-account-link--logout svg {
+  color: #DC2626
+}
+
+.navbar__mobile-account-link--logout:hover {
+  background: #FEF2F2
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .navbar__user-menu { animation: none }
+  .navbar__user-chevron { transition: none }
+}
