@@ -1,0 +1,6 @@
+-r base.txt
+ruff
+black
+isort
+pre-commit
+ipython

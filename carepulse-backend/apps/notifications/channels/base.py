@@ -1,0 +1,1 @@
+"""Channels: base (Notifications app)."""

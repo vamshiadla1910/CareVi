@@ -1,0 +1,1 @@
+"""Tests: otp (Authentication app)."""

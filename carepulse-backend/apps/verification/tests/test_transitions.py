@@ -1,0 +1,1 @@
+"""Tests: transitions (Verification app)."""

@@ -1,0 +1,1 @@
+"""Tests: login (Authentication app)."""
