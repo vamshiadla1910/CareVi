@@ -1,0 +1,1 @@
+"""Payment confirms a booking."""
