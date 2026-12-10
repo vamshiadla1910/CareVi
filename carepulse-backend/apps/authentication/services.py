@@ -47,10 +47,6 @@ def request_otp(*, phone, purpose, request=None):
     if purpose == OTPPurpose.REGISTER:
         if phone_is_registered(phone):
             raise ServiceError("This mobile number is already registered. Please sign in instead.")
-    elif purpose == OTPPurpose.LOGIN:
-        user = User.objects.filter(phone=phone, is_active=True).first()
-        if user is None:
-            raise ServiceError("No account is registered with this mobile number. Please register first.")
 
     now = timezone.now()
     recent = OTPCode.objects.filter(phone=phone, purpose=purpose)
@@ -129,7 +125,6 @@ def check_phone_verification_token(token, phone):
 def register_patient(*, data, request=None):
     phone = data["phone"]
     email = data["email"]
-    check_phone_verification_token(data["verificationToken"], phone)
     if email_is_registered(email):
         raise ServiceError("An account with this email address already exists. Please sign in.")
     if phone_is_registered(phone):
@@ -144,7 +139,6 @@ def register_patient(*, data, request=None):
                 full_name=data["fullName"],
                 avatar=data.get("avatar", ""),
                 role=Role.PATIENT,
-                phone_verified_at=timezone.now(),
             )
             create_patient_profile(user=user)
     except IntegrityError:
@@ -205,23 +199,6 @@ def login_with_password(*, identifier, password, request=None):
         raise ServiceError("Invalid email / mobile number or password.")
     update_last_login(None, user)
     log_action(actor=user, action="auth.login", target=user, request=request, metadata={"method": "password"})
-    return user
-
-
-def login_with_otp(*, phone, code, request=None):
-    user = User.objects.filter(phone=phone).first()
-    key = _lock_key(user, phone)
-    _ensure_not_locked(key)
-    try:
-        verify_otp(phone=phone, purpose=OTPPurpose.LOGIN, code=code)
-    except ServiceError:
-        _record_attempt(key=key, user=user, method=LoginAttempt.Method.OTP, success=False, request=request)
-        raise
-    if user is None or not user.is_active:
-        raise ServiceError("This account is not active. Please contact support.")
-    _record_attempt(key=key, user=user, method=LoginAttempt.Method.OTP, success=True, request=request)
-    update_last_login(None, user)
-    log_action(actor=user, action="auth.login", target=user, request=request, metadata={"method": "otp"})
     return user
 
 

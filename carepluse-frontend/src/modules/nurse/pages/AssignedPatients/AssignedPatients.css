@@ -84,4 +84,11 @@
 .np-stop-note { font-size: 13px; color: #64748B; line-height: 1.6; }
 .np-btn-stop { flex: 1.4; border: none; background: #DC2626; color: #fff; border-radius: 10px; padding: 12px; font-size: 14px; font-weight: 800; cursor: pointer; font-family: inherit; }
 @media (max-width: 900px) { .patient-grid { grid-template-columns: 1fr 1fr; } .ap-page-head { flex-direction: column; } }
-@media (max-width: 560px) { .patient-grid, .np-detail-grid { grid-template-columns: 1fr; } .assigned-page { padding: 14px; } .np-modal-actions { flex-direction: column; } }
+@media (max-width: 560px) { .patient-grid, .np-detail-grid { grid-template-columns: 1fr; } .assigned-page { padding: 14px; } .np-modal-actions { flex-direction: column; } }/* Stop popup: end-of-visit selfie */
+.np-stop-modal .np-instruction { margin-top: 14px; text-align: left; }
+.np-stop-modal .np-photo-area { height: 240px; }
+/* View details: start + end photos */
+.np-detail-photos { display: flex; gap: 18px; margin-top: 14px; }
+.np-detail-photos figure { margin: 0; text-align: center; }
+.np-detail-photos .np-detail-photo { margin-top: 0; }
+.np-detail-photos figcaption { font-size: 11px; font-weight: 700; color: #64748B; margin-top: 6px; }

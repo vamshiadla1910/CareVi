@@ -28,12 +28,6 @@ export function AuthProvider({ children }) {
     return res;
   };
 
-  const loginWithOtp = async (phone, code, rememberMe) => {
-    const res = await authService.loginWithOtp(phone, code, rememberMe);
-    setUser(res.user);
-    return res;
-  };
-
   // Creates the account only; the person signs in afterwards on the Login page
   const register = async (userData) => authService.register(userData);
 
@@ -57,7 +51,6 @@ export function AuthProvider({ children }) {
         role,
         isAuthenticated: Boolean(user),
         login,
-        loginWithOtp,
         register,
         requestOtp: authService.requestOtp,
         verifyRegistrationOtp: authService.verifyRegistrationOtp,

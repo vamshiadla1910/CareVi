@@ -82,6 +82,6 @@ def test_register_otp_refused_for_existing_number(api, register_patient):
     assert res.status_code == 400 and "already registered" in res.data["message"]
 
 
-def test_login_otp_refused_for_unknown_number(api, sent_otps):
+def test_login_otp_purpose_rejected(api, sent_otps):
     res = api.post(URL_REQ, {"phone": "9876543210", "purpose": "login"})
-    assert res.status_code == 400 and "register first" in res.data["message"]
+    assert res.status_code == 400

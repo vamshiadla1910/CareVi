@@ -15,38 +15,16 @@ def test_register_creates_patient_with_profile_and_audit(register_patient):
     user = User.objects.get(email="ananya@example.com")
     assert user.role == "patient"
     assert user.phone == "+919876543210"
-    assert user.is_phone_verified
+    assert not user.is_phone_verified  # registration no longer asks for an OTP
     assert user.check_password("Care-Pulse-2026")
     assert PatientProfile.objects.filter(user=user).exists()
     assert AuditLog.objects.filter(action="user.registered", actor=user).exists()
 
 
-def test_register_without_otp_is_refused(api):
+def test_weak_password_refused(api):
     res = api.post("/api/v1/auth/register/", {
         "fullName": "Test User", "email": "t@example.com", "phone": "9876543210",
-        "password": "Care-Pulse-2026", "confirmPassword": "Care-Pulse-2026"}, format="json")
-    assert res.status_code == 400
-    assert "verify your mobile" in res.data["message"]
-
-
-def test_verification_token_is_bound_to_the_number(api, sent_otps):
-    api.post("/api/v1/auth/otp/request/", {"phone": "9876543210", "purpose": "register"})
-    token = api.post("/api/v1/auth/otp/verify/", {"phone": "9876543210", "purpose": "register",
-                                                  "code": sent_otps["+919876543210"]}).data["verificationToken"]
-    res = api.post("/api/v1/auth/register/", {
-        "fullName": "Test User", "email": "t@example.com", "phone": "9123456789",
-        "password": "Care-Pulse-2026", "confirmPassword": "Care-Pulse-2026",
-        "verificationToken": token}, format="json")
-    assert res.status_code == 400 and "does not match" in res.data["message"]
-
-
-def test_weak_password_refused(api, sent_otps):
-    api.post("/api/v1/auth/otp/request/", {"phone": "9876543210", "purpose": "register"})
-    token = api.post("/api/v1/auth/otp/verify/", {"phone": "9876543210", "purpose": "register",
-                                                  "code": sent_otps["+919876543210"]}).data["verificationToken"]
-    res = api.post("/api/v1/auth/register/", {
-        "fullName": "Test User", "email": "t@example.com", "phone": "9876543210",
-        "password": "12345678", "confirmPassword": "12345678", "verificationToken": token}, format="json")
+        "password": "12345678", "confirmPassword": "12345678"}, format="json")
     assert res.status_code == 400
     assert "password" in res.data["errors"]
 
@@ -74,15 +52,13 @@ def test_wrong_password_and_lockout(api, register_patient):
     assert res.status_code == 429
 
 
-def test_otp_login_signs_in(api, register_patient, sent_otps):
+def test_otp_login_is_not_available(api, register_patient, sent_otps):
     register_patient()
     api.cookies.clear()
-    assert api.post("/api/v1/auth/otp/request/", {"phone": "9876543210", "purpose": "login"}).status_code == 200
-    res = api.post("/api/v1/auth/otp/verify/", {"phone": "9876543210", "purpose": "login",
-                                                "code": sent_otps["+919876543210"]})
-    assert res.status_code == 200
-    assert res.data["user"]["role"] == "patient"
-    assert api.get("/api/v1/auth/me/").status_code == 200
+    assert api.post("/api/v1/auth/otp/request/", {"phone": "9876543210", "purpose": "login"}).status_code == 400
+    assert api.post("/api/v1/auth/otp/verify/", {"phone": "9876543210", "purpose": "login",
+                                                 "code": "123456"}).status_code == 400
+    assert api.get("/api/v1/auth/me/").status_code in (401, 403)
 
 
 def test_me_requires_sign_in(api):
