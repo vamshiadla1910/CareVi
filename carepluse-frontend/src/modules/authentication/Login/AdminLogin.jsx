@@ -3,13 +3,13 @@ import { useNavigate, useLocation, Link } from 'react-router-dom';
 import { useAuth } from '../../../context/AuthContext';
 import { useNotification } from '../../../context/NotificationContext';
 import Button from '../../../components/Button/Button';
-import { Activity, Lock, Mail, Eye, EyeOff, ShieldCheck, ArrowLeft, KeyRound } from 'lucide-react';
+import { Activity, Lock, Mail, Eye, EyeOff, ShieldCheck, ArrowLeft } from 'lucide-react';
 import './AdminLogin.css';
 
 export function AdminLogin() {
   const navigate = useNavigate();
   const location = useLocation();
-  const { login } = useAuth();
+  const { login, logout } = useAuth();
   const { addToast } = useNotification();
 
   const [email, setEmail] = useState('');
@@ -43,8 +43,12 @@ export function AdminLogin() {
 
     setLoading(true);
     try {
-      await login(email, password, rememberMe);
-      addToast('Welcome back, Clinical Administrator.', 'success');
+      const { user } = await login(email, password, rememberMe);
+      if (user.role !== 'admin') {
+        await logout();
+        throw new Error('This sign-in is for CarePulse administrators only. Please use the main sign-in page.');
+      }
+      addToast(`Welcome back, ${user.name || 'Administrator'}.`, 'success');
       const origin = location.state?.from?.pathname || '/admin/overview';
       navigate(origin, { replace: true });
     } catch (err) {
@@ -53,13 +57,6 @@ export function AdminLogin() {
     } finally {
       setLoading(false);
     }
-  };
-
-  const handleFillDemo = () => {
-    setEmail('admin@carepulse.com');
-    setPassword('Admin@1234');
-    setErrors({});
-    setAuthError('');
   };
 
   return (
@@ -85,21 +82,6 @@ export function AdminLogin() {
             </p>
           </div>
 
-          {/* Demo Helper Banner */}
-          <div className="demo-credentials-box">
-            <div className="demo-badge">
-              <ShieldCheck size={14} />
-              <span>Demo Admin Access</span>
-            </div>
-            <p>
-              Email: <code>admin@carepulse.com</code> | Pass: <code>Admin@1234</code>
-            </p>
-            <button type="button" className="demo-autofill-btn" onClick={handleFillDemo}>
-              <KeyRound size={13} />
-              <span>One-Click Autofill Demo Credentials</span>
-            </button>
-          </div>
-
           {/* Error Message */}
           {authError && (
             <div className="auth-error-banner" role="alert">
@@ -119,7 +101,7 @@ export function AdminLogin() {
                 <input
                   type="email"
                   id="loginEmail"
-                  placeholder="admin@carepulse.com"
+                  placeholder="Your admin email address"
                   className={`login-input ${errors.email ? 'login-input-error' : ''}`}
                   value={email}
                   onChange={(e) => {

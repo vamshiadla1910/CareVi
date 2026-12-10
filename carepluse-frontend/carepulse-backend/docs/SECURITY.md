@@ -1,3 +1,0 @@
-# Security
-
-To be written.

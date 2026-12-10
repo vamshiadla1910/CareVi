@@ -3,7 +3,7 @@ from django.urls import include, path
 
 urlpatterns = [
     path("users/", include("apps.users.urls")),
-    path("authentication/", include("apps.authentication.urls")),
+    path("auth/", include("apps.authentication.urls")),
     path("patients/", include("apps.patients.urls")),
     path("nurses/", include("apps.nurses.urls")),
     path("verification/", include("apps.verification.urls")),

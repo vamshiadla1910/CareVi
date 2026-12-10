@@ -1,286 +1,266 @@
-import { apiClient, isBackendConnected } from './api';
-import { DEFAULT_USER, DEFAULT_NURSE } from './mockExtendedData';
-
-const SESSION_KEY = 'carepulse_admin_user';
-const TOKEN_KEY = 'carepulse_admin_token';
-
-// Demo admin identity
-export const DEFAULT_ADMIN = {
-  id: 'adm-001',
-  name: 'Sister Dr. Shalini Mukherjee',
-  email: 'admin@carepulse.com',
-  phone: '+91 98450 12345',
-  role: 'admin',
-  department: 'Nursing Operations & Quality Assurance',
-  avatar: 'https://images.unsplash.com/photo-1559839734-2b71ea197ec2?auto=format&fit=crop&w=400&q=80',
-  joinedDate: 'January 2024'
-};
-
-// Registered users pool for local runtime (no backend).
-// DEMO ONLY: kept in this browser's localStorage so a page refresh between
-// registering and signing in doesn't lose the account. A real backend must
-// store accounts server-side with hashed passwords — never like this.
-const MOCK_USERS_KEY = 'carepulse_mock_users';
-
-function loadRegisteredUsers() {
-  try {
-    const saved = JSON.parse(localStorage.getItem(MOCK_USERS_KEY) || 'null');
-    if (Array.isArray(saved) && saved.length) return saved;
-  } catch {
-    // storage unavailable or corrupted — fall back to the demo user
-  }
-  return [{ ...DEFAULT_USER, password: 'User@1234' }];
-}
-
-function saveRegisteredUsers() {
-  try {
-    localStorage.setItem(MOCK_USERS_KEY, JSON.stringify(registeredUsers));
-  } catch {
-    // storage full or blocked — the account still works until the page reloads
-  }
-}
-
-let registeredUsers = loadRegisteredUsers();
-
-// DEMO ONLY: the nurse's own profile edits (name, photo, phone…) are kept in
-// this browser so they survive a refresh and the next sign-in.
-const NURSE_EDITS_KEY = 'carepulse_nurse_profile';
-
-function loadNurseEdits() {
-  try {
-    const saved = JSON.parse(localStorage.getItem(NURSE_EDITS_KEY) || 'null');
-    return saved && typeof saved === 'object' ? saved : {};
-  } catch {
-    return {};
-  }
-}
-
-// Same for the admin's own profile edits (admin portal → Edit Profile)
-const ADMIN_EDITS_KEY = 'carepulse_admin_profile';
-
-function loadAdminEdits() {
-  try {
-    const saved = JSON.parse(localStorage.getItem(ADMIN_EDITS_KEY) || 'null');
-    return saved && typeof saved === 'object' ? saved : {};
-  } catch {
-    return {};
-  }
-}
-
-let nursesPool = [
-  { ...DEFAULT_NURSE, ...loadNurseEdits(), password: 'Nurse@1234' }
-];
-
 /**
- * Register a new User / Patient.
- * Creates the account only — it does NOT sign the person in; they sign in on the Login page.
+ * Authentication — talks to the Django backend (/api/v1/auth/*).
+ *
+ * The sign-in session lives in HttpOnly cookies set by the backend; page scripts never see the
+ * tokens. We only keep the public user object in storage so the UI knows who is signed in, and
+ * confirm it with GET /auth/me/ when the app loads.
+ *
+ * In development, Vite proxies /api to the backend (see vite.config.js).
  */
-export async function register(userData) {
-  if (isBackendConnected()) {
-    return apiClient('/api/auth/register', {
-      method: 'POST',
-      body: JSON.stringify(userData),
+
+const AUTH_BASE = '/api/v1/auth';
+const SESSION_KEY = 'carepulse_session_user';
+// Profile fields the backend does not store yet (address, department…), kept per account in this browser.
+const EXTRAS_KEY = 'carepulse_profile_extras';
+
+const SERVER_DOWN_MESSAGE =
+  'Cannot reach the CarePulse server. Please make sure the backend is running and try again.';
+
+// ---------------------------------------------------------------- HTTP helper
+
+function readCookie(name) {
+  const match = document.cookie.split('; ').find((row) => row.startsWith(`${name}=`));
+  return match ? decodeURIComponent(match.split('=')[1]) : '';
+}
+
+async function ensureCsrfToken() {
+  let token = readCookie('csrftoken');
+  if (!token) {
+    await fetch(`${AUTH_BASE}/csrf/`, { credentials: 'same-origin' }).catch(() => {});
+    token = readCookie('csrftoken');
+  }
+  return token;
+}
+
+let refreshPromise = null;
+
+/** Swap the refresh cookie for a new access cookie. One refresh at a time. */
+function refreshSession() {
+  if (!refreshPromise) {
+    refreshPromise = (async () => {
+      try {
+        const res = await fetch(`${AUTH_BASE}/refresh/`, {
+          method: 'POST',
+          credentials: 'same-origin',
+          headers: { 'X-CSRFToken': await ensureCsrfToken() },
+        });
+        return res.ok;
+      } catch {
+        return false;
+      } finally {
+        setTimeout(() => { refreshPromise = null; }, 0);
+      }
+    })();
+  }
+  return refreshPromise;
+}
+
+// Endpoints where a 401 means "wrong details", not "session expired"
+const NO_REFRESH = ['/login/', '/register/', '/otp/request/', '/otp/verify/', '/refresh/', '/logout/', '/csrf/'];
+
+async function authRequest(path, { method = 'GET', body, retry = true } = {}) {
+  const headers = { Accept: 'application/json' };
+  if (method !== 'GET') {
+    headers['Content-Type'] = 'application/json';
+    headers['X-CSRFToken'] = await ensureCsrfToken();
+  }
+
+  let res;
+  try {
+    res = await fetch(`${AUTH_BASE}${path}`, {
+      method,
+      headers,
+      credentials: 'same-origin',
+      body: body === undefined ? undefined : JSON.stringify(body),
     });
+  } catch {
+    throw Object.assign(new Error(SERVER_DOWN_MESSAGE), { status: 0 });
   }
 
-  // Development simulation
-  await new Promise((resolve) => setTimeout(resolve, 600));
-
-  const existing = registeredUsers.find(
-    (u) => u.email.toLowerCase() === userData.email.toLowerCase() || u.phone === userData.phone
-  );
-  if (existing) {
-    throw new Error('An account with this email address or phone number already exists.');
+  if (res.status === 401 && retry && !NO_REFRESH.includes(path) && (await refreshSession())) {
+    return authRequest(path, { method, body, retry: false });
   }
 
-  const newUser = {
-    id: `usr-${Date.now().toString().slice(-4)}`,
-    name: userData.fullName.trim(),
-    fullName: userData.fullName.trim(),
-    email: userData.email.trim().toLowerCase(),
-    phone: userData.phone.trim(),
-    role: 'user',
-    address: userData.address || '',
-    // photo chosen on the Register form (compact data URL); empty = show initials
-    avatar: userData.avatar || '',
-    joinedDate: 'November 2026',
-    password: userData.password
+  const data = await res.json().catch(() => null);
+  if (!res.ok) {
+    const message = data?.message || (res.status >= 500 ? SERVER_DOWN_MESSAGE : `Request failed (${res.status})`);
+    throw Object.assign(new Error(message), { status: res.status, errors: data?.errors || {} });
+  }
+  return data || {};
+}
+
+// ---------------------------------------------------------------- session storage
+
+function loadExtras(userId) {
+  try {
+    return JSON.parse(localStorage.getItem(EXTRAS_KEY) || '{}')[userId] || {};
+  } catch {
+    return {};
+  }
+}
+
+function saveExtras(userId, extras) {
+  try {
+    const all = JSON.parse(localStorage.getItem(EXTRAS_KEY) || '{}');
+    all[userId] = { ...(all[userId] || {}), ...extras };
+    localStorage.setItem(EXTRAS_KEY, JSON.stringify(all));
+  } catch {
+    // storage full or blocked — the edit still shows until the page reloads
+  }
+}
+
+/** Backend user -> the shape the website already uses (patients are role "user" in the routes). */
+function toClientUser(apiUser) {
+  return {
+    ...loadExtras(apiUser.id),
+    ...apiUser,
+    role: apiUser.role === 'patient' ? 'user' : apiUser.role,
   };
-
-  registeredUsers.push(newUser);
-  saveRegisteredUsers();
-
-  // eslint-disable-next-line no-unused-vars
-  const { password, ...publicUser } = newUser;
-  return { success: true, user: publicUser };
 }
 
-/**
- * Perform Universal Login (Supports Admin, Nurse, and User via Email OR Phone)
- */
-export async function login(identifier, password, rememberMe = false) {
-  if (isBackendConnected()) {
-    const response = await apiClient('/api/auth/login', {
-      method: 'POST',
-      body: JSON.stringify({ identifier, password, rememberMe }),
-    });
-
-    if (response?.token) {
-      const storage = rememberMe ? localStorage : sessionStorage;
-      storage.setItem(TOKEN_KEY, response.token);
-      storage.setItem(SESSION_KEY, JSON.stringify(response.user));
-    }
-    return response;
-  }
-
-  // Development simulation
-  await new Promise((resolve) => setTimeout(resolve, 500));
-
-  const cleanId = (identifier || '').trim().toLowerCase();
-
-  // 1. Admin login check (preserves exact previous credentials)
-  if ((cleanId === 'admin@carepulse.com' || cleanId === 'admin') && password === 'Admin@1234') {
-    const storage = rememberMe ? localStorage : sessionStorage;
-    const token = 'mock_admin_token_' + Date.now();
-    storage.setItem(TOKEN_KEY, token);
-    const adminUser = { ...DEFAULT_ADMIN, ...loadAdminEdits(), role: 'admin' };
-    storage.setItem(SESSION_KEY, JSON.stringify(adminUser));
-    return { success: true, user: adminUser, token };
-  }
-
-  // 2. Nurse login check
-  const matchedNurse = nursesPool.find(
-    (n) => (n.email.toLowerCase() === cleanId || n.phone.includes(cleanId) || n.nurseId.toLowerCase() === cleanId) &&
-      n.password === password
-  );
-  if (matchedNurse || ((cleanId === 'nurse@carepulse.com' || cleanId === '+91 98765 43210') && password === 'Nurse@1234')) {
-    // never keep the password in the signed-in session
-    // eslint-disable-next-line no-unused-vars
-    const { password: _pw, ...nurseUser } = matchedNurse || nursesPool[0];
-    const storage = rememberMe ? localStorage : sessionStorage;
-    const token = 'mock_nurse_token_' + Date.now();
-    storage.setItem(TOKEN_KEY, token);
-    storage.setItem(SESSION_KEY, JSON.stringify(nurseUser));
-    return { success: true, user: nurseUser, token };
-  }
-
-  // 3. User / Patient login check (by email OR phone)
-  const matchedUser = registeredUsers.find(
-    (u) => (u.email.toLowerCase() === cleanId || u.phone.replace(/\s+/g, '').includes(cleanId.replace(/\s+/g, ''))) &&
-      u.password === password
-  );
-  if (matchedUser || ((cleanId === 'user@carepulse.com' || cleanId === '+91 98201 55667') && password === 'User@1234')) {
-    // never keep the password in the signed-in session
-    // eslint-disable-next-line no-unused-vars
-    const { password: _pw, ...patientUser } = matchedUser || DEFAULT_USER;
-    const storage = rememberMe ? localStorage : sessionStorage;
-    const token = 'mock_user_token_' + Date.now();
-    storage.setItem(TOKEN_KEY, token);
-    storage.setItem(SESSION_KEY, JSON.stringify(patientUser));
-    return { success: true, user: patientUser, token };
-  }
-
-  throw new Error('Invalid email ID / phone number or password. Please verify your credentials.');
+function storeUser(user, rememberMe) {
+  clearStoredUser();
+  const storage = rememberMe ? localStorage : sessionStorage;
+  storage.setItem(SESSION_KEY, JSON.stringify(user));
 }
 
-/**
- * Logout
- */
-export function logout() {
-  localStorage.removeItem(TOKEN_KEY);
+function updateStoredUser(user) {
+  if (localStorage.getItem(SESSION_KEY)) localStorage.setItem(SESSION_KEY, JSON.stringify(user));
+  else sessionStorage.setItem(SESSION_KEY, JSON.stringify(user));
+}
+
+function clearStoredUser() {
   localStorage.removeItem(SESSION_KEY);
-  sessionStorage.removeItem(TOKEN_KEY);
   sessionStorage.removeItem(SESSION_KEY);
 }
 
+// ---------------------------------------------------------------- mobile OTP
+
+/** Send an OTP to a 10-digit Indian mobile. purpose: 'register' | 'login'. */
+export async function requestOtp(phone, purpose) {
+  return authRequest('/otp/request/', { method: 'POST', body: { phone, purpose } });
+}
+
+/** Registration step: check the OTP and get a short-lived token proving the number is verified. */
+export async function verifyRegistrationOtp(phone, code) {
+  const data = await authRequest('/otp/verify/', { method: 'POST', body: { phone, code, purpose: 'register' } });
+  return data.verificationToken;
+}
+
+// ---------------------------------------------------------------- register / sign in / sign out
+
 /**
- * Get currently authenticated user
+ * Register a new patient. Requires a verificationToken from verifyRegistrationOtp().
+ * Creates the account only — the person signs in afterwards on the Login page.
  */
+export async function register({ fullName, email, phone, password, confirmPassword, avatar, verificationToken }) {
+  const data = await authRequest('/register/', {
+    method: 'POST',
+    body: { fullName, email, phone, password, confirmPassword, avatar: avatar || '', verificationToken },
+  });
+  return { success: true, user: toClientUser(data.user) };
+}
+
+/** Sign in with email or mobile number + password (patients, nurses and admins). */
+export async function login(identifier, password, rememberMe = false) {
+  const data = await authRequest('/login/', { method: 'POST', body: { identifier, password, rememberMe } });
+  const user = toClientUser(data.user);
+  storeUser(user, rememberMe);
+  return { success: true, user };
+}
+
+/** Sign in with a mobile OTP (after requestOtp(phone, 'login')). */
+export async function loginWithOtp(phone, code, rememberMe = false) {
+  const data = await authRequest('/otp/verify/', {
+    method: 'POST',
+    body: { phone, code, purpose: 'login', rememberMe },
+  });
+  const user = toClientUser(data.user);
+  storeUser(user, rememberMe);
+  return { success: true, user };
+}
+
+export async function logout() {
+  clearStoredUser();
+  try {
+    await authRequest('/logout/', { method: 'POST' });
+  } catch {
+    // already signed out on the server, or server offline — the local session is cleared either way
+  }
+}
+
+/** Ask the backend who is signed in (uses the cookie). Returns null when the session has ended. */
+export async function fetchCurrentUser() {
+  try {
+    const data = await authRequest('/me/');
+    const user = toClientUser(data.user);
+    updateStoredUser(user);
+    return user;
+  } catch (err) {
+    if (err.status === 401 || err.status === 403) {
+      clearStoredUser();
+      return null;
+    }
+    return getCurrentUser(); // server unreachable: keep what we have
+  }
+}
+
 export function getCurrentUser() {
-  const sessionUser = sessionStorage.getItem(SESSION_KEY);
-  if (sessionUser) {
-    try {
-      return JSON.parse(sessionUser);
-    } catch {
-      return null;
-    }
+  const raw = sessionStorage.getItem(SESSION_KEY) || localStorage.getItem(SESSION_KEY);
+  if (!raw) return null;
+  try {
+    return JSON.parse(raw);
+  } catch {
+    return null;
   }
-
-  const localUser = localStorage.getItem(SESSION_KEY);
-  if (localUser) {
-    try {
-      return JSON.parse(localUser);
-    } catch {
-      return null;
-    }
-  }
-
-  return null;
 }
 
-/**
- * Check if user is currently authenticated
- */
 export function isAuthenticated() {
-  const token = sessionStorage.getItem(TOKEN_KEY) || localStorage.getItem(TOKEN_KEY);
-  return Boolean(token);
+  return Boolean(getCurrentUser());
 }
 
+// ---------------------------------------------------------------- profile
+
+const digitsOf = (value) => String(value || '').replace(/\D/g, '').slice(-10);
+
 /**
- * Update Profile details
+ * Name and photo are saved on the server. Other profile fields the backend does not store yet
+ * (address, department…) are kept in this browser. Email and mobile changes need OTP
+ * re-verification and are not available here yet.
  */
 export async function updateProfile(updatedData) {
-  if (isBackendConnected()) {
-    return await apiClient('/api/auth/profile', {
-      method: 'PUT',
-      body: JSON.stringify(updatedData),
-    });
+  const current = getCurrentUser();
+  if (!current) throw new Error('Please sign in again.');
+
+  const { name, fullName, avatar, email, phone, ...extras } = updatedData;
+  if (email !== undefined && email.trim().toLowerCase() !== (current.email || '').toLowerCase()) {
+    throw new Error('Changing your email address is not available yet. Please contact support.');
+  }
+  if (phone !== undefined && digitsOf(phone) !== digitsOf(current.phone)) {
+    throw new Error('Changing your mobile number is not available yet. Please contact support.');
   }
 
-  await new Promise((resolve) => setTimeout(resolve, 400));
-  const current = getCurrentUser() || DEFAULT_USER;
-  const merged = { ...current, ...updatedData };
+  const body = {};
+  const newName = (fullName ?? name)?.trim();
+  if (newName) body.fullName = newName;
+  if (avatar !== undefined) body.avatar = avatar;
 
-  if (localStorage.getItem(SESSION_KEY)) {
-    localStorage.setItem(SESSION_KEY, JSON.stringify(merged));
-  }
-  if (sessionStorage.getItem(SESSION_KEY)) {
-    sessionStorage.setItem(SESSION_KEY, JSON.stringify(merged));
-  }
+  const data = await authRequest('/me/', { method: 'PATCH', body });
+  if (Object.keys(extras).length) saveExtras(data.user.id, extras);
 
-  // keep the saved demo account in step, so edits survive the next sign-in
-  const idx = registeredUsers.findIndex((u) => u.id === merged.id);
-  if (idx !== -1) {
-    registeredUsers[idx] = { ...registeredUsers[idx], ...updatedData };
-    saveRegisteredUsers();
-  }
-
-  if (merged.role === 'admin') {
-    try {
-      localStorage.setItem(ADMIN_EDITS_KEY, JSON.stringify({ ...loadAdminEdits(), ...updatedData }));
-    } catch {
-      // storage full or blocked — the edit still shows until the page reloads
-    }
-  }
-
-  // same for the nurse account (nurse portal → Edit Profile)
-  const nIdx = merged.role === 'nurse' ? nursesPool.findIndex((n) => n.id === merged.id) : -1;
-  if (nIdx !== -1) {
-    nursesPool[nIdx] = { ...nursesPool[nIdx], ...updatedData };
-    try {
-      localStorage.setItem(NURSE_EDITS_KEY, JSON.stringify({ ...loadNurseEdits(), ...updatedData }));
-    } catch {
-      // storage full or blocked — the edit still shows until the page reloads
-    }
-  }
-
-  return merged;
+  const user = toClientUser(data.user);
+  updateStoredUser(user);
+  return user;
 }
 
 export default {
+  requestOtp,
+  verifyRegistrationOtp,
   register,
   login,
+  loginWithOtp,
   logout,
+  fetchCurrentUser,
   getCurrentUser,
   isAuthenticated,
   updateProfile,

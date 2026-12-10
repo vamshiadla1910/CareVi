@@ -9,7 +9,7 @@ cd carepulse-backend
 python -m venv .venv
 .venv\Scripts\activate        # Windows  (source .venv/bin/activate on macOS/Linux)
 pip install -r requirements/development.txt
-copy .env.example .env          # cp on macOS/Linux, then fill in values
+copy .env.example .env          # cp on macOS/Linux; OTP_PROVIDER=demo prints OTPs in this terminal
 python manage.py migrate
 python manage.py runserver
 ```
