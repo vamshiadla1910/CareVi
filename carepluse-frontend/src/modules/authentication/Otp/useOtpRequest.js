@@ -3,7 +3,7 @@ import { useAuth } from '../../../context/AuthContext';
 
 /**
  * Sending an OTP to a mobile number, with the resend countdown.
- * purpose: 'register' | 'login'. Errors are thrown to the caller to show next to the field.
+ * purpose: 'register' (OTP is used only to verify the number at registration). Errors are thrown to the caller to show next to the field.
  */
 export function useOtpRequest(purpose) {
   const { requestOtp } = useAuth();
