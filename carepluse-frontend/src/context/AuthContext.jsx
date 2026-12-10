@@ -1,34 +1,46 @@
-import React, { createContext, useContext, useState, useEffect } from 'react';
+import React, { createContext, useContext, useState, useEffect, useCallback } from 'react';
 import authService from '../services/authService';
 
 const AuthContext = createContext(null);
 
 export function AuthProvider({ children }) {
+  // Start from the stored user so pages render immediately, then confirm with the backend.
   const [user, setUser] = useState(authService.getCurrentUser());
-  const [isAuthenticated, setIsAuthenticated] = useState(authService.isAuthenticated());
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    setUser(authService.getCurrentUser());
-    setIsAuthenticated(authService.isAuthenticated());
-    setLoading(false);
+    let active = true;
+    if (!authService.getCurrentUser()) {
+      setLoading(false);
+      return undefined;
+    }
+    authService.fetchCurrentUser().then((current) => {
+      if (!active) return;
+      setUser(current);
+      setLoading(false);
+    });
+    return () => { active = false; };
   }, []);
 
   const login = async (identifier, password, rememberMe) => {
     const res = await authService.login(identifier, password, rememberMe);
     setUser(res.user);
-    setIsAuthenticated(true);
+    return res;
+  };
+
+  const loginWithOtp = async (phone, code, rememberMe) => {
+    const res = await authService.loginWithOtp(phone, code, rememberMe);
+    setUser(res.user);
     return res;
   };
 
   // Creates the account only; the person signs in afterwards on the Login page
   const register = async (userData) => authService.register(userData);
 
-  const logout = () => {
-    authService.logout();
+  const logout = useCallback(() => {
     setUser(null);
-    setIsAuthenticated(false);
-  };
+    return authService.logout();
+  }, []);
 
   const updateProfile = async (updatedData) => {
     const updated = await authService.updateProfile(updatedData);
@@ -43,9 +55,12 @@ export function AuthProvider({ children }) {
       value={{
         user,
         role,
-        isAuthenticated,
+        isAuthenticated: Boolean(user),
         login,
+        loginWithOtp,
         register,
+        requestOtp: authService.requestOtp,
+        verifyRegistrationOtp: authService.verifyRegistrationOtp,
         logout,
         updateProfile,
         loading,

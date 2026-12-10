@@ -1,1 +1,0 @@
-"""Receipt and invoice generation."""

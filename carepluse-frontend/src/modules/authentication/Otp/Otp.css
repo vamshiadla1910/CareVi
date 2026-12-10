@@ -1,0 +1,132 @@
+/* Mobile OTP controls shared by Register and Login */
+.otp-block {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  margin-top: 0.35rem;
+}
+
+.otp-send-btn,
+.otp-verify-btn {
+  align-self: flex-start;
+  padding: 0.38rem 0.9rem;
+  border: 1px solid var(--color-primary-blue);
+  border-radius: var(--radius-md);
+  background: var(--color-white);
+  color: var(--color-primary-blue);
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.otp-send-btn:hover:not(:disabled),
+.otp-verify-btn:hover:not(:disabled) {
+  background: var(--color-primary-blue);
+  color: var(--color-white);
+}
+
+.otp-send-btn:disabled,
+.otp-verify-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.otp-row {
+  display: flex;
+  gap: 0.5rem;
+  align-items: stretch;
+}
+
+.otp-input {
+  flex: 1;
+  min-width: 0;
+  max-width: 11rem;
+  padding: 0.4rem 0.75rem;
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  font-size: 0.95rem;
+  letter-spacing: 0.3em;
+  color: var(--color-text-main);
+  background: var(--color-white);
+}
+
+.otp-input:focus {
+  outline: none;
+  border-color: var(--color-primary-blue);
+}
+
+.otp-info {
+  margin: 0;
+  font-size: 0.775rem;
+  color: var(--color-text-muted);
+}
+
+.otp-demo {
+  display: block;
+  margin-top: 0.15rem;
+  color: #9a6700;
+}
+
+.otp-link {
+  align-self: flex-start;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--color-primary-blue);
+  font-size: 0.775rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.otp-link:disabled {
+  color: var(--color-text-muted);
+  font-weight: 500;
+  cursor: default;
+}
+
+.otp-verified {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  margin-top: 0.35rem;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--color-success, #1f9d55);
+}
+
+.otp-verified .otp-link {
+  margin-left: 0.35rem;
+}
+
+/* Login: Password / Mobile OTP switch */
+.login-mode-tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.25rem;
+  padding: 0.25rem;
+  margin-bottom: 0.75rem;
+  border-radius: var(--radius-md);
+  background: var(--color-light-bg);
+}
+
+.login-mode-tab {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+  padding: 0.4rem 0.5rem;
+  border: 0;
+  border-radius: var(--radius-sm, 6px);
+  background: transparent;
+  color: var(--color-text-muted);
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.login-mode-tab.is-active {
+  background: var(--color-white);
+  color: var(--color-primary-blue);
+  box-shadow: 0 1px 3px rgba(18, 59, 93, 0.12);
+}

@@ -1,1 +1,0 @@
-"""Tests for consent: consent."""

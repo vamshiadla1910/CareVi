@@ -1,1 +1,0 @@
-"""Event name > recipients > templates."""

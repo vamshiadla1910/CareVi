@@ -1,2 +1,26 @@
-"""Database models for the Common app."""
-from django.db import models  # noqa: F401
+"""Abstract base models shared by every app."""
+import uuid
+
+from django.db import models
+
+
+class UUIDModel(models.Model):
+    """Public IDs are UUIDs so records cannot be guessed."""
+
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+
+    class Meta:
+        abstract = True
+
+
+class TimeStampedModel(models.Model):
+    created_at = models.DateTimeField(auto_now_add=True, db_index=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        abstract = True
+
+
+class BaseModel(UUIDModel, TimeStampedModel):
+    class Meta:
+        abstract = True

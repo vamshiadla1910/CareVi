@@ -16,10 +16,9 @@ export async function apiClient(endpoint, options = {}) {
     return null;
   }
 
-  const token = sessionStorage.getItem('carepulse_admin_token');
+  // The sign-in session is an HttpOnly cookie set by the backend; the browser sends it automatically.
   const headers = {
     'Content-Type': 'application/json',
-    ...(token ? { Authorization: `Bearer ${token}` } : {}),
     ...options.headers,
   };
 
@@ -27,6 +26,7 @@ export async function apiClient(endpoint, options = {}) {
     const response = await fetch(`${API_BASE_URL}${endpoint}`, {
       ...options,
       headers,
+      credentials: 'include',
     });
 
     if (!response.ok) {
