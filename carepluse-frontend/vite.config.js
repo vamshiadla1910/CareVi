@@ -11,7 +11,8 @@ export default defineConfig({
     // Same origin for the browser, so the HttpOnly session cookies just work.
     proxy: {
       '/api/v1': {
-        target: 'http://localhost:8000',
+        // 127.0.0.1, not localhost: Node tries IPv6 (::1) first, and Django's runserver listens on IPv4 only.
+        target: 'http://127.0.0.1:8000',
         changeOrigin: false,
       },
     },

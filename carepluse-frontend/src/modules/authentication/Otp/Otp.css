@@ -1,4 +1,4 @@
-/* Mobile OTP controls shared by Register and Login */
+/* Mobile OTP controls used by Register */
 .otp-block {
   display: flex;
   flex-direction: column;

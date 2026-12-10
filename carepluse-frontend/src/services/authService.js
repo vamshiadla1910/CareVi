@@ -136,7 +136,7 @@ function clearStoredUser() {
 
 // ---------------------------------------------------------------- mobile OTP
 
-/** Send an OTP to a 10-digit Indian mobile. purpose: 'register' | 'login'. */
+/** Send a registration OTP to a 10-digit Indian mobile. */
 export async function requestOtp(phone, purpose) {
   return authRequest('/otp/request/', { method: 'POST', body: { phone, purpose } });
 }
@@ -150,13 +150,13 @@ export async function verifyRegistrationOtp(phone, code) {
 // ---------------------------------------------------------------- register / sign in / sign out
 
 /**
- * Register a new patient. Requires a verificationToken from verifyRegistrationOtp().
+ * Register a new patient (no OTP needed).
  * Creates the account only — the person signs in afterwards on the Login page.
  */
-export async function register({ fullName, email, phone, password, confirmPassword, avatar, verificationToken }) {
+export async function register({ fullName, email, phone, password, confirmPassword, avatar }) {
   const data = await authRequest('/register/', {
     method: 'POST',
-    body: { fullName, email, phone, password, confirmPassword, avatar: avatar || '', verificationToken },
+    body: { fullName, email, phone, password, confirmPassword, avatar: avatar || '' },
   });
   return { success: true, user: toClientUser(data.user) };
 }
@@ -164,17 +164,6 @@ export async function register({ fullName, email, phone, password, confirmPasswo
 /** Sign in with email or mobile number + password (patients, nurses and admins). */
 export async function login(identifier, password, rememberMe = false) {
   const data = await authRequest('/login/', { method: 'POST', body: { identifier, password, rememberMe } });
-  const user = toClientUser(data.user);
-  storeUser(user, rememberMe);
-  return { success: true, user };
-}
-
-/** Sign in with a mobile OTP (after requestOtp(phone, 'login')). */
-export async function loginWithOtp(phone, code, rememberMe = false) {
-  const data = await authRequest('/otp/verify/', {
-    method: 'POST',
-    body: { phone, code, purpose: 'login', rememberMe },
-  });
   const user = toClientUser(data.user);
   storeUser(user, rememberMe);
   return { success: true, user };
@@ -258,7 +247,6 @@ export default {
   verifyRegistrationOtp,
   register,
   login,
-  loginWithOtp,
   logout,
   fetchCurrentUser,
   getCurrentUser,

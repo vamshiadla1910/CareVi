@@ -13,12 +13,9 @@ import {
   Activity,
   ArrowLeft,
   Camera,
-  X,
-  CheckCircle2
+  X
 } from 'lucide-react';
 import { ALLOWED_IMAGE_TYPES, MAX_IMAGE_BYTES, resizeImageToDataUrl, getInitials } from '../../../utils/image';
-import { useOtpRequest } from '../Otp/useOtpRequest';
-import '../Otp/Otp.css';
 import './UserRegister.css';
 
 const FIELD_NAMES = ['fullName', 'email', 'phone', 'password', 'confirmPassword', 'avatar'];
@@ -33,7 +30,7 @@ function phoneError(phone) {
 export function UserRegister() {
   const navigate = useNavigate();
   const location = useLocation();
-  const { register, verifyRegistrationOtp } = useAuth();
+  const { register } = useAuth();
   // where to go after signing in (e.g. back to a filled Book Appointment form)
   const from = location.state?.from;
   const fromBooking = Boolean(location.state?.fromBooking);
@@ -56,53 +53,6 @@ export function UserRegister() {
   const [avatar, setAvatar] = useState('');
   const [avatarBusy, setAvatarBusy] = useState(false);
   const photoInputRef = useRef(null);
-
-  // Mobile verification by OTP
-  const otp = useOtpRequest('register');
-  const [otpCode, setOtpCode] = useState('');
-  const [verifying, setVerifying] = useState(false);
-  const [verificationToken, setVerificationToken] = useState('');
-
-  const resetOtp = () => {
-    otp.reset();
-    setOtpCode('');
-    setVerificationToken('');
-    setErrors((prev) => ({ ...prev, otp: '' }));
-  };
-
-  const handleSendOtp = async () => {
-    const err = phoneError(formData.phone);
-    if (err) {
-      setErrors((prev) => ({ ...prev, phone: err }));
-      return;
-    }
-    setErrors((prev) => ({ ...prev, phone: '', otp: '' }));
-    try {
-      await otp.send(formData.phone);
-      setOtpCode('');
-      addToast('OTP sent to your mobile number.', 'success');
-    } catch (e) {
-      setErrors((prev) => ({ ...prev, phone: e.message }));
-    }
-  };
-
-  const handleVerifyOtp = async () => {
-    if (!/^\d{6}$/.test(otpCode)) {
-      setErrors((prev) => ({ ...prev, otp: 'Enter the 6-digit OTP' }));
-      return;
-    }
-    setVerifying(true);
-    try {
-      const token = await verifyRegistrationOtp(formData.phone, otpCode);
-      setVerificationToken(token);
-      setErrors((prev) => ({ ...prev, otp: '', phone: '' }));
-      addToast('Mobile number verified.', 'success');
-    } catch (e) {
-      setErrors((prev) => ({ ...prev, otp: e.message }));
-    } finally {
-      setVerifying(false);
-    }
-  };
 
   const handlePhotoChange = async (e) => {
     const file = e.target.files?.[0];
@@ -149,13 +99,7 @@ export function UserRegister() {
     }
 
     const phoneErr = phoneError(formData.phone);
-    if (phoneErr) {
-      errs.phone = phoneErr;
-    } else if (!verificationToken) {
-      errs.otp = otp.sentTo
-        ? 'Enter the OTP and tap Verify to confirm your mobile number'
-        : 'Verify your mobile number: tap Send OTP';
-    }
+    if (phoneErr) errs.phone = phoneErr;
 
     if (!formData.password) {
       errs.password = 'Password is required';
@@ -187,7 +131,7 @@ export function UserRegister() {
 
     setLoading(true);
     try {
-      await register({ ...formData, avatar, verificationToken });
+      await register({ ...formData, avatar });
       addToast('Account created! Please sign in to continue.', 'success');
       // Not signed in yet — go to Login with the new email filled in
       navigate('/login', { replace: true, state: { registeredEmail: formData.email.trim().toLowerCase(), from, fromBooking } });
@@ -197,10 +141,6 @@ export function UserRegister() {
       Object.entries(err.errors || {}).forEach(([field, msgs]) => {
         if (FIELD_NAMES.includes(field)) serverErrs[field] = Array.isArray(msgs) ? msgs[0] : String(msgs);
       });
-      if (/verif/i.test(err.message || '') && !serverErrs.password) {
-        resetOtp();
-        serverErrs.otp = err.message;
-      }
       setErrors((prev) => ({ ...prev, ...serverErrs }));
       addToast(err.message || 'Registration failed', 'error');
     } finally {
@@ -346,10 +286,8 @@ export function UserRegister() {
                   aria-label="Phone number, India +91, 10 digits"
                   autoComplete="tel-national"
                   value={formData.phone}
-                  disabled={Boolean(verificationToken)}
                   onChange={(e) => {
                     const digitsOnly = e.target.value.replace(/\D/g, "").slice(0, 10);
-                    if (digitsOnly !== formData.phone && (otp.sentTo || verificationToken)) resetOtp();
                     handleChange({
                       ...e,
                       target: { ...e.target, name: "phone", value: digitsOnly },
@@ -361,61 +299,6 @@ export function UserRegister() {
               {errors.phone
                 ? <span className="error-text">{errors.phone}</span>
                 : <small className="phone-hint">India (+91) · {formData.phone.length}/10 digits</small>}
-
-              {verificationToken ? (
-                <div className="otp-verified" role="status">
-                  <CheckCircle2 size={15} aria-hidden="true" />
-                  <span>Mobile number verified</span>
-                  <button type="button" className="otp-link" onClick={resetOtp}>Change number</button>
-                </div>
-              ) : (
-                <div className="otp-block">
-                  {!otp.sentTo ? (
-                    <button type="button" className="otp-send-btn" onClick={handleSendOtp} disabled={otp.sending}>
-                      {otp.sending ? 'Sending OTP…' : 'Send OTP'}
-                    </button>
-                  ) : (
-                    <>
-                      {otp.info && (
-                        <p className="otp-info" role="status">
-                          {otp.info}
-                          {otp.isDemo && (
-                            <span className="otp-demo">Demo mode: the OTP is printed in the backend terminal.</span>
-                          )}
-                        </p>
-                      )}
-                      <div className="otp-row">
-                        <input
-                          type="text"
-                          inputMode="numeric"
-                          autoComplete="one-time-code"
-                          maxLength={6}
-                          placeholder="6-digit OTP"
-                          aria-label="Enter the 6-digit OTP sent to your mobile"
-                          className={`otp-input ${errors.otp ? 'field-error' : ''}`}
-                          value={otpCode}
-                          onChange={(e) => {
-                            setOtpCode(e.target.value.replace(/\D/g, '').slice(0, 6));
-                            if (errors.otp) setErrors((prev) => ({ ...prev, otp: '' }));
-                          }}
-                        />
-                        <button type="button" className="otp-verify-btn" onClick={handleVerifyOtp} disabled={verifying}>
-                          {verifying ? 'Verifying…' : 'Verify'}
-                        </button>
-                      </div>
-                      <button
-                        type="button"
-                        className="otp-link"
-                        onClick={handleSendOtp}
-                        disabled={otp.resendIn > 0 || otp.sending}
-                      >
-                        {otp.resendIn > 0 ? `Resend OTP in ${otp.resendIn}s` : 'Resend OTP'}
-                      </button>
-                    </>
-                  )}
-                </div>
-              )}
-              {errors.otp && <span className="error-text" role="alert">{errors.otp}</span>}
             </div>
 
             {/* 4. Password */}

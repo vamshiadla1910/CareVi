@@ -11,7 +11,6 @@ from rest_framework_simplejwt.exceptions import TokenError
 from rest_framework_simplejwt.serializers import TokenRefreshSerializer
 from rest_framework_simplejwt.tokens import RefreshToken
 
-from apps.common.constants import OTPPurpose
 from apps.users.serializers import ProfileUpdateSerializer, UserSerializer
 from apps.users.services import update_profile
 
@@ -57,8 +56,8 @@ class OTPRequestView(PublicAPIView):
 
 
 class OTPVerifyView(PublicAPIView):
-    """purpose=register -> returns a short-lived verificationToken for /auth/register.
-    purpose=login    -> signs the user in (sets the session cookies)."""
+    """Verifies a registration OTP and returns a short-lived verificationToken for /auth/register.
+    Sign-in is by password only (/auth/login/)."""
 
     throttle_classes = (OTPVerifyThrottle,)
 
@@ -66,9 +65,6 @@ class OTPVerifyView(PublicAPIView):
         s = OTPVerifySerializer(data=request.data)
         s.is_valid(raise_exception=True)
         data = s.validated_data
-        if data["purpose"] == OTPPurpose.LOGIN:
-            user = services.login_with_otp(phone=data["phone"], code=data["code"], request=request)
-            return _signed_in(user, data["rememberMe"])
         services.verify_otp(phone=data["phone"], purpose=data["purpose"], code=data["code"])
         return Response({
             "success": True,
