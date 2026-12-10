@@ -97,15 +97,19 @@ export default function AssignedPatients() {
     closeStart();
   };
 
-  const openStop = (p) => setStopPatient(p);
+  // Stopping also needs a selfie: the timer stops only after the end photo is submitted
+  const openStop = (p) => { setStopPatient(p); setPhoto(null); setPhotoError(""); setCameraError(""); setCameraOn(false); };
+  const closeStop = () => { stopCamera(); setStopPatient(null); setPhoto(null); setPhotoError(""); };
+
   const confirmStop = () => {
+    if (!photo) { setPhotoError("Please take a selfie to stop the visit."); return; }
     const run = running[stopPatient.id];
     const mins = Math.max(1, Math.round(run.elapsed / 60));
     const durText = Math.floor(mins / 60) > 0 ? `${Math.floor(mins / 60)} hr ${mins % 60} mins` : `${mins} mins`;
     const summary = `Visit Completed (${durText}) — Started: ${fmtTime(new Date(run.startedAt))} | Ended: ${fmtTime(new Date())}`;
-    setPatients((prev) => prev.map((p) => p.id === stopPatient.id ? { ...p, lastVisit: summary, status: "COMPLETED", visitPhoto: run.photo } : p));
+    setPatients((prev) => prev.map((p) => p.id === stopPatient.id ? { ...p, lastVisit: summary, status: "COMPLETED", visitPhoto: run.photo, endPhoto: photo } : p));
     setRunning((prev) => { const n = { ...prev }; delete n[stopPatient.id]; return n; });
-    setStopPatient(null);
+    closeStop();
   };
 
   const filtered = patients.filter((p) => {
@@ -193,7 +197,12 @@ export default function AssignedPatients() {
             <div className="patient-block"><label>⬆ PATIENT RESIDENCE ADDRESS</label><p>{detailPatient.address}</p></div>
             <div className="patient-block"><label>▦ CLINICAL CONDITION / DESCRIPTION</label><p className="condition-box">{detailPatient.condition}</p></div>
             <div className="np-detail-visit"><span className="check">✓</span><span>{detailPatient.lastVisit}</span><span className="photo-verified">📷 Photo Verified</span></div>
-            {detailPatient.visitPhoto && <img src={detailPatient.visitPhoto} alt="Visit" className="np-detail-photo" />}
+            {(detailPatient.visitPhoto || detailPatient.endPhoto) && (
+              <div className="np-detail-photos">
+                {detailPatient.visitPhoto && <figure><img src={detailPatient.visitPhoto} alt="Visit start" className="np-detail-photo" /><figcaption>Start photo</figcaption></figure>}
+                {detailPatient.endPhoto && <figure><img src={detailPatient.endPhoto} alt="Visit end" className="np-detail-photo" /><figcaption>End photo</figcaption></figure>}
+              </div>
+            )}
             <div className="np-modal-actions np-only-close">
               <button type="button" className="np-btn-close-full" onClick={() => setDetailPatient(null)}>Close</button>
             </div>
@@ -234,18 +243,30 @@ export default function AssignedPatients() {
 
       {/* ===== STOP POPUP ===== */}
       {stopPatient && running[stopPatient.id] && (
-        <div className="np-overlay" onClick={() => setStopPatient(null)}>
+        <div className="np-overlay" onClick={closeStop}>
           <div className="np-modal np-stop-modal" onClick={(e) => e.stopPropagation()}>
-            <button type="button" className="np-close np-close-abs" onClick={() => setStopPatient(null)}>✕</button>
+            <button type="button" className="np-close np-close-abs" onClick={closeStop}>✕</button>
             <div className="np-stop-icon">■</div>
             <h3>Stop Visit?</h3>
             <p className="np-stop-sub">{stopPatient.name} • {stopPatient.id}</p>
             <div className="np-stop-time"><span>Total Time</span><b>{fmtElapsed(running[stopPatient.id].elapsed)}</b><small>Started: {fmtTime(new Date(running[stopPatient.id].startedAt))}</small></div>
-            {running[stopPatient.id].photo && <img src={running[stopPatient.id].photo} alt="Visit" className="np-stop-photo" />}
-            <p className="np-stop-note">Work completed? Stopping will mark this visit as completed with photo proof.</p>
+            <p className="np-instruction">📷 Take a selfie after completing the service. Timer stops only after you submit.</p>
+            <div className="np-photo-area">
+              {photo ? <img src={photo} alt="Captured" className="np-preview" />
+              : cameraOn ? <video ref={videoRef} autoPlay playsInline muted className="np-video" />
+              : <div className="np-placeholder"><span className="np-placeholder-icon">📷</span><b>No photo yet</b><p>Take a selfie to stop the visit</p></div>}
+              <canvas ref={canvasRef} style={{ display: "none" }} />
+            </div>
+            <div className="np-photo-btns">
+              {!cameraOn && !photo && <button type="button" className="np-btn-camera" onClick={startCamera}>📷 Take Selfie</button>}
+              {cameraOn && !photo && <button type="button" className="np-btn-capture" onClick={capturePhoto}>● Click Photo</button>}
+              {photo && <button type="button" className="np-btn-retake" onClick={retakePhoto}>↻ Retake</button>}
+            </div>
+            {cameraError && <p className="np-error">{cameraError}</p>}
+            {photoError && <p className="np-error">{photoError}</p>}
             <div className="np-modal-actions">
-              <button type="button" className="np-btn-cancel" onClick={() => setStopPatient(null)}>Continue Visit</button>
-              <button type="button" className="np-btn-stop" onClick={confirmStop}>■ Stop &amp; Complete Visit</button>
+              <button type="button" className="np-btn-cancel" onClick={closeStop}>Continue Visit</button>
+              <button type="button" className="np-btn-stop" onClick={confirmStop}>■ Submit &amp; Stop Timer</button>
             </div>
           </div>
         </div>

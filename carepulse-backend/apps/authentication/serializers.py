@@ -17,16 +17,19 @@ class _PhoneField(serializers.CharField):
         return normalize_indian_mobile(super().to_internal_value(data))
 
 
+# OTP is only used to verify a mobile number during registration; sign-in is by password.
+OTP_PURPOSES = [(OTPPurpose.REGISTER.value, OTPPurpose.REGISTER.label)]
+
+
 class OTPRequestSerializer(serializers.Serializer):
     phone = _PhoneField()
-    purpose = serializers.ChoiceField(choices=OTPPurpose.choices)
+    purpose = serializers.ChoiceField(choices=OTP_PURPOSES)
 
 
 class OTPVerifySerializer(serializers.Serializer):
     phone = _PhoneField()
-    purpose = serializers.ChoiceField(choices=OTPPurpose.choices)
+    purpose = serializers.ChoiceField(choices=OTP_PURPOSES)
     code = serializers.RegexField(r"^\d+$", error_messages={"invalid": "OTP must contain digits only."})
-    rememberMe = serializers.BooleanField(default=False)
 
     def validate_code(self, value):
         if len(value) != settings.OTP_LENGTH:
@@ -42,9 +45,6 @@ class RegisterSerializer(serializers.Serializer):
     confirmPassword = serializers.CharField(write_only=True, trim_whitespace=False)
     avatar = serializers.CharField(required=False, allow_blank=True, default="",
                                    validators=[validate_avatar_data_url])
-    verificationToken = serializers.CharField(
-        error_messages={"required": "Please verify your mobile number with the OTP first.",
-                        "blank": "Please verify your mobile number with the OTP first."})
 
     def validate_fullName(self, value):
         value = " ".join(value.split())

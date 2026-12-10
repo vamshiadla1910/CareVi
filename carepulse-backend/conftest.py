@@ -30,15 +30,11 @@ def sent_otps(monkeypatch):
 
 @pytest.fixture
 def register_patient(api, sent_otps):
-    """Runs the real OTP + register flow and returns the request payload used."""
+    """Runs the real register flow (no OTP needed) and returns the request payload used."""
 
     def _register(phone="9876543210", email="ananya@example.com", password="Care-Pulse-2026"):
-        assert api.post("/api/v1/auth/otp/request/", {"phone": phone, "purpose": "register"}).status_code == 200
-        verify = api.post("/api/v1/auth/otp/verify/",
-                          {"phone": phone, "purpose": "register", "code": sent_otps[f"+91{phone}"]})
-        assert verify.status_code == 200, verify.data
         payload = {"fullName": "Ananya Deshpande", "email": email, "phone": phone, "password": password,
-                   "confirmPassword": password, "verificationToken": verify.data["verificationToken"]}
+                   "confirmPassword": password}
         res = api.post("/api/v1/auth/register/", payload, format="json")
         assert res.status_code == 201, res.data
         return payload
