@@ -9,22 +9,17 @@ from dotenv import load_dotenv
 BASE_DIR = Path(__file__).resolve().parent.parent.parent
 load_dotenv(BASE_DIR / ".env")
 
-
 def env(name, default=None):
     return os.environ.get(name, default)
-
 
 def env_bool(name, default=False):
     return str(env(name, default)).lower() in ("1", "true", "yes", "on")
 
-
 def env_int(name, default):
     return int(env(name, default))
 
-
 def env_list(name, default=""):
     return [item.strip() for item in env(name, default).split(",") if item.strip()]
-
 
 SECRET_KEY = env("DJANGO_SECRET_KEY", "change-me")
 DEBUG = env_bool("DJANGO_DEBUG", False)
@@ -103,7 +98,6 @@ TEMPLATES = [
     },
 ]
 
-# postgres://user:pass@host:5432/carepulse in staging/production; SQLite file for quick local work.
 DATABASES = {
     "default": dj_database_url.parse(
         env("DATABASE_URL") or f"sqlite:///{BASE_DIR / 'db.sqlite3'}", conn_max_age=60
@@ -150,7 +144,6 @@ REST_FRAMEWORK = {
 }
 NUM_PROXIES = REST_FRAMEWORK["NUM_PROXIES"]
 
-# ---- Sign-in session: JWT in HttpOnly cookies -------------------------------------------
 SIMPLE_JWT = {
     "ACCESS_TOKEN_LIFETIME": timedelta(minutes=env_int("JWT_ACCESS_MINUTES", 15)),
     "REFRESH_TOKEN_LIFETIME": timedelta(days=env_int("JWT_REFRESH_DAYS", 7)),
@@ -162,7 +155,7 @@ SIMPLE_JWT = {
 }
 AUTH_COOKIE_ACCESS = "cp_access"
 AUTH_COOKIE_REFRESH = "cp_refresh"
-AUTH_COOKIE_REFRESH_PATH = "/api/v1/auth/"  # the refresh token is only sent to auth endpoints
+AUTH_COOKIE_REFRESH_PATH = "/api/v1/auth/"
 AUTH_COOKIE_SECURE = env_bool("AUTH_COOKIE_SECURE", False)
 AUTH_COOKIE_SAMESITE = "Lax"
 
