@@ -18,7 +18,6 @@ class User(UUIDModel, AbstractBaseUser, PermissionsMixin):
     role = models.CharField(max_length=10, choices=Role.choices, default=Role.PATIENT, db_index=True)
     # Small data-URL image for now; moves to the documents app (private storage) later.
     avatar = models.TextField(blank=True, validators=[validate_avatar_data_url])
-    phone_verified_at = models.DateTimeField(null=True, blank=True)
 
     is_active = models.BooleanField(default=True)
     is_staff = models.BooleanField(default=False)
@@ -35,10 +34,6 @@ class User(UUIDModel, AbstractBaseUser, PermissionsMixin):
 
     def __str__(self):
         return f"{self.full_name} <{self.email}>"
-
-    @property
-    def is_phone_verified(self):
-        return self.phone_verified_at is not None
 
 
 class AdminProfile(models.Model):

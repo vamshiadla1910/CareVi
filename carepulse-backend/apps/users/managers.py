@@ -28,10 +28,7 @@ class UserManager(BaseUserManager):
         return self._create_user(email, phone, password, **extra)
 
     def create_superuser(self, email, phone, password=None, **extra):
-        from django.utils import timezone
-
         extra.update(role=Role.ADMIN, is_staff=True, is_superuser=True)
-        extra.setdefault("phone_verified_at", timezone.now())
         user = self._create_user(email, phone, password, **extra)
         from .models import AdminProfile
 

@@ -1,3 +1,4 @@
+import './services/resetDemoData'; // must run before any service loads saved data
 import React from 'react';
 import ReactDOM from 'react-dom/client';
 import { BrowserRouter } from 'react-router-dom';

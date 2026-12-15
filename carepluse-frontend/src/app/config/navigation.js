@@ -16,7 +16,7 @@ export const BOOK_APPOINTMENT_LINK = {
 };
 
 export const ADMIN_SIDEBAR_LINKS = [
-  { label: 'Overview', path: '/admin/overview', icon: 'LayoutDashboard' },
+  { label: 'Overview', path: '/admin/dashboard', icon: 'LayoutDashboard' },
   { label: 'Patient Details', path: '/admin/patients', icon: 'UserCheck' },
   { label: 'Ratings', path: '/admin/ratings', icon: 'Star' },
   { label: 'Nurse Change Requests', path: '/admin/nurse-change-requests', icon: 'RefreshCw' },

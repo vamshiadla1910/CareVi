@@ -17,20 +17,8 @@ def api():
 
 
 @pytest.fixture
-def sent_otps(monkeypatch):
-    """Captures OTPs instead of printing/sending them: {phone: last_code}."""
-    sent = {}
-
-    def fake_send(phone, code, purpose):
-        sent[phone] = code
-
-    monkeypatch.setattr("apps.authentication.services.send_otp_sms", fake_send)
-    return sent
-
-
-@pytest.fixture
-def register_patient(api, sent_otps):
-    """Runs the real register flow (no OTP needed) and returns the request payload used."""
+def register_patient(api):
+    """Runs the real register flow and returns the request payload used."""
 
     def _register(phone="9876543210", email="ananya@example.com", password="Care-Pulse-2026"):
         payload = {"fullName": "Ananya Deshpande", "email": email, "phone": phone, "password": password,

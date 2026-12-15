@@ -1,5 +1,5 @@
 import { apiClient, isBackendConnected } from './api';
-import { INITIAL_PATIENTS, AVAILABLE_AGENTS } from './mockData';
+import { AVAILABLE_AGENTS } from './mockData';
 import { createPaymentRequest } from './paymentService';
 import { assignNurse } from './nurseAssignmentService';
 import { createBookingFromPatientAssignment } from './bookingService';
@@ -9,7 +9,7 @@ import { loadList, saveList, onOtherTabChange, nextIdNumber } from './sharedStor
 // Saved in this browser (localStorage) so Book Appointment requests reach the admin dashboard
 const STORAGE_KEY = 'carepulse_patients_db';
 
-const loadPatients = () => loadList(STORAGE_KEY, INITIAL_PATIENTS);
+const loadPatients = () => loadList(STORAGE_KEY, []);
 const persistPatients = (data) => saveList(STORAGE_KEY, data);
 
 let memoryPatients = loadPatients();

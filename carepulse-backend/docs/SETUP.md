@@ -18,15 +18,6 @@ python manage.py runserver 8000
 In the repository root: `npm run dev`, then open http://localhost:3000.
 Vite forwards `/api/v1/...` to the backend on port 8000, so both must be running.
 
-## Mobile OTP: demo or 2Factor
-
-Set `OTP_PROVIDER` in `carepulse-backend/.env`, then restart the backend:
-
-| Value | What happens |
-|---|---|
-| `OTP_PROVIDER=demo` | No SMS. The OTP is printed in the backend terminal. Development only; production refuses to start with it. |
-| `OTP_PROVIDER=2factor` | A real SMS through 2Factor.in. Also set `TWOFACTOR_API_KEY` (and `TWOFACTOR_OTP_TEMPLATE` if you have an approved template). |
-
 ## Nurse and admin accounts
 
 Patients register on the website. Admins are created with `createsuperuser`; nurse accounts are
