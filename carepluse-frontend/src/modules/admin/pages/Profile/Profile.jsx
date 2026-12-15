@@ -4,6 +4,7 @@ import { Camera, X } from 'lucide-react';
 import { useAuth } from '../../../../context/AuthContext';
 import { ALLOWED_IMAGE_TYPES, MAX_IMAGE_BYTES, resizeImageToDataUrl, getInitials } from '../../../../utils/image';
 import { getAdminProfile } from '../../layout/adminProfile';
+import { changePassword as changeAccountPassword } from '../../../../services/authService';
 import './Profile.css';
 
 // The signed-in admin account → the fields this page shows and edits
@@ -83,16 +84,27 @@ export default function Profile() {
     }
   };
 
-  const changePassword = (e) => {
+  const [pwdSaving, setPwdSaving] = useState(false);
+  const changePassword = async (e) => {
     e.preventDefault();
     if (!pwd.current || !pwd.next || !pwd.confirm) { setPwdError('Fill all password fields'); return; }
     if (pwd.next.length < 8) { setPwdError('New password must be at least 8 characters'); return; }
     if (pwd.next !== pwd.confirm) { setPwdError('New password and confirm password do not match'); return; }
     setPwdError('');
-    setPwd({ current: '', next: '', confirm: '' });
-    setShowPassword(false);
-    setSavedMsg('Password changed successfully ✓');
-    setTimeout(() => setSavedMsg(''), 3000);
+    setPwdSaving(true);
+    try {
+      // Backend checks the current password, applies the password rules and signs out other devices
+      await changeAccountPassword({ currentPassword: pwd.current, newPassword: pwd.next, confirmPassword: pwd.confirm });
+      setPwd({ current: '', next: '', confirm: '' });
+      setShowPassword(false);
+      setSavedMsg('Password changed successfully ✓');
+      setTimeout(() => setSavedMsg(''), 3000);
+    } catch (err) {
+      const fieldErrors = Object.values(err.errors || {}).flat().join(' ');
+      setPwdError(fieldErrors || err.message || 'Could not change the password.');
+    } finally {
+      setPwdSaving(false);
+    }
   };
 
   const logout = () => {
@@ -220,7 +232,7 @@ export default function Profile() {
                 <label>Confirm New Password <span>*</span><input type="password" value={pwd.confirm} onChange={(e) => setPwd({ ...pwd, confirm: e.target.value })} placeholder="Re-enter new password" /></label>
               </div>
               {pwdError && <p className="ap-error">{pwdError}</p>}
-              <div className="ap-form-actions"><button type="button" className="ap-cancel" onClick={() => setShowPassword(false)}>Cancel</button><button type="submit" className="ap-save">Update Password</button></div>
+              <div className="ap-form-actions"><button type="button" className="ap-cancel" onClick={() => setShowPassword(false)}>Cancel</button><button type="submit" className="ap-save" disabled={pwdSaving}>{pwdSaving ? 'Updating…' : 'Update Password'}</button></div>
             </form>
           </div>
         </div>

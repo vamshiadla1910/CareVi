@@ -12,6 +12,7 @@ import {
   ArrowLeft
 } from 'lucide-react';
 import './UserLogin.css';
+import '../Password/Password.css';
 
 export function UserLogin() {
   const navigate = useNavigate();
@@ -35,7 +36,7 @@ export function UserLogin() {
   const goAfterSignIn = (user) => {
     addToast(`Welcome back, ${user.name || user.fullName || 'User'}!`, 'success');
     if (user.role === 'admin') {
-      navigate('/admin/overview');
+      navigate('/admin/dashboard');
     } else if (user.role === 'nurse') {
       navigate('/nurse/overview');
     } else {
@@ -127,7 +128,10 @@ export function UserLogin() {
 
             {/* Password */}
             <div className="form-group">
-              <label htmlFor="loginPass">Password</label>
+              <div className="label-with-action">
+                <label htmlFor="loginPass">Password</label>
+                <Link to="/forgot-password" className="forgot-link">Forgot password?</Link>
+              </div>
               <div className="input-wrap">
                 <Lock size={18} className="field-icon" />
                 <input

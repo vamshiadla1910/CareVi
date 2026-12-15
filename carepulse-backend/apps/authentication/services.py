@@ -1,123 +1,34 @@
-"""OTP logic, registration, password/OTP login, token cookies."""
-import hashlib
-import hmac
-import secrets
+"""Registration, password login, password reset/change, and token cookies."""
+import logging
 from datetime import timedelta
 
 from django.conf import settings
 from django.contrib.auth.hashers import make_password
 from django.contrib.auth.models import update_last_login
-from django.core import signing
+from django.contrib.auth.tokens import default_token_generator
+from django.core.exceptions import ValidationError as DjangoValidationError
+from django.core.mail import send_mail
 from django.db import IntegrityError, transaction
-from django.db.models import F
 from django.utils import timezone
+from django.utils.encoding import force_bytes, force_str
+from django.utils.http import urlsafe_base64_decode, urlsafe_base64_encode
 from rest_framework_simplejwt.exceptions import TokenError
+from rest_framework_simplejwt.token_blacklist.models import BlacklistedToken, OutstandingToken
 from rest_framework_simplejwt.tokens import RefreshToken
 
 from apps.audit.services import log_action
-from apps.common.constants import OTPPurpose, Role
-from apps.common.exceptions import ExternalServiceError, ServiceError, TooManyRequests
+from apps.common.constants import Role
+from apps.common.exceptions import ServiceError, TooManyRequests
 from apps.common.utils import client_ip
-from apps.common.validators import format_indian_mobile, normalize_indian_mobile
-from apps.notifications.channels.sms import SMSDeliveryError, send_otp_sms
+from apps.common.validators import normalize_indian_mobile
 from apps.patients.services import create_patient_profile
 from apps.users.models import User
 from apps.users.selectors import email_is_registered, phone_is_registered, user_by_identifier
 
-from .models import LoginAttempt, OTPCode
+from .models import LoginAttempt
+from .serializers import check_password_rules
 
-_VERIFY_SALT = "carepulse.phone-verified"
-
-
-# ---------------------------------------------------------------- OTP
-
-def _hash_code(phone, purpose, code):
-    msg = f"{phone}:{purpose}:{code}".encode()
-    return hmac.new(settings.SECRET_KEY.encode(), msg, hashlib.sha256).hexdigest()
-
-
-def _generate_code():
-    n = settings.OTP_LENGTH
-    return str(secrets.randbelow(10 ** n)).zfill(n)
-
-
-def request_otp(*, phone, purpose, request=None):
-    """Create a fresh OTP for this number and send it. `phone` is already E.164."""
-    user = None
-    if purpose == OTPPurpose.REGISTER:
-        if phone_is_registered(phone):
-            raise ServiceError("This mobile number is already registered. Please sign in instead.")
-
-    now = timezone.now()
-    recent = OTPCode.objects.filter(phone=phone, purpose=purpose)
-    last = recent.order_by("-created_at").first()
-    if last:
-        wait = settings.OTP_RESEND_SECONDS - int((now - last.created_at).total_seconds())
-        if wait > 0:
-            raise TooManyRequests(f"Please wait {wait} seconds before requesting a new OTP.")
-    if recent.filter(created_at__gte=now - timedelta(hours=1)).count() >= settings.OTP_MAX_PER_HOUR:
-        raise TooManyRequests("Too many OTP requests for this number. Please try again in an hour.")
-
-    # Only the newest code is valid
-    recent.filter(consumed_at__isnull=True, expires_at__gt=now).update(expires_at=now)
-
-    code = _generate_code()
-    otp = OTPCode.objects.create(
-        phone=phone,
-        purpose=purpose,
-        user=user,
-        code_hash=_hash_code(phone, purpose, code),
-        expires_at=now + timedelta(seconds=settings.OTP_TTL_SECONDS),
-        ip_address=client_ip(request) if request else None,
-    )
-    try:
-        send_otp_sms(phone, code, purpose)
-    except SMSDeliveryError as exc:
-        otp.delete()
-        raise ExternalServiceError("We could not send the OTP right now. Please try again in a minute.") from exc
-
-    return {
-        "message": f"OTP sent to {format_indian_mobile(phone)}.",
-        "expiresIn": settings.OTP_TTL_SECONDS,
-        "resendIn": settings.OTP_RESEND_SECONDS,
-        "demo": settings.OTP_PROVIDER == "demo",
-    }
-
-
-def verify_otp(*, phone, purpose, code):
-    """Check the code; on success the OTP is consumed and returned."""
-    now = timezone.now()
-    otp = (OTPCode.objects.filter(phone=phone, purpose=purpose, consumed_at__isnull=True)
-           .order_by("-created_at").first())
-    if otp is None or otp.expires_at <= now:
-        raise ServiceError("This OTP has expired or was not requested. Please request a new OTP.")
-    if otp.attempts >= settings.OTP_MAX_ATTEMPTS:
-        raise TooManyRequests("Too many wrong attempts. Please request a new OTP.")
-
-    if not hmac.compare_digest(otp.code_hash, _hash_code(phone, purpose, code)):
-        OTPCode.objects.filter(pk=otp.pk).update(attempts=F("attempts") + 1)
-        left = settings.OTP_MAX_ATTEMPTS - otp.attempts - 1
-        if left <= 0:
-            raise TooManyRequests("Too many wrong attempts. Please request a new OTP.")
-        raise ServiceError(f"Incorrect OTP. {left} attempt{'s' if left != 1 else ''} left.")
-
-    # Atomic "consume once": a second, simultaneous verify of the same code fails.
-    if not OTPCode.objects.filter(pk=otp.pk, consumed_at__isnull=True).update(consumed_at=now):
-        raise ServiceError("This OTP has already been used. Please request a new OTP.")
-    return otp
-
-
-def make_phone_verification_token(phone):
-    return signing.dumps({"phone": phone}, salt=_VERIFY_SALT)
-
-
-def check_phone_verification_token(token, phone):
-    try:
-        data = signing.loads(token, salt=_VERIFY_SALT, max_age=settings.PHONE_VERIFICATION_TTL_SECONDS)
-    except signing.BadSignature:
-        raise ServiceError("Mobile verification has expired. Please verify your number again.") from None
-    if data.get("phone") != phone:
-        raise ServiceError("The verified mobile number does not match. Please verify this number.")
+logger = logging.getLogger("carepulse")
 
 
 # ---------------------------------------------------------------- registration
@@ -161,17 +72,26 @@ def _normalise_identifier(identifier):
         return identifier.lower()
 
 
-def _ensure_not_locked(key):
+LOCKED_MESSAGE = ("Too many failed sign-in attempts. Please try again in {minutes} minutes, "
+                  "or use 'Forgot password' to set a new password.")
+
+
+def _ensure_not_locked(key, ip):
+    """Failures since the last successful sign-in, inside the lockout window.
+
+    LOGIN_MAX_FAILURES from one IP address lock the account for that address only, so a stranger who
+    knows someone's email or mobile cannot lock them out. LOGIN_MAX_FAILURES_PER_ACCOUNT from any
+    addresses lock the account everywhere (stops guessing spread over many addresses).
+    """
     window_start = timezone.now() - timedelta(minutes=settings.LOGIN_LOCKOUT_MINUTES)
     attempts = LoginAttempt.objects.filter(identifier=key, created_at__gte=window_start)
     last_ok = attempts.filter(success=True).order_by("-created_at").first()
     if last_ok:
         attempts = attempts.filter(created_at__gt=last_ok.created_at)
-    if attempts.filter(success=False).count() >= settings.LOGIN_MAX_FAILURES:
-        raise TooManyRequests(
-            f"Too many failed sign-in attempts. Please try again in {settings.LOGIN_LOCKOUT_MINUTES} minutes "
-            "or sign in with a mobile OTP."
-        )
+    failures = attempts.filter(success=False)
+    if (failures.filter(ip_address=ip).count() >= settings.LOGIN_MAX_FAILURES
+            or failures.count() >= settings.LOGIN_MAX_FAILURES_PER_ACCOUNT):
+        raise TooManyRequests(LOCKED_MESSAGE.format(minutes=settings.LOGIN_LOCKOUT_MINUTES))
 
 
 def _record_attempt(*, key, user, method, success, request):
@@ -187,7 +107,7 @@ def _lock_key(user, typed):
 def login_with_password(*, identifier, password, request=None):
     user = user_by_identifier(identifier)
     key = _lock_key(user, identifier)
-    _ensure_not_locked(key)
+    _ensure_not_locked(key, client_ip(request) if request else None)
     if user is None:
         make_password(password)  # same work as a real check, so timing does not reveal unknown accounts
         ok = False
@@ -199,6 +119,125 @@ def login_with_password(*, identifier, password, request=None):
         raise ServiceError("Invalid email / mobile number or password.")
     update_last_login(None, user)
     log_action(actor=user, action="auth.login", target=user, request=request, metadata={"method": "password"})
+    return user
+
+
+ADMIN_ONLY_MESSAGE = "This sign-in is for CarePulse administrators only. Please use the main sign-in page."
+
+
+def is_admin_account(user):
+    return bool(user and user.is_active and user.role == Role.ADMIN and user.is_staff)
+
+
+def login_admin(*, identifier, password, request=None):
+    """Same checks as login_with_password, then refuses anyone who is not an admin (no session is issued)."""
+    user = login_with_password(identifier=identifier, password=password, request=request)
+    if not is_admin_account(user):
+        log_action(actor=user, action="auth.admin_login_refused", target=user, request=request,
+                   metadata={"role": user.role})
+        raise AdminOnly(ADMIN_ONLY_MESSAGE)
+    return user
+
+
+class AdminOnly(ServiceError):
+    status_code = 403
+    default_detail = ADMIN_ONLY_MESSAGE
+
+
+# ---------------------------------------------------------------- forgot / reset / change password
+
+FORGOT_PASSWORD_MESSAGE = ("If an account exists for those details, we have sent a link to set a new "
+                           "password to the email address on that account.")
+INVALID_LINK_MESSAGE = "This password link is invalid or has expired. Please request a new one."
+
+
+def password_link(user):
+    """One-time link to the website's set-password page. It stops working once the password changes."""
+    uid = urlsafe_base64_encode(force_bytes(str(user.pk)))
+    token = default_token_generator.make_token(user)
+    return f"{settings.FRONTEND_URL}/reset-password?uid={uid}&token={token}"
+
+
+def send_password_email(user, *, new_account=False):
+    days = max(1, settings.PASSWORD_RESET_TIMEOUT // 86400)
+    link = password_link(user)
+    if new_account:
+        subject = "Set your CarePulse password"
+        intro = "A CarePulse account has been created for you. Open this link to set your password:"
+    else:
+        subject = "Reset your CarePulse password"
+        intro = "We received a request to reset your CarePulse password. Open this link to set a new one:"
+    body = (f"Hello {user.full_name},\n\n{intro}\n{link}\n\n"
+            f"The link works once and expires in {days} day{'s' if days != 1 else ''}.\n"
+            "If you did not expect this email, you can ignore it; your password will not change.\n\n"
+            "CarePulse")
+    send_mail(subject, body, None, [user.email])
+
+
+def request_password_reset(*, identifier, request=None):
+    """Always returns the same message, so the form cannot reveal which accounts exist."""
+    user = user_by_identifier(identifier)
+    if user is not None:
+        try:
+            send_password_email(user)
+        except Exception:  # noqa: BLE001 - mail server problems must not reveal the account exists
+            logger.exception("Password reset email could not be sent")
+        log_action(action="auth.password_reset_requested", target=user, request=request)
+    return FORGOT_PASSWORD_MESSAGE
+
+
+def _user_from_uid(uid):
+    try:
+        return User.objects.get(pk=force_str(urlsafe_base64_decode(uid)), is_active=True)
+    except (TypeError, ValueError, OverflowError, DjangoValidationError, User.DoesNotExist):
+        return None
+
+
+def _apply_new_password(user, password, field):
+    check_password_rules(password, user, field=field)
+    user.set_password(password)
+    user.save(update_fields=["password"])
+    end_all_sessions(user)
+
+
+def end_all_sessions(user):
+    """Revoke every refresh token of the user, so other signed-in devices must sign in again."""
+    for token in OutstandingToken.objects.filter(user=user, expires_at__gt=timezone.now()):
+        BlacklistedToken.objects.get_or_create(token=token)
+
+
+def reset_password(*, uid, token, password, request=None):
+    user = _user_from_uid(uid)
+    if user is None or not default_token_generator.check_token(user, token):
+        raise ServiceError(INVALID_LINK_MESSAGE)
+    _apply_new_password(user, password, field="password")
+    # Proving ownership of the email ends any sign-in lockout on the account.
+    _record_attempt(key=user.email, user=user, method=LoginAttempt.Method.PASSWORD, success=True, request=request)
+    log_action(actor=user, action="auth.password_reset", target=user, request=request)
+    return user
+
+
+def reset_password_by_email(*, email, new_password, request=None):
+    """Forgot password without email verification: sets a new password for the account with this email.
+
+    Only the password changes (email, role and profile stay the same). Every signed-in device is
+    signed out and any sign-in lockout is cleared.
+    """
+    user = User.objects.filter(email__iexact=email, is_active=True).first()
+    if user is None:
+        raise ServiceError("No account found with this email address.")
+    _apply_new_password(user, new_password, field="new_password")
+    _record_attempt(key=user.email, user=user, method=LoginAttempt.Method.PASSWORD, success=True, request=request)
+    log_action(actor=user, action="auth.password_reset_direct", target=user, request=request)
+    return user
+
+
+def change_password(*, user, current_password, new_password, request=None):
+    if not user.check_password(current_password):
+        log_action(actor=user, action="auth.password_change_failed", target=user, request=request)
+        raise ServiceError("Your current password is incorrect.")
+    _apply_new_password(user, new_password, field="newPassword")
+    log_action(actor=user, action="auth.password_changed", target=user, request=request)
     return user
 
 

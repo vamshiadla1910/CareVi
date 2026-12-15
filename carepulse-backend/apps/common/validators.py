@@ -1,16 +1,38 @@
-"""Input validators: phone numbers, images."""
+"""Input validators: person names, phone numbers, images."""
 import re
+import unicodedata
 
 from django.core.exceptions import ValidationError
 
 _INDIAN_MOBILE = re.compile(r"^[6-9]\d{9}$")
+# What may appear in a typed phone number: digits, spaces, '+', '-' and brackets. Nothing else.
+_PHONE_TYPED = re.compile(r"^[0-9\s+\-()]*$")
 _DATA_IMAGE = re.compile(r"^data:image/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$")
 MAX_AVATAR_CHARS = 700_000  # ~500 KB image as base64
+_NAME_PUNCTUATION = set(" .'-")
+NAME_ERROR = "Name may contain letters, spaces, dots, hyphens and apostrophes only."
+
+
+def clean_person_name(value):
+    """Collapse spaces and check the name. Letters from any script are allowed (Telugu, Hindi, English...).
+
+    Indic scripts write vowel signs as combining marks, so Unicode marks are allowed after the first letter.
+    """
+    value = " ".join((value or "").split())
+    if not value or unicodedata.category(value[0])[0] != "L":
+        raise ValidationError(NAME_ERROR)
+    for ch in value:
+        if ch not in _NAME_PUNCTUATION and unicodedata.category(ch)[0] not in ("L", "M"):
+            raise ValidationError(NAME_ERROR)
+    return value
 
 
 def normalize_indian_mobile(value):
     """Accept '9876543210', '+91 98765 43210', '09876543210' and return '+919876543210'."""
-    digits = re.sub(r"\D", "", value or "")
+    value = value or ""
+    if not _PHONE_TYPED.match(value):
+        raise ValidationError("Enter a valid 10-digit Indian mobile number (starts with 6, 7, 8 or 9).")
+    digits = re.sub(r"\D", "", value)
     if len(digits) == 12 and digits.startswith("91"):
         digits = digits[2:]
     elif len(digits) == 11 and digits.startswith("0"):
