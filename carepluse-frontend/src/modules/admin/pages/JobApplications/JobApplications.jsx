@@ -38,11 +38,7 @@ const EXPERIENCES = [
   '5+ Years ICU / Home Care',
 ];
 
-const INITIAL = [
-  { id: 'APP-501', name: 'Pooja Deshmukh', phone: '+91 98200 44551', email: 'pooja.deshmukh@email.com', location: 'Hyderabad', job: 'Critical Care Home Nurse (ICU)', qualification: 'B.Sc Nursing, ACLS Certified', experience: '4 Years ICU experience at Fortis', date: '2026-11-16 03:20 PM', status: 'Shortlisted' },
-  { id: 'APP-502', name: 'Santosh Kumar', phone: '+91 97401 22334', email: 'santosh.k98@email.com', location: 'Hyderabad', job: 'Geriatric & Senior Care Nurse', qualification: 'GNM (General Nursing & Midwifery)', experience: '2.5 Years eldercare experience', date: '2026-11-17 11:10 AM', status: 'Under Review' },
-  { id: 'APP-503', name: 'Monika Sen', phone: '+91 98112 77889', email: 'monika.sen@email.com', location: 'Hyderabad', job: 'Surgical & Wound Care Specialist', qualification: 'B.Sc Nursing, Wound Care Certified', experience: '5 Years post-op surgical ward', date: '2026-11-18 09:45 AM', status: 'Submitted' },
-];
+const INITIAL = [];
 
 // An application saved by the website's Apply Now form → this table's row shape
 function toRow(a) {

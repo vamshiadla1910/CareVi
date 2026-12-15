@@ -1,4 +1,4 @@
-"""Tests: registration, password login, OTP login, refresh, logout."""
+"""Tests: registration, password login, refresh, logout."""
 import pytest
 from django.conf import settings
 from rest_framework.test import APIClient
@@ -15,7 +15,6 @@ def test_register_creates_patient_with_profile_and_audit(register_patient):
     user = User.objects.get(email="ananya@example.com")
     assert user.role == "patient"
     assert user.phone == "+919876543210"
-    assert not user.is_phone_verified  # registration no longer asks for an OTP
     assert user.check_password("Care-Pulse-2026")
     assert PatientProfile.objects.filter(user=user).exists()
     assert AuditLog.objects.filter(action="user.registered", actor=user).exists()
@@ -50,15 +49,6 @@ def test_wrong_password_and_lockout(api, register_patient):
     # locked, even with the right password, and also when typing the phone number instead
     res = api.post("/api/v1/auth/login/", {"identifier": "9876543210", "password": "Care-Pulse-2026"})
     assert res.status_code == 429
-
-
-def test_otp_login_is_not_available(api, register_patient, sent_otps):
-    register_patient()
-    api.cookies.clear()
-    assert api.post("/api/v1/auth/otp/request/", {"phone": "9876543210", "purpose": "login"}).status_code == 400
-    assert api.post("/api/v1/auth/otp/verify/", {"phone": "9876543210", "purpose": "login",
-                                                 "code": "123456"}).status_code == 400
-    assert api.get("/api/v1/auth/me/").status_code in (401, 403)
 
 
 def test_me_requires_sign_in(api):

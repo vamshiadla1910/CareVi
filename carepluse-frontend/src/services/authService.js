@@ -56,9 +56,10 @@ function refreshSession() {
 }
 
 // Endpoints where a 401 means "wrong details", not "session expired"
-const NO_REFRESH = ['/login/', '/register/', '/otp/request/', '/otp/verify/', '/refresh/', '/logout/', '/csrf/'];
+const NO_REFRESH = ['/login/', '/admin/login/', '/forgot-password/', '/password/forgot/', '/password/reset/', '/register/', '/refresh/', '/logout/', '/csrf/'];
 
-async function authRequest(path, { method = 'GET', body, retry = true } = {}) {
+/** Calls any backend URL with the session cookie, CSRF token and one automatic session refresh. */
+export async function backendRequest(url, { method = 'GET', body, retry = true, noRefresh = false } = {}) {
   const headers = { Accept: 'application/json' };
   if (method !== 'GET') {
     headers['Content-Type'] = 'application/json';
@@ -67,7 +68,7 @@ async function authRequest(path, { method = 'GET', body, retry = true } = {}) {
 
   let res;
   try {
-    res = await fetch(`${AUTH_BASE}${path}`, {
+    res = await fetch(url, {
       method,
       headers,
       credentials: 'same-origin',
@@ -77,8 +78,8 @@ async function authRequest(path, { method = 'GET', body, retry = true } = {}) {
     throw Object.assign(new Error(SERVER_DOWN_MESSAGE), { status: 0 });
   }
 
-  if (res.status === 401 && retry && !NO_REFRESH.includes(path) && (await refreshSession())) {
-    return authRequest(path, { method, body, retry: false });
+  if (res.status === 401 && retry && !noRefresh && (await refreshSession())) {
+    return backendRequest(url, { method, body, retry: false, noRefresh });
   }
 
   const data = await res.json().catch(() => null);
@@ -87,6 +88,10 @@ async function authRequest(path, { method = 'GET', body, retry = true } = {}) {
     throw Object.assign(new Error(message), { status: res.status, errors: data?.errors || {} });
   }
   return data || {};
+}
+
+function authRequest(path, options = {}) {
+  return backendRequest(`${AUTH_BASE}${path}`, { ...options, noRefresh: NO_REFRESH.includes(path) });
 }
 
 // ---------------------------------------------------------------- session storage
@@ -134,23 +139,10 @@ function clearStoredUser() {
   sessionStorage.removeItem(SESSION_KEY);
 }
 
-// ---------------------------------------------------------------- mobile OTP
-
-/** Send a registration OTP to a 10-digit Indian mobile. */
-export async function requestOtp(phone, purpose) {
-  return authRequest('/otp/request/', { method: 'POST', body: { phone, purpose } });
-}
-
-/** Registration step: check the OTP and get a short-lived token proving the number is verified. */
-export async function verifyRegistrationOtp(phone, code) {
-  const data = await authRequest('/otp/verify/', { method: 'POST', body: { phone, code, purpose: 'register' } });
-  return data.verificationToken;
-}
-
 // ---------------------------------------------------------------- register / sign in / sign out
 
 /**
- * Register a new patient (no OTP needed).
+ * Register a new patient.
  * Creates the account only — the person signs in afterwards on the Login page.
  */
 export async function register({ fullName, email, phone, password, confirmPassword, avatar }) {
@@ -167,6 +159,46 @@ export async function login(identifier, password, rememberMe = false) {
   const user = toClientUser(data.user);
   storeUser(user, rememberMe);
   return { success: true, user };
+}
+
+/** Admin portal sign-in: the backend refuses patient and nurse accounts (no session is created for them). */
+export async function adminLogin(identifier, password, rememberMe = false) {
+  const data = await authRequest('/admin/login/', { method: 'POST', body: { identifier, password, rememberMe } });
+  const user = toClientUser(data.user);
+  storeUser(user, rememberMe);
+  return { success: true, user };
+}
+
+// ---------------------------------------------------------------- passwords
+
+/** Forgot password (no email): registered email + new password typed twice. */
+export async function resetPasswordByEmail({ email, newPassword, confirmPassword }) {
+  const data = await authRequest('/forgot-password/', {
+    method: 'POST',
+    body: { email, new_password: newPassword, confirm_password: confirmPassword },
+  });
+  return data.message;
+}
+
+/** Emails a "set a new password" link. The answer is the same whether or not the account exists. */
+export async function forgotPassword(identifier) {
+  const data = await authRequest('/password/forgot/', { method: 'POST', body: { identifier } });
+  return data.message;
+}
+
+/** Sets a new password from the emailed link (also how a new nurse sets their first password). */
+export async function resetPassword({ uid, token, password, confirmPassword }) {
+  const data = await authRequest('/password/reset/', { method: 'POST', body: { uid, token, password, confirmPassword } });
+  return data.message;
+}
+
+/** Signed in: change the password. Other devices are signed out; this one stays signed in. */
+export async function changePassword({ currentPassword, newPassword, confirmPassword }) {
+  const data = await authRequest('/password/change/', {
+    method: 'POST',
+    body: { currentPassword, newPassword, confirmPassword },
+  });
+  return data.message;
 }
 
 export async function logout() {
@@ -214,8 +246,7 @@ const digitsOf = (value) => String(value || '').replace(/\D/g, '').slice(-10);
 
 /**
  * Name and photo are saved on the server. Other profile fields the backend does not store yet
- * (address, department…) are kept in this browser. Email and mobile changes need OTP
- * re-verification and are not available here yet.
+ * (address, department…) are kept in this browser. Email and mobile changes are not available here yet.
  */
 export async function updateProfile(updatedData) {
   const current = getCurrentUser();
@@ -243,10 +274,13 @@ export async function updateProfile(updatedData) {
 }
 
 export default {
-  requestOtp,
-  verifyRegistrationOtp,
   register,
   login,
+  adminLogin,
+  forgotPassword,
+  resetPasswordByEmail,
+  resetPassword,
+  changePassword,
   logout,
   fetchCurrentUser,
   getCurrentUser,

@@ -1,18 +1,17 @@
 import { apiClient, isBackendConnected } from './api';
-import { INITIAL_REVIEWS } from './mockExtendedData';
 import authService from './authService';
 
 const STORAGE_KEY = 'carepulse_reviews';
 
-/** Reviews saved in this browser, or the sample reviews the first time */
+/** Reviews saved in this browser (none at first) */
 const loadReviews = () => {
   try {
     const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
     if (Array.isArray(saved)) return saved;
   } catch {
-    // storage blocked or unreadable: use the samples
+    // storage blocked or unreadable: start empty
   }
-  return [...INITIAL_REVIEWS];
+  return [];
 };
 
 const saveReviews = () => {

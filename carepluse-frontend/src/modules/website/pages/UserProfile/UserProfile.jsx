@@ -6,6 +6,7 @@ import { useNotification } from '../../../../context/NotificationContext';
 import Card from '../../../../components/Shared/Card/Card';
 import Button from '../../../../components/Button/Button';
 import Modal from '../../../../components/Shared/Modal/Modal';
+import ChangePasswordCard from '../../../../components/ChangePassword/ChangePasswordCard';
 import {
   User,
   Mail,
@@ -206,6 +207,8 @@ export function UserProfile() {
                 </div>
               </div>
             </Card>
+
+            <ChangePasswordCard />
           </div>
         </div>
       </div>

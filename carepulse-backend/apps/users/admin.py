@@ -35,15 +35,15 @@ class UserAdmin(BaseUserAdmin):
     form = UserEditForm
     add_form = UserCreateForm
     ordering = ["-date_joined"]
-    list_display = ["full_name", "email", "phone", "role", "is_active", "phone_verified_at", "date_joined"]
+    list_display = ["full_name", "email", "phone", "role", "is_active", "date_joined"]
     list_filter = ["role", "is_active", "is_staff"]
     search_fields = ["full_name", "email", "phone"]
-    readonly_fields = ["date_joined", "last_login", "phone_verified_at"]
+    readonly_fields = ["date_joined", "last_login"]
     inlines = [AdminProfileInline]
     fieldsets = (
         (None, {"fields": ("email", "phone", "password")}),
         ("Profile", {"fields": ("full_name", "role", "avatar")}),
-        ("Status", {"fields": ("is_active", "is_staff", "is_superuser", "phone_verified_at")}),
+        ("Status", {"fields": ("is_active", "is_staff", "is_superuser")}),
         ("Permissions", {"fields": ("groups", "user_permissions")}),
         ("Dates", {"fields": ("last_login", "date_joined")}),
     )

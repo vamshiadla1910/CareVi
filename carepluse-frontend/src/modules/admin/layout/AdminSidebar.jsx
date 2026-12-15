@@ -7,7 +7,7 @@ import { getAdminProfile } from './adminProfile';
 import './AdminSidebar.css';
 
 const MENU = [
-  { to: '/admin/overview', label: 'Overview' },
+  { to: '/admin/dashboard', label: 'Overview' },
   { to: '/admin/patients', label: 'Patient Details' },
   { to: '/admin/ratings', label: 'Ratings' },
   { to: '/admin/nurse-change-requests', label: 'Nurse Change Requests' },

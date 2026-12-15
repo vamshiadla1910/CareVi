@@ -21,6 +21,8 @@ import NurseReplacement from '../../modules/website/pages/NurseReplacement/Nurse
 
 // Admin Auth & Protected Routes
 import AdminLogin from '../../modules/authentication/Login/AdminLogin';
+import ForgotPassword from '../../modules/authentication/Password/ForgotPassword';
+import ResetPassword from '../../modules/authentication/Password/ResetPassword';
 import ProtectedRoute from '../../modules/authentication/ProtectedRoutes/ProtectedRoute';
 
 // Admin Layout & Pages
@@ -87,6 +89,8 @@ export function AppRoutes() {
           {/* User Registration & Login */}
           <Route path="/register" element={<UserRegister />} />
           <Route path="/login" element={<UserLogin />} />
+          <Route path="/forgot-password" element={<ForgotPassword />} />
+          <Route path="/reset-password" element={<ResetPassword />} />
 
           {/* User Authenticated Profile & Bookings */}
           <Route
@@ -125,6 +129,7 @@ export function AppRoutes() {
 
         {/* Admin Authentication Route */}
         <Route path="/admin/login" element={<AdminLogin />} />
+        <Route path="/admin/forgot-password" element={<ForgotPassword admin />} />
 
         {/* Protected Admin Dashboard Routes */}
         <Route
@@ -135,8 +140,9 @@ export function AppRoutes() {
             </ProtectedRoute>
           }
         >
-          <Route index element={<Navigate to="/admin/overview" replace />} />
-          <Route path="overview" element={<Overview />} />
+          <Route index element={<Navigate to="/admin/dashboard" replace />} />
+          <Route path="dashboard" element={<Overview />} />
+          <Route path="overview" element={<Navigate to="/admin/dashboard" replace />} />
           <Route path="patients" element={<Patients />} />
           <Route path="ratings" element={<Ratings />} />
           <Route path="nurse-change-requests" element={<NurseChangeRequests />} />
