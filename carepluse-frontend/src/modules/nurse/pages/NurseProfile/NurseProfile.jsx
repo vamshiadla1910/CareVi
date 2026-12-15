@@ -3,6 +3,7 @@ import { Camera, X } from "lucide-react";
 import { useAuth } from "../../../../context/AuthContext";
 import { ALLOWED_IMAGE_TYPES, MAX_IMAGE_BYTES, resizeImageToDataUrl, getInitials } from "../../../../utils/image";
 import { getNurseProfile } from "../../layout/nurseProfile";
+import ChangePasswordCard from "../../../../components/ChangePassword/ChangePasswordCard";
 import "./NurseProfile.css";
 
 export default function NurseProfile() {
@@ -144,6 +145,8 @@ export default function NurseProfile() {
           </div>
         </div>
       </div>
+
+      <ChangePasswordCard />
 
       {/* EDIT POPUP */}
       {editOpen && (

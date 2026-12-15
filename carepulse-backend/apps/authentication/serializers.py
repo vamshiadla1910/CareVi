@@ -1,56 +1,46 @@
-import re
-
-from django.conf import settings
 from django.contrib.auth.password_validation import validate_password
 from django.core.exceptions import ValidationError as DjangoValidationError
 from rest_framework import serializers
 
-from apps.common.constants import OTPPurpose
-from apps.common.validators import normalize_indian_mobile, validate_avatar_data_url
+from apps.common.validators import clean_person_name, normalize_indian_mobile, validate_avatar_data_url
 from apps.users.models import User
 
-_NAME = re.compile(r"^[A-Za-z][A-Za-z .'-]*$")
 
+class PhoneField(serializers.CharField):
+    """An Indian mobile number, stored as +91XXXXXXXXXX."""
 
-class _PhoneField(serializers.CharField):
     def to_internal_value(self, data):
         return normalize_indian_mobile(super().to_internal_value(data))
 
 
-# OTP is only used to verify a mobile number during registration; sign-in is by password.
-OTP_PURPOSES = [(OTPPurpose.REGISTER.value, OTPPurpose.REGISTER.label)]
+class PersonNameField(serializers.CharField):
+    """A person's name in any script; extra spaces are removed."""
+
+    def __init__(self, **kwargs):
+        kwargs.setdefault("min_length", 3)
+        kwargs.setdefault("max_length", 120)
+        super().__init__(**kwargs)
+
+    def to_internal_value(self, data):
+        return clean_person_name(super().to_internal_value(data))
 
 
-class OTPRequestSerializer(serializers.Serializer):
-    phone = _PhoneField()
-    purpose = serializers.ChoiceField(choices=OTP_PURPOSES)
-
-
-class OTPVerifySerializer(serializers.Serializer):
-    phone = _PhoneField()
-    purpose = serializers.ChoiceField(choices=OTP_PURPOSES)
-    code = serializers.RegexField(r"^\d+$", error_messages={"invalid": "OTP must contain digits only."})
-
-    def validate_code(self, value):
-        if len(value) != settings.OTP_LENGTH:
-            raise serializers.ValidationError(f"OTP must be {settings.OTP_LENGTH} digits.")
-        return value
+def check_password_rules(password, user, field="password"):
+    """Django's password rules (length, common, numeric, similar to name/email/mobile)."""
+    try:
+        validate_password(password, user=user)
+    except DjangoValidationError as exc:
+        raise serializers.ValidationError({field: list(exc.messages)}) from None
 
 
 class RegisterSerializer(serializers.Serializer):
-    fullName = serializers.CharField(min_length=3, max_length=120)
+    fullName = PersonNameField()
     email = serializers.EmailField(max_length=254)
-    phone = _PhoneField()
+    phone = PhoneField()
     password = serializers.CharField(write_only=True, trim_whitespace=False, max_length=128)
     confirmPassword = serializers.CharField(write_only=True, trim_whitespace=False)
     avatar = serializers.CharField(required=False, allow_blank=True, default="",
                                    validators=[validate_avatar_data_url])
-
-    def validate_fullName(self, value):
-        value = " ".join(value.split())
-        if not _NAME.match(value):
-            raise serializers.ValidationError("Name may contain letters, spaces, dots, hyphens and apostrophes only.")
-        return value
 
     def validate_email(self, value):
         return value.strip().lower()
@@ -59,10 +49,7 @@ class RegisterSerializer(serializers.Serializer):
         if attrs["password"] != attrs["confirmPassword"]:
             raise serializers.ValidationError({"confirmPassword": "Passwords do not match."})
         candidate = User(email=attrs["email"], full_name=attrs["fullName"], phone=attrs["phone"])
-        try:
-            validate_password(attrs["password"], user=candidate)
-        except DjangoValidationError as exc:
-            raise serializers.ValidationError({"password": list(exc.messages)}) from None
+        check_password_rules(attrs["password"], candidate)
         return attrs
 
 
@@ -71,3 +58,53 @@ class LoginSerializer(serializers.Serializer):
         "blank": "Please enter your registered email or mobile number."})
     password = serializers.CharField(trim_whitespace=False, max_length=128)
     rememberMe = serializers.BooleanField(default=False)
+
+
+class ForgotPasswordSerializer(serializers.Serializer):
+    identifier = serializers.CharField(max_length=254, error_messages={
+        "blank": "Please enter your registered email or mobile number."})
+
+
+class ResetPasswordSerializer(serializers.Serializer):
+    uid = serializers.CharField(max_length=64)
+    token = serializers.CharField(max_length=128)
+    password = serializers.CharField(write_only=True, trim_whitespace=False, max_length=128)
+    confirmPassword = serializers.CharField(write_only=True, trim_whitespace=False)
+
+    def validate(self, attrs):
+        if attrs["password"] != attrs["confirmPassword"]:
+            raise serializers.ValidationError({"confirmPassword": "Passwords do not match."})
+        return attrs
+
+
+class ChangePasswordSerializer(serializers.Serializer):
+    currentPassword = serializers.CharField(write_only=True, trim_whitespace=False, max_length=128)
+    newPassword = serializers.CharField(write_only=True, trim_whitespace=False, max_length=128)
+    confirmPassword = serializers.CharField(write_only=True, trim_whitespace=False)
+
+    def validate(self, attrs):
+        if attrs["newPassword"] != attrs["confirmPassword"]:
+            raise serializers.ValidationError({"confirmPassword": "Passwords do not match."})
+        if attrs["newPassword"] == attrs["currentPassword"]:
+            raise serializers.ValidationError({"newPassword": "Choose a password different from your current one."})
+        return attrs
+
+
+class DirectPasswordResetSerializer(serializers.Serializer):
+    """Forgot password without email: registered email + new password, typed twice."""
+
+    email = serializers.EmailField(max_length=254, error_messages={
+        "blank": "Please enter your registered email address.",
+        "invalid": "Enter a valid email address."})
+    new_password = serializers.CharField(write_only=True, trim_whitespace=False, max_length=128, error_messages={
+        "blank": "Please enter a new password."})
+    confirm_password = serializers.CharField(write_only=True, trim_whitespace=False, error_messages={
+        "blank": "Please confirm the new password."})
+
+    def validate_email(self, value):
+        return value.strip().lower()
+
+    def validate(self, attrs):
+        if attrs["new_password"] != attrs["confirm_password"]:
+            raise serializers.ValidationError({"confirm_password": "Passwords do not match."})
+        return attrs

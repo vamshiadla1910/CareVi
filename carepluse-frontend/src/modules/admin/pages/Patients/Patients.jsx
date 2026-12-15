@@ -79,12 +79,7 @@ function AssignAgentModal({ patient, mode = "assign", onClose, onConfirm }) {
   );
 }
 
-const INITIAL = [
-  { id: "PT-1001", name: "Rameshwar Dayal", phone: "+91 98230 11223", address: "B-402, Sunshine Heights, Powai, Mumbai - 400076", purpose: "Post-Surgical Care", description: "Underwent total knee replacement 3 days ago. Needs daily sterile dressing, drain check.", treatment: "Morning 09:00 AM (Daily 2 Hours)", date: "2026-11-18 10:30 AM", status: "Accepted", payment: "Not Initiated", amount: 18000, txn: "TXN-98234408", nurse: "Not yet assigned", notes: "Quick Action: Accepted by Administrator." },
-  { id: "PT-1002", name: "Kamla Devi Singhania", phone: "+91 97110 44556", address: "Flat 12, Green Park Avenue, Hyderabad - 500034", purpose: "Elderly Care", description: "82-year-old patient with mild dementia and mobility issues. Needs gentle care.", treatment: "12-Hour Day Shift (8:00 AM - 8:00 PM)", date: "2026-11-17 02:15 PM", status: "Accepted", payment: "Paid", amount: 22000, txn: "TXN-98234409", nurse: "Sister Sunita Patel", notes: "Family prefers Telugu speaking nurse." },
-  { id: "PT-1003", name: "Vikramaditya Bose", phone: "+91 98301 99887", address: "Sector 45, Near Golf Course, Kolkata - 700091", purpose: "ICU at Home", description: "Post-stroke patient with tracheostomy tube. Needs 24x7 monitoring.", treatment: "24-Hour Continuous Nursing Care", date: "2026-11-16 09:00 AM", status: "Accepted", payment: "Paid", amount: 28000, txn: "TXN-98234410", nurse: "Not yet assigned", notes: "Doctor visit every 2 days." },
-  { id: "PT-1004", name: "Meenakshi Sundaram", phone: "+91 94440 33221", address: "24/B, Gandhi Nagar, Adyar, Chennai - 600040", purpose: "Infusion / IV Therapy", description: "Prescribed 7-day course of IV antibiotics for severe infection.", treatment: "Evening 06:00 PM (Daily 1 Hour)", date: "2026-11-15 11:20 AM", status: "Nurse Assigned", payment: "Paid", amount: 12000, txn: "TXN-98234411", nurse: "Sister Neha Kapoor", notes: "Gentle handling required." },
-];
+const INITIAL = [];
 
 // A request saved by the website's Book Appointment form → this table's row shape
 function toRow(p) {

@@ -7,7 +7,7 @@ import { getAdminProfile } from './adminProfile';
 import './AdminHeader.css';
 
 const TITLES = {
-  '/admin/overview': ['Overview', 'CarePulse Clinical Portal > Overview'],
+  '/admin/dashboard': ['Overview', 'CarePulse Clinical Portal > Overview'],
   '/admin/patients': ['Patient Details', 'CarePulse Clinical Portal > Patient Details'],
   '/admin/ratings': ['Ratings', 'CarePulse Clinical Portal > Ratings'],
   '/admin/nurse-change-requests': ['Nurse Change Requests', 'CarePulse Clinical Portal > Nurse Change Requests'],
@@ -82,14 +82,6 @@ function buildLocalNotifications() {
     });
   });
   list.sort((a, b) => String(b.createdAt).localeCompare(String(a.createdAt)));
-
-  if (list.length === 0) {
-    list.push(
-      { id: 'n1', type: 'patient', icon: '👥', title: 'New Patient Request - Priya Sharma', text: 'Post-Surgical Care • Hyderabad', time: '10 min ago', link: '/admin/patients' },
-      { id: 'n2', type: 'job', icon: '💼', title: 'New Job Application - Anitha K.', text: 'ICU Nurse • 4 yrs experience', time: '32 min ago', link: '/admin/job-applications' },
-      { id: 'n3', type: 'nurse', icon: '⇄', title: 'Nurse Change Request - Ramesh Rao', text: 'Replacement requested', time: '1 hr ago', link: '/admin/nurse-change-requests' },
-    );
-  }
   return list;
 }
 
