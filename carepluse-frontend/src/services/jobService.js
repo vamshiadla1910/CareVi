@@ -1,5 +1,5 @@
 import { apiClient, isBackendConnected } from './api';
-import { SAMPLE_JOBS, INITIAL_JOB_APPLICATIONS } from './mockData';
+import { SAMPLE_JOBS } from './mockData';
 import { loadList, saveList, onOtherTabChange, nextIdNumber } from './sharedStore';
 import { saveFile } from './fileStore';
 
@@ -7,11 +7,11 @@ import { saveFile } from './fileStore';
 const STORAGE_KEY = 'carepulse_job_applications_db';
 
 let memoryJobs = [...SAMPLE_JOBS];
-let memoryApplications = loadList(STORAGE_KEY, INITIAL_JOB_APPLICATIONS);
+let memoryApplications = loadList(STORAGE_KEY, []);
 let applicationIdCounter = nextIdNumber(memoryApplications, 504);
 
 onOtherTabChange(STORAGE_KEY, () => {
-  memoryApplications = loadList(STORAGE_KEY, INITIAL_JOB_APPLICATIONS);
+  memoryApplications = loadList(STORAGE_KEY, []);
   applicationIdCounter = nextIdNumber(memoryApplications, 504);
   window.dispatchEvent(new CustomEvent('carepulse_jobs_updated'));
 });

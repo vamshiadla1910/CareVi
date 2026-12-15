@@ -5,14 +5,15 @@ import { useNotification } from '../../../context/NotificationContext';
 import Button from '../../../components/Button/Button';
 import { Activity, Lock, Mail, Eye, EyeOff, ShieldCheck, ArrowLeft } from 'lucide-react';
 import './AdminLogin.css';
+import '../Password/Password.css';
 
 export function AdminLogin() {
   const navigate = useNavigate();
   const location = useLocation();
-  const { login, logout } = useAuth();
+  const { adminLogin, logout } = useAuth();
   const { addToast } = useNotification();
 
-  const [email, setEmail] = useState('');
+  const [email, setEmail] = useState(location.state?.registeredEmail || '');
   const [password, setPassword] = useState('');
   const [rememberMe, setRememberMe] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
@@ -43,13 +44,14 @@ export function AdminLogin() {
 
     setLoading(true);
     try {
-      const { user } = await login(email, password, rememberMe);
+      // The backend refuses patient and nurse accounts here; the role check below is a second guard.
+      const { user } = await adminLogin(email, password, rememberMe);
       if (user.role !== 'admin') {
         await logout();
         throw new Error('This sign-in is for CarePulse administrators only. Please use the main sign-in page.');
       }
       addToast(`Welcome back, ${user.name || 'Administrator'}.`, 'success');
-      const origin = location.state?.from?.pathname || '/admin/overview';
+      const origin = location.state?.from?.pathname || '/admin/dashboard';
       navigate(origin, { replace: true });
     } catch (err) {
       setAuthError(err.message || 'Authentication failed. Please check credentials.');
@@ -116,9 +118,12 @@ export function AdminLogin() {
 
             {/* Password Field */}
             <div className="login-form-group">
-              <label htmlFor="loginPassword" className="login-label">
-                Security Password
-              </label>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                <label htmlFor="loginPassword" className="login-label">
+                  Security Password
+                </label>
+                <Link to="/admin/forgot-password" className="forgot-link">Forgot password?</Link>
+              </div>
               <div className="login-input-wrap">
                 <Lock size={18} className="login-input-icon" />
                 <input

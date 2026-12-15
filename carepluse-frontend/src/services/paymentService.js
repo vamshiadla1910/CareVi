@@ -3,60 +3,6 @@ import authService from './authService';
 
 const PAYMENT_STORAGE_KEY = 'carepulse_payments_db';
 
-const INITIAL_PAYMENTS = [
-  {
-    id: 'PAY-5001',
-    patientId: 'PT-1002',
-    userId: 'usr-101',
-    patientName: 'Kamla Devi Singhania',
-    serviceName: 'Elderly Care',
-    amount: '₹14,500',
-    numericAmount: 14500,
-    description: '12-Hour Day Shift Geriatric Care advance care deposit',
-    paymentNotes: 'Please ensure verified senior nurse assignment upon receipt.',
-    paymentStatus: 'Payment Pending',
-    requestDate: '2026-11-17 03:50 PM',
-    dueDate: '2026-11-25',
-    transactionId: null,
-    paymentMethod: null,
-    paidDate: null,
-  },
-  {
-    id: 'PAY-5002',
-    patientId: 'PT-1003',
-    userId: 'usr-101',
-    patientName: 'Vikramaditya Bose',
-    serviceName: 'ICU at Home',
-    amount: '₹28,000',
-    numericAmount: 28000,
-    description: '24-Hour Continuous Critical ICU Care deposit',
-    paymentNotes: 'Includes portable multi-para monitor deposit.',
-    paymentStatus: 'Payment Successful',
-    requestDate: '2026-11-16 02:00 PM',
-    dueDate: '2026-11-20',
-    transactionId: 'TXN-98234410',
-    paymentMethod: 'UPI / NetBanking',
-    paidDate: '2026-11-16 05:00 PM',
-  },
-  {
-    id: 'PAY-5003',
-    patientId: 'PT-1004',
-    userId: 'usr-101',
-    patientName: 'Meenakshi Sundaram',
-    serviceName: 'Infusion / IV Therapy',
-    amount: '₹8,500',
-    numericAmount: 8500,
-    description: '7-day daily sterile IV antibiotic administration',
-    paymentNotes: 'Doctor prescription verified.',
-    paymentStatus: 'Payment Successful',
-    requestDate: '2026-11-15 12:45 PM',
-    dueDate: '2026-11-18',
-    transactionId: 'TXN-77319022',
-    paymentMethod: 'Credit Card (Online)',
-    paidDate: '2026-11-15 01:30 PM',
-  }
-];
-
 function loadPayments() {
   if (typeof window !== 'undefined') {
     try {
@@ -64,7 +10,7 @@ function loadPayments() {
       if (saved) return JSON.parse(saved);
     } catch (e) {}
   }
-  return [...INITIAL_PAYMENTS];
+  return [];
 }
 
 function persistPayments(data) {

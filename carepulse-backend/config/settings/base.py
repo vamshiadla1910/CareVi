@@ -133,12 +133,16 @@ REST_FRAMEWORK = {
     "PAGE_SIZE": 20,
     "EXCEPTION_HANDLER": "apps.common.exceptions.api_exception_handler",
     "DEFAULT_THROTTLE_RATES": {
-        "otp_request": env("THROTTLE_OTP_REQUEST", "20/hour"),
-        "otp_verify": env("THROTTLE_OTP_VERIFY", "60/hour"),
-        "login": env("THROTTLE_LOGIN", "30/hour"),
+        # Per IP. Generous enough for a shared hospital or office network; accounts have their own lockout.
+        "login": env("THROTTLE_LOGIN", "100/hour"),
         "register": env("THROTTLE_REGISTER", "20/hour"),
+        "password_reset": env("THROTTLE_PASSWORD_RESET", "10/hour"),
     },
+    # Number of trusted proxies (nginx = 1) in front of the app. 0 = use the direct connection address,
+    # so a client cannot fake its IP with an X-Forwarded-For header.
+    "NUM_PROXIES": env_int("NUM_PROXIES", 0),
 }
+NUM_PROXIES = REST_FRAMEWORK["NUM_PROXIES"]
 
 SIMPLE_JWT = {
     "ACCESS_TOKEN_LIFETIME": timedelta(minutes=env_int("JWT_ACCESS_MINUTES", 15)),
@@ -159,28 +163,30 @@ CSRF_TRUSTED_ORIGINS = env_list("CSRF_TRUSTED_ORIGINS", "http://localhost:3000")
 CORS_ALLOWED_ORIGINS = env_list("CORS_ALLOWED_ORIGINS", "http://localhost:3000")
 CORS_ALLOW_CREDENTIALS = True
 
-OTP_PROVIDER = env("OTP_PROVIDER", "demo").strip().lower()
-OTP_LENGTH = env_int("OTP_LENGTH", 6)
-OTP_TTL_SECONDS = env_int("OTP_TTL_SECONDS", 300)
-OTP_RESEND_SECONDS = env_int("OTP_RESEND_SECONDS", 60)
-OTP_MAX_ATTEMPTS = env_int("OTP_MAX_ATTEMPTS", 5)
-OTP_MAX_PER_HOUR = env_int("OTP_MAX_PER_HOUR", 5)
-PHONE_VERIFICATION_TTL_SECONDS = env_int("PHONE_VERIFICATION_TTL_SECONDS", 900)
-
-TWOFACTOR_API_KEY = env("TWOFACTOR_API_KEY", "")
-TWOFACTOR_OTP_TEMPLATE = env("TWOFACTOR_OTP_TEMPLATE", "")
-TWOFACTOR_BASE_URL = env("TWOFACTOR_BASE_URL", "https://2factor.in/API/V1")
-
+# Lockout: 5 failures from one IP address lock that account for that address only, so a stranger
+# cannot lock a real user out; 20 failures from any addresses lock the account everywhere.
 LOGIN_MAX_FAILURES = env_int("LOGIN_MAX_FAILURES", 5)
+LOGIN_MAX_FAILURES_PER_ACCOUNT = env_int("LOGIN_MAX_FAILURES_PER_ACCOUNT", 20)
 LOGIN_LOCKOUT_MINUTES = env_int("LOGIN_LOCKOUT_MINUTES", 15)
+
+# ---- Email: password reset and "set your password" links --------------------------------
+EMAIL_BACKEND = env("EMAIL_BACKEND", "django.core.mail.backends.smtp.EmailBackend")
+EMAIL_HOST = env("EMAIL_HOST", "localhost")
+EMAIL_PORT = env_int("EMAIL_PORT", 587)
+EMAIL_HOST_USER = env("EMAIL_HOST_USER", "")
+EMAIL_HOST_PASSWORD = env("EMAIL_HOST_PASSWORD", "")
+EMAIL_USE_TLS = env_bool("EMAIL_USE_TLS", True)
+EMAIL_TIMEOUT = 10
+DEFAULT_FROM_EMAIL = env("DEFAULT_FROM_EMAIL", "CarePulse <no-reply@carepulse.in>")
+# The website address used in emailed links (e.g. https://carepulse.in)
+FRONTEND_URL = env("FRONTEND_URL", "http://localhost:5173").rstrip("/")
+PASSWORD_RESET_TIMEOUT = env_int("PASSWORD_RESET_TIMEOUT_SECONDS", 60 * 60 * 24 * 3)  # links expire in 3 days
 
 CELERY_BROKER_URL = env("REDIS_URL", "redis://localhost:6379/0")
 CELERY_RESULT_BACKEND = CELERY_BROKER_URL
 CELERY_TIMEZONE = TIME_ZONE
 CELERY_TASK_ALWAYS_EAGER = env_bool("CELERY_TASK_ALWAYS_EAGER", False)
-CELERY_BEAT_SCHEDULE = {
-    "clean-expired-otps": {"task": "apps.authentication.tasks.clean_expired_otps", "schedule": 3600},
-}
+CELERY_BEAT_SCHEDULE = {}
 
 LOGGING = {
     "version": 1,
