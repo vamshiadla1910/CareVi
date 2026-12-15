@@ -239,8 +239,8 @@ export function UserRegister() {
                   onChange={(e) => {
                     const value = e.target.value;
 
-                    // Allow letters and spaces only
-                    if (/^[A-Za-z\s]*$/.test(value)) {
+                    // Letters (any script), spaces, dots, hyphens and apostrophes
+                    if (/^[\p{L}\p{M}\s.'-]*$/u.test(value)) {
                       handleChange(e);
                     }
                   }}

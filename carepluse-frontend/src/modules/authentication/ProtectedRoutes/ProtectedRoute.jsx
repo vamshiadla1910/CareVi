@@ -28,7 +28,7 @@ export function ProtectedRoute({ children, allowedRoles = ['admin'] }) {
   if (allowedRoles && !allowedRoles.includes(role)) {
     // Redirect to respective authorized view
     if (role === 'admin') {
-      return <Navigate to="/admin/overview" replace />;
+      return <Navigate to="/admin/dashboard" replace />;
     }
     if (role === 'nurse') {
       return <Navigate to="/nurse/overview" replace />;

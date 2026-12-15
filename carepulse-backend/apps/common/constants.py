@@ -12,8 +12,3 @@ class AdminRole(models.TextChoices):
     VERIFIER = "verifier", "Verifier"
     OPERATIONS = "operations", "Operations"
     SUPER = "super", "Super admin"
-
-
-class OTPPurpose(models.TextChoices):
-    REGISTER = "register", "Registration"
-    LOGIN = "login", "Login"

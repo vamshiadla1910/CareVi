@@ -11,13 +11,21 @@ from rest_framework_simplejwt.exceptions import TokenError
 from rest_framework_simplejwt.serializers import TokenRefreshSerializer
 from rest_framework_simplejwt.tokens import RefreshToken
 
+from apps.common.permissions import IsAdmin
 from apps.users.serializers import ProfileUpdateSerializer, UserSerializer
 from apps.users.services import update_profile
 
 from . import services
 from .backends import enforce_csrf
-from .serializers import LoginSerializer, OTPRequestSerializer, OTPVerifySerializer, RegisterSerializer
-from .throttles import LoginThrottle, OTPRequestThrottle, OTPVerifyThrottle, RegisterThrottle
+from .serializers import (
+    ChangePasswordSerializer,
+    DirectPasswordResetSerializer,
+    ForgotPasswordSerializer,
+    LoginSerializer,
+    RegisterSerializer,
+    ResetPasswordSerializer,
+)
+from .throttles import LoginThrottle, PasswordResetThrottle, RegisterThrottle
 
 
 class PublicAPIView(APIView):
@@ -45,35 +53,6 @@ class CSRFView(PublicAPIView):
         return Response({"success": True})
 
 
-class OTPRequestView(PublicAPIView):
-    throttle_classes = (OTPRequestThrottle,)
-
-    def post(self, request):
-        s = OTPRequestSerializer(data=request.data)
-        s.is_valid(raise_exception=True)
-        result = services.request_otp(request=request, **s.validated_data)
-        return Response({"success": True, **result})
-
-
-class OTPVerifyView(PublicAPIView):
-    """Verifies a registration OTP and returns a short-lived verificationToken for /auth/register.
-    Sign-in is by password only (/auth/login/)."""
-
-    throttle_classes = (OTPVerifyThrottle,)
-
-    def post(self, request):
-        s = OTPVerifySerializer(data=request.data)
-        s.is_valid(raise_exception=True)
-        data = s.validated_data
-        services.verify_otp(phone=data["phone"], purpose=data["purpose"], code=data["code"])
-        return Response({
-            "success": True,
-            "message": "Mobile number verified.",
-            "verificationToken": services.make_phone_verification_token(data["phone"]),
-            "expiresIn": settings.PHONE_VERIFICATION_TTL_SECONDS,
-        })
-
-
 class RegisterView(PublicAPIView):
     throttle_classes = (RegisterThrottle,)
 
@@ -97,6 +76,29 @@ class LoginView(PublicAPIView):
             identifier=s.validated_data["identifier"], password=s.validated_data["password"], request=request
         )
         return _signed_in(user, s.validated_data["rememberMe"])
+
+
+class AdminLoginView(PublicAPIView):
+    """Admin portal sign-in: patients and nurses are refused before any session cookie is set."""
+
+    throttle_classes = (LoginThrottle,)
+
+    def post(self, request):
+        s = LoginSerializer(data=request.data)
+        s.is_valid(raise_exception=True)
+        user = services.login_admin(
+            identifier=s.validated_data["identifier"], password=s.validated_data["password"], request=request
+        )
+        return _signed_in(user, s.validated_data["rememberMe"])
+
+
+class AdminCheckView(APIView):
+    """Admin-only endpoint: 200 for a signed-in admin, 403 for patients and nurses, 401 when signed out."""
+
+    permission_classes = (IsAuthenticated, IsAdmin)
+
+    def get(self, request):
+        return Response({"success": True, "user": UserSerializer(request.user).data})
 
 
 class RefreshView(PublicAPIView):
@@ -137,6 +139,72 @@ class LogoutView(APIView):
             services.clear_auth_cookies(response)
             return response
         return super().handle_exception(exc)
+
+
+class ForgotPasswordView(PublicAPIView):
+    """Emails a one-time 'set a new password' link. The answer is the same whether or not the account exists."""
+
+    throttle_classes = (PasswordResetThrottle,)
+
+    def post(self, request):
+        s = ForgotPasswordSerializer(data=request.data)
+        s.is_valid(raise_exception=True)
+        message = services.request_password_reset(identifier=s.validated_data["identifier"], request=request)
+        return Response({"success": True, "message": message})
+
+
+class DirectForgotPasswordView(PublicAPIView):
+    """POST email, new_password, confirm_password: sets a new password for that account (no email sent)."""
+
+    throttle_classes = (PasswordResetThrottle,)
+
+    def post(self, request):
+        s = DirectPasswordResetSerializer(data=request.data)
+        s.is_valid(raise_exception=True)
+        services.reset_password_by_email(email=s.validated_data["email"],
+                                         new_password=s.validated_data["new_password"], request=request)
+        return Response({"success": True, "message": "Your password has been updated. Please sign in."})
+
+
+class ResetPasswordView(PublicAPIView):
+    """Sets a new password from an emailed link (also used by new nurses to set their first password)."""
+
+    throttle_classes = (PasswordResetThrottle,)
+
+    def post(self, request):
+        s = ResetPasswordSerializer(data=request.data)
+        s.is_valid(raise_exception=True)
+        services.reset_password(uid=s.validated_data["uid"], token=s.validated_data["token"],
+                                password=s.validated_data["password"], request=request)
+        return Response({"success": True, "message": "Your password has been set. Please sign in."})
+
+
+class ChangePasswordView(APIView):
+    """Signed in: checks the current password, sets the new one, signs out every other device."""
+
+    permission_classes = (IsAuthenticated,)
+    throttle_classes = (LoginThrottle,)
+
+    def post(self, request):
+        s = ChangePasswordSerializer(data=request.data)
+        s.is_valid(raise_exception=True)
+        remember = _remember_from_cookie(request)
+        user = services.change_password(user=request.user, current_password=s.validated_data["currentPassword"],
+                                        new_password=s.validated_data["newPassword"], request=request)
+        # All old sessions were revoked; this device gets a fresh one so it stays signed in.
+        response = Response({"success": True, "message": "Your password has been changed."})
+        services.set_auth_cookies(response, services.issue_session(user, remember), remember)
+        return response
+
+
+def _remember_from_cookie(request):
+    raw = request.COOKIES.get(settings.AUTH_COOKIE_REFRESH)
+    if not raw:
+        return False
+    try:
+        return bool(RefreshToken(raw).get("remember", False))
+    except TokenError:
+        return False
 
 
 class MeView(APIView):

@@ -39,6 +39,17 @@ export function Overview() {
   const recentPatients = patients.slice(0, 5);
   const recentJobApplications = jobApplications.slice(0, 5);
 
+  // Share of real requests per service (top 4); empty until patients submit requests.
+  const serviceCounts = patients.reduce((acc, p) => {
+    const name = p.serviceRequired || p.purpose || 'General Nursing Care';
+    acc[name] = (acc[name] || 0) + 1;
+    return acc;
+  }, {});
+  const serviceDemand = Object.entries(serviceCounts)
+    .sort((a, b) => b[1] - a[1])
+    .slice(0, 4)
+    .map(([name, count]) => ({ name, pct: Math.round((count / totalPatients) * 100) }));
+
   return (
     <div className="overview-page">
       <div className="overview-welcome-banner">
@@ -67,10 +78,11 @@ export function Overview() {
         <Card className="chart-card">
           <div className="chart-header"><h4 className="heading-gradient">Nursing Service Demand Breakdown</h4><span className="chart-badge">Clinical Roster</span></div>
           <div className="service-demand-bars">
-            <div className="demand-item"><span className="sub-hash">Post-Surgical Care</span><div className="demand-bar-wrap"><div className="bar-fill" style={{ width: '85%' }} /></div><strong>38%</strong></div>
-            <div className="demand-item"><span className="sub-hash">Elderly & Geriatric</span><div className="demand-bar-wrap"><div className="bar-fill" style={{ width: '70%' }} /></div><strong>28%</strong></div>
-            <div className="demand-item"><span className="sub-hash">ICU & High-Dependency</span><div className="demand-bar-wrap"><div className="bar-fill" style={{ width: '55%' }} /></div><strong>20%</strong></div>
-            <div className="demand-item"><span className="sub-hash">IV Infusions / Pediatric</span><div className="demand-bar-wrap"><div className="bar-fill" style={{ width: '40%' }} /></div><strong>14%</strong></div>
+            {serviceDemand.length === 0 ? (
+              <p className="sub-hash">No patient requests yet.</p>
+            ) : serviceDemand.map((s) => (
+              <div className="demand-item" key={s.name}><span className="sub-hash">{s.name}</span><div className="demand-bar-wrap"><div className="bar-fill" style={{ width: `${s.pct}%` }} /></div><strong>{s.pct}%</strong></div>
+            ))}
           </div>
         </Card>
       </div>
