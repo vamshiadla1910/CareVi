@@ -1,45 +1,115 @@
-import React, { useState, useEffect } from 'react';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { getBookingHistory } from '../../../../services/bookingService';
+import { getUserRequests } from '../../../../services/patientService';
 import Card from '../../../../components/Shared/Card/Card';
 import Button from '../../../../components/Button/Button';
 import Modal from '../../../../components/Shared/Modal/Modal';
+import PaymentModal from '../../components/PaymentModal/PaymentModal';
 import {
   CalendarCheck,
   Calendar,
-  CreditCard,
-  User,
   Clock,
-  MapPin,
-  FileText,
   RefreshCw,
   Eye,
   ArrowLeft,
-  CheckCircle2,
-  AlertCircle
+  CreditCard,
+  UserCheck,
 } from 'lucide-react';
 import './BookingHistory.css';
+
+function getRequestStatus(request) {
+  if (request.status === 'Rejected' || request.bookingStatus === 'REJECTED') return 'Rejected';
+  if (request.status === 'Cancelled' || request.bookingStatus === 'CANCELLED') return 'Cancelled';
+  if (request.assignedAgent || request.assignmentStatus === 'Nurse Assigned' || request.status === 'Nurse Assigned') {
+    return 'Nurse Assigned';
+  }
+  if (request.paymentStatus === 'Payment Successful' || request.status === 'Payment Successful') {
+    return 'Waiting for Nurse';
+  }
+  if (request.paymentStatus === 'Payment Pending' || request.status === 'Payment Pending') {
+    return 'Payment Pending';
+  }
+  if (request.status === 'Accepted') return 'Accepted';
+  return request.status || request.requestStatus || 'Pending Approval';
+}
+
+function getRequestMessage(request, status) {
+  if (status === 'Pending Approval') return 'Your request is waiting for clinical administrator approval.';
+  if (status === 'Accepted') return 'Your request was approved. The care team will send your payment request next.';
+  if (status === 'Payment Pending') return 'Your payment request is ready. Complete payment to continue with nurse assignment.';
+  if (status === 'Waiting for Nurse') return 'Payment is confirmed. Your request is now waiting for a nurse assignment.';
+  if (status === 'Nurse Assigned') return 'A nurse has been assigned to your request.';
+  if (status === 'Rejected') return request.rejectionReason || 'The care team was unable to accept this request.';
+  if (status === 'Cancelled') return 'This request has been cancelled.';
+  return 'Your nursing care request is being processed.';
+}
 
 export function BookingHistory() {
   const navigate = useNavigate();
   const [bookings, setBookings] = useState([]);
+  const [requests, setRequests] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [refreshing, setRefreshing] = useState(false);
+  const [loadError, setLoadError] = useState('');
   const [selectedBooking, setSelectedBooking] = useState(null);
+  const [activePaymentPatient, setActivePaymentPatient] = useState(null);
+
+  const loadHistory = useCallback(async (background = false) => {
+    if (background) setRefreshing(true);
+    else setLoading(true);
+    setLoadError('');
+
+    const [bookingResult, requestResult] = await Promise.allSettled([
+      getBookingHistory(),
+      getUserRequests(),
+    ]);
+
+    const errors = [];
+    if (bookingResult.status === 'fulfilled') {
+      setBookings(bookingResult.value || []);
+    } else {
+      console.error('Error fetching completed booking history:', bookingResult.reason);
+      setBookings([]);
+      errors.push('Could not load completed bookings.');
+    }
+
+    if (requestResult.status === 'fulfilled') {
+      setRequests(requestResult.value || []);
+    } else {
+      console.error('Error fetching care request history:', requestResult.reason);
+      setRequests([]);
+      if (requestResult.reason?.status === 403) {
+        errors.push('This account cannot view patient requests. Sign in with the patient account that submitted the booking.');
+      } else if (requestResult.reason?.status === 401) {
+        errors.push('Your session has expired. Sign in again to view your booking history.');
+      } else {
+        errors.push(requestResult.reason?.message || 'Could not load your care requests.');
+      }
+    }
+
+    setLoadError(errors.join(' '));
+    setLoading(false);
+    setRefreshing(false);
+  }, []);
 
   useEffect(() => {
-    const fetchBookings = async () => {
-      setLoading(true);
-      try {
-        const data = await getBookingHistory();
-        setBookings(data);
-      } catch (err) {
-        console.error('Error fetching booking history:', err);
-      } finally {
-        setLoading(false);
-      }
+    loadHistory();
+    const handleUpdate = () => loadHistory(true);
+    window.addEventListener('carepulse_patients_updated', handleUpdate);
+    window.addEventListener('carepulse_bookings_updated', handleUpdate);
+    return () => {
+      window.removeEventListener('carepulse_patients_updated', handleUpdate);
+      window.removeEventListener('carepulse_bookings_updated', handleUpdate);
     };
-    fetchBookings();
-  }, []);
+  }, [loadHistory]);
+
+  const completedBookings = useMemo(() => {
+    const requestIds = new Set(requests.map((request) => request.id));
+    return bookings.filter((booking) => !booking.patientRequestId || !requestIds.has(booking.patientRequestId));
+  }, [bookings, requests]);
+
+  const hasHistory = requests.length > 0 || completedBookings.length > 0;
 
   return (
     <div className="booking-history-page section-padding">
@@ -54,16 +124,17 @@ export function BookingHistory() {
             <div>
               <span className="section-badge">Booking History</span>
               <h1>My Nursing Care Bookings</h1>
-              <p>Review current and past nursing service assignments, payment receipts, and registered nurse details.</p>
+              <p>Track each request from administrator approval and payment through nurse assignment and completed care.</p>
             </div>
             <Button
               variant="outline"
               size="sm"
-              onClick={() => navigate('/profile/nurse-replacement')}
+              onClick={() => loadHistory(true)}
+              loading={refreshing}
               icon={RefreshCw}
               iconPosition="left"
             >
-              Nurse Replacement Request
+              Refresh History
             </Button>
           </div>
         </div>
@@ -71,9 +142,100 @@ export function BookingHistory() {
         {/* Bookings List */}
         {loading ? (
           <div className="bookings-loading">Loading your booking history...</div>
-        ) : bookings.length > 0 ? (
+        ) : (
+          <>
+            {loadError && <div className="booking-history-error" role="alert">{loadError}</div>}
+            {hasHistory ? (
           <div className="bookings-cards-grid">
-            {bookings.map((booking) => (
+            {requests.map((request) => {
+              const status = getRequestStatus(request);
+              const isPaymentPending = status === 'Payment Pending';
+              const nurse = request.assignedAgent;
+              return (
+                <Card key={`request-${request.id}`} className="booking-item-card request-history-card" hoverable>
+                  <div className="booking-card-top">
+                    <div className="booking-id-tag">
+                      <span className="id-label">Request ID:</span>
+                      <strong>{request.id}</strong>
+                    </div>
+                    <span className={`booking-status-badge status-${status.toLowerCase().replace(/\s+/g, '-')}`}>
+                      {status}
+                    </span>
+                  </div>
+
+                  <div className="booking-card-body">
+                    <div className="request-history-message">
+                      {status === 'Nurse Assigned' ? <UserCheck size={18} /> : <Clock size={18} />}
+                      <span>{getRequestMessage(request, status)}</span>
+                    </div>
+
+                    <div className="booking-details-grid">
+                      <div className="b-detail-item">
+                        <span className="b-meta-label">Patient</span>
+                        <strong>{request.patientName}</strong>
+                      </div>
+                      <div className="b-detail-item">
+                        <span className="b-meta-label">Service Requested</span>
+                        <strong className="b-service-name">{request.purpose || request.serviceRequired}</strong>
+                      </div>
+                      <div className="b-detail-item">
+                        <span className="b-meta-label">Request Date</span>
+                        <span className="b-date-text"><Calendar size={14} /> {request.requestDate || '—'}</span>
+                      </div>
+                      <div className="b-detail-item">
+                        <span className="b-meta-label">Treatment Time / Shift</span>
+                        <span className="b-time-text"><Clock size={14} /> {request.treatmentTime || '—'}</span>
+                      </div>
+                      <div className="b-detail-item">
+                        <span className="b-meta-label">Payment</span>
+                        <strong className={request.paymentStatus === 'Payment Successful' ? 'b-amount' : ''}>
+                          {request.paymentAmount || 'Amount not set'}
+                        </strong>
+                        <small className="b-pay-status">{request.paymentStatus || 'Not Initiated'}</small>
+                      </div>
+                    </div>
+                    {nurse && (
+                      <div className="booking-assigned-nurse">
+                        <img
+                          src={nurse.avatar || 'https://images.unsplash.com/photo-1622253692010-333f2da6031d?auto=format&fit=crop&w=400&q=80'}
+                          alt={nurse.name}
+                          className="booking-nurse-avatar"
+                        />
+                        <div className="booking-assigned-nurse-details">
+                          <span className="b-meta-label">Assigned Healthcare Nurse</span>
+                          <strong className="booking-nurse-name">{nurse.name}</strong>
+                          <span className="booking-assigned-nurse-id">{nurse.agentId || nurse.id}</span>
+                          <div className="booking-assigned-nurse-meta">
+                            <span>{nurse.qualification || 'Registered Nurse'}</span>
+                            <span>{nurse.specialization || 'Clinical Nursing Care'}</span>
+                            {nurse.phone && <span>{nurse.phone}</span>}
+                            {nurse.rating && <span>Rating: {nurse.rating}</span>}
+                            {nurse.assignedAt && <span>Assigned: {nurse.assignedAt}</span>}
+                          </div>
+                        </div>
+                      </div>
+                    )}
+                  </div>
+
+                  {isPaymentPending && (
+                    <div className="booking-card-footer">
+                      <span className="payment-action-hint">Payment is required before nurse assignment.</span>
+                      <Button
+                        variant="primary"
+                        size="sm"
+                        icon={CreditCard}
+                        iconPosition="left"
+                        onClick={() => setActivePaymentPatient(request)}
+                      >
+                        Complete Payment
+                      </Button>
+                    </div>
+                  )}
+                </Card>
+              );
+            })}
+
+            {completedBookings.map((booking) => (
               <Card key={booking.id} className="booking-item-card" hoverable>
                 <div className="booking-card-top">
                   <div className="booking-id-tag">
@@ -152,15 +314,17 @@ export function BookingHistory() {
               </Card>
             ))}
           </div>
-        ) : (
+            ) : (
           <Card className="empty-bookings-card">
             <CalendarCheck size={56} className="empty-icon" />
-            <h3>No Previous Bookings Found</h3>
-            <p>You do not currently have any active or previous nursing care service bookings registered.</p>
+            <h3>No Requests or Bookings Found</h3>
+            <p>Your appointment requests and confirmed nursing care bookings will appear here.</p>
             <Button variant="primary" size="md" onClick={() => navigate('/services')}>
-              Explore Nursing Services
+              Book Nursing Care
             </Button>
           </Card>
+            )}
+          </>
         )}
       </div>
 
@@ -245,6 +409,18 @@ export function BookingHistory() {
             </div>
           </div>
         </Modal>
+      )}
+
+      {activePaymentPatient && (
+        <PaymentModal
+          isOpen={Boolean(activePaymentPatient)}
+          onClose={() => setActivePaymentPatient(null)}
+          patient={activePaymentPatient}
+          onPaymentSuccess={() => {
+            setActivePaymentPatient(null);
+            loadHistory(true);
+          }}
+        />
       )}
     </div>
   );

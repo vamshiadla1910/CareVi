@@ -7,37 +7,16 @@ import { useNotification } from '../../../../context/NotificationContext';
 import { useAuth } from '../../../../context/AuthContext';
 import Button from '../../../../components/Button/Button';
 import Card from '../../../../components/Shared/Card/Card';
-import SubmissionWaitingScreen from '../../components/SubmissionWaitingScreen/SubmissionWaitingScreen';
 import {
-  CalendarCheck,
-  User,
-  Phone,
-  MapPin,
-  Stethoscope,
-  FileText,
-  Clock,
-  Calendar,
-  AlertCircle,
-  ShieldCheck,
-  CheckCircle2,
-  Send,
-  Navigation,
-  Search,
-  X,
-  Check,
-  Loader2
+  CalendarCheck, User, Phone, MapPin, Stethoscope, FileText, Clock, Calendar,
+  AlertCircle, ShieldCheck, CheckCircle2, Send, Navigation, Search, X, Check,
+  Loader2, Hourglass, Eye, RotateCcw
 } from 'lucide-react';
 import './BookAppointment.css';
 
-/* ============================================================
-   NO-EMOJI HELPER — blocks emoji in Description / Purpose / Address
-   ============================================================ */
 const EMOJI_REGEX = /[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0F}\u{200D}\u{2190}-\u{21FF}\u{2300}-\u{23FF}\u{2B00}-\u{2BFF}]/gu;
 const stripEmoji = (v) => String(v || '').replace(EMOJI_REGEX, '').replace(/[\uFE0E\uFE0F]/g, '');
 
-/* ============================================================
-   LOCATION PICKER — SAME FILE ONLY, PORTAL = NEAT & FULL
-   ============================================================ */
 const HYD_CENTER = [17.385, 78.4867];
 const HYD_BOUNDS = "76.8,16.9,79.5,18.1";
 
@@ -184,7 +163,6 @@ function LocationPicker({ value, onChange }) {
         .lp-confirm:disabled{opacity:.5;cursor:not-allowed}
         @media(max-width:560px){.lp-modal{height:calc(100dvh - 24px)}.lp-search-row{flex-direction:column}.lp-gps,.lp-manual{justify-content:center}.lp-actions{flex-direction:column}.lp-confirm,.lp-cancel{width:100%;justify-content:center}}
       `}</style>
-
       <div className="lp-field" onClick={openPicker}>
         <span className="lp-field-icon"><MapPin size={19} /></span>
         <input readOnly value={value || ""} placeholder="e.g. Flat B-402, Sunshine Heights, Powai, Mumbai - 400076" onClick={openPicker} />
@@ -193,7 +171,6 @@ function LocationPicker({ value, onChange }) {
         </button>
       </div>
       <div className="lp-hint">Tap to choose on map • Use current location • Or type manually</div>
-
       {open && createPortal(
         <div className="lp-overlay" onClick={() => setOpen(false)}>
           <div className="lp-modal" onClick={(e) => e.stopPropagation()}>
@@ -201,20 +178,17 @@ function LocationPicker({ value, onChange }) {
               <div><h3>Select Delivery Location</h3><p>Drag pin / tap on map / search — nurse will be dispatched here</p></div>
               <button type="button" className="lp-close" onClick={() => setOpen(false)}><X size={20} /></button>
             </div>
-
             <div className="lp-search-row">
               <div className="lp-search-box"><Search size={17} /><input value={search} onChange={(e) => onSearch(e.target.value)} placeholder="Search area, landmark, colony in Hyderabad..." /></div>
               <button type="button" className="lp-gps" onClick={useCurrentLocation} disabled={loadingLoc}>{loadingLoc ? <Loader2 size={15} className="lp-spin" /> : <Navigation size={15} />}{loadingLoc ? "Locating..." : "Current Location"}</button>
               <button type="button" className="lp-manual" onClick={() => setManualMode(!manualMode)}>{manualMode ? "Use Map" : "Enter Manually"}</button>
             </div>
-
             {suggestions.length > 0 && (
               <div className="lp-suggest">{suggestions.map((s) => (
                 <button key={s.place_id} type="button" onClick={() => pickSuggestion(s)}><MapPin size={15} /><span>{stripEmoji(s.display_name)}</span></button>
               ))}</div>
             )}
             {error && <div className="lp-error">{error}</div>}
-
             <div className="lp-body">
               {manualMode ? (
                 <div className="lp-manual-box">
@@ -228,7 +202,6 @@ function LocationPicker({ value, onChange }) {
                 </>
               )}
             </div>
-
             <div className="lp-footer">
               <div className="lp-selected">
                 <MapPin size={18} />
@@ -251,7 +224,6 @@ function LocationPicker({ value, onChange }) {
   );
 }
 
-/** Form card; its entrance plays as soon as the page opens. */
 function IntakeCard({ children }) {
   return (
     <div className="intake">
@@ -262,10 +234,37 @@ function IntakeCard({ children }) {
   );
 }
 
-// A signed-out visitor's filled form waits here while they sign up / sign in
+function WaitingForApproval({ patient, submitted, onReset, onViewHistory }) {
+  const name = patient?.patientName || patient?.name || submitted?.patientName || '';
+  const phone = patient?.phone || submitted?.phone || '';
+  const service = patient?.serviceRequired || patient?.service || submitted?.serviceRequired || '';
+  const purpose = patient?.purpose || submitted?.purpose || '';
+  const address = patient?.address || submitted?.address || '';
+  return (
+    <div className="cp-waiting">
+      <div className="cp-waiting-icon"><Hourglass size={36} /></div>
+      <h2 className="cp-waiting-title">Appointment Submitted</h2>
+      <p className="cp-waiting-sub">Waiting for Approval</p>
+      <p className="cp-waiting-text">Thank you for choosing our nursing care services. Your request has been received and is currently awaiting review by our team. Our team will contact you after reviewing your requirements.</p>
+      <div className="cp-waiting-badge"><Hourglass size={15} /><span>Waiting for Approval</span></div>
+      <div className="cp-waiting-card">
+        <div className="cp-waiting-row"><span>Patient Name</span><b>{name || '—'}</b></div>
+        <div className="cp-waiting-row"><span>Phone</span><b>{phone || '—'}</b></div>
+        <div className="cp-waiting-row"><span>Service Required</span><b>{service || '—'}</b></div>
+        <div className="cp-waiting-row"><span>Purpose</span><b>{purpose || '—'}</b></div>
+        {address && <div className="cp-waiting-row"><span>Address</span><b>{address}</b></div>}
+        <div className="cp-waiting-row cp-waiting-row-last"><span>Status</span><b className="cp-waiting-status">Waiting for Approval</b></div>
+      </div>
+      <div className="cp-waiting-actions">
+        <button type="button" className="cp-btn-primary" onClick={onViewHistory}><Eye size={18} /> View Booking History</button>
+        <button type="button" className="cp-btn-ghost" onClick={onReset}><RotateCcw size={18} /> Book Another Appointment</button>
+      </div>
+    </div>
+  );
+}
+
 const DRAFT_KEY = 'carepulse_booking_draft';
 
-/** "+91 98201 55667" / "919820155667" / "9820155667" → "9820155667" (the 10 digits after +91) */
 function toLocalTen(phone) {
   const raw = String(phone || '');
   const digits = raw.replace(/\D/g, '');
@@ -277,9 +276,7 @@ function readDraft() {
   try {
     const d = JSON.parse(sessionStorage.getItem(DRAFT_KEY) || 'null');
     return d && typeof d === 'object' ? d : null;
-  } catch {
-    return null;
-  }
+  } catch { return null; }
 }
 
 export function BookAppointment() {
@@ -287,28 +284,18 @@ export function BookAppointment() {
   const navigate = useNavigate();
   const { addToast } = useNotification();
   const { user, isAuthenticated } = useAuth();
-
   const [restoredDraft] = useState(() => Boolean(readDraft()));
   const [formData, setFormData] = useState(() => ({
-    patientName: '',
-    phone: '',
-    address: '',
-    lat: '',
-    lng: '',
-    serviceRequired: '',
-    purpose: '',
-    description: '',
-    treatmentTime: '',
-    preferredDate: '',
+    patientName: '', phone: '', address: '', lat: '', lng: '',
+    serviceRequired: '', purpose: '', description: '', treatmentTime: '', preferredDate: '',
     ...(readDraft() || {}),
   }));
-
   const [errors, setErrors] = useState({});
   const [loading, setLoading] = useState(false);
   const [submissionSuccess, setSubmissionSuccess] = useState(null);
+  const [submittedData, setSubmittedData] = useState(null);
   const [submitError, setSubmitError] = useState(null);
 
-  // Auto-fill from authenticated user or service selection navigation state
   useEffect(() => {
     setFormData((prev) => ({
       ...prev,
@@ -322,50 +309,28 @@ export function BookAppointment() {
 
   const validate = () => {
     const errs = {};
-    if (!formData.patientName.trim()) {
-      errs.patientName = 'Patient Name is required';
-    } else if (formData.patientName.trim().length < 3) {
-      errs.patientName = 'Patient Name must be at least 3 characters';
-    }
-    if (!formData.phone) {
-      errs.phone = 'Phone Number is required';
-    } else if (formData.phone.length !== 10) {
-      errs.phone = 'Phone number must be exactly 10 digits';
-    } else if (!/^[6-9]/.test(formData.phone)) {
-      errs.phone = 'Enter a valid Indian mobile number (starts with 6, 7, 8 or 9)';
-    }
-    if (!formData.address.trim()) {
-      errs.address = 'Patient residence address is required for nurse dispatch';
-    }
-    if (!formData.serviceRequired.trim()) {
-      errs.serviceRequired = 'Please select a nursing service from our catalog';
-    }
-    if (!formData.purpose.trim()) {
-      errs.purpose = 'Please specify the primary care purpose';
-    }
-    if (!formData.description.trim()) {
-      errs.description = 'Clinical description of condition / treatment is required';
-    } else if (formData.description.trim().length < 10) {
-      errs.description = 'Please provide at least 10 characters describing patient needs';
-    }
-    if (!formData.treatmentTime.trim()) {
-      errs.treatmentTime = 'Preferred treatment / service time is required';
-    }
+    if (!formData.patientName.trim()) errs.patientName = 'Patient Name is required';
+    else if (formData.patientName.trim().length < 3) errs.patientName = 'Patient Name must be at least 3 characters';
+    if (!formData.phone) errs.phone = 'Phone Number is required';
+    else if (formData.phone.length !== 10) errs.phone = 'Phone number must be exactly 10 digits';
+    else if (!/^[6-9]/.test(formData.phone)) errs.phone = 'Enter a valid Indian mobile number (starts with 6, 7, 8 or 9)';
+    if (!formData.address.trim()) errs.address = 'Patient residence address is required for nurse dispatch';
+    if (!formData.serviceRequired.trim()) errs.serviceRequired = 'Please select a nursing service from our catalog';
+    if (!formData.purpose.trim()) errs.purpose = 'Please specify the primary care purpose';
+    if (!formData.description.trim()) errs.description = 'Clinical description of condition / treatment is required';
+    else if (formData.description.trim().length < 10) errs.description = 'Please provide at least 10 characters describing patient needs';
+    if (!formData.treatmentTime.trim()) errs.treatmentTime = 'Preferred treatment / service time is required';
     setErrors(errs);
     return Object.keys(errs).length === 0;
   };
 
   const handleChange = (e) => {
     const { name, value } = e.target;
-    // Description + Purpose: strip emoji on every keystroke
     const cleanValue = (name === 'description' || name === 'purpose' || name === 'address') ? stripEmoji(value) : value;
     setFormData((prev) => ({ ...prev, [name]: cleanValue }));
-    if (errors[name]) {
-      setErrors((prev) => ({ ...prev, [name]: '' }));
-    }
+    if (errors[name]) setErrors((prev) => ({ ...prev, [name]: '' }));
   };
 
-  // Paste in Description / Purpose: paste clean text only, emoji removed
   const handleNoEmojiPaste = (e) => {
     e.preventDefault();
     const pasted = stripEmoji(e.clipboardData.getData('text') || '');
@@ -380,14 +345,8 @@ export function BookAppointment() {
 
   const handleServiceSelect = (e) => {
     const selected = e.target.value;
-    setFormData((prev) => ({
-      ...prev,
-      serviceRequired: selected,
-      purpose: prev.purpose && prev.purpose !== prev.serviceRequired ? prev.purpose : selected,
-    }));
-    if (errors.serviceRequired) {
-      setErrors((prev) => ({ ...prev, serviceRequired: '' }));
-    }
+    setFormData((prev) => ({ ...prev, serviceRequired: selected, purpose: prev.purpose && prev.purpose !== prev.serviceRequired ? prev.purpose : selected }));
+    if (errors.serviceRequired) setErrors((prev) => ({ ...prev, serviceRequired: '' }));
   };
 
   const handleLocationChange = (address, pos) => {
@@ -398,12 +357,9 @@ export function BookAppointment() {
   const handleSubmit = async (e) => {
     e.preventDefault();
     setSubmitError(null);
-    if (!validate()) {
-      addToast('Please complete all required fields correctly.', 'error');
-      return;
-    }
+    if (!validate()) { addToast('Please complete all required fields correctly.', 'error'); return; }
     if (!isAuthenticated) {
-      try { sessionStorage.setItem(DRAFT_KEY, JSON.stringify(formData)); } catch { /* storage blocked */ }
+      try { sessionStorage.setItem(DRAFT_KEY, JSON.stringify(formData)); } catch {}
       addToast('Please create an account to send your request. Your details are saved.', 'info');
       navigate('/register', { state: { from: { pathname: '/book-appointment' }, fromBooking: true } });
       return;
@@ -414,8 +370,7 @@ export function BookAppointment() {
         patientName: formData.patientName,
         phone: `+91 ${formData.phone.slice(0, 5)} ${formData.phone.slice(5)}`,
         address: stripEmoji(formData.address),
-        lat: formData.lat,
-        lng: formData.lng,
+        lat: formData.lat, lng: formData.lng,
         locationUrl: formData.lat && formData.lng ? `https://www.google.com/maps?q=${formData.lat},${formData.lng}` : '',
         serviceRequired: formData.serviceRequired,
         purpose: stripEmoji(formData.purpose),
@@ -423,35 +378,26 @@ export function BookAppointment() {
         treatmentTime: formData.treatmentTime,
         preferredDate: formData.preferredDate || null,
       });
-      try { sessionStorage.removeItem(DRAFT_KEY); } catch { /* storage blocked */ }
-      setSubmissionSuccess(response.patient);
+      try { sessionStorage.removeItem(DRAFT_KEY); } catch {}
+      setSubmittedData({ ...formData, phone: `+91 ${formData.phone}` });
+      setSubmissionSuccess(response.patient || response);
       addToast('Appointment request submitted successfully! Awaiting clinical approval.', 'success');
-      setFormData({
-        patientName: '', phone: '', address: '', lat: '', lng: '',
-        serviceRequired: '', purpose: '', description: '', treatmentTime: '', preferredDate: '',
-      });
+      setFormData({ patientName: '', phone: '', address: '', lat: '', lng: '', serviceRequired: '', purpose: '', description: '', treatmentTime: '', preferredDate: '' });
       setErrors({});
     } catch (err) {
       const msg = err.message || 'Failed to submit appointment request. Please try again.';
       setSubmitError(msg);
       addToast(msg, 'error');
-    } finally {
-      setLoading(false);
-    }
+    } finally { setLoading(false); }
   };
 
   return (
     <div className="book-appointment-page">
       <section className="appointment-hero-section">
         <div className="container text-center">
-          <span className="section-badge">
-            <CalendarCheck size={14} />
-            CarePulse Clinical Intake
-          </span>
+          <span className="section-badge"><CalendarCheck size={14} /> CarePulse Clinical Intake</span>
           <h1 className="appointment-hero-title">Book a Nursing Care Appointment</h1>
-          <p className="appointment-hero-sub">
-            Request professional nursing care for yourself or your loved ones. Submit your appointment request, and our team will contact you after reviewing your requirements.
-          </p>
+          <p className="appointment-hero-sub">Request professional nursing care for yourself or your loved ones. Submit your appointment request, and our team will contact you after reviewing your requirements.</p>
           <div className="hero-reassurance-pills">
             <div className="reassurance-pill"><ShieldCheck size={16} /><span>Verified RN & GNM Nurses</span></div>
             <div className="reassurance-pill"><Clock size={16} /><span>Review Within 30 Minutes</span></div>
@@ -463,226 +409,91 @@ export function BookAppointment() {
       <section className="appointment-form-section section-padding">
         <div className="container appointment-container-narrow">
           {submissionSuccess ? (
-            <SubmissionWaitingScreen
-              patient={submissionSuccess}
-              onReset={() => setSubmissionSuccess(null)}
-              message="Thank you for choosing our nursing care services. Your request has been received and is currently awaiting review by our team."
-            />
+            <IntakeCard>
+              <WaitingForApproval
+                patient={submissionSuccess}
+                submitted={submittedData}
+                onViewHistory={() => navigate('/booking-history')}
+                onReset={() => { setSubmissionSuccess(null); setSubmittedData(null); }}
+              />
+            </IntakeCard>
           ) : (
             <IntakeCard>
               <div className="appointment-form-header">
                 <div>
                   <h2 className="form-title">Patient Care Intake Form</h2>
-                  <p className="form-subtitle">
-                    Request professional nursing care for yourself or your loved ones. Submit your appointment request, and our team will contact you after reviewing your requirements.
-                  </p>
+                  <p className="form-subtitle">Request professional nursing care for yourself or your loved ones. Submit your appointment request, and our team will contact you after reviewing your requirements.</p>
                 </div>
               </div>
-
               {restoredDraft && isAuthenticated && (
-                <div className="appointment-draft-banner" role="status">
-                  <CheckCircle2 size={20} aria-hidden="true" />
-                  <span>Welcome! Your details are filled in. Check them and click <b>Submit Appointment Request</b>.</span>
-                </div>
+                <div className="appointment-draft-banner" role="status"><CheckCircle2 size={20} aria-hidden="true" /><span>Welcome! Your details are filled in. Check them and click <b>Submit Appointment Request</b>.</span></div>
               )}
-
               {submitError && (
-                <div className="appointment-error-banner" role="alert">
-                  <AlertCircle size={20} />
-                  <span>{submitError}</span>
-                </div>
+                <div className="appointment-error-banner" role="alert"><AlertCircle size={20} /><span>{submitError}</span></div>
               )}
-
               <form onSubmit={handleSubmit} className="appointment-form-grid" noValidate>
-
-                {/* 1. Patient Name */}
                 <div className="form-group">
-                  <label htmlFor="patientName" className="field-label">
-                    1. Patient Name <span className="req">*</span>
-                  </label>
-                  <div className="input-wrap">
-                    <User size={18} className="field-icon" />
-                    <input
-                      type="text"
-                      id="patientName"
-                      name="patientName"
-                      placeholder="e.g. Rameshwar Dayal"
-                      value={formData.patientName || ''}
-                      onChange={(e) => {
-                        const value = e.target.value;
-                        if (/^[a-zA-Z\s]*$/.test(value)) {
-                          handleChange(e);
-                        }
-                      }}
-                      className={`form-input ${errors.patientName ? 'input-error' : ''}`}
-                    />
+                  <label htmlFor="patientName" className="field-label">1. Patient Name <span className="req">*</span></label>
+                  <div className="input-wrap"><User size={18} className="field-icon" />
+                    <input type="text" id="patientName" name="patientName" placeholder="e.g. Rameshwar Dayal" value={formData.patientName || ''}
+                      onChange={(e) => { if (/^[a-zA-Z\s]*$/.test(e.target.value)) handleChange(e); }} className={`form-input ${errors.patientName ? 'input-error' : ''}`} />
                   </div>
                   {errors.patientName && <span className="error-text">{errors.patientName}</span>}
                 </div>
-
-                {/* 2. Phone Number */}
                 <div className="form-group">
-                  <label htmlFor="phone" className="field-label">
-                    2. Phone Number <span className="req">*</span>
-                  </label>
-                  <div className="input-wrap input-wrap--phone">
-                    <Phone size={18} className="field-icon" />
-                    <span className="phone-code" aria-hidden="true">+91</span>
-                    <input
-                      type="tel"
-                      id="phone"
-                      name="phone"
-                      inputMode="numeric"
-                      autoComplete="tel-national"
-                      aria-label="Phone number, India +91, 10 digits"
-                      placeholder="10-digit mobile number"
-                      value={formData.phone || ''}
-                      onChange={(e) => {
-                        const digits = toLocalTen(e.target.value);
-                        handleChange({ target: { name: 'phone', value: digits } });
-                      }}
-                      className={`form-input ${errors.phone ? 'input-error' : ''}`}
-                    />
+                  <label htmlFor="phone" className="field-label">2. Phone Number <span className="req">*</span></label>
+                  <div className="input-wrap input-wrap--phone"><Phone size={18} className="field-icon" /><span className="phone-code" aria-hidden="true">+91</span>
+                    <input type="tel" id="phone" name="phone" inputMode="numeric" autoComplete="tel-national" aria-label="Phone number, India +91, 10 digits" placeholder="10-digit mobile number" value={formData.phone || ''}
+                      onChange={(e) => { const digits = toLocalTen(e.target.value); handleChange({ target: { name: 'phone', value: digits } }); }} className={`form-input ${errors.phone ? 'input-error' : ''}`} />
                   </div>
-                  {errors.phone ? (
-                    <span className="error-text">{errors.phone}</span>
-                  ) : (
-                    <small className="phone-hint">India (+91) · {(formData.phone || '').length}/10 digits</small>
-                  )}
+                  {errors.phone ? <span className="error-text">{errors.phone}</span> : <small className="phone-hint">India (+91) · {(formData.phone || '').length}/10 digits</small>}
                 </div>
-
-                {/* 3. Address — Zomato style, Portal popup */}
                 <div className="form-group form-group-full">
-                  <label htmlFor="address" className="field-label">
-                    3. Patient Residence Address (Nurse Dispatch Location) <span className="req">*</span>
-                  </label>
+                  <label htmlFor="address" className="field-label">3. Patient Residence Address (Nurse Dispatch Location) <span className="req">*</span></label>
                   <LocationPicker value={formData.address} onChange={handleLocationChange} />
-                  {formData.lat && formData.lng && (
-                    <small className="phone-hint">Location pinned — Lat: {Number(formData.lat).toFixed(5)} • Lng: {Number(formData.lng).toFixed(5)} • Nurse can navigate from this pin</small>
-                  )}
+                  {formData.lat && formData.lng && <small className="phone-hint">Location pinned — Lat: {Number(formData.lat).toFixed(5)} • Lng: {Number(formData.lng).toFixed(5)} • Nurse can navigate from this pin</small>}
                   {errors.address && <span className="error-text">{errors.address}</span>}
                 </div>
-
-                {/* 4. Service Required */}
                 <div className="form-group">
-                  <label htmlFor="serviceRequired" className="field-label">
-                    4. Service Required <span className="req">*</span>
-                  </label>
-                  <div className="input-wrap">
-                    <Stethoscope size={18} className="field-icon" />
-                    <select
-                      id="serviceRequired"
-                      name="serviceRequired"
-                      value={formData.serviceRequired}
-                      onChange={handleServiceSelect}
-                      className={`form-select ${errors.serviceRequired ? 'input-error' : ''}`}
-                    >
+                  <label htmlFor="serviceRequired" className="field-label">4. Service Required <span className="req">*</span></label>
+                  <div className="input-wrap"><Stethoscope size={18} className="field-icon" />
+                    <select id="serviceRequired" name="serviceRequired" value={formData.serviceRequired} onChange={handleServiceSelect} className={`form-select ${errors.serviceRequired ? 'input-error' : ''}`}>
                       <option value="">Select Nursing Service...</option>
-                      {NURSING_SERVICES.map((srv) => (
-                        <option key={srv.id} value={srv.name}>{srv.name}</option>
-                      ))}
+                      {NURSING_SERVICES.map((srv) => (<option key={srv.id} value={srv.name}>{srv.name}</option>))}
                       <option value="Other Specialized Clinical Care">Other Specialized Clinical Care</option>
                     </select>
                   </div>
                   {errors.serviceRequired && <span className="error-text">{errors.serviceRequired}</span>}
                 </div>
-
-                {/* 5. Purpose of Service — NO EMOJI */}
                 <div className="form-group">
-                  <label htmlFor="purpose" className="field-label">
-                    5. Purpose of Service <span className="req">*</span>
-                  </label>
-                  <div className="input-wrap">
-                    <FileText size={18} className="field-icon" />
-                    <input
-                      type="text"
-                      id="purpose"
-                      name="purpose"
-                      placeholder="e.g. Post-operative wound care, tracheostomy suctioning"
-                      value={formData.purpose}
-                      onChange={handleChange}
-                      onPaste={handleNoEmojiPaste}
-                      className={`form-input ${errors.purpose ? 'input-error' : ''}`}
-                    />
+                  <label htmlFor="purpose" className="field-label">5. Purpose of Service <span className="req">*</span></label>
+                  <div className="input-wrap"><FileText size={18} className="field-icon" />
+                    <input type="text" id="purpose" name="purpose" placeholder="e.g. Post-operative wound care, tracheostomy suctioning" value={formData.purpose} onChange={handleChange} onPaste={handleNoEmojiPaste} className={`form-input ${errors.purpose ? 'input-error' : ''}`} />
                   </div>
                   {errors.purpose && <span className="error-text">{errors.purpose}</span>}
                 </div>
-
-                {/* 6. Description — NO EMOJI, text only */}
                 <div className="form-group form-group-full">
-                  <label htmlFor="description" className="field-label">
-                    6. Description / Additional Care Details <span className="req">*</span>
-                  </label>
-                  <textarea
-                    id="description"
-                    name="description"
-                    rows="3"
-                    placeholder="Describe diagnosis, doctor recommendations, catheter/drain status, mobility level, medications, etc. Emojis are not allowed."
-                    value={formData.description}
-                    onChange={handleChange}
-                    onPaste={handleNoEmojiPaste}
-                    className={`form-textarea ${errors.description ? 'input-error' : ''}`}
-                  />
+                  <label htmlFor="description" className="field-label">6. Description / Additional Care Details <span className="req">*</span></label>
+                  <textarea id="description" name="description" rows="3" placeholder="Describe diagnosis, doctor recommendations, catheter/drain status, mobility level, medications, etc. Emojis are not allowed." value={formData.description} onChange={handleChange} onPaste={handleNoEmojiPaste} className={`form-textarea ${errors.description ? 'input-error' : ''}`} />
                   {errors.description && <span className="error-text">{errors.description}</span>}
                   <small className="phone-hint">Text only — emojis will be removed automatically.</small>
                 </div>
-
-                {/* 7. Preferred Treatment / Service Time */}
                 <div className="form-group">
-                  <label htmlFor="treatmentTime" className="field-label">
-                    7. Preferred Treatment / Service Time <span className="req">*</span>
-                  </label>
-                  <div className="input-wrap">
-                    <Clock size={18} className="field-icon" />
-                    <input
-                      type="text"
-                      id="treatmentTime"
-                      name="treatmentTime"
-                      placeholder="e.g. 12-Hour Day Shift (8:00 AM - 8:00 PM)"
-                      value={formData.treatmentTime}
-                      onChange={handleChange}
-                      className={`form-input ${errors.treatmentTime ? 'input-error' : ''}`}
-                    />
+                  <label htmlFor="treatmentTime" className="field-label">7. Preferred Treatment / Service Time <span className="req">*</span></label>
+                  <div className="input-wrap"><Clock size={18} className="field-icon" />
+                    <input type="text" id="treatmentTime" name="treatmentTime" placeholder="e.g. 12-Hour Day Shift (8:00 AM - 8:00 PM)" value={formData.treatmentTime} onChange={handleChange} className={`form-input ${errors.treatmentTime ? 'input-error' : ''}`} />
                   </div>
                   {errors.treatmentTime && <span className="error-text">{errors.treatmentTime}</span>}
                 </div>
-
-                {/* 8. Preferred Date (Optional) */}
                 <div className="form-group">
-                  <label htmlFor="preferredDate" className="field-label">
-                    8. Preferred Start Date (Optional)
-                  </label>
-                  <div className="input-wrap">
-                    <Calendar size={18} className="field-icon" />
-                    <input
-                      type="date"
-                      id="preferredDate"
-                      name="preferredDate"
-                      value={formData.preferredDate || ''}
-                      min={new Date().toLocaleDateString('en-CA')}
-                      onChange={handleChange}
-                      className="form-input"
-                    />
+                  <label htmlFor="preferredDate" className="field-label">8. Preferred Start Date (Optional)</label>
+                  <div className="input-wrap"><Calendar size={18} className="field-icon" />
+                    <input type="date" id="preferredDate" name="preferredDate" value={formData.preferredDate || ''} min={new Date().toLocaleDateString('en-CA')} onChange={handleChange} className="form-input" />
                   </div>
                 </div>
-
-                {/* Submit Row */}
                 <div className="form-submit-full">
-                  <Button
-                    type="submit"
-                    variant="primary"
-                    size="lg"
-                    loading={loading}
-                    icon={Send}
-                    iconPosition="right"
-                    className="appointment-submit-btn"
-                  >
-                    Submit Appointment Request
-                  </Button>
-                  <p className="submit-privacy-note">
-                    <ShieldCheck size={14} />
-                    All patient clinical intake submissions are strictly confidential and HIPAA/NABH aligned.
-                  </p>
+                  <Button type="submit" variant="primary" size="lg" loading={loading} icon={Send} iconPosition="right" className="appointment-submit-btn">Submit Appointment Request</Button>
+                  <p className="submit-privacy-note"><ShieldCheck size={14} /> All patient clinical intake submissions are strictly confidential and HIPAA/NABH aligned.</p>
                 </div>
               </form>
             </IntakeCard>
@@ -690,7 +501,6 @@ export function BookAppointment() {
         </div>
       </section>
 
-      {/* 3. Healthcare Information / Reassurance Section */}
       <section className="appointment-reassurance-section section-padding">
         <div className="container">
           <div className="text-center reassurance-header">

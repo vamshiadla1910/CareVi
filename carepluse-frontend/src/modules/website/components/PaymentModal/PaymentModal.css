@@ -213,20 +213,6 @@
   line-height: 1.4;
 }
 
-.failure-simulation-row {
-  border-top: 1px dashed #E2E8F0;
-  padding-top: 10px;
-}
-
-.simulation-checkbox-label {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  font-size: 0.8rem;
-  color: #94A3B8;
-  cursor: pointer;
-}
-
 .payment-modal-footer {
   display: flex;
   justify-content: flex-end;
