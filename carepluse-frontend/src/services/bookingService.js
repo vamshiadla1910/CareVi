@@ -1,8 +1,8 @@
 import { apiClient, isBackendConnected } from './api';
-import { INITIAL_BOOKINGS } from './mockExtendedData';
 import authService from './authService';
 
-let memoryBookings = [...INITIAL_BOOKINGS];
+// Starts empty: only real bookings (made when a nurse is assigned) appear here
+let memoryBookings = [];
 let bookingCounter = 8005;
 
 /**
@@ -17,10 +17,8 @@ export async function getBookingHistory() {
   const currentUser = authService.getCurrentUser();
   if (!currentUser) return [];
 
-  // Return bookings belonging to current user or default demo bookings
-  return memoryBookings.filter(
-    (b) => b.userId === currentUser.id || currentUser.role === 'admin'
-  );
+  // Only this user's own bookings (admins see all)
+  return memoryBookings.filter((b) => b.userId === currentUser.id || currentUser.role === 'admin');
 }
 
 /**
@@ -52,7 +50,7 @@ export async function createBookingFromPatientAssignment(patient, nurse) {
   const newBooking = {
     id: `BK-${bookingCounter++}`,
     patientRequestId: patient.id,
-    userId: patient.userId || 'usr-101',
+    userId: patient.userId || null,
     patientName: patient.patientName,
     patientPhone: patient.phone,
     patientAddress: patient.address,
@@ -60,9 +58,9 @@ export async function createBookingFromPatientAssignment(patient, nurse) {
     nurseName: nurse.name,
     nursePhoto: nurse.avatar || 'https://images.unsplash.com/photo-1622253692010-333f2da6031d?auto=format&fit=crop&w=400&q=80',
     serviceChosen: patient.purpose,
-    amount: patient.paymentAmount || '₹10,000',
+    amount: patient.paymentAmount || '—',
     paymentStatus: 'Paid (Verified)',
-    transactionId: patient.transactionId || 'TXN-VERIFIED',
+    transactionId: patient.transactionId || '—',
     bookingDate: formattedDate,
     bookingStatus: 'Active',
     treatmentTime: patient.treatmentTime,

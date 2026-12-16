@@ -9,10 +9,11 @@ const ADMIN_DISPLAY_DEFAULTS = {
 };
 
 export function getAdminProfile(user) {
-  return {
-    ...ADMIN_DISPLAY_DEFAULTS,
-    ...(user?.role === 'admin' ? user : {}),
-  };
+  const saved = user?.role === 'admin' ? user : {};
+  // Empty saved values (not filled in yet) keep the default label
+  const filled = Object.fromEntries(Object.entries(saved).filter(([, v]) => v !== '' && v != null));
+  const profile = { ...ADMIN_DISPLAY_DEFAULTS, ...filled };
+  return { ...profile, roleTitle: profile.roleTitle || profile.designation };
 }
 
 export default getAdminProfile;

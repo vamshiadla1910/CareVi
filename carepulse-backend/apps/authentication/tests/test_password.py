@@ -99,3 +99,94 @@ def test_change_password_requires_sign_in(api):
     res = api.post(CHANGE, {"currentPassword": PASSWORD, "newPassword": NEW_PASSWORD,
                             "confirmPassword": NEW_PASSWORD}, format="json")
     assert res.status_code in (401, 403)
+
+
+# ---- email-link reset: the API names from the spec, expiry, one use -----------------------------
+
+def _reset_link_for(email):
+    APIClient().post(FORGOT, {"email": email}, format="json")
+    return link_params(mail.outbox[-1].body)
+
+
+def test_forgot_accepts_email_field_and_gives_the_spec_message(api, patient):
+    known = api.post(FORGOT, {"email": "ananya@example.com"}, format="json")
+    unknown = api.post(FORGOT, {"email": "nobody@example.com"}, format="json")
+    assert known.data["message"] == unknown.data["message"] == "If that account exists, we sent a password reset link."
+    assert len(mail.outbox) == 1 and mail.outbox[0].subject == "Reset your CarePulse password"
+    assert "expires in 1 hour" in mail.outbox[0].body
+
+
+def test_forgot_rejects_an_invalid_email(api):
+    res = api.post(FORGOT, {"email": "not-an-email"}, format="json")
+    assert res.status_code == 400 and "email" in res.data["errors"]
+    assert api.post(FORGOT, {}, format="json").status_code == 400
+
+
+def test_reset_with_spec_field_names_old_password_fails_new_works(patient):
+    uid, token = _reset_link_for("ananya@example.com")
+    res = APIClient().post(RESET, {"uid": uid, "token": token, "new_password": NEW_PASSWORD,
+                                   "confirm_password": NEW_PASSWORD}, format="json")
+    assert res.status_code == 200, res.data
+    assert sign_in(APIClient(), "ananya@example.com", PASSWORD).status_code == 400   # old password fails
+    assert sign_in(APIClient(), "ananya@example.com", NEW_PASSWORD).status_code == 200  # new one works
+    # The same link cannot be used again
+    again = APIClient().post(RESET, {"uid": uid, "token": token, "new_password": "Another-Pass-2028",
+                                     "confirm_password": "Another-Pass-2028"}, format="json")
+    assert again.status_code == 400
+
+
+def test_reset_link_expires_after_one_hour(patient, monkeypatch):
+    from datetime import datetime, timedelta
+
+    from apps.authentication.services import reset_link_token_generator
+
+    uid, token = _reset_link_for("ananya@example.com")
+    later = datetime.now() + timedelta(seconds=settings.PASSWORD_RESET_LINK_TIMEOUT + 60)
+    monkeypatch.setattr(reset_link_token_generator, "_now", lambda: later)
+    res = APIClient().post(RESET, {"uid": uid, "token": token, "new_password": NEW_PASSWORD,
+                                   "confirm_password": NEW_PASSWORD}, format="json")
+    assert res.status_code == 400
+    assert "invalid or has expired" in res.data["message"]
+    assert sign_in(APIClient(), "ananya@example.com", PASSWORD).status_code == 200  # password unchanged
+
+
+def test_reset_mismatched_confirmation_is_rejected(patient):
+    uid, token = _reset_link_for("ananya@example.com")
+    res = APIClient().post(RESET, {"uid": uid, "token": token, "new_password": NEW_PASSWORD,
+                                   "confirm_password": NEW_PASSWORD + "x"}, format="json")
+    assert res.status_code == 400 and "confirmPassword" in res.data["errors"]
+
+
+def test_three_day_new_account_token_does_not_work_for_an_existing_password(patient):
+    """Only accounts without a password (new nurses) accept the long-lived "set your first password" link."""
+    from django.contrib.auth.tokens import default_token_generator
+    from django.utils.encoding import force_bytes
+    from django.utils.http import urlsafe_base64_encode
+
+    uid = urlsafe_base64_encode(force_bytes(str(patient.pk)))
+    token = default_token_generator.make_token(patient)
+    res = APIClient().post(RESET, {"uid": uid, "token": token, "new_password": NEW_PASSWORD,
+                                   "confirm_password": NEW_PASSWORD}, format="json")
+    assert res.status_code == 400
+
+
+def test_reset_is_audited_and_token_never_logged(patient):
+    from apps.audit.models import AuditLog
+
+    uid, token = _reset_link_for("ananya@example.com")
+    APIClient().post(RESET, {"uid": uid, "token": token, "new_password": NEW_PASSWORD,
+                             "confirm_password": NEW_PASSWORD}, format="json")
+    log = AuditLog.objects.get(action="auth.password_reset")
+    assert token not in str(log.metadata) and NEW_PASSWORD not in str(log.metadata)
+
+
+def test_change_password_with_spec_field_names_and_refresh_still_works(patient):
+    client = APIClient()
+    assert sign_in(client, "ananya@example.com").status_code == 200
+    res = client.post(CHANGE, {"current_password": PASSWORD, "new_password": NEW_PASSWORD,
+                               "confirm_password": NEW_PASSWORD}, format="json")
+    assert res.status_code == 200, res.data
+    # This device got a fresh session: refresh and /me still work
+    assert client.post("/api/v1/auth/refresh/").status_code == 200
+    assert client.get("/api/v1/auth/me/").status_code == 200
+    assert sign_in(APIClient(), "ananya@example.com", NEW_PASSWORD).status_code == 200

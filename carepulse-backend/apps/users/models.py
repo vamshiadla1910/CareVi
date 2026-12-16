@@ -40,6 +40,9 @@ class AdminProfile(models.Model):
     user = models.OneToOneField(User, on_delete=models.CASCADE, related_name="admin_profile")
     admin_role = models.CharField(max_length=12, choices=AdminRole.choices, default=AdminRole.OPERATIONS)
     department = models.CharField(max_length=120, blank=True)
+    # Job title shown on the admin profile (e.g. "Clinical Administrator"). Display text only:
+    # it never changes the account's real role or permissions.
+    designation = models.CharField(max_length=120, blank=True)
 
     def __str__(self):
         return f"{self.user.full_name} ({self.get_admin_role_display()})"
