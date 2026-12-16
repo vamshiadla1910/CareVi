@@ -10,7 +10,8 @@
 
 const AUTH_BASE = '/api/v1/auth';
 const SESSION_KEY = 'carepulse_session_user';
-// Profile fields the backend does not store yet (address, department…), kept per account in this browser.
+// Nurse-only profile fields the backend does not store yet (specialization…), kept in this browser.
+// Patient and admin profile fields are saved on the server.
 const EXTRAS_KEY = 'carepulse_profile_extras';
 
 const SERVER_DOWN_MESSAGE =
@@ -61,8 +62,10 @@ const NO_REFRESH = ['/login/', '/admin/login/', '/forgot-password/', '/password/
 /** Calls any backend URL with the session cookie, CSRF token and one automatic session refresh. */
 export async function backendRequest(url, { method = 'GET', body, retry = true, noRefresh = false } = {}) {
   const headers = { Accept: 'application/json' };
+  // FormData (file uploads) sets its own multipart Content-Type; everything else is sent as JSON.
+  const isForm = typeof FormData !== 'undefined' && body instanceof FormData;
   if (method !== 'GET') {
-    headers['Content-Type'] = 'application/json';
+    if (!isForm) headers['Content-Type'] = 'application/json';
     headers['X-CSRFToken'] = await ensureCsrfToken();
   }
 
@@ -72,7 +75,7 @@ export async function backendRequest(url, { method = 'GET', body, retry = true, 
       method,
       headers,
       credentials: 'same-origin',
-      body: body === undefined ? undefined : JSON.stringify(body),
+      body: body === undefined ? undefined : isForm ? body : JSON.stringify(body),
     });
   } catch {
     throw Object.assign(new Error(SERVER_DOWN_MESSAGE), { status: 0 });
@@ -114,11 +117,26 @@ function saveExtras(userId, extras) {
   }
 }
 
+/** Old browser-only copies of fields the server now stores (patients and admins): delete them. */
+function dropExtras(userId) {
+  try {
+    const all = JSON.parse(localStorage.getItem(EXTRAS_KEY) || '{}');
+    if (!(userId in all)) return;
+    delete all[userId];
+    localStorage.setItem(EXTRAS_KEY, JSON.stringify(all));
+  } catch {
+    // storage blocked — nothing to clean
+  }
+}
+
 /** Backend user -> the shape the website already uses (patients are role "user" in the routes). */
 function toClientUser(apiUser) {
+  if (apiUser.role !== 'nurse') dropExtras(apiUser.id);
   return {
-    ...loadExtras(apiUser.id),
+    ...(apiUser.role === 'nurse' ? loadExtras(apiUser.id) : {}),
     ...apiUser,
+    // The admin pages call the job title "roleTitle"; it is display text, never the account's role.
+    ...(apiUser.role === 'admin' ? { roleTitle: apiUser.designation } : {}),
     role: apiUser.role === 'patient' ? 'user' : apiUser.role,
   };
 }
@@ -172,6 +190,7 @@ export async function adminLogin(identifier, password, rememberMe = false) {
 // ---------------------------------------------------------------- passwords
 
 /** Forgot password (no email): registered email + new password typed twice. */
+/** Forgot password without email: registered email + new password + confirm. */
 export async function resetPasswordByEmail({ email, newPassword, confirmPassword }) {
   const data = await authRequest('/forgot-password/', {
     method: 'POST',
@@ -180,15 +199,18 @@ export async function resetPasswordByEmail({ email, newPassword, confirmPassword
   return data.message;
 }
 
-/** Emails a "set a new password" link. The answer is the same whether or not the account exists. */
-export async function forgotPassword(identifier) {
-  const data = await authRequest('/password/forgot/', { method: 'POST', body: { identifier } });
+/** Emails a one-time "set a new password" link (valid 1 hour). Same answer whether or not the account exists. */
+export async function forgotPassword(email) {
+  const data = await authRequest('/password/forgot/', { method: 'POST', body: { email } });
   return data.message;
 }
 
 /** Sets a new password from the emailed link (also how a new nurse sets their first password). */
 export async function resetPassword({ uid, token, password, confirmPassword }) {
-  const data = await authRequest('/password/reset/', { method: 'POST', body: { uid, token, password, confirmPassword } });
+  const data = await authRequest('/password/reset/', {
+    method: 'POST',
+    body: { uid, token, new_password: password, confirm_password: confirmPassword },
+  });
   return data.message;
 }
 
@@ -196,7 +218,7 @@ export async function resetPassword({ uid, token, password, confirmPassword }) {
 export async function changePassword({ currentPassword, newPassword, confirmPassword }) {
   const data = await authRequest('/password/change/', {
     method: 'POST',
-    body: { currentPassword, newPassword, confirmPassword },
+    body: { current_password: currentPassword, new_password: newPassword, confirm_password: confirmPassword },
   });
   return data.message;
 }
@@ -244,29 +266,67 @@ export function isAuthenticated() {
 
 const digitsOf = (value) => String(value || '').replace(/\D/g, '').slice(-10);
 
+/** A data URL ("data:image/jpeg;base64,...") → a file the browser can upload. */
+function dataUrlToBlob(dataUrl) {
+  const [header, encoded] = dataUrl.split(',');
+  const type = (header.match(/^data:([^;]+)/) || [])[1] || 'image/jpeg';
+  const bytes = atob(encoded);
+  const array = new Uint8Array(bytes.length);
+  for (let i = 0; i < bytes.length; i += 1) array[i] = bytes.charCodeAt(i);
+  return new Blob([array], { type });
+}
+
 /**
- * Name and photo are saved on the server. Other profile fields the backend does not store yet
- * (address, department…) are kept in this browser. Email and mobile changes are not available here yet.
+ * Save the signed-in user's profile on the server (PATCH /auth/me/).
+ * Patients: name, mobile, address, photo. Admins: name, email, mobile, department, designation, photo.
+ * Changing the email or mobile number needs `currentPassword`.
+ * A new photo is uploaded as a file (multipart/form-data).
+ * Nurse accounts keep their earlier behaviour (name and photo on the server, other fields in this browser).
  */
 export async function updateProfile(updatedData) {
   const current = getCurrentUser();
   if (!current) throw new Error('Please sign in again.');
 
-  const { name, fullName, avatar, email, phone, ...extras } = updatedData;
-  if (email !== undefined && email.trim().toLowerCase() !== (current.email || '').toLowerCase()) {
-    throw new Error('Changing your email address is not available yet. Please contact support.');
-  }
-  if (phone !== undefined && digitsOf(phone) !== digitsOf(current.phone)) {
-    throw new Error('Changing your mobile number is not available yet. Please contact support.');
+  const { name, fullName, avatar, email, phone, currentPassword, ...extras } = updatedData;
+  const fields = {};
+  const newName = (fullName ?? name)?.trim();
+  if (newName) fields.fullName = newName;
+
+  if (current.role === 'nurse') {
+    if (email !== undefined && email.trim().toLowerCase() !== (current.email || '').toLowerCase()) {
+      throw new Error('Changing your email address is not available yet. Please contact support.');
+    }
+    if (phone !== undefined && digitsOf(phone) !== digitsOf(current.phone)) {
+      throw new Error('Changing your mobile number is not available yet. Please contact support.');
+    }
+  } else {
+    if (email !== undefined && email.trim().toLowerCase() !== (current.email || '').toLowerCase()) {
+      fields.email = email.trim();
+    }
+    if (phone !== undefined && digitsOf(phone) !== digitsOf(current.phone)) fields.phone = phone;
+    if (currentPassword) fields.currentPassword = currentPassword;
+    if (current.role === 'user' && extras.address !== undefined) fields.address = extras.address;
+    if (current.role === 'admin') {
+      if (extras.department !== undefined) fields.department = extras.department;
+      const designation = extras.designation ?? extras.roleTitle;
+      if (designation !== undefined) fields.designation = designation;
+    }
   }
 
-  const body = {};
-  const newName = (fullName ?? name)?.trim();
-  if (newName) body.fullName = newName;
-  if (avatar !== undefined) body.avatar = avatar;
+  // Photo: a newly chosen image is uploaded as a file; "" removes it; unchanged is not sent.
+  let body = fields;
+  if (avatar !== undefined && avatar !== (current.avatar || '')) {
+    if (avatar && avatar.startsWith('data:')) {
+      body = new FormData();
+      Object.entries(fields).forEach(([key, value]) => body.append(key, value));
+      body.append('avatar', dataUrlToBlob(avatar), 'profile-photo.jpg');
+    } else {
+      body = { ...fields, avatar: avatar || '' };
+    }
+  }
 
   const data = await authRequest('/me/', { method: 'PATCH', body });
-  if (Object.keys(extras).length) saveExtras(data.user.id, extras);
+  if (current.role === 'nurse' && Object.keys(extras).length) saveExtras(data.user.id, extras);
 
   const user = toClientUser(data.user);
   updateStoredUser(user);

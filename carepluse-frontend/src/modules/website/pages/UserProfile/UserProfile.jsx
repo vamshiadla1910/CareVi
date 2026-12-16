@@ -1,4 +1,4 @@
-import React, { useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../../../../context/AuthContext';
 import { ALLOWED_IMAGE_TYPES, MAX_IMAGE_BYTES, resizeImageToDataUrl, getInitials } from '../../../../utils/image';
@@ -20,7 +20,15 @@ import {
 import './UserProfile.css';
 
 export function UserProfile() {
-  const { user, updateProfile, role, logout } = useAuth();
+  const { user, updateProfile, refreshUser, role, logout } = useAuth();
+  const [profileLoading, setProfileLoading] = useState(true);
+
+  // Always show the latest profile saved on the server (also after edits on another device)
+  useEffect(() => {
+    let active = true;
+    refreshUser().finally(() => { if (active) setProfileLoading(false); });
+    return () => { active = false; };
+  }, [refreshUser]);
   const { addToast } = useNotification();
   const navigate = useNavigate();
 
@@ -34,9 +42,13 @@ export function UserProfile() {
   const [formData, setFormData] = useState({
     name: user?.name || user?.fullName || '',
     phone: user?.phone || '',
-    address: user?.address || 'Flat 702, Sea Green Apts, Worli, Mumbai - 400018',
+    address: user?.address || '',
     avatar: user?.avatar || '',
+    currentPassword: '',
   });
+  // The mobile number is a sign-in name, so changing it needs the current password
+  const digits = (v) => String(v || '').replace(/\D/g, '').slice(-10);
+  const phoneChanged = digits(formData.phone) !== digits(user?.phone);
   const [loading, setLoading] = useState(false);
   const [photoBusy, setPhotoBusy] = useState(false);
   const [photoError, setPhotoError] = useState('');
@@ -70,8 +82,9 @@ export function UserProfile() {
     setFormData({
       name: user?.name || user?.fullName || '',
       phone: user?.phone || '',
-      address: user?.address || 'Flat 702, Sea Green Apts, Worli, Mumbai - 400018',
+      address: user?.address || '',
       avatar: user?.avatar || '',
+      currentPassword: '',
     });
     setPhotoError('');
     setIsEditModalOpen(true);
@@ -81,7 +94,8 @@ export function UserProfile() {
     e.preventDefault();
     setLoading(true);
     try {
-      await updateProfile(formData);
+      const { currentPassword, ...profile } = formData;
+      await updateProfile(phoneChanged ? { ...profile, currentPassword } : profile);
       addToast('Profile details updated successfully.', 'success');
       setIsEditModalOpen(false);
     } catch (err) {
@@ -99,6 +113,7 @@ export function UserProfile() {
             <span className="section-badge">Patient Portal</span>
             <h1>My Patient Account & Profile</h1>
             <p>Manage your personal contact details, verified address for nurse visits, and active bookings.</p>
+            {profileLoading && <p className="profile-loading-note" role="status">Loading your latest profile…</p>}
           </div>
         </div>
 
@@ -124,9 +139,9 @@ export function UserProfile() {
               <span className="status-dot-online" title="Account Active" />
             </div>
 
-            <h2 className="user-display-name">{user?.name || user?.fullName || 'Ananya Deshpande'}</h2>
+            <h2 className="user-display-name">{user?.name || user?.fullName || ''}</h2>
             <span className="user-role-pill">{role ? role.toUpperCase() : 'PATIENT'}</span>
-            <p className="user-member-since">CarePulse Member since {user?.joinedDate || 'November 2026'}</p>
+            <p className="user-member-since">CarePulse Member since {user?.joinedDate || ''}</p>
 
             <div className="user-id-actions">
               <Button
@@ -170,7 +185,7 @@ export function UserProfile() {
                   </div>
                   <div>
                     <label>Full Name</label>
-                    <strong>{user?.name || user?.fullName || 'Ananya Deshpande'}</strong>
+                    <strong>{user?.name || user?.fullName || ''}</strong>
                   </div>
                 </div>
 
@@ -180,7 +195,7 @@ export function UserProfile() {
                   </div>
                   <div>
                     <label>Email Address</label>
-                    <strong>{user?.email || 'user@carepulse.com'}</strong>
+                    <strong>{user?.email || ''}</strong>
                   </div>
                 </div>
 
@@ -190,7 +205,7 @@ export function UserProfile() {
                   </div>
                   <div>
                     <label>Contact Phone</label>
-                    <strong>{user?.phone || '+91 98201 55667'}</strong>
+                    <strong>{user?.phone || ''}</strong>
                   </div>
                 </div>
 
@@ -201,7 +216,7 @@ export function UserProfile() {
                   <div>
                     <label>Registered Nurse Dispatch Address</label>
                     <p className="address-text">
-                      {user?.address || 'Flat 702, Sea Green Apts, Worli, Mumbai - 400018'}
+                      {user?.address || 'Not added yet. Click Edit to add your address.'}
                     </p>
                   </div>
                 </div>
@@ -252,6 +267,21 @@ export function UserProfile() {
               required
             />
           </div>
+
+          {phoneChanged && (
+            <div className="form-group">
+              <label htmlFor="profileCurrentPassword">Current Password (needed to change your mobile number)</label>
+              <input
+                id="profileCurrentPassword"
+                type="password"
+                autoComplete="current-password"
+                value={formData.currentPassword}
+                onChange={(e) => setFormData({ ...formData, currentPassword: e.target.value })}
+                className="form-input"
+                required
+              />
+            </div>
+          )}
 
           <div className="form-group">
             <label>Residence Address (for nurse dispatch)</label>
