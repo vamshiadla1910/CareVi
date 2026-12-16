@@ -137,6 +137,7 @@ REST_FRAMEWORK = {
         "login": env("THROTTLE_LOGIN", "100/hour"),
         "register": env("THROTTLE_REGISTER", "20/hour"),
         "password_reset": env("THROTTLE_PASSWORD_RESET", "10/hour"),
+        "review": env("THROTTLE_REVIEW", "10/hour"),  # reviews per patient account
     },
     # Number of trusted proxies (nginx = 1) in front of the app. 0 = use the direct connection address,
     # so a client cannot fake its IP with an X-Forwarded-For header.
@@ -180,7 +181,10 @@ EMAIL_TIMEOUT = 10
 DEFAULT_FROM_EMAIL = env("DEFAULT_FROM_EMAIL", "CarePulse <no-reply@carepulse.in>")
 # The website address used in emailed links (e.g. https://carepulse.in)
 FRONTEND_URL = env("FRONTEND_URL", "http://localhost:5173").rstrip("/")
-PASSWORD_RESET_TIMEOUT = env_int("PASSWORD_RESET_TIMEOUT_SECONDS", 60 * 60 * 24 * 3)  # links expire in 3 days
+# "Set your first password" links for new accounts (and the upper limit for every password link): 3 days.
+PASSWORD_RESET_TIMEOUT = env_int("PASSWORD_RESET_TIMEOUT_SECONDS", 60 * 60 * 24 * 3)
+# "Forgot password" links: work once and expire after 1 hour.
+PASSWORD_RESET_LINK_TIMEOUT = env_int("PASSWORD_RESET_LINK_TIMEOUT_SECONDS", 60 * 60)
 
 CELERY_BROKER_URL = env("REDIS_URL", "redis://localhost:6379/0")
 CELERY_RESULT_BACKEND = CELERY_BROKER_URL

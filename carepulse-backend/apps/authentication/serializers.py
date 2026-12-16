@@ -60,34 +60,30 @@ class LoginSerializer(serializers.Serializer):
     rememberMe = serializers.BooleanField(default=False)
 
 
+def _with_aliases(data, aliases):
+    """Accept the API's snake_case names as well as the website's camelCase ones."""
+    if not hasattr(data, "get"):
+        return data
+    data = {key: data.get(key) for key in data}
+    for snake, camel in aliases.items():
+        if snake in data and camel not in data:
+            data[camel] = data.pop(snake)
+    return data
+
+
 class ForgotPasswordSerializer(serializers.Serializer):
-    identifier = serializers.CharField(max_length=254, error_messages={
+    """{"email": "..."} (or the website's {"identifier": email or mobile number})."""
+
+    email = serializers.EmailField(max_length=254, required=False, error_messages={
+        "invalid": "Enter a valid email address.", "blank": "Please enter your registered email address."})
+    identifier = serializers.CharField(max_length=254, required=False, error_messages={
         "blank": "Please enter your registered email or mobile number."})
 
-
-class ResetPasswordSerializer(serializers.Serializer):
-    uid = serializers.CharField(max_length=64)
-    token = serializers.CharField(max_length=128)
-    password = serializers.CharField(write_only=True, trim_whitespace=False, max_length=128)
-    confirmPassword = serializers.CharField(write_only=True, trim_whitespace=False)
-
     def validate(self, attrs):
-        if attrs["password"] != attrs["confirmPassword"]:
-            raise serializers.ValidationError({"confirmPassword": "Passwords do not match."})
-        return attrs
-
-
-class ChangePasswordSerializer(serializers.Serializer):
-    currentPassword = serializers.CharField(write_only=True, trim_whitespace=False, max_length=128)
-    newPassword = serializers.CharField(write_only=True, trim_whitespace=False, max_length=128)
-    confirmPassword = serializers.CharField(write_only=True, trim_whitespace=False)
-
-    def validate(self, attrs):
-        if attrs["newPassword"] != attrs["confirmPassword"]:
-            raise serializers.ValidationError({"confirmPassword": "Passwords do not match."})
-        if attrs["newPassword"] == attrs["currentPassword"]:
-            raise serializers.ValidationError({"newPassword": "Choose a password different from your current one."})
-        return attrs
+        value = (attrs.get("email") or attrs.get("identifier") or "").strip()
+        if not value:
+            raise serializers.ValidationError({"email": "Please enter your registered email address."})
+        return {"identifier": value}
 
 
 class DirectPasswordResetSerializer(serializers.Serializer):
@@ -107,4 +103,43 @@ class DirectPasswordResetSerializer(serializers.Serializer):
     def validate(self, attrs):
         if attrs["new_password"] != attrs["confirm_password"]:
             raise serializers.ValidationError({"confirm_password": "Passwords do not match."})
+        return attrs
+
+
+class ResetPasswordSerializer(serializers.Serializer):
+    """uid + token from the emailed link, and the new password twice.
+    Accepts new_password / confirm_password as well as password / confirmPassword."""
+
+    uid = serializers.CharField(max_length=64)
+    token = serializers.CharField(max_length=128)
+    password = serializers.CharField(write_only=True, trim_whitespace=False, max_length=128)
+    confirmPassword = serializers.CharField(write_only=True, trim_whitespace=False)
+
+    def to_internal_value(self, data):
+        return super().to_internal_value(
+            _with_aliases(data, {"new_password": "password", "confirm_password": "confirmPassword"}))
+
+    def validate(self, attrs):
+        if attrs["password"] != attrs["confirmPassword"]:
+            raise serializers.ValidationError({"confirmPassword": "Passwords do not match."})
+        return attrs
+
+
+class ChangePasswordSerializer(serializers.Serializer):
+    """Accepts current_password / new_password / confirm_password as well as the camelCase names."""
+
+    currentPassword = serializers.CharField(write_only=True, trim_whitespace=False, max_length=128)
+    newPassword = serializers.CharField(write_only=True, trim_whitespace=False, max_length=128)
+    confirmPassword = serializers.CharField(write_only=True, trim_whitespace=False)
+
+    def to_internal_value(self, data):
+        return super().to_internal_value(_with_aliases(data, {
+            "current_password": "currentPassword", "new_password": "newPassword",
+            "confirm_password": "confirmPassword"}))
+
+    def validate(self, attrs):
+        if attrs["newPassword"] != attrs["confirmPassword"]:
+            raise serializers.ValidationError({"confirmPassword": "Passwords do not match."})
+        if attrs["newPassword"] == attrs["currentPassword"]:
+            raise serializers.ValidationError({"newPassword": "Choose a password different from your current one."})
         return attrs

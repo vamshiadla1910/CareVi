@@ -3,7 +3,7 @@ import { createPortal } from 'react-dom';
 import { Plus, Star } from 'lucide-react';
 import Modal from '../../../../components/Shared/Modal/Modal';
 import PatientReviewCard from '../PatientReviewCard/PatientReviewCard';
-import { getReviews } from '../../../../services/reviewService';
+import { getPublicReviews } from '../../../../services/reviewService';
 import { getInitials } from '../../../../utils/image';
 import './ContactReviews.css';
 
@@ -37,7 +37,7 @@ function ReviewCard({ review, hidden }) {
   );
 }
 
-/** Patient reviews: cards slide slowly to the left in one line; anyone can add a review. */
+/** Approved patient reviews: cards slide slowly to the left in one line. Signed-in patients can add a review. */
 export default function ContactReviews() {
   const [reviews, setReviews] = useState([]);
   const [open, setOpen] = useState(false);
@@ -46,7 +46,7 @@ export default function ContactReviews() {
   useEffect(() => {
     let alive = true;
     const load = () =>
-      getReviews()
+      getPublicReviews()
         .then((list) => alive && setReviews(list || []))
         .catch((err) => console.error('Error loading reviews:', err));
     load();

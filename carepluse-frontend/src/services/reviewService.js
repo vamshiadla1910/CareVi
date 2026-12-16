@@ -1,31 +1,20 @@
-import { apiClient, isBackendConnected } from './api';
-import authService from './authService';
+/**
+ * Patient ratings and reviews, stored in the Django backend (/api/v1/reviews/).
+ *
+ * - A signed-in patient submits a review; it waits for the admin ("Pending").
+ * - The admin Ratings page lists every review and approves or hides them.
+ * - The website shows only approved reviews (first name + initial, no contact details).
+ */
+import { backendRequest } from './authService';
 
-const STORAGE_KEY = 'carepulse_reviews';
+const REVIEWS = '/api/v1/reviews';
 
-/** Reviews saved in this browser (none at first) */
-const loadReviews = () => {
-  try {
-    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
-    if (Array.isArray(saved)) return saved;
-  } catch {
-    // storage blocked or unreadable: start empty
-  }
-  return [];
-};
-
-const saveReviews = () => {
-  try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(memoryReviews));
-  } catch {
-    // storage full or blocked: the review still shows until the page is reloaded
-  }
-};
-
-const nextReviewId = () =>
-  `REV-${Math.max(304, ...memoryReviews.map((r) => Number(String(r.id).replace(/\D/g, '')) || 0)) + 1}`;
-
-let memoryReviews = loadReviews();
+// Reviews used to be kept in this browser only. They are on the server now, so remove the old copy.
+try {
+  if (typeof localStorage !== 'undefined') localStorage.removeItem('carepulse_reviews');
+} catch {
+  // storage blocked: nothing to clean
+}
 
 const notifyReviewListeners = () => {
   if (typeof window !== 'undefined') {
@@ -33,110 +22,101 @@ const notifyReviewListeners = () => {
   }
 };
 
-// A review added in another tab shows up here too (for example in the admin dashboard)
-if (typeof window !== 'undefined') {
-  window.addEventListener('storage', (e) => {
-    if (e.key !== STORAGE_KEY) return;
-    memoryReviews = loadReviews();
-    notifyReviewListeners();
-  });
-}
+const dateOnly = (iso) => (iso ? new Date(iso).toLocaleDateString('en-CA') : '');
 
-/**
- * Submit Patient Review
- */
-export async function submitPatientReview(reviewData) {
-  if (isBackendConnected()) {
-    return await apiClient('/api/reviews', {
-      method: 'POST',
-      body: JSON.stringify(reviewData),
-    });
-  }
-
-  await new Promise((r) => setTimeout(r, 600));
-
-  const currentUser = authService.getCurrentUser();
-  const now = new Date();
-  const formattedDate = now.toISOString().split('T')[0];
-
-  const newReview = {
-    id: nextReviewId(),
-    userId: currentUser?.id || 'guest',
-    userName: reviewData.userName?.trim() || currentUser?.name || currentUser?.fullName || 'Patient',
-    nurseId: reviewData.nurseId || 'agt-1',
-    nurseName: reviewData.nurseName.trim(),
-    serviceName: reviewData.serviceName.trim(),
-    rating: Number(reviewData.rating),
-    description: reviewData.description.trim(),
-    submissionDate: formattedDate,
-    status: 'Approved',
-  };
-
-  memoryReviews = [newReview, ...memoryReviews];
-  saveReviews();
-  notifyReviewListeners();
-  return { success: true, review: newReview };
-}
-
-/**
- * Get Reviews with search & filters
- */
-export async function getReviews(filters = {}) {
-  if (isBackendConnected()) {
-    const query = new URLSearchParams(filters).toString();
-    return await apiClient(`/api/reviews${query ? `?${query}` : ''}`);
-  }
-
-  await new Promise((r) => setTimeout(r, 250));
-  let results = [...memoryReviews];
-
-  if (filters.rating && filters.rating !== 'All') {
-    results = results.filter((r) => r.rating === Number(filters.rating));
-  }
-
-  if (filters.nurse && filters.nurse !== 'All') {
-    results = results.filter((r) => r.nurseName.toLowerCase().includes(filters.nurse.toLowerCase()));
-  }
-
-  if (filters.service && filters.service !== 'All') {
-    results = results.filter((r) => r.serviceName.toLowerCase().includes(filters.service.toLowerCase()));
-  }
-
-  if (filters.search) {
-    const q = filters.search.toLowerCase();
-    results = results.filter(
-      (r) =>
-        r.nurseName.toLowerCase().includes(q) ||
-        r.serviceName.toLowerCase().includes(q) ||
-        r.description.toLowerCase().includes(q) ||
-        r.userName.toLowerCase().includes(q) ||
-        r.id.toLowerCase().includes(q)
-    );
-  }
-
-  return results;
-}
-
-/**
- * Get Review Statistics
- */
-export async function getReviewStats() {
-  const reviews = await getReviews();
-  const totalReviews = reviews.length;
-  const avg = totalReviews > 0 ? (reviews.reduce((acc, r) => acc + r.rating, 0) / totalReviews).toFixed(1) : 0;
-  const fiveStars = reviews.filter((r) => r.rating === 5).length;
-  const lowRatings = reviews.filter((r) => r.rating <= 2).length;
-
+/** A review from the server → the shape the pages use */
+function toReview(r) {
   return {
-    totalReviews,
-    averageRating: avg,
-    fiveStars,
-    lowRatings,
+    id: r.reference,
+    reviewId: r.id,
+    userName: r.patient_name || r.display_name,
+    email: r.patient_email || '',
+    serviceId: r.service_id,
+    serviceName: r.service_name,
+    rating: r.rating,
+    description: r.comment,
+    submissionDate: dateOnly(r.created_at),
+    status: r.status_label || 'Approved',
+    statusCode: r.status || 'APPROVED',
   };
+}
+
+/** Active services for the review form and the admin filter */
+export async function getReviewServices() {
+  const data = await backendRequest('/api/v1/catalog/services/');
+  return data.services || [];
+}
+
+/** Signed-in patient: submit a review { serviceName or serviceId, rating, description } */
+export async function submitPatientReview(reviewData) {
+  try {
+    const res = await backendRequest(`${REVIEWS}/`, {
+      method: 'POST',
+      body: {
+        service: reviewData.serviceId || reviewData.serviceName,
+        rating: Number(reviewData.rating),
+        comment: (reviewData.description || '').trim(),
+      },
+    });
+    notifyReviewListeners();
+    return { success: true, message: res.message, review: toReview(res.review) };
+  } catch (err) {
+    if (err.status === 401) throw Object.assign(new Error('Please sign in as a patient to add a review.'), err);
+    if (err.status === 403) throw Object.assign(new Error('Only patient accounts can add reviews.'), err);
+    if (err.status === 429) throw Object.assign(new Error('You have added many reviews recently. Please try again later.'), err);
+    throw err;
+  }
+}
+
+/** Admin: every review, with filters { search, rating, service (id), status } */
+export async function getReviews(filters = {}) {
+  const query = new URLSearchParams();
+  if (filters.search) query.set('search', filters.search.trim());
+  if (filters.rating && filters.rating !== 'All') query.set('rating', filters.rating);
+  if (filters.service && filters.service !== 'All') query.set('service', filters.service);
+  if (filters.status && filters.status !== 'All') query.set('status', filters.status);
+
+  const all = [];
+  let page = 1;
+  for (;;) {
+    query.set('page', String(page));
+    const data = await backendRequest(`${REVIEWS}/?${query.toString()}`);
+    all.push(...(data.results || []));
+    if (!data.next) return all.map(toReview);
+    page += 1;
+  }
+}
+
+/** Admin: numbers for the dashboard cards */
+export async function getReviewStats() {
+  const s = await backendRequest(`${REVIEWS}/stats/`);
+  return {
+    totalReviews: s.total_reviews,
+    averageRating: s.average_rating,
+    fiveStars: s.five_stars,
+    lowRatings: s.low_ratings,
+    pending: s.pending,
+  };
+}
+
+/** Admin: approve, hide, or move a review back to pending */
+export async function updateReviewStatus(reviewId, status) {
+  const res = await backendRequest(`${REVIEWS}/${reviewId}/`, { method: 'PATCH', body: { status } });
+  notifyReviewListeners();
+  return { message: res.message, review: toReview(res.review) };
+}
+
+/** Website: approved reviews only (anyone can read them) */
+export async function getPublicReviews() {
+  const data = await backendRequest(`${REVIEWS}/public/`);
+  return (data.reviews || []).map(toReview);
 }
 
 export default {
+  getReviewServices,
   submitPatientReview,
   getReviews,
   getReviewStats,
+  updateReviewStatus,
+  getPublicReviews,
 };

@@ -54,3 +54,6 @@
 .feedback-box-content { background:#F1F5F9; padding:16px; border-radius:8px; border-left:4px solid #008C83; font-style:italic; line-height:1.6; color:#1E293B; font-size:.95rem; }
 @media (max-width:1024px){ .ratings-stats-grid{grid-template-columns:repeat(2,1fr);} }
 @media (max-width:640px){ .ratings-stats-grid{grid-template-columns:1fr;} .filters-row{flex-direction:column; align-items:stretch;} }
+/* Review status pills */
+.status-pending { background:#FEF3C7; color:#92400E; }
+.status-hidden { background:#F1F5F9; color:#475569; }

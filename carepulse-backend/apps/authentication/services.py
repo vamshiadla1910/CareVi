@@ -5,13 +5,12 @@ from datetime import timedelta
 from django.conf import settings
 from django.contrib.auth.hashers import make_password
 from django.contrib.auth.models import update_last_login
-from django.contrib.auth.tokens import default_token_generator
+from django.contrib.auth.tokens import PasswordResetTokenGenerator, default_token_generator
 from django.core.exceptions import ValidationError as DjangoValidationError
-from django.core.mail import send_mail
 from django.db import IntegrityError, transaction
 from django.utils import timezone
 from django.utils.encoding import force_bytes, force_str
-from django.utils.http import urlsafe_base64_decode, urlsafe_base64_encode
+from django.utils.http import base36_to_int, urlsafe_base64_decode, urlsafe_base64_encode
 from rest_framework_simplejwt.exceptions import TokenError
 from rest_framework_simplejwt.token_blacklist.models import BlacklistedToken, OutstandingToken
 from rest_framework_simplejwt.tokens import RefreshToken
@@ -21,6 +20,7 @@ from apps.common.constants import Role
 from apps.common.exceptions import ServiceError, TooManyRequests
 from apps.common.utils import client_ip
 from apps.common.validators import normalize_indian_mobile
+from apps.notifications.channels.email import send_email
 from apps.patients.services import create_patient_profile
 from apps.users.models import User
 from apps.users.selectors import email_is_registered, phone_is_registered, user_by_identifier
@@ -146,32 +146,66 @@ class AdminOnly(ServiceError):
 
 # ---------------------------------------------------------------- forgot / reset / change password
 
-FORGOT_PASSWORD_MESSAGE = ("If an account exists for those details, we have sent a link to set a new "
-                           "password to the email address on that account.")
+# Same answer whether or not the account exists, so nobody can learn who is registered.
+FORGOT_PASSWORD_MESSAGE = "If that account exists, we sent a password reset link."
 INVALID_LINK_MESSAGE = "This password link is invalid or has expired. Please request a new one."
 
 
-def password_link(user):
+class PasswordResetLinkTokenGenerator(PasswordResetTokenGenerator):
+    """Tokens for "Forgot password" links: work once and expire after PASSWORD_RESET_LINK_TIMEOUT (1 hour).
+
+    A different salt from Django's default generator, so these tokens and the 3-day "set your first
+    password" tokens (new nurse accounts) can never be swapped for each other.
+    """
+
+    key_salt = "carepulse.authentication.PasswordResetLinkTokenGenerator"
+
+    def check_token(self, user, token):
+        if not super().check_token(user, token):  # wrong, already used, or older than the 3-day maximum
+            return False
+        try:
+            issued = base36_to_int(token.split("-")[0])
+        except ValueError:
+            return False
+        return (self._num_seconds(self._now()) - issued) <= settings.PASSWORD_RESET_LINK_TIMEOUT
+
+
+reset_link_token_generator = PasswordResetLinkTokenGenerator()
+
+
+def password_link(user, *, new_account=False):
     """One-time link to the website's set-password page. It stops working once the password changes."""
+    generator = default_token_generator if new_account else reset_link_token_generator
     uid = urlsafe_base64_encode(force_bytes(str(user.pk)))
-    token = default_token_generator.make_token(user)
+    token = generator.make_token(user)
     return f"{settings.FRONTEND_URL}/reset-password?uid={uid}&token={token}"
 
 
+def _link_is_valid(user, token):
+    """Forgot-password links (1 hour) for everyone; "set your first password" links (3 days) only for
+    accounts that have no password yet."""
+    if reset_link_token_generator.check_token(user, token):
+        return True
+    return not user.has_usable_password() and default_token_generator.check_token(user, token)
+
+
 def send_password_email(user, *, new_account=False):
-    days = max(1, settings.PASSWORD_RESET_TIMEOUT // 86400)
-    link = password_link(user)
+    link = password_link(user, new_account=new_account)
     if new_account:
+        days = max(1, settings.PASSWORD_RESET_TIMEOUT // 86400)
+        expiry = f"{days} day{'s' if days != 1 else ''}"
         subject = "Set your CarePulse password"
         intro = "A CarePulse account has been created for you. Open this link to set your password:"
     else:
+        minutes = max(1, settings.PASSWORD_RESET_LINK_TIMEOUT // 60)
+        expiry = f"{minutes // 60} hour{'s' if minutes // 60 != 1 else ''}" if minutes % 60 == 0 else f"{minutes} minutes"
         subject = "Reset your CarePulse password"
         intro = "We received a request to reset your CarePulse password. Open this link to set a new one:"
     body = (f"Hello {user.full_name},\n\n{intro}\n{link}\n\n"
-            f"The link works once and expires in {days} day{'s' if days != 1 else ''}.\n"
+            f"The link works once and expires in {expiry}.\n"
             "If you did not expect this email, you can ignore it; your password will not change.\n\n"
             "CarePulse")
-    send_mail(subject, body, None, [user.email])
+    send_email(to=user.email, subject=subject, body=body)
 
 
 def request_password_reset(*, identifier, request=None):
@@ -208,7 +242,7 @@ def end_all_sessions(user):
 
 def reset_password(*, uid, token, password, request=None):
     user = _user_from_uid(uid)
-    if user is None or not default_token_generator.check_token(user, token):
+    if user is None or not _link_is_valid(user, token):
         raise ServiceError(INVALID_LINK_MESSAGE)
     _apply_new_password(user, password, field="password")
     # Proving ownership of the email ends any sign-in lockout on the account.
@@ -218,10 +252,11 @@ def reset_password(*, uid, token, password, request=None):
 
 
 def reset_password_by_email(*, email, new_password, request=None):
-    """Forgot password without email verification: sets a new password for the account with this email.
+    """Forgot password without email verification (chosen by the project owner on 16 Dec 2026):
+    sets a new password for the account with this email. Anyone who knows the email can do this.
 
     Only the password changes (email, role and profile stay the same). Every signed-in device is
-    signed out and any sign-in lockout is cleared.
+    signed out, any sign-in lockout is cleared, and an audit entry is written.
     """
     user = User.objects.filter(email__iexact=email, is_active=True).first()
     if user is None:
