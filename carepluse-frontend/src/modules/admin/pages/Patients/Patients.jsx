@@ -1,6 +1,12 @@
 import React, { useState, useMemo, useEffect } from "react";
 import { createPortal } from "react-dom";
-import { getPatients, acceptPatientRequest, rejectPatientRequest } from "../../../../services/patientService";
+import {
+  getPatients,
+  acceptPatientRequest,
+  rejectPatientRequest,
+  sendPaymentRequestToPatient,
+  assignAgentToPatient,
+} from "../../../../services/patientService";
 import "./Patients.css";
 
 // ===== BACKGROUND LOCK - INSIDE SAME FILE =====
@@ -147,11 +153,27 @@ export default function Patients() {
   useLockBackground(!!selected || !!confirmAction || !!assignPatient);
 
   const openAssign = (p, mode) => { setAssignPatient(p); setAssignMode(mode); };
-  const handleAssignConfirm = (nurse) => {
-    setPatients((prev) => prev.map((x) => x.id === assignPatient.id ? { ...x, nurse: nurse.name, status: "Nurse Assigned" } : x));
-    setAssignToast(`${assignMode === "reassign" ? "Reassigned" : "Assigned"}: ${nurse.name} → ${assignPatient.name} (${assignPatient.id})`);
-    setAssignPatient(null);
-    setTimeout(() => setAssignToast(""), 4000);
+  const handleAssignConfirm = async (nurse) => {
+    try {
+      const agent = {
+        id: nurse.id,
+        agentId: nurse.id,
+        name: nurse.name,
+        qualification: nurse.qual,
+        specialization: nurse.skill,
+        rating: nurse.rating,
+        experience: nurse.exp,
+        phone: nurse.phone,
+      };
+      await assignAgentToPatient(assignPatient.id, agent);
+      setPatients((prev) => prev.map((x) => x.id === assignPatient.id ? { ...x, nurse: nurse.name, status: "Nurse Assigned" } : x));
+      setAssignToast(`${assignMode === "reassign" ? "Reassigned" : "Assigned"}: ${nurse.name} → ${assignPatient.name} (${assignPatient.id})`);
+    } catch (err) {
+      setAssignToast(err.message || "Nurse assignment failed.");
+    } finally {
+      setAssignPatient(null);
+      setTimeout(() => setAssignToast(""), 4000);
+    }
   };
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase();
@@ -167,18 +189,36 @@ export default function Patients() {
     setPayError(""); setAmountError(false); setDateError(false);
     setPaySent(false); setPaySending(false); setAdminNote("");
   };
-  const handleSendPayment = () => {
+  const handleSendPayment = async () => {
     const amount = Number(payAmount);
     let hasError = false;
     if (!payAmount || isNaN(amount) || amount <= 0) { setAmountError(true); hasError = true; } else setAmountError(false);
-    if (!payDue) { setDateError(true); hasError = true; } else setDateError(false);
+    if (!payDue) { setDateError(true); hasError = true; } else {
+      const due = new Date(`${payDue}T23:59:59`);
+      if (Number.isNaN(due.getTime()) || due < new Date()) {
+        setDateError(true);
+        hasError = true;
+      } else {
+        setDateError(false);
+      }
+    }
     if (hasError) { setPayError("⚠ Please enter Payment Amount (₹) and Payment Due Date — both are required."); setPaySent(false); return; }
     setPayError(""); setPaySending(true);
-    setTimeout(() => {
+    try {
+      await sendPaymentRequestToPatient(selected.id, {
+        amount,
+        description: payDesc,
+        notes: payNotes,
+        dueDate: payDue,
+      });
       setPaySending(false); setPaySent(true);
-      setPatients((prev) => prev.map((x) => (x.id === selected.id ? { ...x, payment: "Paid" } : x)));
-      setSelected((prev) => (prev ? { ...prev, payment: "Paid" } : prev));
-    }, 800);
+      setPatients((prev) => prev.map((x) => (x.id === selected.id ? { ...x, payment: "Payment Pending", status: "Payment Pending" } : x)));
+      setSelected((prev) => (prev ? { ...prev, payment: "Payment Pending", status: "Payment Pending" } : prev));
+    } catch (err) {
+      setPaySending(false); setPaySent(true);
+      setPaySent(false);
+      setPayError(`⚠ ${err.message || "Could not send the payment request."}`);
+    }
   };
   const isPaid = paySent || selected?.payment === "Paid";
   return (

@@ -19,7 +19,7 @@ export async function getBookingHistory() {
 
   // Return bookings belonging to current user or default demo bookings
   return memoryBookings.filter(
-    (b) => b.userId === currentUser.id || currentUser.role === 'admin' || b.userId === 'usr-101'
+    (b) => b.userId === currentUser.id || currentUser.role === 'admin'
   );
 }
 

@@ -11,8 +11,7 @@ import {
   ShieldCheck,
   Lock,
   Smartphone,
-  Building,
-  RefreshCw
+  Building
 } from 'lucide-react';
 import './PaymentModal.css';
 
@@ -20,13 +19,12 @@ export function PaymentModal({ isOpen, onClose, patient, onPaymentSuccess }) {
   const { addToast } = useNotification();
 
   const [paymentMethod, setPaymentMethod] = useState('UPI');
-  const [upiId, setUpiId] = useState('ananya@okhdfcbank');
-  const [cardNumber, setCardNumber] = useState('•••• •••• •••• 4242');
-  const [cardExpiry, setCardExpiry] = useState('12/28');
-  const [cardCvv, setCardCvv] = useState('•••');
-  const [cardHolder, setCardHolder] = useState('Ananya Deshpande');
+  const [upiId, setUpiId] = useState('');
+  const [cardNumber, setCardNumber] = useState('');
+  const [cardExpiry, setCardExpiry] = useState('');
+  const [cardCvv, setCardCvv] = useState('');
+  const [cardHolder, setCardHolder] = useState('');
   const [bankName, setBankName] = useState('HDFC Bank');
-  const [simulateFailure, setSimulateFailure] = useState(false);
   const [processing, setProcessing] = useState(false);
   const [errorMessage, setErrorMessage] = useState('');
 
@@ -35,6 +33,44 @@ export function PaymentModal({ isOpen, onClose, patient, onPaymentSuccess }) {
   const handlePayNow = async (e) => {
     e.preventDefault();
     setErrorMessage('');
+
+    if (paymentMethod === 'UPI') {
+      const upi = upiId.trim();
+      if (!upi || !/^[a-zA-Z0-9._-]{2,}@[a-zA-Z0-9.-]{2,}$/.test(upi)) {
+        setErrorMessage('Enter a valid UPI ID, for example name@okhdfcbank.');
+        return;
+      }
+    } else if (paymentMethod === 'Card') {
+      const digits = cardNumber.replace(/\D/g, '');
+      const expiryMatch = /^(\d{2})\/(\d{2})$/.exec(cardExpiry);
+      const holderValid = cardHolder.trim().length >= 3;
+      let expiryValid = false;
+      if (expiryMatch) {
+        const month = Number(expiryMatch[1]);
+        const year = 2000 + Number(expiryMatch[2]);
+        if (month >= 1 && month <= 12) {
+          const expiry = new Date(year, month, 0, 23, 59, 59);
+          expiryValid = expiry >= new Date();
+        }
+      }
+      if (!holderValid) {
+        setErrorMessage('Enter the cardholder name.');
+        return;
+      }
+      if (digits.length !== 16) {
+        setErrorMessage('Card number must contain exactly 16 digits.');
+        return;
+      }
+      if (!expiryValid) {
+        setErrorMessage('Enter a valid future expiry date in MM/YY format.');
+        return;
+      }
+      if (!/^\d{3,4}$/.test(cardCvv)) {
+        setErrorMessage('CVV must contain 3 or 4 digits.');
+        return;
+      }
+    }
+
     setProcessing(true);
 
     try {
@@ -43,7 +79,6 @@ export function PaymentModal({ isOpen, onClose, patient, onPaymentSuccess }) {
         patientId: patient.id,
         amount: patient.paymentAmount,
         paymentMethod: paymentMethod === 'UPI' ? `UPI (${upiId})` : paymentMethod === 'Card' ? 'Credit Card (Online)' : `Net Banking (${bankName})`,
-        simulateFailure,
       });
 
       // 2. Update patient record with verified payment details
@@ -190,6 +225,8 @@ export function PaymentModal({ isOpen, onClose, patient, onPaymentSuccess }) {
                   value={cardHolder}
                   onChange={(e) => setCardHolder(e.target.value)}
                   className="checkout-input"
+                  placeholder="Name on card"
+                  autoComplete="cc-name"
                   required
                 />
               </div>
@@ -198,8 +235,12 @@ export function PaymentModal({ isOpen, onClose, patient, onPaymentSuccess }) {
                 <input
                   type="text"
                   value={cardNumber}
-                  onChange={(e) => setCardNumber(e.target.value)}
+                  onChange={(e) => setCardNumber(e.target.value.replace(/\D/g, '').slice(0, 16))}
                   className="checkout-input"
+                  placeholder="16-digit card number"
+                  inputMode="numeric"
+                  autoComplete="cc-number"
+                  maxLength="16"
                   required
                 />
               </div>
@@ -210,6 +251,9 @@ export function PaymentModal({ isOpen, onClose, patient, onPaymentSuccess }) {
                   value={cardExpiry}
                   onChange={(e) => setCardExpiry(e.target.value)}
                   className="checkout-input"
+                  placeholder="MM/YY"
+                  autoComplete="cc-exp"
+                  maxLength="5"
                   required
                 />
               </div>
@@ -218,8 +262,11 @@ export function PaymentModal({ isOpen, onClose, patient, onPaymentSuccess }) {
                 <input
                   type="password"
                   value={cardCvv}
-                  onChange={(e) => setCardCvv(e.target.value)}
+                  onChange={(e) => setCardCvv(e.target.value.replace(/\D/g, '').slice(0, 4))}
                   className="checkout-input"
+                  placeholder="3 or 4 digits"
+                  inputMode="numeric"
+                  autoComplete="cc-csc"
                   maxLength="4"
                   required
                 />
@@ -249,20 +296,8 @@ export function PaymentModal({ isOpen, onClose, patient, onPaymentSuccess }) {
         <div className="security-assurance-banner">
           <ShieldCheck size={20} className="shield-icon" />
           <p>
-            256-bit Encrypted Healthcare Payment Gateway. Card details are never stored. Your nursing request advances immediately upon bank clearance.
+            Demo checkout only: transactions are simulated, and no real payment is made. Do not enter real card or banking details.
           </p>
-        </div>
-
-        {/* Development Failure Simulator Toggle */}
-        <div className="failure-simulation-row">
-          <label className="simulation-checkbox-label">
-            <input
-              type="checkbox"
-              checked={simulateFailure}
-              onChange={(e) => setSimulateFailure(e.target.checked)}
-            />
-            <span>Simulate Bank Decline (Test Error Handling & Retry)</span>
-          </label>
         </div>
       </div>
     </Modal>
