@@ -37,7 +37,10 @@ export function ResetPassword() {
       addToast(message || 'Your password has been set. Please sign in.', 'success');
       navigate('/login', { replace: true });
     } catch (err) {
-      setErrors({ password: err.errors?.password?.join(' ') || '' });
+      setErrors({
+        password: err.errors?.password?.join(' ') || '',
+        confirmPassword: err.errors?.confirmPassword?.join(' ') || '',
+      });
       setError(err.message || 'Could not set the password. Please try again.');
     } finally {
       setLoading(false);
@@ -65,8 +68,8 @@ export function ResetPassword() {
         <div className="login-card">
           {linkMissing ? (
             <div className="password-done" role="alert">
-              <p>This link is incomplete. Please open the link from your email again, or reset your password instead.</p>
-              <Link to="/forgot-password" className="register-link">Reset your password &rarr;</Link>
+              <p>This link is incomplete. Please open the link from your email again, or request a new link.</p>
+              <Link to="/forgot-password" className="register-link">Request a new reset link &rarr;</Link>
             </div>
           ) : (
             <>
@@ -74,7 +77,7 @@ export function ResetPassword() {
                 <div className="login-error-alert" role="alert">
                   <span>{error}</span>
                   {/expired|invalid/i.test(error) && (
-                    <> <Link to="/forgot-password">Reset your password here.</Link></>
+                    <> <Link to="/forgot-password">Request a new reset link.</Link></>
                   )}
                 </div>
               )}

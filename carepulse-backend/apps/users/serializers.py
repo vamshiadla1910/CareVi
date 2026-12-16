@@ -1,8 +1,31 @@
+import base64
+import binascii
+
+from django.core.exceptions import ValidationError as DjangoValidationError
 from rest_framework import serializers
 
-from apps.common.validators import clean_person_name, format_indian_mobile, validate_avatar_data_url
+from apps.common.constants import Role
+from apps.common.validators import (
+    clean_person_name, format_indian_mobile, normalize_indian_mobile, validate_avatar_data_url,
+)
 
 from .models import User
+
+# Largest photo accepted (the website shrinks photos to about 30 KB before sending them).
+MAX_AVATAR_BYTES = 500 * 1024
+PHOTO_TYPE_ERROR = "The profile photo must be a JPG, PNG or WEBP image."
+PHOTO_SIZE_ERROR = "The profile photo must be 500 KB or smaller."
+
+
+def image_kind(data):
+    """'jpeg' / 'png' / 'webp' judged from the file's first bytes (not its name), or None."""
+    if data[:3] == b"\xff\xd8\xff":
+        return "jpeg"
+    if data[:8] == b"\x89PNG\r\n\x1a\n":
+        return "png"
+    if data[:4] == b"RIFF" and data[8:12] == b"WEBP":
+        return "webp"
+    return None
 
 
 class UserSerializer(serializers.ModelSerializer):
@@ -12,21 +35,133 @@ class UserSerializer(serializers.ModelSerializer):
     fullName = serializers.CharField(source="full_name", read_only=True)
     phone = serializers.SerializerMethodField()
     joinedDate = serializers.DateTimeField(source="date_joined", format="%B %Y", read_only=True)
+    address = serializers.SerializerMethodField()
+    department = serializers.SerializerMethodField()
+    designation = serializers.SerializerMethodField()
 
     class Meta:
         model = User
-        fields = ["id", "name", "fullName", "email", "phone", "role", "avatar", "joinedDate"]
+        fields = ["id", "name", "fullName", "email", "phone", "role", "avatar", "joinedDate",
+                  "address", "department", "designation"]
         read_only_fields = fields
 
     def get_phone(self, obj):
         return format_indian_mobile(obj.phone)
 
+    def get_address(self, obj):
+        profile = getattr(obj, "patient_profile", None) if obj.role == Role.PATIENT else None
+        return profile.address if profile else ""
+
+    def get_department(self, obj):
+        profile = getattr(obj, "admin_profile", None) if obj.role == Role.ADMIN else None
+        return profile.department if profile else ""
+
+    def get_designation(self, obj):
+        profile = getattr(obj, "admin_profile", None) if obj.role == Role.ADMIN else None
+        return profile.designation if profile else ""
+
+
+class AvatarField(serializers.Field):
+    """A profile photo sent as an uploaded file (multipart/form-data) or as a data URL string.
+
+    Either way the image is checked by its content (JPEG, PNG or WEBP only) and size, and kept as a
+    data URL in the existing User.avatar column. An empty string removes the photo.
+    """
+
+    def to_internal_value(self, value):
+        if isinstance(value, str):
+            return self._from_data_url(value)
+        if hasattr(value, "read") and hasattr(value, "size"):
+            return self._from_upload(value)
+        raise serializers.ValidationError(PHOTO_TYPE_ERROR)
+
+    def to_representation(self, value):
+        return value
+
+    def _from_upload(self, upload):
+        if upload.size > MAX_AVATAR_BYTES:
+            raise serializers.ValidationError(PHOTO_SIZE_ERROR)
+        data = upload.read(MAX_AVATAR_BYTES + 1)
+        if len(data) > MAX_AVATAR_BYTES:
+            raise serializers.ValidationError(PHOTO_SIZE_ERROR)
+        kind = image_kind(data)
+        if kind is None:
+            raise serializers.ValidationError(PHOTO_TYPE_ERROR)
+        return f"data:image/{kind};base64,{base64.b64encode(data).decode('ascii')}"
+
+    def _from_data_url(self, value):
+        if value == "":
+            return ""
+        try:
+            validate_avatar_data_url(value)
+        except DjangoValidationError as exc:
+            raise serializers.ValidationError(exc.messages[0]) from None
+        header, _, encoded = value.partition(",")
+        try:
+            data = base64.b64decode(encoded, validate=True)
+        except (binascii.Error, ValueError):
+            raise serializers.ValidationError(PHOTO_TYPE_ERROR) from None
+        if len(data) > MAX_AVATAR_BYTES:
+            raise serializers.ValidationError(PHOTO_SIZE_ERROR)
+        # The content must really be the type the header claims.
+        if image_kind(data) != header[len("data:image/"):].split(";")[0]:
+            raise serializers.ValidationError(PHOTO_TYPE_ERROR)
+        return value
+
 
 class ProfileUpdateSerializer(serializers.Serializer):
-    """Fields a user may change. Email and mobile changes are not allowed here."""
+    """Fields a signed-in user may change on their own profile.
+
+    The account is always request.user (from the login cookie). Fields such as role, is_staff or an
+    id are not listed here, so they are ignored if sent. Changing the email or mobile number (both
+    are sign-in names) needs the current password.
+    """
 
     fullName = serializers.CharField(min_length=3, max_length=120, required=False)
-    avatar = serializers.CharField(allow_blank=True, required=False, validators=[validate_avatar_data_url])
+    email = serializers.EmailField(max_length=254, required=False)
+    phone = serializers.CharField(max_length=20, required=False)
+    avatar = AvatarField(required=False)
+    # Patient accounts only
+    address = serializers.CharField(max_length=500, required=False, allow_blank=True)
+    # Admin accounts only
+    department = serializers.CharField(max_length=120, required=False, allow_blank=True)
+    designation = serializers.CharField(max_length=120, required=False, allow_blank=True)
+    currentPassword = serializers.CharField(required=False, allow_blank=True, trim_whitespace=False,
+                                            write_only=True, max_length=128)
 
     def validate_fullName(self, value):
-        return clean_person_name(value)
+        try:
+            return clean_person_name(value)
+        except DjangoValidationError as exc:
+            raise serializers.ValidationError(exc.messages[0]) from None
+
+    def validate_email(self, value):
+        value = value.strip().lower()
+        user = self.context["request"].user
+        if User.objects.filter(email__iexact=value).exclude(pk=user.pk).exists():
+            raise serializers.ValidationError("This email address is already used by another account.")
+        return value
+
+    def validate_phone(self, value):
+        try:
+            value = normalize_indian_mobile(value)
+        except DjangoValidationError as exc:
+            raise serializers.ValidationError(exc.messages[0]) from None
+        user = self.context["request"].user
+        if User.objects.filter(phone=value).exclude(pk=user.pk).exists():
+            raise serializers.ValidationError("This mobile number is already used by another account.")
+        return value
+
+    def validate(self, data):
+        user = self.context["request"].user
+        changes_sign_in = (("email" in data and data["email"] != user.email)
+                           or ("phone" in data and data["phone"] != user.phone))
+        if changes_sign_in:
+            current = data.get("currentPassword") or ""
+            if not current:
+                raise serializers.ValidationError(
+                    {"currentPassword": "Enter your current password to change your email or mobile number."})
+            if not user.check_password(current):
+                raise serializers.ValidationError({"currentPassword": "Your current password is incorrect."})
+        data.pop("currentPassword", None)
+        return data
