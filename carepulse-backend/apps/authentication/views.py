@@ -5,6 +5,7 @@ from django.views.decorators.csrf import ensure_csrf_cookie
 from rest_framework import status
 from rest_framework.exceptions import AuthenticationFailed
 from rest_framework.permissions import AllowAny, IsAuthenticated
+from rest_framework.parsers import FormParser, JSONParser, MultiPartParser
 from rest_framework.response import Response
 from rest_framework.views import APIView
 from rest_framework_simplejwt.exceptions import TokenError
@@ -12,6 +13,7 @@ from rest_framework_simplejwt.serializers import TokenRefreshSerializer
 from rest_framework_simplejwt.tokens import RefreshToken
 
 from apps.common.permissions import IsAdmin
+from apps.users.models import User
 from apps.users.serializers import ProfileUpdateSerializer, UserSerializer
 from apps.users.services import update_profile
 
@@ -208,13 +210,25 @@ def _remember_from_cookie(request):
 
 
 class MeView(APIView):
+    """GET: the signed-in user's profile. PATCH: change it (JSON, or multipart/form-data with a photo file).
+
+    Always works on request.user: an id sent by the browser is never used.
+    """
+
     permission_classes = (IsAuthenticated,)
+    parser_classes = (JSONParser, MultiPartParser, FormParser)
 
     def get(self, request):
-        return Response({"success": True, "user": UserSerializer(request.user).data})
+        return Response({"success": True, "user": UserSerializer(_fresh(request.user)).data})
 
     def patch(self, request):
-        s = ProfileUpdateSerializer(data=request.data)
+        s = ProfileUpdateSerializer(data=request.data, context={"request": request})
         s.is_valid(raise_exception=True)
         user = update_profile(user=request.user, data=s.validated_data, request=request)
-        return Response({"success": True, "user": UserSerializer(user).data})
+        return Response({"success": True, "message": "Your profile has been updated.",
+                         "user": UserSerializer(_fresh(user)).data})
+
+
+def _fresh(user):
+    """The user with their patient / admin profile loaded from the database (latest saved values)."""
+    return User.objects.select_related("patient_profile", "admin_profile").get(pk=user.pk)

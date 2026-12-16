@@ -418,3 +418,6 @@
   font-weight: 500;
   color: #c0392b;
 }
+
+/* Shown while the latest profile is loaded from the server */
+.profile-loading-note { margin-top: 6px; font-size: 0.85rem; opacity: 0.85; }

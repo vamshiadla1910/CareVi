@@ -42,6 +42,13 @@ export function AuthProvider({ children }) {
     return authService.logout();
   }, []);
 
+  // Reload the signed-in user's profile from the server (e.g. when a profile page opens)
+  const refreshUser = useCallback(async () => {
+    const current = await authService.fetchCurrentUser();
+    setUser(current);
+    return current;
+  }, []);
+
   const updateProfile = async (updatedData) => {
     const updated = await authService.updateProfile(updatedData);
     setUser(updated);
@@ -61,6 +68,7 @@ export function AuthProvider({ children }) {
         register,
         logout,
         updateProfile,
+        refreshUser,
         loading,
       }}
     >

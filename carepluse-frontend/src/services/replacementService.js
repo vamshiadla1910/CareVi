@@ -45,7 +45,7 @@ export async function submitReplacementRequest(data) {
 
   const newRequest = {
     id: `REP-${replacementCounter++}`,
-    userId: currentUser?.id || 'usr-101',
+    userId: currentUser?.id || null,
     userName: userName || 'Verified Patient',
     patientName: (usesDemoBooking ? userName : data.patientName) || data.patientName || 'Assigned Family Member',
     patientPhone: (usesDemoBooking ? currentUser.phone : data.patientPhone) || data.patientPhone || currentUser?.phone || '+91 98201 55667',
@@ -79,9 +79,8 @@ export async function getUserReplacements() {
   const currentUser = authService.getCurrentUser();
   if (!currentUser) return [];
 
-  return memoryReplacements.filter(
-    (rep) => rep.userId === currentUser.id || currentUser.role === 'admin' || rep.userId === 'usr-101'
-  );
+  // Only this user's own requests (admins see all)
+  return memoryReplacements.filter((rep) => rep.userId === currentUser.id || currentUser.role === 'admin');
 }
 
 /**

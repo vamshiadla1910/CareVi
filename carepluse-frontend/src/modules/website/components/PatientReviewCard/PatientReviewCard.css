@@ -420,3 +420,14 @@
     animation: none;
   }
 }
+
+/* Shown instead of the form when the visitor is not signed in as a patient */
+.review-signin-prompt {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 1.25rem 0.5rem;
+  text-align: center;
+}
+.review-signin-prompt a.write-another-btn { text-decoration: none; }

@@ -1,4 +1,4 @@
-import React, { useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Camera, X } from 'lucide-react';
 import { useAuth } from '../../../../context/AuthContext';
@@ -18,13 +18,22 @@ function toProfile(user) {
     division: a.department,
     memberSince: a.joinedDate,
     avatar: a.avatar || '',
+    currentPassword: '',
   };
 }
 
 export default function Profile() {
   const navigate = useNavigate();
-  const { user, updateProfile, logout: signOut } = useAuth();
+  const { user, updateProfile, refreshUser, logout: signOut } = useAuth();
   const profile = toProfile(user);
+  const [profileLoading, setProfileLoading] = useState(true);
+
+  // Always show the latest profile saved on the server (also after edits on another device)
+  useEffect(() => {
+    let active = true;
+    refreshUser().finally(() => { if (active) setProfileLoading(false); });
+    return () => { active = false; };
+  }, [refreshUser]);
   const [showEdit, setShowEdit] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
   const [edit, setEdit] = useState(profile);
@@ -37,6 +46,10 @@ export default function Profile() {
   const [savedMsg, setSavedMsg] = useState('');
 
   const openEdit = () => { setEdit(profile); setPhotoError(''); setShowEdit(true); };
+  // Email and mobile are sign-in names, so changing either needs the current password
+  const digitsOf = (v) => String(v || '').replace(/\D/g, '').slice(-10);
+  const signInChanged = edit.email.trim().toLowerCase() !== String(profile.email || '').toLowerCase()
+    || digitsOf(edit.phone) !== digitsOf(profile.phone);
 
   const handlePhotoChange = async (e) => {
     const file = e.target.files?.[0];
@@ -62,6 +75,7 @@ export default function Profile() {
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(edit.email.trim())) return alert('Enter valid email');
     if (!/^[6-9]\d{9}$/.test(edit.phone.replace(/\D/g, '').slice(-10))) return alert('Enter valid 10-digit phone');
     if (user?.role !== 'admin') { setPhotoError('Sign in with the admin account to change this profile'); return; }
+    if (signInChanged && !edit.currentPassword) { setPhotoError('Enter your current password to change your email or phone number.'); return; }
     const digits = edit.phone.replace(/\D/g, '').slice(-10);
     setSaving(true);
     try {
@@ -69,10 +83,10 @@ export default function Profile() {
         name: edit.name.trim(),
         email: edit.email.trim(),
         phone: `+91 ${digits.slice(0, 5)} ${digits.slice(5)}`,
-        roleTitle: edit.role, // shown text only — never changes the account's real role
+        designation: edit.role, // job title text only — never changes the account's real role
         department: edit.division,
-        joinedDate: edit.memberSince,
         avatar: edit.avatar,
+        ...(signInChanged ? { currentPassword: edit.currentPassword } : {}),
       });
       setShowEdit(false);
       setSavedMsg('Profile updated successfully ✓');
@@ -119,6 +133,7 @@ export default function Profile() {
     <div className="ap-page">
       <h1 className="ap-title">Administrator Profile &amp; Governance</h1>
       <p className="ap-sub">Manage your verified clinical identity, contact details, and account security.</p>
+      {profileLoading && <p className="ap-sub" role="status">Loading your latest profile…</p>}
       {savedMsg && <div className="ap-saved">{savedMsg}</div>}
 
       <div className="ap-grid">
@@ -212,7 +227,10 @@ export default function Profile() {
                 <label>Direct Phone <span>*</span><input value={edit.phone} onChange={(e) => setEdit({ ...edit, phone: e.target.value.replace(/\D/g, '').slice(0, 10) })} placeholder="10-digit phone" inputMode="numeric" /></label>
                 <label>Role Designation <span>*</span><input value={edit.role} onChange={(e) => setEdit({ ...edit, role: e.target.value })} placeholder="e.g. admin" /></label>
                 <label className="ap-full">Clinical Division <span>*</span><input value={edit.division} onChange={(e) => setEdit({ ...edit, division: e.target.value })} placeholder="e.g. Nursing Operations & Quality Assurance" /></label>
-                <label className="ap-full">Member Since<input value={edit.memberSince} onChange={(e) => setEdit({ ...edit, memberSince: e.target.value })} placeholder="e.g. January 2024" /></label>
+                <label className="ap-full">Member Since<input value={edit.memberSince} readOnly title="The date this account was created" /></label>
+                {signInChanged && (
+                  <label className="ap-full">Current Password <span>*</span><input type="password" autoComplete="current-password" value={edit.currentPassword} onChange={(e) => setEdit({ ...edit, currentPassword: e.target.value })} placeholder="Needed to change your email or phone" /></label>
+                )}
               </div>
               <div className="ap-form-actions"><button type="button" className="ap-cancel" onClick={() => setShowEdit(false)}>Cancel</button><button type="submit" className="ap-save" disabled={saving || photoBusy}>{saving ? 'Saving…' : 'Save Changes'}</button></div>
             </form>
