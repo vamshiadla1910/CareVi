@@ -33,7 +33,6 @@ export function UserRequests() {
   const [requests, setRequests] = useState([]);
   const [loading, setLoading] = useState(true);
   const [activePaymentPatient, setActivePaymentPatient] = useState(null);
-  const [paymentSuccessData, setPaymentSuccessData] = useState(null);
 
   // Read ?requestId=PT-XXXX if present
   const queryParams = new URLSearchParams(location.search);
@@ -98,52 +97,6 @@ export function UserRequests() {
             </Button>
           </div>
         </div>
-
-        {/* Dedicated Payment Successful Confirmation Screen (Section 8) */}
-        {paymentSuccessData && (
-          <div className="payment-success-screen" role="alert">
-            <div className="success-icon-badge">
-              <CheckCircle2 size={48} className="success-icon-green" />
-            </div>
-            <h2>Payment Successful</h2>
-            <p className="success-lead-message">
-              Your payment has been completed successfully. Your nursing service request is now ready for nurse assignment.
-            </p>
-
-            <div className="success-receipt-card">
-              <div className="receipt-row">
-                <span className="receipt-lbl">Patient Request ID:</span>
-                <strong className="receipt-val monospace">{paymentSuccessData.patientId || targetRequestId}</strong>
-              </div>
-              <div className="receipt-row">
-                <span className="receipt-lbl">Paid Amount:</span>
-                <strong className="receipt-val text-green">{paymentSuccessData.amount}</strong>
-              </div>
-              <div className="receipt-row">
-                <span className="receipt-lbl">Transaction ID:</span>
-                <strong className="receipt-val monospace">{paymentSuccessData.transactionId}</strong>
-              </div>
-              <div className="receipt-row">
-                <span className="receipt-lbl">Payment Date:</span>
-                <span className="receipt-val">{paymentSuccessData.paymentDate}</span>
-              </div>
-              <div className="receipt-row">
-                <span className="receipt-lbl">Payment Method:</span>
-                <span className="receipt-val">{paymentSuccessData.paymentMethod}</span>
-              </div>
-            </div>
-
-            <div className="success-screen-actions">
-              <Button
-                variant="primary"
-                size="md"
-                onClick={() => setPaymentSuccessData(null)}
-              >
-                View Request Details
-              </Button>
-            </div>
-          </div>
-        )}
 
         {/* Requests Listing */}
         {loading ? (
@@ -441,13 +394,6 @@ export function UserRequests() {
             isOpen={Boolean(activePaymentPatient)}
             onClose={() => setActivePaymentPatient(null)}
             patient={activePaymentPatient}
-            onPaymentSuccess={(res) => {
-              setPaymentSuccessData({
-                ...res,
-                patientId: activePaymentPatient.id,
-              });
-              loadRequests();
-            }}
           />
         )}
       </div>

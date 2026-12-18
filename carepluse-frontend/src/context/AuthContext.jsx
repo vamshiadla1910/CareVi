@@ -22,6 +22,12 @@ export function AuthProvider({ children }) {
     return () => { active = false; };
   }, []);
 
+  useEffect(() => {
+    const handleSessionExpired = () => setUser(null);
+    window.addEventListener('carepulse-session-expired', handleSessionExpired);
+    return () => window.removeEventListener('carepulse-session-expired', handleSessionExpired);
+  }, []);
+
   const login = async (identifier, password, rememberMe) => {
     const res = await authService.login(identifier, password, rememberMe);
     setUser(res.user);
