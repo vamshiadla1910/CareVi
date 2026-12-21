@@ -1,17 +1,14 @@
 """API views for the Catalog app."""
-from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
-from rest_framework.views import APIView
+
+from apps.common.views import PublicAPIView
 
 from .models import Service
 from .serializers import ServiceSerializer
 
 
-class ActiveServiceListView(APIView):
+class ActiveServiceListView(PublicAPIView):
     """GET: every active service, for the booking form's "Select Service" list. Anyone can read it."""
-
-    authentication_classes = ()
-    permission_classes = (AllowAny,)
 
     def get(self, request):
         services = Service.objects.filter(is_active=True)

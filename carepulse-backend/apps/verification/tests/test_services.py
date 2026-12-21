@@ -1,1 +1,0 @@
-"""Tests: services (Verification app)."""

@@ -15,6 +15,7 @@ class Service(BaseModel):
     display_order = models.PositiveIntegerField(default=0)
 
     class Meta:
+        db_table = "services"
         ordering = ("display_order", "name")
 
     def __str__(self):

@@ -10,6 +10,7 @@ import Services from '../../modules/website/pages/Services/Services';
 import Contact from '../../modules/website/pages/Contact/Contact';
 import BookAppointment from '../../modules/website/pages/BookAppointment/BookAppointment';
 import Jobs from '../../modules/website/pages/Jobs/Jobs';
+import TrackApplication from '../../modules/website/pages/TrackApplication/TrackApplication';
 
 // User Auth & Profile Pages
 import UserRegister from '../../modules/authentication/Register/UserRegister';
@@ -85,6 +86,7 @@ export function AppRoutes() {
           <Route path="/book-appointment" element={<BookAppointment />} />
           <Route path="/appointment" element={<Navigate to="/book-appointment" replace />} />
           <Route path="/jobs" element={<Jobs />} />
+          <Route path="/track-application" element={<TrackApplication />} />
 
           {/* User Registration & Login */}
           <Route path="/register" element={<UserRegister />} />

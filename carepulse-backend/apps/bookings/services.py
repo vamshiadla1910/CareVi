@@ -3,11 +3,11 @@ from django.db import IntegrityError, transaction
 
 from apps.audit.services import log_action
 from apps.common.exceptions import ServiceError
+from apps.common.rules import ensure
 
 from .models import Booking
 from .serializers import DUPLICATE_MESSAGE
 from .transitions import PATIENT_CANCELLABLE, admin_can_move
-
 
 
 def create_booking(*, user, data, request=None):
@@ -42,25 +42,21 @@ def update_booking_status(*, booking, admin, new_status=None, admin_notes=None, 
     with transaction.atomic():
         booking = Booking.objects.select_for_update().get(pk=booking.pk)  # latest copy, locked
         old_status = booking.status
-        changed = []
+        # Keep only what was sent and is really different from what is saved.
+        sent = {"status": new_status, "admin_notes": admin_notes}
+        changed = {field: value for field, value in sent.items()
+                   if value is not None and value != getattr(booking, field)}
+        ensure("status" not in changed or admin_can_move(old_status, new_status),
+               f"A {old_status.lower()} booking cannot be changed to {str(new_status).lower()}.")
 
-        if new_status is not None and new_status != old_status:
-            if not admin_can_move(old_status, new_status):
-                raise ServiceError(f"A {old_status.lower()} booking cannot be changed to {new_status.lower()}.")
-            booking.status = new_status
-            changed.append("status")
-
-        if admin_notes is not None and admin_notes != booking.admin_notes:
-            booking.admin_notes = admin_notes
-            changed.append("admin_notes")
-
-        if changed:
-            booking.save(update_fields=[*changed, "updated_at"])
+        for field, value in changed.items():
+            setattr(booking, field, value)
+        booking.save(update_fields=[*changed, "updated_at"] if changed else [])
 
     if changed:
         log_action(actor=admin, action="booking.status_updated", target=booking, request=request,
                    metadata={"reference": booking.booking_reference, "from": old_status, "to": booking.status,
-                             "fields": changed})
+                             "fields": list(changed)})
     return booking
 
 
@@ -68,10 +64,9 @@ def cancel_by_patient(*, booking, user, request=None):
     """Patient: cancel their own booking while it is still pending."""
     with transaction.atomic():
         booking = Booking.objects.select_for_update().get(pk=booking.pk)
-        if booking.status not in PATIENT_CANCELLABLE:
-            raise ServiceError(
-                f"This booking is {booking.get_status_display().lower()} and can no longer be cancelled here. "
-                "Please contact CarePulse.")
+        ensure(booking.status in PATIENT_CANCELLABLE,
+               f"This booking is {booking.get_status_display().lower()} and can no longer be cancelled here. "
+               "Please contact CarePulse.")
         booking.status = Booking.Status.CANCELLED
         booking.save(update_fields=["status", "updated_at"])
     log_action(actor=user, action="booking.cancelled_by_patient", target=booking, request=request,

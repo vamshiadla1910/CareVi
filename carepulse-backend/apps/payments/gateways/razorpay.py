@@ -1,1 +1,0 @@
-"""Gateways: razorpay (Payments app)."""

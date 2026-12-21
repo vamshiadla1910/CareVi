@@ -1,39 +1,16 @@
 """Turn review JSON into checked data (input) and reviews into JSON (output)."""
 import re
-import uuid
 
 from django.utils.html import strip_tags
 from rest_framework import serializers
 
-from apps.catalog.models import Service
+from apps.catalog.serializers import ServiceField
 
 from .models import Review
 
 COMMENT_MIN, COMMENT_MAX = 15, 600
 # Emoji and pictographs are removed from comments (plain text only, like the other forms).
 _EMOJI = re.compile(r"[\U0001F000-\U0001FAFF\u2600-\u27BF\uFE0F\u200D]")
-
-
-class ServiceField(serializers.RelatedField):
-    """An active service from the catalogue, sent as its id or its exact name."""
-
-    default_error_messages = {"does_not_exist": "Please choose a service from the list."}
-
-    def get_queryset(self):
-        return Service.objects.filter(is_active=True)
-
-    def to_internal_value(self, value):
-        text = str(value or "").strip()
-        try:
-            found = self.get_queryset().filter(pk=uuid.UUID(text)).first()
-        except ValueError:
-            found = self.get_queryset().filter(name__iexact=text).first() if text else None
-        if found is None:
-            self.fail("does_not_exist")
-        return found
-
-    def to_representation(self, service):
-        return str(service.pk)
 
 
 class ReviewCreateSerializer(serializers.Serializer):

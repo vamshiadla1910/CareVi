@@ -6,7 +6,7 @@ import StatusBadge from '../../components/StatusBadge/StatusBadge';
 import PatientDetailsModal from '../../components/PatientDetailsModal/PatientDetailsModal';
 import AssignAgentModal from '../../components/AssignAgentModal/AssignAgentModal';
 import { getPatients } from '../../../../services/patientService';
-import { getJobApplications } from '../../../../services/jobService';
+import { listApplications, formatDateTime } from '../../../../services/applicationService';
 import { Users, AlertCircle, CheckCircle, UserCheck, Briefcase, ArrowRight, ChevronRight } from 'lucide-react';
 import './Overview.css';
 
@@ -20,7 +20,7 @@ export function Overview() {
 
   const loadData = async () => {
     setLoading(true);
-    try { const [pts, apps] = await Promise.all([getPatients(), getJobApplications()]); setPatients(pts); setJobApplications(apps); }
+    try { const [pts, apps] = await Promise.all([getPatients(), listApplications().then((r) => r.applications).catch(() => [])]); setPatients(pts); setJobApplications(apps); }
     catch (e) { console.error('Error loading dashboard metrics:', e); } finally { setLoading(false); }
   };
   useEffect(() => {
@@ -96,7 +96,7 @@ export function Overview() {
         <Card className="recent-table-card">
           <div className="recent-table-header"><div><h3 className="heading-gradient">Recent Job Applications</h3><p className="sub-hash">Applicants who submitted credentials via the Jobs Portal.</p></div><Button variant="outline" size="sm" onClick={() => navigate('/admin/job-applications')} icon={ChevronRight} iconPosition="right">View All</Button></div>
           <div className="table-responsive"><table className="dash-table overview-table"><thead><tr><th>Candidate Name</th><th>Applied Job</th><th>Qualification</th><th>Application Date</th><th>Status</th></tr></thead>
-          <tbody>{recentJobApplications.map((app) => (<tr key={app.id}><td data-label="Candidate Name"><strong className="sub-hash">{app.candidateName}</strong></td><td data-label="Applied Job" className="text-primary font-medium">{app.jobTitle}</td><td data-label="Qualification">{app.qualification}</td><td data-label="Application Date" className="table-date">{app.applicationDate}</td><td data-label="Status"><StatusBadge status={app.status} size="sm" /></td></tr>))}</tbody></table></div>
+          <tbody>{recentJobApplications.map((app) => (<tr key={app.id}><td data-label="Candidate Name"><strong className="sub-hash">{app.candidateName}</strong></td><td data-label="Applied Job" className="text-primary font-medium">{app.jobTitle}</td><td data-label="Qualification">{app.qualification}</td><td data-label="Application Date" className="table-date">{formatDateTime(app.createdAt)}</td><td data-label="Status"><StatusBadge status={app.statusLabel} size="sm" /></td></tr>))}</tbody></table></div>
         </Card>
       </div>
 

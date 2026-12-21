@@ -18,6 +18,7 @@ class AuditLog(UUIDModel):
     metadata = models.JSONField(default=dict, blank=True)
 
     class Meta:
+        db_table = "audit_logs"
         ordering = ["-created_at"]
 
     def save(self, *args, **kwargs):

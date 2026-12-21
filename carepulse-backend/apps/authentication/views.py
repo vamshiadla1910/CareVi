@@ -4,15 +4,12 @@ from django.utils.decorators import method_decorator
 from django.views.decorators.csrf import ensure_csrf_cookie
 from rest_framework import status
 from rest_framework.exceptions import AuthenticationFailed
-from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.parsers import FormParser, JSONParser, MultiPartParser
+from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
-from rest_framework_simplejwt.exceptions import TokenError
-from rest_framework_simplejwt.serializers import TokenRefreshSerializer
-from rest_framework_simplejwt.tokens import RefreshToken
 
-from apps.common.permissions import IsAdmin
+from apps.common.views import AdminAPIView, PublicAPIView
 from apps.users.models import User
 from apps.users.serializers import ProfileUpdateSerializer, UserSerializer
 from apps.users.services import update_profile
@@ -28,17 +25,6 @@ from .serializers import (
     ResetPasswordSerializer,
 )
 from .throttles import LoginThrottle, PasswordResetThrottle, RegisterThrottle
-
-
-class PublicAPIView(APIView):
-    """Endpoints used before sign-in: no token is read, so a stale cookie never blocks them."""
-
-    authentication_classes = ()
-    permission_classes = (AllowAny,)
-
-    def get_authenticate_header(self, request):
-        # Keeps "session ended" errors as 401 (DRF turns them into 403 without this).
-        return 'Bearer realm="api"'
 
 
 def _signed_in(user, remember, status_code=status.HTTP_200_OK):
@@ -94,10 +80,8 @@ class AdminLoginView(PublicAPIView):
         return _signed_in(user, s.validated_data["rememberMe"])
 
 
-class AdminCheckView(APIView):
+class AdminCheckView(AdminAPIView):
     """Admin-only endpoint: 200 for a signed-in admin, 403 for patients and nurses, 401 when signed out."""
-
-    permission_classes = (IsAuthenticated, IsAdmin)
 
     def get(self, request):
         return Response({"success": True, "user": UserSerializer(request.user).data})
@@ -108,18 +92,9 @@ class RefreshView(PublicAPIView):
 
     def post(self, request):
         enforce_csrf(request)
-        raw = request.COOKIES.get(settings.AUTH_COOKIE_REFRESH)
-        if not raw:
-            raise AuthenticationFailed("Your session has ended. Please sign in again.")
-        s = TokenRefreshSerializer(data={"refresh": raw})
-        try:
-            s.is_valid(raise_exception=True)
-            new_refresh = RefreshToken(s.validated_data.get("refresh", raw))
-        except TokenError:
-            raise AuthenticationFailed("Your session has ended. Please sign in again.") from None
-        remember = bool(new_refresh.get("remember", False))
+        refresh = services.rotate_session(request.COOKIES.get(settings.AUTH_COOKIE_REFRESH))
         response = Response({"success": True})
-        services.set_auth_cookies(response, new_refresh, remember)
+        services.set_auth_cookies(response, refresh, bool(refresh.get("remember", False)))
         return response
 
 
@@ -190,23 +165,13 @@ class ChangePasswordView(APIView):
     def post(self, request):
         s = ChangePasswordSerializer(data=request.data)
         s.is_valid(raise_exception=True)
-        remember = _remember_from_cookie(request)
+        remember = services.is_remembered(request.COOKIES.get(settings.AUTH_COOKIE_REFRESH))
         user = services.change_password(user=request.user, current_password=s.validated_data["currentPassword"],
                                         new_password=s.validated_data["newPassword"], request=request)
         # All old sessions were revoked; this device gets a fresh one so it stays signed in.
         response = Response({"success": True, "message": "Your password has been changed."})
         services.set_auth_cookies(response, services.issue_session(user, remember), remember)
         return response
-
-
-def _remember_from_cookie(request):
-    raw = request.COOKIES.get(settings.AUTH_COOKIE_REFRESH)
-    if not raw:
-        return False
-    try:
-        return bool(RefreshToken(raw).get("remember", False))
-    except TokenError:
-        return False
 
 
 class MeView(APIView):

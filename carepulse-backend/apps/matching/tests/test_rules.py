@@ -1,1 +1,0 @@
-"""Tests: rules (Matching app)."""

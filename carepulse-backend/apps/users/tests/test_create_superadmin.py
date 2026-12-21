@@ -29,7 +29,8 @@ def test_creates_admin_who_can_sign_in():
     assert user.password != "Care-Pulse-Admin-2026"
 
     client = APIClient()
-    assert sign_in(client, "boss@example.com", "Care-Pulse-Admin-2026", path="/api/v1/auth/admin/login/").status_code == 200
+    res = sign_in(client, "boss@example.com", "Care-Pulse-Admin-2026", path="/api/v1/auth/admin/login/")
+    assert res.status_code == 200
     assert client.get("/api/v1/auth/admin/check/").status_code == 200
 
 

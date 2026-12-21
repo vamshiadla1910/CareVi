@@ -1,1 +1,0 @@
-"""Tests: models (Nurses app)."""
