@@ -29,18 +29,18 @@
   color: var(--color-primary-blue);
 }
 
-.register-card {
+.user-register-page .register-card {
   background-color: var(--color-white);
   border: 1px solid var(--border-color);
   border-radius: var(--radius-xl);
-  padding: 1rem;
+  padding: 1.5rem;
   box-shadow: var(--shadow-xl);
   animation: register-card-enter 420ms ease-out both;
   transition: transform 200ms ease, box-shadow 200ms ease, border-color 200ms ease;
 }
 
-.register-card:hover,
-.register-card:focus-within {
+.user-register-page .register-card:hover,
+.user-register-page .register-card:focus-within {
   transform: translateY(-3px);
   border-color: rgba(41, 152, 216, 0.32);
   box-shadow: 0 16px 36px rgba(18, 59, 93, 0.14);
@@ -58,8 +58,8 @@
 }
 
 @media (max-width: 480px) {
-  .register-card {
-    padding: 0.9rem;
+  .user-register-page .register-card {
+    padding: 1.1rem;
   }
 }
 
@@ -100,7 +100,7 @@
 .register-form {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 0.5rem 0.75rem;
+  gap: 0.85rem 1rem;
 }
 
 .register-form > .form-group {
@@ -112,44 +112,68 @@
   grid-column: 1 / -1;
 }
 
-.form-group {
+.user-register-page .form-group {
   display: flex;
   flex-direction: column;
-  gap: 0.2rem;
+  gap: 0.35rem;
 }
 
-.form-group label {
-  font-size: 0.8rem;
+.user-register-page .form-group label {
+  font-size: 0.85rem;
   font-weight: 600;
   color: var(--color-dark-blue);
 }
 
-.input-wrap {
+.user-register-page .input-wrap {
   position: relative;
-  display: flex;
-  align-items: center;
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}
+
+.user-register-page .input-wrap:focus-within {
+  border-color: transparent;
+  box-shadow: none;
 }
 
 .user-register-page .field-icon {
   position: absolute;
   top: 50%;
-  left: 12px;
+  left: 13px;
+  width: 18px;
+  height: 18px;
+  display: block;
+  flex-shrink: 0;
+  border-radius: 0;
+  background: transparent;
   z-index: 1;
-  color: var(--color-text-light);
+  color: var(--color-primary-blue);
   transform: translateY(-50%);
   pointer-events: none;
 }
 
 .user-register-page .field-input {
   width: 100%;
-  min-height: 38px;
-  padding: 0.4rem 2.85rem 0.4rem 2.75rem;
+  min-width: 0;
+  min-height: 44px;
+  padding: 0.6rem 2.8rem 0.6rem 2.65rem;
   border: 1px solid var(--border-color);
-  border-radius: var(--radius-md);
-  font-size: 0.84rem;
+  border-radius: 12px;
+  font-size: 0.9rem;
   color: var(--color-text-main);
   background-color: var(--color-white);
   transition: all var(--transition-fast);
+}
+
+.user-register-page .field-input:-webkit-autofill,
+.user-register-page .field-input:-webkit-autofill:hover,
+.user-register-page .field-input:-webkit-autofill:focus {
+  -webkit-text-fill-color: var(--color-text-main);
+  -webkit-box-shadow: 0 0 0 1000px var(--color-white) inset;
+  transition: background-color 9999s ease-out;
 }
 
 .user-register-page .field-input:focus {
@@ -174,8 +198,8 @@
   top: 50%;
   right: 12px;
   z-index: 1;
-  width: 26px;
-  height: 26px;
+  width: 32px;
+  height: 32px;
   color: var(--color-text-muted);
   display: flex;
   align-items: center;
@@ -193,19 +217,20 @@
 }
 
 .submit-btn {
-  margin-top: 0.1rem;
+  min-height: 44px;
+  margin-top: 0.15rem;
 }
 
-.register-footer {
-  margin-top: 0.6rem;
-  padding-top: 0.45rem;
+.user-register-page .register-footer {
+  margin-top: 1rem;
+  padding-top: 0.8rem;
   border-top: 1px solid var(--border-color);
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: center;
-  gap: 0.5rem;
-  font-size: 0.8rem;
+  gap: 0.45rem;
+  font-size: 0.82rem;
   color: var(--color-text-muted);
 }
 
@@ -226,7 +251,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .register-card {
+  .user-register-page .register-card {
     animation: none;
     transition: none;
   }
@@ -448,7 +473,7 @@
 }
 
 /* Phone: fixed India +91 prefix inside the box */
-.input-wrap--phone .phone-country {
+.user-register-page .input-wrap--phone .phone-country {
   position: absolute;
   top: 50%;
   left: 2.5rem;
@@ -463,7 +488,7 @@
   white-space: nowrap;
 }
 .user-register-page .input-wrap--phone .field-input {
-  padding-left: 5.1rem;
+  padding-left: 5rem;
   letter-spacing: 0.04em;
 }
 .phone-hint {
