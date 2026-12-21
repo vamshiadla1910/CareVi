@@ -30,6 +30,7 @@ class User(UUIDModel, AbstractBaseUser, PermissionsMixin):
     REQUIRED_FIELDS = ["phone", "full_name"]
 
     class Meta:
+        db_table = "users"
         ordering = ["-date_joined"]
 
     def __str__(self):
@@ -43,6 +44,9 @@ class AdminProfile(models.Model):
     # Job title shown on the admin profile (e.g. "Clinical Administrator"). Display text only:
     # it never changes the account's real role or permissions.
     designation = models.CharField(max_length=120, blank=True)
+
+    class Meta:
+        db_table = "admin_profiles"
 
     def __str__(self):
         return f"{self.user.full_name} ({self.get_admin_role_display()})"

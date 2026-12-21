@@ -1,1 +1,0 @@
-"""Gateways: mock (Payments app)."""

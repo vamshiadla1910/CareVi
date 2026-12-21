@@ -29,10 +29,10 @@ class AdminSetupError(Exception):
 
 def create_superadmin(environ=None):
     """Create the admin described by `environ` (default: os.environ). Returns the new user."""
+    from django.contrib.auth.password_validation import validate_password
     from django.core.exceptions import ValidationError
     from django.core.validators import validate_email
     from django.db import transaction
-    from django.contrib.auth.password_validation import validate_password
 
     from apps.common.constants import Role
     from apps.common.validators import clean_person_name, normalize_indian_mobile

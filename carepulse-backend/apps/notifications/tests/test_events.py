@@ -1,1 +1,0 @@
-"""Tests: events (Notifications app)."""

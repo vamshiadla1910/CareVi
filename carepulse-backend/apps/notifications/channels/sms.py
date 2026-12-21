@@ -1,1 +1,0 @@
-"""Channels: sms (Notifications app)."""

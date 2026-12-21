@@ -5,7 +5,7 @@ export function StatusBadge({ status, size = 'md' }) {
   let variant = 'default';
   switch (status) {
     case 'New Request': case 'Pending Approval': variant = 'pending-approval'; break;
-    case 'Accepted': case 'Confirmed': variant = 'accepted'; break;
+    case 'Accepted': case 'Confirmed': case 'Approved': case 'Email Sent': variant = 'accepted'; break;
     case 'Payment Pending': variant = 'payment-pending'; break;
     case 'Payment Processing': variant = 'payment-processing'; break;
     case 'Payment Successful': variant = 'payment-successful'; break;

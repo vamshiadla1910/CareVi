@@ -43,27 +43,21 @@ THIRD_PARTY_APPS = [
 ]
 
 LOCAL_APPS = [
+    # Shared building blocks (no tables)
     "apps.common",
+    # Accounts
     "apps.users",
     "apps.authentication",
     "apps.patients",
     "apps.nurses",
-    "apps.verification",
-    "apps.catalog",
-    "apps.service_requests",
-    "apps.matching",
+    # Business
     "apps.applications",
+    "apps.catalog",
     "apps.bookings",
-    "apps.payments",
-    "apps.notifications",
-    "apps.documents",
-    "apps.consent",
-    "apps.audit",
-    "apps.support",
     "apps.reviews",
-    "apps.replacements",
-    "apps.reports",
-    "apps.content",
+    # Support
+    "apps.notifications",
+    "apps.audit",
 ]
 
 INSTALLED_APPS = DJANGO_APPS + THIRD_PARTY_APPS + LOCAL_APPS
@@ -122,6 +116,8 @@ STATIC_URL = "static/"
 STATIC_ROOT = BASE_DIR / "static"
 MEDIA_URL = "media/"
 MEDIA_ROOT = BASE_DIR / "media"
+# Résumés and other private uploads. Never served by the /media/ route; only via permission-checked views.
+PRIVATE_MEDIA_ROOT = Path(env("PRIVATE_MEDIA_ROOT", str(BASE_DIR / "private_media")))
 
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
@@ -138,6 +134,8 @@ REST_FRAMEWORK = {
         "register": env("THROTTLE_REGISTER", "20/hour"),
         "password_reset": env("THROTTLE_PASSWORD_RESET", "10/hour"),
         "review": env("THROTTLE_REVIEW", "10/hour"),  # reviews per patient account
+        "job_application": env("THROTTLE_JOB_APPLICATION", "10/hour"),  # public nurse job applications
+        "application_track": env("THROTTLE_APPLICATION_TRACK", "20/hour"),  # public "Track Application" lookups
     },
     # Number of trusted proxies (nginx = 1) in front of the app. 0 = use the direct connection address,
     # so a client cannot fake its IP with an X-Forwarded-For header.
@@ -151,6 +149,9 @@ SIMPLE_JWT = {
     "ROTATE_REFRESH_TOKENS": True,
     "BLACKLIST_AFTER_ROTATION": True,
     "UPDATE_LAST_LOGIN": False,
+    # Each token carries a fingerprint of the password hash, so changing the password ends access tokens
+    # at once instead of after their 15 minutes.
+    "CHECK_REVOKE_TOKEN": True,
     "USER_ID_FIELD": "id",
     "USER_ID_CLAIM": "user_id",
 }

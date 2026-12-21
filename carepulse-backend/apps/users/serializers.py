@@ -6,7 +6,10 @@ from rest_framework import serializers
 
 from apps.common.constants import Role
 from apps.common.validators import (
-    clean_person_name, format_indian_mobile, normalize_indian_mobile, validate_avatar_data_url,
+    clean_person_name,
+    format_indian_mobile,
+    normalize_indian_mobile,
+    validate_avatar_data_url,
 )
 
 from .models import User
@@ -17,15 +20,21 @@ PHOTO_TYPE_ERROR = "The profile photo must be a JPG, PNG or WEBP image."
 PHOTO_SIZE_ERROR = "The profile photo must be 500 KB or smaller."
 
 
+# image type -> does the file start like one? (judged by content, not by its name)
+IMAGE_SIGNATURES = {
+    "jpeg": lambda data: data[:3] == b"\xff\xd8\xff",
+    "png": lambda data: data[:8] == b"\x89PNG\r\n\x1a\n",
+    "webp": lambda data: data[:4] == b"RIFF" and data[8:12] == b"WEBP",
+}
+
+
 def image_kind(data):
-    """'jpeg' / 'png' / 'webp' judged from the file's first bytes (not its name), or None."""
-    if data[:3] == b"\xff\xd8\xff":
-        return "jpeg"
-    if data[:8] == b"\x89PNG\r\n\x1a\n":
-        return "png"
-    if data[:4] == b"RIFF" and data[8:12] == b"WEBP":
-        return "webp"
-    return None
+    """'jpeg' / 'png' / 'webp', or None for anything else."""
+    return next((kind for kind, matches in IMAGE_SIGNATURES.items() if matches(data)), None)
+
+
+# role -> the related profile that holds its extra fields
+PROFILE_OF_ROLE = {Role.PATIENT: "patient_profile", Role.ADMIN: "admin_profile"}
 
 
 class UserSerializer(serializers.ModelSerializer):
@@ -48,17 +57,19 @@ class UserSerializer(serializers.ModelSerializer):
     def get_phone(self, obj):
         return format_indian_mobile(obj.phone)
 
+    def _profile_value(self, user, name):
+        """A field from the profile of the user's own role; "" when that role does not have it."""
+        profile = getattr(user, PROFILE_OF_ROLE.get(user.role, ""), None)
+        return getattr(profile, name, "")
+
     def get_address(self, obj):
-        profile = getattr(obj, "patient_profile", None) if obj.role == Role.PATIENT else None
-        return profile.address if profile else ""
+        return self._profile_value(obj, "address")
 
     def get_department(self, obj):
-        profile = getattr(obj, "admin_profile", None) if obj.role == Role.ADMIN else None
-        return profile.department if profile else ""
+        return self._profile_value(obj, "department")
 
     def get_designation(self, obj):
-        profile = getattr(obj, "admin_profile", None) if obj.role == Role.ADMIN else None
-        return profile.designation if profile else ""
+        return self._profile_value(obj, "designation")
 
 
 class AvatarField(serializers.Field):

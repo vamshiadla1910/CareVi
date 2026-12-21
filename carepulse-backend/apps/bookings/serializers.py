@@ -1,5 +1,4 @@
 """Turn request JSON into checked data (input) and bookings into JSON (output)."""
-import uuid
 from datetime import timedelta
 from decimal import Decimal
 
@@ -7,7 +6,7 @@ from django.core.exceptions import ValidationError as DjangoValidationError
 from django.utils import timezone
 from rest_framework import serializers
 
-from apps.catalog.models import Service
+from apps.catalog.serializers import ServiceField
 from apps.common.validators import clean_person_name, normalize_indian_mobile
 
 from .models import Booking
@@ -18,36 +17,13 @@ DUPLICATE_MESSAGE = ("You already have an open request for this patient and serv
                      "Please wait for our team to review it.")
 
 
-class ServiceField(serializers.RelatedField):
-    """A service from the catalogue, sent as its id or its exact name (the website form sends the name).
-    Only active services are accepted."""
-
-    default_error_messages = {"does_not_exist": "This service is not available for booking."}
-
-    def get_queryset(self):
-        return Service.objects.filter(is_active=True)
-
-    def to_internal_value(self, value):
-        text = str(value or "").strip()
-        try:
-            found = self.get_queryset().filter(pk=uuid.UUID(text)).first()
-        except ValueError:
-            found = self.get_queryset().filter(name__iexact=text).first() if text else None
-        if found is None:
-            self.fail("does_not_exist")
-        return found
-
-    def to_representation(self, service):
-        return str(service.pk)
-
-
 class BookingCreateSerializer(serializers.Serializer):
     """What the patient sends. There is deliberately no "user" field: the owner always comes from the
     signed-in account (JWT cookie), so nobody can book in someone else's name. Unknown fields are ignored."""
 
     patient_name = serializers.CharField(max_length=120, trim_whitespace=True)
     phone_number = serializers.CharField(max_length=20, required=False, allow_blank=True)
-    service = ServiceField()
+    service = ServiceField(error_messages={"does_not_exist": "This service is not available for booking."})
     purpose = serializers.CharField(max_length=200, trim_whitespace=True)
     appointment_date = serializers.DateField(required=False, allow_null=True)
     preferred_time = serializers.CharField(max_length=100, trim_whitespace=True)

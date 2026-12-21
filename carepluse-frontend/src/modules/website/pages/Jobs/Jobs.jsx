@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { useNavigate } from 'react-router-dom';
 import JobCard from '../../components/JobCard/JobCard';
 import JobApplicationModal from '../../components/JobApplicationModal/JobApplicationModal';
 import Button from '../../../../components/Button/Button';
@@ -47,6 +48,7 @@ const heroCarouselCards = [
 ];
 
 export function Jobs() {
+  const navigate = useNavigate();
   const [jobs, setJobs] = useState([]);
   const [loading, setLoading] = useState(true);
   const [selectedJobForApply, setSelectedJobForApply] = useState(null);
@@ -122,6 +124,9 @@ export function Jobs() {
                 iconPosition="right"
               >
                 Explore Open Jobs
+              </Button>
+              <Button variant="outline" size="lg" onClick={() => navigate('/track-application')}>
+                Track Application
               </Button>
             </div>
           </div>

@@ -19,7 +19,9 @@ class PatientProfile(BaseModel):
     gender = models.CharField(max_length=12, choices=Gender.choices, blank=True)
     # Home address for nurse visits, edited on the patient's profile page.
     address = models.CharField(max_length=500, blank=True)
-    # SavedAddress and Guardian (see docs) are separate tables, added with the request flow.
+
+    class Meta:
+        db_table = "patient_profiles"
 
     def __str__(self):
         return f"Patient: {self.user.full_name}"

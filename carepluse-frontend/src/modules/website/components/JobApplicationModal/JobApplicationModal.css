@@ -191,3 +191,10 @@
   pointer-events: none;
 }
 .job-phone-hint { font-size: 0.75rem; color: var(--color-text-light, #64748B); }
+
+/* Success screen after submitting (shows the Application ID for tracking) */
+.job-app-success { text-align: center; display: flex; flex-direction: column; align-items: center; gap: 12px; }
+.job-app-success .form-info-box { text-align: left; width: 100%; }
+.job-app-id { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.job-app-id code { font-size: 0.95rem; padding: 6px 10px; border-radius: 6px; background: rgba(0, 0, 0, 0.06); word-break: break-all; }
+.job-app-copy { border: 0; background: transparent; cursor: pointer; padding: 4px; color: inherit; }
