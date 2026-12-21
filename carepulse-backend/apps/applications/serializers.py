@@ -51,7 +51,7 @@ class ApplicationSubmitSerializer(serializers.Serializer):
 
 
 def _status_value(value):
-    """Accepts 'under_review' or the label the admin screen shows ('Under Review')."""
+    """Accepts 'email_sent' or the label the admin screen shows ('Email Sent')."""
     key = str(value or "").strip().lower().replace(" ", "_").replace("-", "_")
     if key not in ApplicationStatus.values:
         raise serializers.ValidationError(f"Unknown status '{value}'.")
@@ -65,10 +65,13 @@ class StatusFilterField(serializers.CharField):
 
 class StatusChangeSerializer(serializers.Serializer):
     status = StatusFilterField()
-    remarks = serializers.CharField(required=False, allow_blank=True, default="", max_length=1000)
     rejectionReason = serializers.CharField(required=False, allow_blank=True, default="", max_length=1000)
     # Optional on approval: what the nurse profile lists as specialization (defaults to the job title).
     specialization = serializers.CharField(required=False, allow_blank=True, default="", max_length=120)
+
+
+class EmailPreviewQuerySerializer(serializers.Serializer):
+    status = StatusFilterField()
 
 
 class ApplicationListFilterSerializer(serializers.Serializer):
@@ -137,18 +140,6 @@ class ApplicationSerializer(serializers.Serializer):
         return profile and ACCOUNT_STATUS[profile.user.is_active, profile.user.has_usable_password()]
 
 
-class StatusHistorySerializer(serializers.Serializer):
-    previousStatus = serializers.CharField(source="previous_status")
-    newStatus = serializers.CharField(source="new_status")
-    newStatusLabel = serializers.CharField(source="get_new_status_display")
-    changedBy = serializers.SerializerMethodField()
-    remarks = serializers.CharField()
-    changedAt = serializers.DateTimeField(source="changed_at")
-
-    def get_changedBy(self, obj):
-        return obj.changed_by.full_name if obj.changed_by else "System"
-
-
 class EmailLogSerializer(serializers.Serializer):
     email = serializers.EmailField()
     subject = serializers.CharField()
@@ -180,7 +171,6 @@ class ApplicationTrackSerializer(serializers.Serializer):
     rejectionReason = serializers.SerializerMethodField()
     submittedAt = serializers.DateTimeField(source="created_at")
     updatedAt = serializers.DateTimeField(source="updated_at")
-    steps = serializers.SerializerMethodField()
 
     def get_message(self, obj):
         return APPLICANT_STATUS.get(obj.status, "")
@@ -189,11 +179,6 @@ class ApplicationTrackSerializer(serializers.Serializer):
         # Already emailed to the applicant, so it is theirs to see.
         return obj.rejection_reason if obj.status == ApplicationStatus.REJECTED else ""
 
-    def get_steps(self, obj):
-        return [{"status": h.new_status, "statusLabel": h.get_new_status_display(), "changedAt": h.changed_at}
-                for h in obj.status_history.all()]
-
 
 class ApplicationDetailSerializer(ApplicationSerializer):
-    statusHistory = StatusHistorySerializer(source="status_history", many=True)
     emailLogs = EmailLogSerializer(source="email_logs", many=True)

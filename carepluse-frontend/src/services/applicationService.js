@@ -2,7 +2,8 @@
  * Nurse job applications — talks to the Django backend (/api/v1/applications/).
  *
  * Public:  submitApplication, trackApplication
- * Admin:   listApplications, getApplication, changeApplicationStatus, resendAccountEmail, fetchResume
+ * Admin:   listApplications, getApplication, previewEmail, changeApplicationStatus,
+ *          resendEmail, fetchResume
  *
  * Uses backendRequest from authService, so the sign-in cookie, CSRF token and session refresh
  * work exactly like the rest of the site.
@@ -14,7 +15,6 @@ const BASE = '/api/v1/applications/';
 /** Status codes the backend uses, in workflow order, with the labels the admin screens show. */
 export const APPLICATION_STATUSES = [
   { value: 'submitted', label: 'Submitted' },
-  { value: 'under_review', label: 'Under Review' },
   { value: 'shortlisted', label: 'Shortlisted' },
   { value: 'rejected', label: 'Rejected' },
   { value: 'approved', label: 'Approved' },
@@ -23,8 +23,7 @@ export const APPLICATION_STATUSES = [
 
 /** Which buttons an admin sees for each status (mirrors the backend's transitions.py). */
 export const NEXT_ACTIONS = {
-  submitted: ['under_review', 'rejected'],
-  under_review: ['shortlisted', 'rejected'],
+  submitted: ['shortlisted', 'rejected'],
   shortlisted: ['approved', 'rejected'],
   approved: [],
   email_sent: [],
@@ -70,23 +69,33 @@ export async function listApplications({ status = 'All', search = '' } = {}) {
   };
 }
 
-/** Admin: one application with statusHistory and emailLogs. */
+/** Admin: one application with emailLogs. */
 export async function getApplication(id) {
   const data = await backendRequest(`${BASE}${id}/`);
   return data.application;
 }
 
 /**
- * Admin: move an application to a new status.
- * extra: { remarks, rejectionReason (required for 'rejected'), specialization (optional for 'approved') }
+ * Admin: the email that moving to this status would send. Nothing is saved or sent.
+ * Returns { to, candidateName, subject, body, reasonSlot, delivered }:
+ * reasonSlot marks where the rejection reason goes; delivered is false while the backend only prints emails.
+ */
+export async function previewEmail(id, status) {
+  const data = await backendRequest(`${BASE}${id}/email-preview/?status=${encodeURIComponent(status)}`);
+  return data.email;
+}
+
+/**
+ * Admin: move an application to a new status and email the applicant.
+ * extra: { rejectionReason (required for 'rejected'), specialization (optional for 'approved') }
  * Returns { message, emailSent, application }.
  */
 export async function changeApplicationStatus(id, status, extra = {}) {
   return backendRequest(`${BASE}${id}/status/`, { method: 'PATCH', body: { status, ...extra } });
 }
 
-/** Admin: send the set-password email again (approved applications whose nurse has not set a password). */
-export async function resendAccountEmail(id) {
+/** Admin: send the email of the application's current status again. */
+export async function resendEmail(id) {
   return backendRequest(`${BASE}${id}/resend-email/`, { method: 'POST' });
 }
 
@@ -122,8 +131,9 @@ export default {
   submitApplication,
   listApplications,
   getApplication,
+  previewEmail,
   changeApplicationStatus,
-  resendAccountEmail,
+  resendEmail,
   fetchResume,
   trackApplication,
 };

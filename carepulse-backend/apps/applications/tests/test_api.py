@@ -1,5 +1,5 @@
 """The full nurse job application workflow through the API:
-submit -> under review -> shortlist -> approve (account created) -> set-password email -> nurse signs in."""
+submit -> shortlist -> approve (account created) -> set-password email -> nurse signs in."""
 from unittest import mock
 
 import pytest
@@ -7,11 +7,7 @@ from django.core import mail
 from django.core.files.uploadedfile import SimpleUploadedFile
 from rest_framework.test import APIClient
 
-from apps.applications.models import (
-    ApplicationStatusHistory,
-    EmailNotificationLog,
-    NurseApplication,
-)
+from apps.applications.models import EmailNotificationLog, NurseApplication
 from apps.audit.models import AuditLog
 from apps.authentication.tests.helpers import PASSWORD, link_params, make_user, sign_in
 from apps.common.constants import Role
@@ -67,9 +63,11 @@ def test_full_workflow_from_application_to_nurse_sign_in(admin_client):
     assert application.resume_name == "Sunita CV.pdf"
     assert mail.outbox[-1].subject == "We received your CarePulse application"
 
-    # Step 3-4: admin reviews, then shortlists (the admin screen's labels are accepted too)
-    assert move(admin_client, app_id, "Under Review").status_code == 200
-    assert move(admin_client, app_id, "shortlisted").status_code == 200
+    # Step 3-4: admin shortlists, and the applicant is emailed (the admin screen's labels are accepted too)
+    res = move(admin_client, app_id, "Shortlisted")
+    assert res.status_code == 200 and res.data["emailSent"] is True
+    assert "sunita@example.com" in res.data["message"]
+    assert mail.outbox[-1].to == ["sunita@example.com"] and "shortlisted" in mail.outbox[-1].body
 
     # Steps 5-7: approve -> account created -> set-password email -> status Email Sent
     res = move(admin_client, app_id, "approved", specialization="ICU & Critical Care")
@@ -78,10 +76,8 @@ def test_full_workflow_from_application_to_nurse_sign_in(admin_client):
     detail = res.data["application"]
     assert detail["status"] == "email_sent"
     assert detail["nurseId"].startswith("CPN-")
-    assert [h["newStatus"] for h in detail["statusHistory"]] == [
-        "submitted", "under_review", "shortlisted", "approved", "email_sent"]
-    assert detail["statusHistory"][-1]["changedBy"] == "System"
-    assert [e["emailType"] for e in detail["emailLogs"]] == ["account_creation", "application_received"]
+    assert [e["emailType"] for e in detail["emailLogs"]] == [
+        "account_creation", "shortlisted", "application_received"]
 
     user = User.objects.get(email="sunita@example.com")
     assert user.role == Role.NURSE and not user.has_usable_password()
@@ -116,12 +112,14 @@ def test_full_workflow_from_application_to_nurse_sign_in(admin_client):
 def test_admin_lists_filters_and_downloads_resume(admin_client):
     a = submit().data["application"]["id"]
     submit(email="other@example.com", phone="9123456781", fullName="Ravi Kumar")
-    move(admin_client, a, "under_review")
+    move(admin_client, a, "shortlisted")
 
-    res = admin_client.get(URL, {"status": "Under Review"})
+    res = admin_client.get(URL, {"status": "Shortlisted"})
     assert res.status_code == 200
     assert res.data["count"] == 1 and res.data["applications"][0]["candidateName"] == "Sunita Sharma"
-    assert res.data["statusCounts"]["submitted"] == 1 and res.data["statusCounts"]["under_review"] == 1
+    assert res.data["statusCounts"]["submitted"] == 1 and res.data["statusCounts"]["shortlisted"] == 1
+    assert "under_review" not in res.data["statusCounts"]
+    assert admin_client.get(URL, {"status": "under_review"}).status_code == 400
 
     assert admin_client.get(URL, {"search": "ravi"}).data["count"] == 1
     assert admin_client.get(URL, {"status": "All"}).data["count"] == 2
@@ -146,7 +144,7 @@ def test_reject_needs_a_reason_and_emails_the_applicant(admin_client):
     assert EmailNotificationLog.objects.filter(email_type="rejection", delivery_status="sent").exists()
 
     # Rejected is final
-    assert move(admin_client, app_id, "under_review").status_code == 400
+    assert move(admin_client, app_id, "shortlisted").status_code == 400
     assert not User.objects.filter(email="sunita@example.com").exists()
 
 
@@ -170,7 +168,7 @@ def test_only_admins_can_see_or_change_applications():
     nurse = APIClient()
     sign_in(nurse, "n@example.com")
     assert nurse.get(URL).status_code == 403
-    assert move(nurse, app_id, "under_review").status_code == 403
+    assert move(nurse, app_id, "shortlisted").status_code == 403
 
 
 def test_duplicate_open_application_is_refused():
@@ -206,7 +204,6 @@ def test_missing_fields_are_refused():
 
 def test_failed_account_email_keeps_approved_and_can_be_resent(admin_client):
     app_id = submit().data["application"]["id"]
-    move(admin_client, app_id, "under_review")
     move(admin_client, app_id, "shortlisted")
 
     with mock.patch("apps.authentication.services.password_links.send_email", side_effect=OSError("SMTP down")):
@@ -220,12 +217,10 @@ def test_failed_account_email_keeps_approved_and_can_be_resent(admin_client):
     res = admin_client.post(f"{URL}{app_id}/resend-email/")
     assert res.status_code == 200 and res.data["emailSent"] is True
     assert NurseApplication.objects.get(pk=app_id).status == "email_sent"
-    assert ApplicationStatusHistory.objects.filter(application_id=app_id, new_status="email_sent").count() == 1
 
 
 def test_approval_rolls_back_if_account_cannot_be_created(admin_client):
     app_id = submit().data["application"]["id"]
-    move(admin_client, app_id, "under_review")
     move(admin_client, app_id, "shortlisted")
     # Someone registered with the same email while the application was being reviewed
     make_user(Role.PATIENT, email="sunita@example.com", phone="9876500040")
@@ -236,6 +231,68 @@ def test_approval_rolls_back_if_account_cannot_be_created(admin_client):
     assert not NurseProfile.objects.exists()
 
 
+# ---------------------------------------------------------------- email preview (the popup before Send Mail)
+
+def preview(client, app_id, status):
+    return client.get(f"{URL}{app_id}/email-preview/", {"status": status})
+
+
+@pytest.mark.parametrize("status", ["shortlisted", "rejected"])
+def test_preview_is_exactly_the_email_that_is_sent(admin_client, status):
+    app_id = submit().data["application"]["id"]
+    sent_before = len(mail.outbox)
+    res = preview(admin_client, app_id, status)
+    assert res.status_code == 200, res.data
+    email = res.data["email"]
+    assert email["to"] == "sunita@example.com" and "Hello Sunita Sharma" in email["body"]
+    assert email["delivered"] is False  # the test backend keeps emails in memory
+
+    # Looking at the preview changes nothing
+    assert len(mail.outbox) == sent_before
+    assert NurseApplication.objects.get(pk=app_id).status == "submitted"
+
+    move(admin_client, app_id, status, rejectionReason="Licence {expired}.")
+    assert mail.outbox[-1].subject == email["subject"]
+    assert mail.outbox[-1].body == email["body"].replace(email["reasonSlot"], "Licence {expired}.")
+
+
+def test_approval_preview_creates_no_account_and_matches_the_email(admin_client):
+    app_id = submit().data["application"]["id"]
+    assert preview(admin_client, app_id, "approved").status_code == 400  # not shortlisted yet
+    move(admin_client, app_id, "shortlisted")
+    email = preview(admin_client, app_id, "approved").data["email"]
+    assert not User.objects.filter(email="sunita@example.com").exists()
+
+    move(admin_client, app_id, "approved")
+    sent = mail.outbox[-1]
+    assert sent.subject == email["subject"]
+    # Same text, apart from the two lines that need the account: the link and the staff ID
+    pairs = list(zip(email["body"].splitlines(), sent.body.splitlines(), strict=True))
+    assert [a for a, b in pairs if a != b] == ["[A private set-password link is added here when you send]",
+                                               "Staff ID: [Created when you send]"]
+
+
+def test_preview_is_for_admins_and_real_moves_only(admin_client):
+    app_id = submit().data["application"]["id"]
+    assert preview(APIClient(), app_id, "shortlisted").status_code in (401, 403)
+    assert preview(admin_client, app_id, "under_review").status_code == 400
+    assert preview(admin_client, app_id, "email_sent").status_code == 400
+
+
+@pytest.mark.parametrize("status", ["shortlisted", "rejected"])
+def test_failed_email_keeps_the_status_and_can_be_resent(admin_client, status):
+    app_id = submit().data["application"]["id"]
+    assert admin_client.post(f"{URL}{app_id}/resend-email/").status_code == 400  # nothing to resend yet
+    with mock.patch("apps.applications.services.emails.send_email", side_effect=OSError("SMTP down")):
+        res = move(admin_client, app_id, status, rejectionReason="Not verified.")
+    assert res.status_code == 200 and res.data["emailSent"] is False and "could not be sent" in res.data["message"]
+    assert res.data["application"]["status"] == status
+
+    res = admin_client.post(f"{URL}{app_id}/resend-email/")
+    assert res.status_code == 200 and res.data["emailSent"] is True
+    assert res.data["application"]["emailLogs"][0]["deliveryStatus"] == "sent"
+
+
 # ---------------------------------------------------------------- public Track Application
 
 TRACK = f"{URL}track/"
@@ -243,16 +300,16 @@ TRACK = f"{URL}track/"
 
 def test_applicant_tracks_status_with_id_and_email(admin_client):
     app_id = submit().data["application"]["id"]
-    move(admin_client, app_id, "under_review", remarks="Internal: call the previous employer")
+    move(admin_client, app_id, "shortlisted")
 
     res = APIClient().post(TRACK, {"applicationId": app_id, "email": "SUNITA@example.com"}, format="json")
     assert res.status_code == 200, res.data
     data = res.data["application"]
-    assert data["status"] == "under_review" and data["jobTitle"] == "ICU Staff Nurse"
-    assert [s["status"] for s in data["steps"]] == ["submitted", "under_review"]
-    # Nothing private: no contact details, documents, staff names or internal remarks
+    assert data["status"] == "shortlisted" and data["jobTitle"] == "ICU Staff Nurse"
+    assert "steps" not in data
+    # Nothing private: no contact details, documents, staff names
     body = str(res.data)
-    for private in ("9123456780", "resume", "Internal", "admin@example.com", "Test Person"):
+    for private in ("9123456780", "resume", "admin@example.com", "Test Person"):
         assert private not in body
 
 

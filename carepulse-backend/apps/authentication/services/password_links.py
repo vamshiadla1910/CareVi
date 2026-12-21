@@ -81,21 +81,28 @@ def password_link(user, *, new_account=False):
     return f"{settings.FRONTEND_URL}/reset-password?uid={uid}&token={token}"
 
 
-def send_password_email(user, *, new_account=False, intro=None, details=""):
-    """Email a one-time set-password / reset link.
+def password_email_body(name, link, *, new_account=False, intro=None, details=""):
+    """The text of a password email.
 
     intro replaces the opening sentence; details (e.g. staff ID, sign-in steps) are added after the link.
     """
     kind = LINK_KINDS[new_account]
     parts = [
-        f"Hello {user.full_name},",
-        f"{intro or kind.intro}\n{password_link(user, new_account=new_account)}",
+        f"Hello {name},",
+        f"{intro or kind.intro}\n{link}",
         f"The link works once and expires in {readable_duration(getattr(settings, kind.timeout_setting))}.",
         details.strip(),
         "If you did not expect this email, you can ignore it; your password will not change.",
         "CarePulse",
     ]
-    send_email(to=user.email, subject=kind.subject, body="\n\n".join(filter(None, parts)))
+    return "\n\n".join(filter(None, parts))
+
+
+def send_password_email(user, *, new_account=False, intro=None, details=""):
+    """Email a one-time set-password / reset link."""
+    body = password_email_body(user.full_name, password_link(user, new_account=new_account),
+                               new_account=new_account, intro=intro, details=details)
+    send_email(to=user.email, subject=LINK_KINDS[new_account].subject, body=body)
 
 
 def user_from_uid(uid):

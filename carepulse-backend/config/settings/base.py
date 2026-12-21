@@ -181,7 +181,7 @@ EMAIL_USE_TLS = env_bool("EMAIL_USE_TLS", True)
 EMAIL_TIMEOUT = 10
 DEFAULT_FROM_EMAIL = env("DEFAULT_FROM_EMAIL", "CarePulse <no-reply@carepulse.in>")
 # The website address used in emailed links (e.g. https://carepulse.in)
-FRONTEND_URL = env("FRONTEND_URL", "http://localhost:5173").rstrip("/")
+FRONTEND_URL = env("FRONTEND_URL", "http://localhost:3000").rstrip("/")
 # "Set your first password" links for new accounts (and the upper limit for every password link): 3 days.
 PASSWORD_RESET_TIMEOUT = env_int("PASSWORD_RESET_TIMEOUT_SECONDS", 60 * 60 * 24 * 3)
 # "Forgot password" links: work once and expire after 1 hour.

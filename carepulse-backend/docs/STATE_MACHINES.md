@@ -5,11 +5,12 @@ Each flow is a dictionary (`current status -> allowed next statuses`) in the mod
 ## Nurse application
 
 ```text
-submitted -> under_review -> shortlisted -> approved -> email_sent
-    |             |              |
-    `-------------+--------------+--> rejected (final, needs a reason)
+submitted -> shortlisted -> approved -> email_sent
+    |             |
+    `-------------+--> rejected (final, needs a reason)
 ```
 
+The admin sees the email first; Send Mail saves the status and emails the applicant (shortlisted, rejected, approved).
 `approved` creates the nurse account. The system sets `email_sent` once the set-password email is delivered.
 
 ## Booking

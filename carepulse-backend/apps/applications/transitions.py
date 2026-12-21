@@ -1,7 +1,7 @@
 """Which status an application may move to from each status.
 
-Submitted -> Under Review -> Shortlisted -> Approved -> Email Sent
-Rejected is possible from Submitted, Under Review and Shortlisted, and is final.
+Submitted -> Shortlisted -> Approved -> Email Sent
+Rejected is possible from Submitted and Shortlisted, and is final.
 Approved -> Email Sent is done by the system once the set-password email is delivered.
 """
 from apps.common.rules import ensure
@@ -10,8 +10,7 @@ from .models import ApplicationStatus as S
 
 # Moves an admin may ask for.
 ADMIN_TRANSITIONS = {
-    S.SUBMITTED: {S.UNDER_REVIEW, S.REJECTED},
-    S.UNDER_REVIEW: {S.SHORTLISTED, S.REJECTED},
+    S.SUBMITTED: {S.SHORTLISTED, S.REJECTED},
     S.SHORTLISTED: {S.APPROVED, S.REJECTED},
     S.APPROVED: set(),
     S.REJECTED: set(),
