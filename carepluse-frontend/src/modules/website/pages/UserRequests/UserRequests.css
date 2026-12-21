@@ -28,6 +28,75 @@
 
 .header-flex-row p { color: #556B82; font-size: 0.96rem; max-width: 680px; margin: 0; }
 
+/* Dedicated Payment Successful Screen (Section 8) */
+.payment-success-screen {
+  background: #ffffff;
+  border-radius: 16px;
+  padding: 36px 32px;
+  box-shadow: 0 4px 24px rgba(22, 101, 52, 0.08);
+  border: 2px solid #86EFAC;
+  text-align: center;
+  margin-bottom: 32px;
+  animation: fadeIn 0.3s ease;
+}
+
+.success-icon-badge {
+  width: 76px;
+  height: 76px;
+  border-radius: 50%;
+  background: #DCFCE7;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 auto 18px;
+}
+
+.success-icon-green { color: #16A34A; }
+
+.payment-success-screen h2 { font-size: 1.75rem; font-weight: 800; color: #14532D; margin-bottom: 8px; }
+
+.success-lead-message {
+  font-size: 1rem;
+  color: #166534;
+  max-width: 600px;
+  margin: 0 auto 24px;
+  line-height: 1.5;
+}
+
+.success-receipt-card {
+  background: #F0FDF4;
+  border: 1px solid #BBF7D0;
+  border-radius: 12px;
+  padding: 18px 24px;
+  max-width: 520px;
+  margin: 0 auto 24px;
+  text-align: left;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.receipt-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 0.9rem;
+  padding-bottom: 6px;
+  border-bottom: 1px dashed #A7F3D0;
+}
+
+.receipt-row:last-child { border-bottom: none; padding-bottom: 0; }
+
+.receipt-lbl { color: #166534; font-weight: 600; font-size: 0.84rem; }
+
+.receipt-val { color: #14532D; font-weight: 700; }
+
+.receipt-val.monospace { font-family: monospace; }
+
+.receipt-val.text-green { font-size: 1.15rem; color: #15803D; }
+
+.success-screen-actions { display: flex; justify-content: center; }
+
 /* Master Cards Stack */
 .requests-cards-stack { display: flex; flex-direction: column; gap: 24px; }
 

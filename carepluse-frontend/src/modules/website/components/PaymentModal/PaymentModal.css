@@ -1,179 +1,142 @@
 .payment-modal-content {
   display: flex;
   flex-direction: column;
-  gap: 18px;
-}
-
-.payment-checkout-heading {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 18px;
-}
-
-.payment-eyebrow {
-  color: #3478a6;
-  font-size: 0.7rem;
-  font-weight: 800;
-  letter-spacing: 0.09em;
-}
-
-.payment-checkout-heading h2,
-.payment-demo-result h2 {
-  color: #123b5d;
-  font-size: 1.3rem;
-  line-height: 1.3;
-  margin: 5px 0;
-}
-
-.payment-checkout-heading p,
-.payment-demo-result > p {
-  color: #64748b;
-  font-size: 0.86rem;
-  line-height: 1.5;
-  margin: 0;
-}
-
-.payment-amount-card {
-  min-width: 136px;
-  padding: 11px 14px;
-  background: #eff8fd;
-  border: 1px solid #d5eaf7;
-  border-radius: 12px;
-  display: flex;
-  flex-direction: column;
-  gap: 3px;
-}
-
-.payment-amount-card span,
-.payment-demo-result .demo-result-summary span {
-  color: #64748b;
-  font-size: 0.76rem;
-}
-
-.payment-amount-card strong {
-  color: #123b5d;
-  font-size: 1.28rem;
-  font-weight: 800;
+  gap: 16px;
 }
 
 .checkout-summary-box {
-  background: #f8fbfe;
-  border: 1px solid #e1edf5;
+  background: #F8FBFE;
+  border: 1px solid #DFF3FF;
   border-radius: 12px;
-  padding: 14px 16px;
+  padding: 16px 20px;
   display: flex;
   flex-direction: column;
-  gap: 9px;
+  gap: 8px;
 }
 
 .summary-line {
   display: flex;
   justify-content: space-between;
-  align-items: flex-start;
-  gap: 16px;
-  font-size: 0.86rem;
+  align-items: center;
+  font-size: 0.9rem;
 }
 
 .summary-label {
-  color: #64748b;
-  flex: 0 0 100px;
+  color: #64748B;
+  font-size: 0.84rem;
 }
 
 .summary-val {
-  color: #123b5d;
+  color: #123B5D;
   font-weight: 600;
-  text-align: right;
-  overflow-wrap: anywhere;
 }
 
 .summary-val.monospace {
-  color: #3478a6;
   font-family: monospace;
+  color: var(--color-primary-blue, #2998D8);
+}
+
+.highlight-line {
+  margin-top: 4px;
+  padding-top: 8px;
+  border-top: 1px dashed #CBD5E1;
+}
+
+.summary-amount {
+  font-size: 1.35rem;
+  font-weight: 800;
+  color: #15803D;
 }
 
 .summary-desc {
+  font-size: 0.82rem;
   color: #475569;
-  font-size: 0.8rem;
-  line-height: 1.45;
-  margin: 2px 0 0;
-  padding-top: 9px;
-  border-top: 1px solid #e2e8f0;
+  background: #ffffff;
+  padding: 8px 12px;
+  border-radius: 6px;
+  border: 1px solid #E2E8F0;
+  margin: 4px 0 0;
+  line-height: 1.4;
 }
 
 .payment-error-alert {
   display: flex;
-  align-items: center;
-  gap: 9px;
-  background: #fef2f2;
-  border: 1px solid #fecaca;
-  border-radius: 9px;
-  color: #991b1b;
-  padding: 10px 12px;
+  align-items: flex-start;
+  gap: 10px;
+  background-color: #FEF2F2;
+  border: 1px solid #FECACA;
+  border-radius: 8px;
+  padding: 12px 14px;
+  color: #991B1B;
 }
 
-.payment-error-alert svg {
-  flex: 0 0 auto;
-  color: #dc2626;
+.error-icon {
+  color: #DC2626;
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+.payment-error-alert strong {
+  display: block;
+  font-size: 0.88rem;
+  margin-bottom: 2px;
 }
 
 .payment-error-alert p {
-  font-size: 0.83rem;
+  font-size: 0.84rem;
   margin: 0;
 }
 
 .payment-method-selector {
   display: flex;
   flex-direction: column;
-  gap: 9px;
+  gap: 8px;
 }
 
 .section-title {
-  color: #123b5d;
-  font-size: 0.88rem;
-  font-weight: 750;
+  font-size: 0.86rem;
+  font-weight: 700;
+  color: #123B5D;
 }
 
 .method-tabs-grid {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 9px;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
 }
 
 .method-tab-btn {
-  min-height: 68px;
   display: flex;
+  flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 8px;
-  padding: 12px 10px;
-  border: 1px solid #d4dee7;
-  background: #fff;
+  gap: 6px;
+  padding: 12px 8px;
+  border: 1.5px solid #CBD5E1;
+  background: #ffffff;
   border-radius: 10px;
   cursor: pointer;
+  transition: all 0.2s ease;
+  font-size: 0.82rem;
+  font-weight: 600;
   color: #475569;
-  font: inherit;
-  font-size: 0.84rem;
-  font-weight: 650;
-  transition: border-color 0.18s ease, background 0.18s ease, color 0.18s ease;
 }
 
 .method-tab-btn:hover {
-  border-color: #54a5d5;
-  background: #f5fbff;
+  background: #F8FBFE;
+  border-color: var(--color-primary-blue, #2998D8);
 }
 
 .method-tab-btn.tab-active {
-  color: #14527b;
-  border-color: #3c96cb;
-  background: #eef8fe;
-  box-shadow: inset 0 0 0 1px #3c96cb;
+  background: #DFF3FF;
+  border-color: var(--color-primary-blue, #2998D8);
+  color: var(--color-dark-blue, #123B5D);
 }
 
 .method-form-container {
-  background: #fbfdff;
-  border: 1px solid #e2e8f0;
-  border-radius: 12px;
+  background: #FAFCFE;
+  border: 1px solid #E2E8F0;
+  border-radius: 10px;
   padding: 16px;
 }
 
@@ -181,271 +144,84 @@
 .netbanking-form {
   display: flex;
   flex-direction: column;
-  gap: 13px;
-}
-
-.method-form-title {
-  color: #123b5d;
-  font-size: 0.94rem;
-  margin: 0 0 3px;
-}
-
-.method-form-subtitle {
-  color: #64748b;
-  font-size: 0.78rem;
-  line-height: 1.45;
-  margin: 0;
-}
-
-.upi-app-grid {
-  display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
-  gap: 8px;
-}
-
-.upi-app-option {
-  min-width: 0;
-  min-height: 78px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 7px;
-  padding: 8px 4px;
-  border: 1px solid #dce5ec;
-  border-radius: 10px;
-  background: #fff;
-  color: #475569;
-  cursor: pointer;
-  font: inherit;
-  font-size: 0.69rem;
-  font-weight: 650;
-  text-align: center;
-}
-
-.upi-app-option:hover,
-.upi-app-option.upi-app-selected {
-  border-color: #4298ca;
-  background: #f1f9fe;
-  color: #164c70;
-}
-
-.upi-app-option.upi-app-selected {
-  box-shadow: inset 0 0 0 1px #4298ca;
-}
-
-.upi-app-mark {
-  width: 30px;
-  height: 30px;
-  display: grid;
-  place-items: center;
-  border-radius: 9px;
-  background: var(--app-color);
-  color: #fff;
-  font-size: 0.95rem;
-  font-weight: 800;
-}
-
-.upi-selected-note {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  color: #3b647f;
-  font-size: 0.8rem;
-  background: #f1f8fc;
-  border-radius: 8px;
-  padding: 9px 11px;
-}
-
-.upi-selected-note svg {
-  flex: 0 0 auto;
-  color: #3478a6;
+  gap: 6px;
 }
 
 .card-form-grid {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: 1fr 1fr;
   gap: 12px;
-}
-
-.method-form-intro,
-.form-cell.full {
-  grid-column: 1 / -1;
-}
-
-.method-form-intro {
-  margin-bottom: 1px;
 }
 
 .form-cell {
   display: flex;
-  min-width: 0;
   flex-direction: column;
-  gap: 6px;
+  gap: 4px;
+}
+
+.form-cell.full {
+  grid-column: span 2;
 }
 
 .field-lbl {
-  color: #334155;
-  font-size: 0.78rem;
+  font-size: 0.8rem;
   font-weight: 700;
+  color: #334155;
 }
 
 .checkout-input,
 .checkout-select {
   width: 100%;
-  min-height: 42px;
-  box-sizing: border-box;
-  padding: 9px 11px;
-  border: 1px solid #cbd5e1;
+  padding: 9px 12px;
+  border: 1.5px solid #CBD5E1;
   border-radius: 8px;
+  font-size: 0.9rem;
+  color: #1E293B;
+  background: #ffffff;
   outline: none;
-  background: #fff;
-  color: #1e293b;
-  font: inherit;
-  font-size: 0.86rem;
 }
 
 .checkout-input:focus,
 .checkout-select:focus {
-  border-color: #3c96cb;
-  box-shadow: 0 0 0 3px rgba(60, 150, 203, 0.14);
+  border-color: var(--color-primary-blue, #2998D8);
 }
 
-.security-assurance-banner,
-.payment-demo-notice {
-  display: flex;
-  align-items: flex-start;
-  gap: 9px;
-  border: 1px solid #cfe4f2;
-  border-radius: 9px;
-  background: #f1f8fc;
-  color: #315d78;
-  padding: 10px 12px;
-}
-
-.security-assurance-banner svg,
-.payment-demo-notice svg {
-  flex: 0 0 auto;
-  color: #3682ae;
-  margin-top: 1px;
-}
-
-.security-assurance-banner p,
-.payment-demo-notice span {
+.field-hint {
   font-size: 0.76rem;
-  line-height: 1.45;
-  margin: 0;
+  color: #64748B;
 }
 
-.security-assurance-banner strong {
-  color: #164c70;
+.security-assurance-banner {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background-color: #F0FDF4;
+  border: 1px solid #BBF7D0;
+  border-radius: 8px;
+  padding: 10px 14px;
+}
+
+.shield-icon {
+  color: #16A34A;
+  flex-shrink: 0;
+}
+
+.security-assurance-banner p {
+  font-size: 0.78rem;
+  color: #166534;
+  margin: 0;
+  line-height: 1.4;
 }
 
 .payment-modal-footer {
   display: flex;
   justify-content: flex-end;
-  gap: 10px;
+  gap: 12px;
   width: 100%;
-}
-
-.payment-demo-result {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  text-align: center;
-  padding: 12px 6px 4px;
-}
-
-.demo-result-icon {
-  width: 60px;
-  height: 60px;
-  display: grid;
-  place-items: center;
-  border-radius: 50%;
-  background: #e7f4fb;
-  color: #3478a6;
-  margin-bottom: 13px;
-}
-
-.payment-demo-result h2 {
-  margin: 5px 0 7px;
-}
-
-.payment-demo-result > p {
-  max-width: 440px;
-}
-
-.payment-demo-result .demo-result-summary {
-  width: 100%;
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr);
-  gap: 12px 18px;
-  margin: 20px 0 14px;
-  padding: 15px;
-  background: #f8fbfe;
-  border: 1px solid #e1edf5;
-  border-radius: 11px;
-  text-align: left;
-}
-
-.payment-demo-result .demo-result-summary strong {
-  color: #123b5d;
-  font-size: 0.82rem;
-  text-align: right;
-  overflow-wrap: anywhere;
-}
-
-.payment-demo-result .demo-result-summary .demo-status {
-  color: #a16207;
-}
-
-.payment-demo-result .payment-demo-notice {
-  width: 100%;
-  box-sizing: border-box;
-  text-align: left;
 }
 
 @media (max-width: 600px) {
-  .payment-checkout-heading {
-    flex-direction: column;
-  }
-
-  .payment-amount-card {
-    width: 100%;
-    box-sizing: border-box;
-  }
-
   .method-tabs-grid {
     grid-template-columns: 1fr;
-  }
-
-  .method-tab-btn {
-    min-height: 48px;
-    justify-content: flex-start;
-  }
-
-  .upi-app-grid {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-}
-
-@media (max-width: 420px) {
-  .card-form-grid {
-    grid-template-columns: 1fr;
-  }
-
-  .method-form-intro,
-  .form-cell.full {
-    grid-column: auto;
-  }
-
-  .payment-demo-result .demo-result-summary {
-    grid-template-columns: 1fr;
-    gap: 5px;
-  }
-
-  .payment-demo-result .demo-result-summary strong {
-    text-align: left;
-    margin-bottom: 7px;
   }
 }
