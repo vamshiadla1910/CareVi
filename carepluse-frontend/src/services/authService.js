@@ -81,8 +81,13 @@ export async function backendRequest(url, { method = 'GET', body, retry = true, 
     throw Object.assign(new Error(SERVER_DOWN_MESSAGE), { status: 0 });
   }
 
-  if (res.status === 401 && retry && !noRefresh && (await refreshSession())) {
-    return backendRequest(url, { method, body, retry: false, noRefresh });
+  if (res.status === 401 && retry && !noRefresh) {
+    if (await refreshSession()) {
+      return backendRequest(url, { method, body, retry: false, noRefresh });
+    }
+    await logout();
+    window.dispatchEvent(new Event('carepulse-session-expired'));
+    throw Object.assign(new Error('Your session expired. Please sign in again.'), { status: 401 });
   }
 
   const data = await res.json().catch(() => null);

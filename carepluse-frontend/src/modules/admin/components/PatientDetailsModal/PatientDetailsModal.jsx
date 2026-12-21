@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import { createPortal } from "react-dom";
-import { acceptPatientRequest, rejectPatientRequest } from "../../../../services/patientService";
+import { acceptPatientRequestWithPayment, rejectPatientRequest } from "../../../../services/patientService";
 import "./PatientDetailsModal.css";
 
 /*
@@ -22,9 +22,10 @@ function normalize(p) {
 }
 
 export default function PatientDetailsModal({ patient: rawPatient, onClose, onAccept, onReject, onPatientUpdated }) {
-  const [amount, setAmount] = useState("2500");
-  const [method, setMethod] = useState("UPI");
-  const [paid, setPaid] = useState(false);
+  const [amount, setAmount] = useState(() => rawPatient?.numericAmount ? String(rawPatient.numericAmount) : "");
+  const [dueDate, setDueDate] = useState(rawPatient?.paymentDueDate || "");
+  const [description, setDescription] = useState(rawPatient?.paymentDescription || "");
+  const [paymentNotes, setPaymentNotes] = useState(rawPatient?.paymentNotes || "");
   const [decision, setDecision] = useState(null); // "accept" | "reject" while asking to confirm
   const [reason, setReason] = useState("");
   const [busy, setBusy] = useState(false);
@@ -33,10 +34,22 @@ export default function PatientDetailsModal({ patient: rawPatient, onClose, onAc
 
   if (!rawPatient) return null;
   const patient = normalize(rawPatient);
-  const isAccepted = patient.status === "Accepted";
+  const isPendingApproval = patient.status === "Pending Approval" || patient.status === "New Request";
+  const isAccepted = !isPendingApproval && patient.status !== "Rejected";
   const isRejected = patient.status === "Rejected";
+  const isPaymentPending = patient.payment === "Payment Pending";
+  const isPaid = patient.payment === "Payment Successful";
 
-  const ask = (kind) => { setDecision(kind); setReason(""); setActionError(""); setDoneMsg(""); };
+  const ask = (kind) => {
+    setActionError("");
+    setDoneMsg("");
+    if (kind === "accept" && (!Number(amount) || !Number.isFinite(Number(amount)) || Number(amount) <= 0)) {
+      setActionError("Enter a valid payment amount before accepting the request.");
+      return;
+    }
+    setDecision(kind);
+    setReason("");
+  };
 
   // Saves the decision, so the Overview, Patient Details page and patient's request all show it
   const confirmDecision = async () => {
@@ -44,21 +57,22 @@ export default function PatientDetailsModal({ patient: rawPatient, onClose, onAc
     setActionError("");
     try {
       const updated = decision === "accept"
-        ? await acceptPatientRequest(patient.id)
+        ? await acceptPatientRequestWithPayment(patient.id, {
+          amount: Number(amount),
+          description: description.trim(),
+          notes: paymentNotes.trim(),
+          dueDate: dueDate || null,
+        })
         : await rejectPatientRequest(patient.id, reason.trim());
       if (decision === "accept") onAccept?.(updated); else onReject?.(updated);
       onPatientUpdated?.(updated);
-      setDoneMsg(decision === "accept" ? "✓ Request accepted." : "Request rejected.");
+      setDoneMsg(decision === "accept" ? "✓ Request accepted and payment request sent." : "Request rejected.");
       setDecision(null);
     } catch (err) {
       setActionError(err.message || "Could not update this request. Please try again.");
     } finally {
       setBusy(false);
     }
-  };
-
-  const handleSendPayment = () => {
-    setPaid(true);
   };
 
   return createPortal(
@@ -141,9 +155,7 @@ export default function PatientDetailsModal({ patient: rawPatient, onClose, onAc
             <div className="pd-grid-2">
               <div className="pd-field">
                 <label>PAYMENT STATUS</label>
-                <strong className={paid || patient.payment === "Paid" ? "pd-green" : ""}>
-                  {paid ? "Paid" : patient.payment}
-                </strong>
+                <strong className={isPaid ? "pd-green" : ""}>{patient.payment}</strong>
               </div>
               <div className="pd-field">
                 <label>PATIENT</label>
@@ -156,37 +168,29 @@ export default function PatientDetailsModal({ patient: rawPatient, onClose, onAc
               <input
                 className="pd-input"
                 value={amount}
-                onChange={(e) => setAmount(e.target.value.replace(/[^0-9]/g, ""))}
+                type="number"
+                min="1"
+                disabled={isRejected || isPaymentPending || isPaid}
+                onChange={(e) => setAmount(e.target.value)}
               />
             </div>
 
             <div className="pd-field pd-field-full">
-              <label>PAYMENT METHOD</label>
-              <select className="pd-input" value={method} onChange={(e) => setMethod(e.target.value)}>
-                <option>UPI</option>
-                <option>Cash</option>
-                <option>Card</option>
-                <option>Bank Transfer</option>
-              </select>
+              <label>PAYMENT DUE DATE (OPTIONAL)</label>
+              <input className="pd-input" type="date" value={dueDate} disabled={isRejected || isPaymentPending || isPaid} onChange={(e) => setDueDate(e.target.value)} />
             </div>
 
             <div className="pd-field pd-field-full">
-              <label>PURPOSE</label>
-              <p>{patient.purpose} — {patient.treatment}</p>
+              <label>PAYMENT DESCRIPTION</label>
+              <input className="pd-input" value={description} disabled={isRejected || isPaymentPending || isPaid} placeholder="Nursing service advance payment" onChange={(e) => setDescription(e.target.value)} />
             </div>
-
-            {paid && (
-              <div className="pd-success">✓ Payment of ₹{amount} via {method} sent / marked as Paid.</div>
-            )}
-
-            <button type="button" className="pd-send-btn" onClick={handleSendPayment}>
-              💳 Send Payment / Mark as Paid
-            </button>
 
             <div className="pd-field pd-field-full">
-              <label>PAYMENT HISTORY</label>
-              <p>1. Advance — ₹1,000 — Paid<br />2. Visit Charge — ₹{amount} — {paid ? "Paid" : patient.payment}</p>
+              <label>PAYMENT NOTES (OPTIONAL)</label>
+              <textarea className="pd-input" rows={2} value={paymentNotes} disabled={isRejected || isPaymentPending || isPaid} onChange={(e) => setPaymentNotes(e.target.value)} />
             </div>
+            {isPaymentPending && <div className="pd-success">Payment request sent. The patient can now view the amount in booking history.</div>}
+            {isRejected && <div className="pd-error">This request was rejected. No payment request will be sent.</div>}
           </div>
 
         </div>
@@ -198,7 +202,7 @@ export default function PatientDetailsModal({ patient: rawPatient, onClose, onAc
               <>
                 <p className="pdm-confirm-text">
                   {decision === "accept"
-                    ? <>Accept the request from <b>{patient.name}</b>?</>
+                    ? <>Accept <b>{patient.name}</b> and send a payment request for <b>₹{Number(amount).toLocaleString("en-IN")}</b>?</>
                     : <>Reject the request from <b>{patient.name}</b>?</>}
                 </p>
                 {decision === "reject" && (
@@ -214,7 +218,7 @@ export default function PatientDetailsModal({ patient: rawPatient, onClose, onAc
                 <div className="pdm-confirm-btns">
                   <button type="button" className="pd-close" onClick={() => setDecision(null)} disabled={busy}>Cancel</button>
                   <button type="button" className={decision === "accept" ? "pd-accept" : "pd-reject"} onClick={confirmDecision} disabled={busy}>
-                    {busy ? "Saving…" : decision === "accept" ? "✓ Yes, Accept" : "⊘ Yes, Reject"}
+                    {busy ? "Saving..." : decision === "accept" ? "✓ Accept & Send Payment" : "⊘ Yes, Reject"}
                   </button>
                 </div>
               </>
@@ -226,11 +230,11 @@ export default function PatientDetailsModal({ patient: rawPatient, onClose, onAc
 
         <div className="pd-foot">
           <button className="pd-close" onClick={onClose}>Close</button>
-          <button className="pd-reject" onClick={() => ask("reject")} disabled={busy || isRejected}>
+          <button className="pd-reject" onClick={() => ask("reject")} disabled={busy || isRejected || isAccepted}>
             {isRejected ? "⊘ Rejected" : "⊘ Reject Request"}
           </button>
-          <button className="pd-accept" onClick={() => ask("accept")} disabled={busy || isAccepted}>
-            {isAccepted ? "✓ Accepted" : "✓ Accept Request"}
+          <button className="pd-accept" onClick={() => ask("accept")} disabled={busy || isRejected || isPaymentPending || isPaid}>
+            {isPendingApproval ? "✓ Accept & Send Payment" : isPaymentPending ? "Payment Requested" : isPaid ? "Payment Confirmed" : "Send Payment Request"}
           </button>
         </div>
 

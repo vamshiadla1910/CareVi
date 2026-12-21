@@ -2,9 +2,8 @@ import React, { useState, useMemo, useEffect } from "react";
 import { createPortal } from "react-dom";
 import {
   getPatients,
-  acceptPatientRequest,
+  acceptPatientRequestWithPayment,
   rejectPatientRequest,
-  sendPaymentRequestToPatient,
   assignAgentToPatient,
 } from "../../../../services/patientService";
 import "./Patients.css";
@@ -48,7 +47,7 @@ function AssignAgentModal({ patient, mode = "assign", onClose, onConfirm }) {
   }, [patient, isReassign, hasNurse]);
   if (!patient) return null;
   const chosen = NURSES.find((n) => n.id === selected);
-  const isPaid = patient.payment === "Paid";
+  const isPaid = patient.payment === "Paid" || patient.payment === "Payment Successful";
   return (
     <div className="aam-overlay" onClick={onClose}>
       <div className="aam-modal" onClick={(e) => e.stopPropagation()}>
@@ -62,7 +61,7 @@ function AssignAgentModal({ patient, mode = "assign", onClose, onConfirm }) {
             <div><label>PAYMENT AMOUNT:</label><strong className="aam-amount">₹{Number(patient.amount || 0).toLocaleString("en-IN")}</strong></div>
             <div><label>ASSIGNMENT STATUS:</label><span className="aam-pill aam-purple">{hasNurse ? "Assigned - Reassigning" : "Ready for Assignment"}</span></div>
           </div>
-          {isPaid ? <div className="aam-verified">✓ &nbsp;Payment of <b>₹{Number(patient.amount || 0).toLocaleString("en-IN")}</b> verified (Txn: {patient.txn}). Ready for nurse assignment.</div> : <div className="aam-verified aam-verified-warn">🕒 &nbsp;Payment not yet completed. You can still assign a nurse.</div>}
+          {isPaid ? <div className="aam-verified">✓ &nbsp;Payment of <b>₹{Number(patient.amount || 0).toLocaleString("en-IN")}</b> verified. Ready for nurse assignment.</div> : <div className="aam-verified aam-verified-warn">🕒 &nbsp;Nurse assignment unlocks after payment is verified.</div>}
           <div className="aam-extra"><p><b>Phone:</b> {patient.phone} &nbsp;•&nbsp; <b>Request Date:</b> {patient.date}</p><p><b>Address:</b> {patient.address}</p><p><b>Description:</b> {patient.description}</p><p><b>Treatment:</b> {patient.treatment}</p><p><b>Notes:</b> {patient.notes}</p></div>
           {isReassign && hasNurse && <div className="aam-current">Currently Assigned: <strong>{patient.nurse}</strong> — will be replaced by the nurse you select below.</div>}
           <h3 className="aam-sub">Select Certified Healthcare Nurse</h3>
@@ -79,7 +78,7 @@ function AssignAgentModal({ patient, mode = "assign", onClose, onConfirm }) {
             ))}
           </div>
         </div>
-        <div className="aam-foot"><button className="aam-btn aam-btn-light" onClick={onClose}>Cancel</button><button className="aam-btn aam-btn-gradient" onClick={() => onConfirm(chosen)}>👤 {isReassign ? "Reassign Nurse" : "Assign Nurse"}</button></div>
+        <div className="aam-foot"><button className="aam-btn aam-btn-light" onClick={onClose}>Cancel</button><button className="aam-btn aam-btn-gradient" onClick={() => onConfirm(chosen)} disabled={!isPaid}>👤 {isReassign ? "Reassign Nurse" : "Assign Nurse"}</button></div>
       </div>
     </div>
   );
@@ -101,6 +100,9 @@ function toRow(p) {
     status: p.status || "Pending Approval",
     payment: p.paymentStatus || "Not Initiated",
     amount: p.numericAmount || 0,
+    paymentDescription: p.paymentDescription || "",
+    paymentDueDate: p.paymentDueDate || "",
+    paymentNotes: p.paymentNotes || "",
     txn: p.transactionId || "—",
     nurse: p.assignedAgent?.name || "Not yet assigned",
     notes: p.adminNotes || "—",
@@ -117,7 +119,16 @@ function mergeRequests(current, saved) {
     const p = byId.get(r.id);
     if (!p?.createdAt) return r;
     const row = toRow(p);
-    return { ...r, status: row.status, notes: row.notes, payment: r.payment === "Paid" ? r.payment : row.payment };
+    return {
+      ...r,
+      status: row.status,
+      notes: row.notes,
+      payment: row.payment,
+      amount: row.amount || r.amount,
+      paymentDescription: row.paymentDescription || r.paymentDescription,
+      paymentDueDate: row.paymentDueDate || r.paymentDueDate,
+      paymentNotes: row.paymentNotes || r.paymentNotes,
+    };
   });
   return [...fresh, ...updated];
 }
@@ -144,15 +155,23 @@ export default function Patients() {
   const [payError, setPayError] = useState("");
   const [amountError, setAmountError] = useState(false);
   const [dateError, setDateError] = useState(false);
-  const [paySent, setPaySent] = useState(false);
-  const [paySending, setPaySending] = useState(false);
+  const [decisionError, setDecisionError] = useState("");
+  const [decisionSaving, setDecisionSaving] = useState(false);
   const [adminNote, setAdminNote] = useState("");
   const [assignPatient, setAssignPatient] = useState(null);
   const [assignMode, setAssignMode] = useState("assign");
   const [assignToast, setAssignToast] = useState("");
   useLockBackground(!!selected || !!confirmAction || !!assignPatient);
 
-  const openAssign = (p, mode) => { setAssignPatient(p); setAssignMode(mode); };
+  const openAssign = (p, mode) => {
+    if (p.payment !== "Payment Successful") {
+      setAssignToast("Nurse assignment is available after the payment is verified.");
+      setTimeout(() => setAssignToast(""), 4000);
+      return;
+    }
+    setAssignPatient(p);
+    setAssignMode(mode);
+  };
   const handleAssignConfirm = async (nurse) => {
     try {
       const agent = {
@@ -185,42 +204,64 @@ export default function Patients() {
   }, [patients, search, filter]);
   const openView = (p) => {
     setSelected(p); setConfirmAction(null);
-    setPayAmount(""); setPayDue(""); setPayDesc(""); setPayNotes("");
+    setPayAmount(p.amount ? String(p.amount) : "");
+    setPayDue(p.paymentDueDate || "");
+    setPayDesc(p.paymentDescription || "");
+    setPayNotes(p.paymentNotes || "");
     setPayError(""); setAmountError(false); setDateError(false);
-    setPaySent(false); setPaySending(false); setAdminNote("");
+    setDecisionError(""); setDecisionSaving(false); setAdminNote("");
   };
-  const handleSendPayment = async () => {
-    const amount = Number(payAmount);
-    let hasError = false;
-    if (!payAmount || isNaN(amount) || amount <= 0) { setAmountError(true); hasError = true; } else setAmountError(false);
-    if (!payDue) { setDateError(true); hasError = true; } else {
-      const due = new Date(`${payDue}T23:59:59`);
-      if (Number.isNaN(due.getTime()) || due < new Date()) {
-        setDateError(true);
-        hasError = true;
-      } else {
-        setDateError(false);
+  const openDecision = (action) => {
+    setPayError("");
+    setDecisionError("");
+    if (action === "Accepted") {
+      const amount = Number(payAmount);
+      if (!payAmount || !Number.isFinite(amount) || amount <= 0) {
+        setAmountError(true);
+        setPayError("Enter a valid payment amount before accepting the request.");
+        return;
       }
+      setAmountError(false);
+      if (payDue) {
+        const due = new Date(`${payDue}T23:59:59`);
+        if (Number.isNaN(due.getTime()) || due < new Date()) {
+          setDateError(true);
+          setPayError("Choose a valid future payment due date, or leave it blank.");
+          return;
+        }
+      }
+      setDateError(false);
     }
-    if (hasError) { setPayError("⚠ Please enter Payment Amount (₹) and Payment Due Date — both are required."); setPaySent(false); return; }
-    setPayError(""); setPaySending(true);
+    setConfirmAction(action);
+  };
+
+  const handleConfirmDecision = async () => {
+    if (!selected || !confirmAction || decisionSaving) return;
+    setDecisionSaving(true);
+    setDecisionError("");
     try {
-      await sendPaymentRequestToPatient(selected.id, {
-        amount,
-        description: payDesc,
-        notes: payNotes,
-        dueDate: payDue,
-      });
-      setPaySending(false); setPaySent(true);
-      setPatients((prev) => prev.map((x) => (x.id === selected.id ? { ...x, payment: "Payment Pending", status: "Payment Pending" } : x)));
-      setSelected((prev) => (prev ? { ...prev, payment: "Payment Pending", status: "Payment Pending" } : prev));
+      const updated = confirmAction === "Accepted"
+        ? await acceptPatientRequestWithPayment(selected.id, {
+          amount: Number(payAmount),
+          description: payDesc.trim(),
+          notes: payNotes.trim(),
+          dueDate: payDue || null,
+        }, adminNote.trim())
+        : await rejectPatientRequest(selected.id, adminNote.trim());
+      const row = toRow(updated);
+      setPatients((prev) => prev.map((patient) => patient.id === selected.id ? { ...patient, ...row } : patient));
+      setSelected({ ...selected, ...row });
+      setConfirmAction(null);
     } catch (err) {
-      setPaySending(false); setPaySent(true);
-      setPaySent(false);
-      setPayError(`⚠ ${err.message || "Could not send the payment request."}`);
+      setDecisionError(err.message || "Could not update this patient request.");
+    } finally {
+      setDecisionSaving(false);
     }
   };
-  const isPaid = paySent || selected?.payment === "Paid";
+  const isPaid = selected?.payment === "Payment Successful";
+  const isPendingApproval = selected?.status === "Pending Approval" || selected?.status === "New Request";
+  const isRejected = selected?.status === "Rejected";
+  const isPaymentPending = selected?.payment === "Payment Pending";
   return (
     <div className="pt-page">
       <div className="pt-head"><div><h2>Patient Management &amp; Clinical Workflow</h2><p>Track patient admissions from initial intake through contact, verification, and registered nurse deployment.</p></div><button className="pt-refresh">⟳ Refresh Records</button></div>
@@ -247,20 +288,37 @@ export default function Patients() {
             <div className="pd-field"><label>📄 CLINICAL DESCRIPTION &amp; MEDICAL DETAILS</label><p>{selected.description}</p></div>
           </div>
           <div className="pd-section pd-pay-outer"><div className="pd-pay-inner">
-            <div className="pd-pay-head"><h4 className="pd-sec-title">🧾 &nbsp;Payment Details / Send Payment</h4><span className={`pd-pay-badge ${isPaid ? "pd-pay-badge-paid" : ""}`}>{isPaid ? "PAID" : "NOT INITIATED"}</span></div>
-            <div className="pd-warn">🕒 &nbsp;<b>Action Required:</b>&nbsp; Accept this patient request before sending a payment request.</div>
-            <div className="pd-grid-2"><div className="pd-pay-field"><label>Payment Amount (₹) <span className="pd-star">*</span></label><div className={`pd-rupee ${amountError ? "pd-input-error" : ""}`}><span>₹</span><input placeholder="5000" value={payAmount} onChange={(e) => { setPayAmount(e.target.value.replace(/[^0-9]/g, "")); setAmountError(false); setPayError(""); setPaySent(false); }} /></div></div>
-            <div className="pd-pay-field"><label>Payment Due Date <span className="pd-star">*</span></label><input type="date" className={dateError ? "pd-input-error" : ""} value={payDue} onChange={(e) => { setPayDue(e.target.value); setDateError(false); setPayError(""); setPaySent(false); }} /></div></div>
-            <div className="pd-pay-field"><label>Payment Description (Optional)</label><input placeholder="e.g. Nursing Service Advance Payment" value={payDesc} onChange={(e) => setPayDesc(e.target.value)} /></div>
-            <div className="pd-pay-field"><label>Payment Notes (Optional)</label><textarea rows="3" placeholder="Optional notes or instructions for the patient..." value={payNotes} onChange={(e) => setPayNotes(e.target.value)} /></div>
-            {payError && <div className="pd-error">{payError}</div>}{paySent && <div className="pd-success">✓ Payment of ₹{payAmount} due on {payDue} sent successfully.</div>}
-            <div className="pd-send-row"><button className="pd-send-btn" onClick={handleSendPayment} disabled={paySending || paySent}>{paySending ? "Sending..." : paySent ? "✓ Payment Sent" : "Send Payment ✈"}</button></div>
+            <div className="pd-pay-head"><h4 className="pd-sec-title">🧾 &nbsp;Payment Details</h4><span className={`pd-pay-badge ${isPaid ? "pd-pay-badge-paid" : ""}`}>{isPaid ? "PAID" : isPaymentPending ? "PAYMENT PENDING" : "NOT INITIATED"}</span></div>
+            <div className="pd-warn">
+              {isPendingApproval
+                ? <>Enter the amount, then accept the request to send the payment request to the patient.</>
+                : isRejected
+                  ? <>This request was rejected. No payment request will be sent.</>
+                  : isPaymentPending
+                    ? <>Payment request sent to the patient. The booking history now shows the amount due.</>
+                    : isPaid
+                      ? <>Payment was recorded for this request.</>
+                      : <>This request is accepted. Enter an amount to send its payment request.</>}
+            </div>
+            <div className="pd-grid-2"><div className="pd-pay-field"><label>Payment Amount (₹) <span className="pd-star">*</span></label><div className={`pd-rupee ${amountError ? "pd-input-error" : ""}`}><span>₹</span><input type="number" min="1" placeholder="5000" value={payAmount} disabled={isRejected || isPaymentPending || isPaid} onChange={(e) => { setPayAmount(e.target.value); setAmountError(false); setPayError(""); }} /></div></div>
+            <div className="pd-pay-field"><label>Payment Due Date (Optional)</label><input type="date" className={dateError ? "pd-input-error" : ""} value={payDue} disabled={isRejected || isPaymentPending || isPaid} onChange={(e) => { setPayDue(e.target.value); setDateError(false); setPayError(""); }} /></div></div>
+            <div className="pd-pay-field"><label>Payment Description (Optional)</label><input placeholder="e.g. Nursing Service Advance Payment" value={payDesc} disabled={isRejected || isPaymentPending || isPaid} onChange={(e) => setPayDesc(e.target.value)} /></div>
+            <div className="pd-pay-field"><label>Payment Notes (Optional)</label><textarea rows="3" placeholder="Optional notes or instructions for the patient..." value={payNotes} disabled={isRejected || isPaymentPending || isPaid} onChange={(e) => setPayNotes(e.target.value)} /></div>
+            {payError && <div className="pd-error" role="alert">{payError}</div>}
           </div></div>
           <div className="pd-notes"><h4>Administrative Clinical Notes</h4><textarea rows="2" placeholder="Add a note about patient / payment..." value={adminNote} onChange={(e) => setAdminNote(e.target.value)} /></div>
         </div>
-        <div className="pd-foot"><button className="pd-close" onClick={() => setSelected(null)}>Close</button><button className="pd-reject" onClick={() => setConfirmAction("Rejected")}>⊘ Reject Request</button><button className="pd-accept" onClick={() => setConfirmAction("Accepted")}>✓ Accept Request</button></div>
+        <div className="pd-foot">
+          <button className="pd-close" onClick={() => setSelected(null)}>Close</button>
+          {isPendingApproval && <button className="pd-reject" onClick={() => openDecision("Rejected")} disabled={decisionSaving}>⊘ Reject Request</button>}
+          {!isRejected && !isPaymentPending && !isPaid && (
+            <button className="pd-accept" onClick={() => openDecision("Accepted")} disabled={decisionSaving}>
+              {isPendingApproval ? "✓ Accept & Send Payment" : "Send Payment Request"}
+            </button>
+          )}
+        </div>
       </div></div>, document.body)}
-      {selected && confirmAction && createPortal(<div className="pd-confirm-overlay" onClick={() => setConfirmAction(null)}><div className="pd-confirm" onClick={(e) => e.stopPropagation()}><h4>{confirmAction === "Accepted" ? "Accept Request?" : "Reject Request?"}</h4><p>Are you sure you want to <b>{confirmAction} {selected.name}</b>?</p><div className="pd-confirm-btns"><button className="pd-cancel" onClick={() => setConfirmAction(null)}>Cancel</button><button className={confirmAction === "Accepted" ? "pd-accept" : "pd-reject"} onClick={() => { setPatients((prev) => prev.map((x) => x.id === selected.id ? { ...x, status: confirmAction } : x)); (confirmAction === "Accepted" ? acceptPatientRequest(selected.id) : rejectPatientRequest(selected.id)).catch(() => {}); setSelected(null); setConfirmAction(null); }}>{confirmAction === "Accepted" ? "✓ Yes, Accept" : "✕ Yes, Reject"}</button></div></div></div>, document.body)}
+      {selected && confirmAction && createPortal(<div className="pd-confirm-overlay" onClick={() => { if (!decisionSaving) setConfirmAction(null); }}><div className="pd-confirm" onClick={(e) => e.stopPropagation()}><h4>{confirmAction === "Accepted" ? (isPendingApproval ? "Accept and send payment request?" : "Send payment request?") : "Reject Request?"}</h4><p>{confirmAction === "Accepted" ? <>Send a payment request for <b>₹{Number(payAmount).toLocaleString("en-IN")}</b> to <b>{selected.name}</b> and update the booking status?</> : <>Are you sure you want to <b>reject {selected.name}</b>? The patient will see this decision in booking history.</>}</p>{decisionError && <div className="pd-error" role="alert">{decisionError}</div>}<div className="pd-confirm-btns"><button className="pd-cancel" onClick={() => setConfirmAction(null)} disabled={decisionSaving}>Cancel</button><button className={confirmAction === "Accepted" ? "pd-accept" : "pd-reject"} onClick={handleConfirmDecision} disabled={decisionSaving}>{decisionSaving ? "Saving..." : confirmAction === "Accepted" ? (isPendingApproval ? "✓ Accept & Send" : "Send Payment Request") : "✕ Yes, Reject"}</button></div></div></div>, document.body)}
       {assignPatient && <AssignAgentModal patient={assignPatient} mode={assignMode} onClose={() => setAssignPatient(null)} onConfirm={handleAssignConfirm} />}
     </div>
   );

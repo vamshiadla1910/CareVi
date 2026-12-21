@@ -6,13 +6,13 @@
  * unchanged. Records now come from the server, so a request made on one computer shows up in the
  * admin dashboard on any computer.
  *
- * Still browser-only: the payment-request and nurse-assignment steps (the backend has no payment or
- * nurse-assignment API yet). They are kept in this browser, linked to each request's reference.
+ * Payment requests and booking decisions are stored on the backend. Nurse assignment still uses
+ * the existing browser workflow until its API is connected.
  */
 import { AVAILABLE_AGENTS } from './mockData';
 import { assignNurse } from './nurseAssignmentService';
 import { createBookingFromPatientAssignment } from './bookingService';
-import { createPaymentRequest } from './paymentService';
+import { createPaymentRequest, getPaymentHistory, verifyPaymentRequest } from './paymentService';
 import authService, { backendRequest } from './authService';
 import { onOtherTabChange } from './sharedStore';
 
@@ -84,27 +84,70 @@ function currentRole() {
   return authService.getCurrentUser()?.role || null;
 }
 
+function paymentReference(payment) {
+  return payment.booking_reference
+    || payment.bookingReference
+    || payment.patient_id
+    || payment.patientId
+    || payment.booking?.booking_reference
+    || payment.booking_id
+    || '';
+}
+
+function attachPaymentRequests(bookings, paymentRequests) {
+  const byBooking = new Map();
+  for (const payment of paymentRequests) {
+    const reference = paymentReference(payment);
+    if (reference) byBooking.set(String(reference), payment);
+  }
+  return bookings.map((booking) => ({
+    ...booking,
+    payment_request: booking.payment_request
+      || byBooking.get(String(booking.booking_reference))
+      || byBooking.get(String(booking.id))
+      || null,
+  }));
+}
+
 /** A booking from the server → the patient-request record the screens use. */
 function toPatientRecord(b) {
   bookingIdByReference.set(b.booking_reference, b.id);
   const extra = workflow[b.booking_reference] || {};
+  const payment = b.payment_request;
+  const paymentStatusValue = String(payment?.status || payment?.payment_status || '').toUpperCase();
+  const paymentLabels = {
+    REQUESTED: 'Payment Pending',
+    PENDING: 'Payment Pending',
+    PAID: 'Payment Successful',
+    FAILED: 'Payment Failed',
+    EXPIRED: 'Payment Expired',
+    REFUND_PENDING: 'Refund Pending',
+    REFUNDED: 'Refunded',
+    'PAYMENT PENDING': 'Payment Pending',
+    'PAYMENT SUCCESSFUL': 'Payment Successful',
+    'PAYMENT FAILED': 'Payment Failed',
+    'PAYMENT EXPIRED': 'Payment Expired',
+  };
+  const normalizedPayment = paymentStatusValue === 'SUCCESS' ? 'PAID' : paymentStatusValue;
+  const paymentStatus = b.status === 'REJECTED' || b.status === 'CANCELLED'
+    ? 'Payment Cancelled'
+    : payment ? paymentLabels[normalizedPayment] || 'Payment Pending' : 'Not Initiated';
   const requestDate = nowStamp(new Date(b.created_at));
   const service = b.service_name;
   const purpose = b.purpose && b.purpose !== service ? `${service} (${b.purpose})` : service;
 
-  // After approval, the browser-only payment / nurse steps show their own status.
   let status = STATUS_TEXT[b.status] || b.status;
-  if (b.status === 'APPROVED' && extra.status) status = extra.status;
+  if (b.status === 'APPROVED') {
+    if (paymentStatus === 'Payment Pending' || paymentStatus === 'Payment Successful' || paymentStatus === 'Payment Failed' || paymentStatus === 'Payment Expired') {
+      status = paymentStatus;
+    } else if (paymentStatus === 'Not Initiated' && extra.assignmentStatus === 'Nurse Assigned') {
+      status = extra.status || 'Accepted';
+    }
+  }
 
   const rejected = b.status === 'REJECTED';
+  const numericAmount = payment ? Number(payment.amount ?? payment.numericAmount ?? payment.numeric_amount) : null;
   return {
-    paymentAmount: null,
-    numericAmount: 0,
-    paymentDescription: '',
-    paymentDueDate: null,
-    paymentDate: null,
-    transactionId: null,
-    paymentMethod: null,
     acceptedDate: null,
     rejectedDate: null,
     assignedAgent: null,
@@ -132,8 +175,20 @@ function toPatientRecord(b) {
     status,
     requestStatus: status,
     bookingStatus: b.status,
-    paymentStatus: rejected ? 'Payment Cancelled' : extra.paymentStatus || 'Not Initiated',
-    assignmentStatus: rejected ? 'Not Assigned' : extra.assignmentStatus || 'Not Assigned',
+    paymentStatus,
+    assignmentStatus: rejected ? 'Not Assigned'
+      : paymentStatus === 'Payment Successful' ? extra.assignmentStatus || 'Ready for Assignment' : 'Not Assigned',
+    assignedAgent: paymentStatus === 'Payment Successful' ? extra.assignedAgent || null : null,
+    paymentAmount: numericAmount == null ? null : `₹${numericAmount.toLocaleString('en-IN', { minimumFractionDigits: 2 })}`,
+    numericAmount,
+    paymentRequestId: payment?.id || payment?.payment_request_id || null,
+    paymentDescription: payment?.description || '',
+    paymentNotes: payment?.notes || '',
+    paymentDueDate: payment?.due_date || payment?.dueDate || payment?.due_at || null,
+    paymentRequestDate: payment?.requested_at || payment?.created_at || null,
+    paymentDate: payment?.paid_at || payment?.paidDate || null,
+    transactionId: null,
+    paymentMethod: payment?.payment_method || null,
     rejectionReason: rejected ? b.admin_notes || 'Service requirements cannot be accommodated at this location/time.' : '',
     adminNotes: b.admin_notes,
     history: [
@@ -242,8 +297,14 @@ export async function submitPatientRequest(data) {
 export async function getPatients(filter = {}) {
   const role = currentRole();
   let bookings = [];
-  if (role === 'admin') bookings = await fetchAll(`${BOOKINGS}/`);
-  else if (role === 'user') bookings = await fetchAll(`${BOOKINGS}/my-bookings/`);
+  if (role === 'admin' || role === 'user') {
+    const bookingUrl = role === 'admin' ? `${BOOKINGS}/` : `${BOOKINGS}/my-bookings/`;
+    const [bookingResults, paymentRequests] = await Promise.all([
+      fetchAll(bookingUrl),
+      getPaymentHistory(),
+    ]);
+    bookings = attachPaymentRequests(bookingResults, paymentRequests);
+  }
   let results = bookings.map(toPatientRecord);
   if (role === 'admin') updateBell(results);
 
@@ -265,7 +326,12 @@ export async function getPatients(filter = {}) {
 export async function getPatientById(id) {
   const bookingId = await bookingIdFor(id);
   const data = await backendRequest(`${BOOKINGS}/${bookingId}/`);
-  return toPatientRecord(data.booking);
+  let booking = data.booking;
+  if (!booking.payment_request) {
+    const paymentRequests = await getPaymentHistory();
+    booking = attachPaymentRequests([booking], paymentRequests)[0];
+  }
+  return toPatientRecord(booking);
 }
 
 /** Accept a request (admin). The note, if any, is shown to the patient. */
@@ -276,6 +342,37 @@ export async function acceptPatientRequest(id, note = '') {
   });
   notifyListeners();
   return toPatientRecord(booking);
+}
+
+/** Approve a patient request and dispatch its payment request as one admin action. */
+export async function acceptPatientRequestWithPayment(id, { amount, description, notes = '', dueDate = null }, adminNote = '') {
+  const numericAmount = parseFloat(String(amount).replace(/[^0-9.]/g, ''));
+  if (!Number.isFinite(numericAmount) || numericAmount <= 0) {
+    throw new Error('Enter a valid payment amount before accepting this request.');
+  }
+  if (dueDate) {
+    const due = new Date(`${dueDate}T23:59:59`);
+    if (Number.isNaN(due.getTime()) || due < new Date()) {
+      throw new Error('Choose a valid future payment due date, or leave it blank.');
+    }
+  }
+
+  const current = await getPatientById(id);
+  if (current.bookingStatus === 'REJECTED' || current.bookingStatus === 'CANCELLED') {
+    throw new Error(`Cannot accept a ${current.status.toLowerCase()} request.`);
+  }
+  if (current.bookingStatus === 'PENDING') {
+    await acceptPatientRequest(id, adminNote);
+  } else if (current.bookingStatus !== 'APPROVED') {
+    throw new Error('This request can no longer be accepted.');
+  }
+
+  return sendPaymentRequestToPatient(id, {
+    amount: numericAmount,
+    description,
+    notes,
+    dueDate,
+  });
 }
 
 /** Reject a request (admin). The reason is shown to the patient. */
@@ -289,7 +386,7 @@ export async function rejectPatientRequest(id, reason = '') {
   return toPatientRecord(booking);
 }
 
-/** Send a payment request to the patient (admin). Browser-only step, see the note at the top. */
+/** Send a payment request to the patient (admin). Amount and status are stored by the backend. */
 export async function sendPaymentRequestToPatient(id, { amount, description, notes = '', dueDate = null }) {
   const current = await getPatientById(id);
   if (current.bookingStatus === 'REJECTED' || current.bookingStatus === 'CANCELLED') {
@@ -299,53 +396,25 @@ export async function sendPaymentRequestToPatient(id, { amount, description, not
     throw new Error('Accept this patient request before sending a payment request.');
   }
 
-  const numericAmount = parseFloat(String(amount).replace(/[^0-9.]/g, '')) || 0;
-  if (numericAmount <= 0) throw new Error('Please enter a valid positive payment amount.');
-  const formattedAmount = `₹${numericAmount.toLocaleString('en-IN')}`;
-
   await createPaymentRequest({
     patientId: id,
-    amount: formattedAmount,
+    amount,
     description: description || 'Clinical Nursing Care Advance Deposit',
     notes: notes || '',
     dueDate,
   });
 
-  saveWorkflow(id, {
-    status: 'Payment Pending',
-    paymentStatus: 'Payment Pending',
-    paymentAmount: formattedAmount,
-    numericAmount,
-    paymentDescription: description || 'Clinical Nursing Care Advance Deposit',
-    paymentNotes: notes || '',
-    paymentDueDate: dueDate || null,
-    paymentRequestDate: nowStamp(),
-  }, { date: nowStamp(), action: `Payment Request of ${formattedAmount} dispatched to Patient Portal`, actor: 'Admin' });
   notifyListeners();
   return getPatientById(id);
 }
 
-/** Record a verified payment. Browser-only step, see the note at the top. */
-export async function recordPaymentSuccess(id, { transactionId, paymentMethod, paidDate, amount }) {
-  const paid = paidDate || nowStamp();
-  saveWorkflow(id, {
-    status: 'Payment Successful',
-    paymentStatus: 'Payment Successful',
-    assignmentStatus: 'Ready for Assignment',
-    transactionId,
-    paymentMethod: paymentMethod || 'UPI / NetBanking',
-    paymentDate: paid,
-  }, {
-    date: paid,
-    action: `Payment Verified: ${transactionId} (${amount || workflow[id]?.paymentAmount || ''} via ${paymentMethod || 'Online'})`,
-    actor: 'Payment Gateway',
-  });
+/** A browser callback only asks the backend to verify; it cannot mark a request paid. */
+export async function recordPaymentSuccess(id) {
+  const current = await getPatientById(id);
+  if (!current.paymentRequestId) throw new Error('This booking has no payment request to verify.');
+  await verifyPaymentRequest(current.paymentRequestId);
   notifyListeners();
-  try {
-    return await getPatientById(id);
-  } catch {
-    return null;
-  }
+  return getPatientById(id);
 }
 
 /** Extra details kept in this browser (the request's own fields stay as the patient sent them). */
@@ -421,6 +490,7 @@ export default {
   getPatients,
   getPatientById,
   acceptPatientRequest,
+  acceptPatientRequestWithPayment,
   rejectPatientRequest,
   sendPaymentRequestToPatient,
   recordPaymentSuccess,
