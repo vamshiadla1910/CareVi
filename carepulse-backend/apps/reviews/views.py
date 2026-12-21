@@ -8,14 +8,13 @@ GET   /api/v1/reviews/public/          anyone              approved reviews for 
 """
 from django.http import Http404
 from rest_framework import generics, status
-from rest_framework.permissions import AllowAny, IsAuthenticated
+from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
-from rest_framework.views import APIView
 
 from apps.common.permissions import IsAdmin, IsPatient
+from apps.common.views import AdminAPIView, PublicAPIView
 
 from .filters import ReviewFilter
-from .models import Review
 from .selectors import all_reviews, approved_reviews, review_stats
 from .serializers import PublicReviewSerializer, ReviewCreateSerializer, ReviewSerializer, ReviewStatusSerializer
 from .services import create_review, set_review_status
@@ -31,7 +30,7 @@ class ReviewListCreateView(generics.ListAPIView):
     filterset_class = ReviewFilter
 
     def get_permissions(self):
-        role = IsPatient if self.request.method == "POST" else IsAdmin
+        role = {"POST": IsPatient}.get(self.request.method, IsAdmin)
         return [IsAuthenticated(), role()]
 
     def get_throttles(self):
@@ -49,16 +48,12 @@ class ReviewListCreateView(generics.ListAPIView):
                          "review": ReviewSerializer(review).data}, status=status.HTTP_201_CREATED)
 
 
-class ReviewStatsView(APIView):
-    permission_classes = (IsAuthenticated, IsAdmin)
-
+class ReviewStatsView(AdminAPIView):
     def get(self, request):
         return Response({"success": True, **review_stats()})
 
 
-class ReviewStatusView(APIView):
-    permission_classes = (IsAuthenticated, IsAdmin)
-
+class ReviewStatusView(AdminAPIView):
     def patch(self, request, pk):
         review = all_reviews().filter(pk=pk).first()
         if review is None:
@@ -71,11 +66,8 @@ class ReviewStatusView(APIView):
                          "review": ReviewSerializer(review).data})
 
 
-class PublicReviewListView(APIView):
+class PublicReviewListView(PublicAPIView):
     """Anyone (signed in or not) can read approved reviews."""
-
-    authentication_classes = ()
-    permission_classes = (AllowAny,)
 
     def get(self, request):
         reviews = approved_reviews()[:PUBLIC_LIMIT]

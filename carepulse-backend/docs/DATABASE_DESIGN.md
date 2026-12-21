@@ -1,23 +1,45 @@
 # Database Design
 
-Built so far: account, patient, sign-in and audit tables (build-order step 1).
-All public IDs are UUIDs.
+Tables are named after what they hold. IDs of business records are UUIDs, so they cannot be guessed.
 
 ## Relationships
 
 ```text
-users.User (one table for everyone, role = patient | nurse | admin)
- ├── 1 : 1  users.AdminProfile          (only for role=admin: verifier / operations / super)
- ├── 1 : 1  patients.PatientProfile     (created at registration for role=patient)
- ├── 1 : N  authentication.LoginAttempt (every password sign-in, success or failure)
- └── 1 : N  audit.AuditLog              (as actor; SET NULL if the user is removed)
+users  (every account; role = patient | nurse | admin)
+ |-- 1:1  patient_profiles
+ |-- 1:1  admin_profiles
+ |-- 1:1  nurse_profiles  --- 0..1:1 ---  nurse_applications
+ |                                          |-- 1:N  application_status_history
+ |                                          `-- 1:N  email_notification_logs  (also N:0..1 nurse_profiles)
+ |-- 1:N  bookings  --- N:1 ---  services
+ |-- 1:N  reviews   --- N:1 ---  services
+ |-- 1:N  login_attempts
+ `-- 1:N  audit_logs
 ```
 
-| Table | Key fields | Rules |
+## Tables
+
+| Table | Holds | Rules kept by the database |
 |---|---|---|
-| `users_user` | id (UUID), email (unique), phone (unique, `+91XXXXXXXXXX`), full_name, role, avatar, password (hashed) | Login by email **or** phone. |
-| `users_adminprofile` | user (1:1), admin_role, department | Created automatically by `createsuperuser`. |
-| `patients_patientprofile` | id, user (1:1), date_of_birth, gender | Created in the same transaction as the patient's User. SavedAddress and Guardian come with the request flow. |
-| `authentication_loginattempt` | identifier, user, method (password), success, ip_address | 5 failures in 15 minutes locks that account (email and phone share one counter). |
-| `audit_auditlog` | actor, action, target_type, target_id, ip_address, metadata | Append-only: cannot be edited or deleted, read-only in admin. |
-| `token_blacklist_*` | (from simplejwt) | Refresh tokens are rotated; old and logged-out ones are blacklisted. |
+| `users` | email, phone, name, role, hashed password | email and phone are unique |
+| `patient_profiles` | address, date of birth, gender | one per user |
+| `admin_profiles` | admin role, department, job title | one per user |
+| `nurse_profiles` | staff ID, qualification, specialization, city | one per user; one per application; staff ID unique |
+| `nurse_applications` | the application form, private résumé, status | one open application per email and per phone |
+| `application_status_history` | previous and new status, who, when, remarks | belongs to an application |
+| `email_notification_logs` | each email: type, sent or failed, error | belongs to an application |
+| `services` | the catalogue | code and name are unique |
+| `bookings` | a patient's request for a service | one open booking per patient, service and day |
+| `reviews` | rating, comment, status | rating is 1 to 5 |
+| `login_attempts` | each sign-in, success or failure | - |
+| `audit_logs` | who did what (no passwords, no personal values) | cannot be changed or deleted through the app |
+| `token_blacklist_*` | issued and revoked refresh tokens (library tables) | - |
+
+## What happens on delete
+
+| Relationship | Rule |
+|---|---|
+| user -> profiles, login attempts | deleted with the user |
+| user or service -> bookings, reviews | refused while any exist (`PROTECT`) |
+| application -> history, email log | deleted with the application |
+| admin -> records they created or reviewed; user -> audit log | record kept, link emptied (`SET NULL`) |

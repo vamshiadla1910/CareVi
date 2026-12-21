@@ -1,1 +1,0 @@
-"""Tests: encryption (Common app)."""

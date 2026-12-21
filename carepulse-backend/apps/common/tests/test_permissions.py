@@ -1,1 +1,0 @@
-"""Tests: permissions (Common app)."""

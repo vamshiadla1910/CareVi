@@ -1,1 +1,0 @@
-"""Tests: consent (Consent app)."""

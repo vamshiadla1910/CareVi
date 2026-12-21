@@ -2,8 +2,9 @@ import React, { useState } from 'react';
 import Modal from '../../../../components/Shared/Modal/Modal';
 import Button from '../../../../components/Button/Button';
 import { useNotification } from '../../../../context/NotificationContext';
-import { submitJobApplication } from '../../../../services/jobService';
-import { UploadCloud, CheckCircle2, FileText } from 'lucide-react';
+import { submitApplication } from '../../../../services/applicationService';
+import { Link } from 'react-router-dom';
+import { UploadCloud, CheckCircle2, FileText, Copy } from 'lucide-react';
 import './JobApplicationModal.css';
 
 export function JobApplicationModal({ isOpen, onClose, job }) {
@@ -19,6 +20,23 @@ export function JobApplicationModal({ isOpen, onClose, job }) {
   });
   const [resumeFile, setResumeFile] = useState(null);
   const [errors, setErrors] = useState({});
+  // After a successful submit: { id, message } — shown so the applicant can save their Application ID
+  const [submitted, setSubmitted] = useState(null);
+
+  // Backend field names -> this form's field names (for showing server-side errors under each input)
+  const SERVER_FIELDS = { fullName: 'fullName', phone: 'phone', email: 'email', qualification: 'qualification',
+    experience: 'experience', location: 'location', resume: 'resume' };
+
+  const resetForm = () => {
+    setFormData({ fullName: '', phone: '', email: '', qualification: '', experience: '', location: '' });
+    setResumeFile(null);
+    setErrors({});
+  };
+
+  const handleClose = () => {
+    setSubmitted(null);
+    onClose();
+  };
 
   const validate = () => {
     const errs = {};
@@ -73,38 +91,70 @@ export function JobApplicationModal({ isOpen, onClose, job }) {
 
     setLoading(true);
     try {
-      await submitJobApplication({
-        ...formData,
-        // saved as "+91 98765 43210", the same style as the rest of the site
-        phone: `+91 ${formData.phone.slice(0, 5)} ${formData.phone.slice(5)}`,
+      const res = await submitApplication(
+        {
+          ...formData,
+          phone: formData.phone, // 10 digits; the backend stores it as +91XXXXXXXXXX
+          jobId: job?.id || '',
+          jobTitle: job?.title || 'General Nursing Role',
+        },
         resumeFile,
-        jobId: job?.id || 'gen',
-        jobTitle: job?.title || 'General Nursing Role',
-        resumeFileName: resumeFile?.name || 'Candidate_Resume.pdf',
-      });
+      );
       addToast(`Application for "${job?.title || 'Nursing Role'}" submitted successfully!`, 'success');
-      onClose();
-      // Reset form
-      setFormData({
-        fullName: '',
-        phone: '',
-        email: '',
-        qualification: '',
-        experience: '',
-        location: '',
-      });
-      setResumeFile(null);
+      setSubmitted({ id: res.application?.id, message: res.message });
+      resetForm();
     } catch (err) {
+      // Show the backend's per-field messages under the matching inputs
+      const fieldErrors = {};
+      Object.entries(err.errors || {}).forEach(([key, msgs]) => {
+        if (SERVER_FIELDS[key]) fieldErrors[SERVER_FIELDS[key]] = Array.isArray(msgs) ? msgs[0] : String(msgs);
+      });
+      if (Object.keys(fieldErrors).length) setErrors((prev) => ({ ...prev, ...fieldErrors }));
       addToast(err.message || 'Failed to submit application. Please try again.', 'error');
     } finally {
       setLoading(false);
     }
   };
 
+  const copyId = () => {
+    if (submitted?.id && navigator.clipboard) {
+      navigator.clipboard.writeText(submitted.id).then(() => addToast('Application ID copied', 'success')).catch(() => {});
+    }
+  };
+
+  if (submitted) {
+    return (
+      <Modal isOpen={isOpen} onClose={handleClose} title="Application Submitted" maxWidth="620px">
+        <div className="job-app-form job-app-success">
+          <CheckCircle2 size={48} className="file-success-icon" />
+          <p>{submitted.message}</p>
+          <div className="form-info-box">
+            <p>
+              <strong>Your Application ID</strong> (save it to track your application):
+            </p>
+            <p className="job-app-id">
+              <code>{submitted.id}</code>{' '}
+              <button type="button" className="job-app-copy" onClick={copyId} aria-label="Copy application ID">
+                <Copy size={16} />
+              </button>
+            </p>
+            <p>
+              Track it any time on the <Link to="/track-application" onClick={handleClose}>Track Application</Link> page
+              using this ID and your email address.
+            </p>
+          </div>
+          <div className="modal-actions-bar">
+            <Button variant="primary" size="md" onClick={handleClose}>Done</Button>
+          </div>
+        </div>
+      </Modal>
+    );
+  }
+
   return (
     <Modal
       isOpen={isOpen}
-      onClose={onClose}
+      onClose={handleClose}
       title={`Apply for: ${job?.title || 'Nursing Position'}`}
       maxWidth="620px"
     >
@@ -289,7 +339,7 @@ export function JobApplicationModal({ isOpen, onClose, job }) {
         </div>
 
         <div className="modal-actions-bar">
-          <Button variant="ghost" size="md" onClick={onClose} disabled={loading}>
+          <Button variant="ghost" size="md" onClick={handleClose} disabled={loading}>
             Cancel
           </Button>
           <Button variant="primary" size="md" type="submit" loading={loading}>

@@ -28,7 +28,7 @@ class BookingListCreateView(generics.ListCreateAPIView):
     filterset_class = BookingFilter
 
     def get_permissions(self):
-        role = IsPatient if self.request.method == "POST" else IsAdmin
+        role = {"POST": IsPatient}.get(self.request.method, IsAdmin)
         return [IsAuthenticated(), role()]
 
     def get_queryset(self):

@@ -14,3 +14,4 @@ media/*
 !media/.gitkeep
 static/*
 !static/.gitkeep
+private_media/

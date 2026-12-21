@@ -18,6 +18,7 @@ class LoginAttempt(models.Model):
     created_at = models.DateTimeField(auto_now_add=True, db_index=True)
 
     class Meta:
+        db_table = "login_attempts"
         ordering = ["-created_at"]
 
     def __str__(self):

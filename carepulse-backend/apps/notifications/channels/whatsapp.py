@@ -1,1 +1,0 @@
-"""Channels: whatsapp (Notifications app)."""

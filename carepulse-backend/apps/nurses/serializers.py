@@ -1,7 +1,7 @@
 """Serializers for the Nurses app."""
 from rest_framework import serializers
 
-from apps.authentication.serializers import PersonNameField, PhoneField
+from apps.common.fields import PersonNameField, PhoneField
 from apps.common.validators import format_indian_mobile
 
 
@@ -40,6 +40,14 @@ class NurseSerializer(serializers.Serializer):
     city = serializers.SerializerMethodField()
     preferredShift = serializers.SerializerMethodField()
     registrationNumber = serializers.SerializerMethodField()
+    nurseId = serializers.SerializerMethodField()
+    qualification = serializers.SerializerMethodField()
+
+    def get_nurseId(self, obj):
+        return self._profile(obj, "nurse_id") or ""
+
+    def get_qualification(self, obj):
+        return self._profile(obj, "qualification")
 
     def get_phone(self, obj):
         return format_indian_mobile(obj.phone)
