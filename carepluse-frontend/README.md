@@ -172,7 +172,7 @@ nursing-consultancy/
    - **Agent Assignment Modal:** Select from available certified nursing officers (qualification, specialization, shift preference, ratings), confirm allocation, and record assignment in audit log.
 
 4. **Job Applications (`/admin/job-applications`)**
-   - Candidate management with status badges (`Submitted`, `Under Review`, `Shortlisted`, `Rejected`).
+   - Candidate management with status badges (`Submitted`, `Shortlisted`, `Rejected`).
    - Applicant details modal with live resume preview document.
 
 5. **System Settings (`/admin/settings`)**

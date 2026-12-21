@@ -10,6 +10,7 @@ urlpatterns = [
     path("track/", views.ApplicationTrackView.as_view(), name="track"),
     path("<uuid:pk>/", views.ApplicationDetailView.as_view(), name="detail"),
     path("<uuid:pk>/status/", views.ApplicationStatusView.as_view(), name="status"),
+    path("<uuid:pk>/email-preview/", views.ApplicationEmailPreviewView.as_view(), name="email-preview"),
     path("<uuid:pk>/resend-email/", views.ApplicationResendEmailView.as_view(), name="resend-email"),
     path("<uuid:pk>/resume/", views.ApplicationResumeView.as_view(), name="resume"),
 ]

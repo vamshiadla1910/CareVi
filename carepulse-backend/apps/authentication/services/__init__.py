@@ -7,7 +7,7 @@ password_links one-time links and the emails that carry them
 sessions       JWT access + refresh tokens, HttpOnly cookies, rotation, sign-out
 """
 from .login import login_admin, login_with_password
-from .password_links import NEW_ACCOUNT_SUBJECT, reset_link_token_generator, send_password_email
+from .password_links import NEW_ACCOUNT_SUBJECT, password_email_body, reset_link_token_generator, send_password_email
 from .passwords import change_password, request_password_reset, reset_password, reset_password_by_email
 from .registration import register_patient
 from .sessions import (
@@ -30,6 +30,7 @@ __all__ = [
     "login_admin",
     "login_with_password",
     "logout",
+    "password_email_body",
     "register_patient",
     "request_password_reset",
     "reset_link_token_generator",

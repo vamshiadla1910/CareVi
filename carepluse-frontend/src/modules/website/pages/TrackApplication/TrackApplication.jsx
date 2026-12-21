@@ -7,11 +7,11 @@ import './TrackApplication.css';
 // The normal path through the workflow, for the progress bar
 const FLOW = [
   { value: 'submitted', label: 'Submitted' },
-  { value: 'under_review', label: 'Under Review' },
   { value: 'shortlisted', label: 'Shortlisted' },
   { value: 'approved', label: 'Approved' },
   { value: 'email_sent', label: 'Account Ready' },
 ];
+const REJECTED_FLOW = [FLOW[0], { value: 'rejected', label: 'Rejected' }];
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -55,12 +55,8 @@ export default function TrackApplication() {
   };
 
   const rejected = result?.status === 'rejected';
-  const reachedIndex = result ? FLOW.findIndex((s) => s.value === result.status) : -1;
-  // For a rejected application, show the progress up to the last step it reached before rejection
-  const lastBeforeReject = rejected
-    ? Math.max(...result.steps.map((s) => FLOW.findIndex((f) => f.value === s.status)))
-    : -1;
-  const doneIndex = rejected ? lastBeforeReject : reachedIndex;
+  const flow = rejected ? REJECTED_FLOW : FLOW;
+  const doneIndex = result ? flow.findIndex((s) => s.value === result.status) : -1;
 
   return (
     <section className="track-app section-padding">
@@ -115,7 +111,7 @@ export default function TrackApplication() {
             )}
 
             <ol className="track-app-progress">
-              {FLOW.map((step, i) => (
+              {flow.map((step, i) => (
                 <li key={step.value} className={i <= doneIndex ? 'done' : ''}>
                   <span className="dot" />
                   <span>{step.label}</span>
@@ -124,9 +120,10 @@ export default function TrackApplication() {
             </ol>
 
             <ul className="track-app-steps">
-              {result.steps.map((s, i) => (
-                <li key={i}><b>{s.statusLabel}</b> <span>{formatDateTime(s.changedAt)}</span></li>
-              ))}
+              <li><b>Submitted</b> <span>{formatDateTime(result.submittedAt)}</span></li>
+              {result.status !== 'submitted' && (
+                <li><b>Last updated</b> <span>{formatDateTime(result.updatedAt)}</span></li>
+              )}
             </ul>
 
             {result.status === 'email_sent' && (

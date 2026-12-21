@@ -1,11 +1,11 @@
 """Django admin registrations for the Applications app.
 
-Status changes should go through the API (so the account, history and emails stay consistent);
-here the workflow fields are read-only and the history / email logs cannot be edited at all.
+Status changes should go through the API (so the account and emails stay consistent);
+here the workflow fields are read-only and the email logs cannot be edited at all.
 """
 from django.contrib import admin
 
-from .models import ApplicationStatusHistory, EmailNotificationLog, NurseApplication
+from .models import EmailNotificationLog, NurseApplication
 
 
 class _ReadOnlyInline(admin.TabularInline):
@@ -17,12 +17,6 @@ class _ReadOnlyInline(admin.TabularInline):
 
     def has_change_permission(self, request, obj=None):
         return False
-
-
-class StatusHistoryInline(_ReadOnlyInline):
-    model = ApplicationStatusHistory
-    fields = ["changed_at", "previous_status", "new_status", "changed_by", "remarks"]
-    readonly_fields = fields
 
 
 class EmailLogInline(_ReadOnlyInline):
@@ -38,19 +32,7 @@ class NurseApplicationAdmin(admin.ModelAdmin):
     search_fields = ["full_name", "email", "phone", "job_title", "location"]
     readonly_fields = ["status", "reviewed_by", "rejection_reason", "resume", "resume_name", "resume_size",
                        "created_at", "updated_at"]
-    inlines = [StatusHistoryInline, EmailLogInline]
-
-
-@admin.register(ApplicationStatusHistory)
-class ApplicationStatusHistoryAdmin(admin.ModelAdmin):
-    list_display = ["application", "previous_status", "new_status", "changed_by", "changed_at"]
-    list_filter = ["new_status"]
-
-    def has_add_permission(self, request):
-        return False
-
-    def has_change_permission(self, request, obj=None):
-        return False
+    inlines = [EmailLogInline]
 
 
 @admin.register(EmailNotificationLog)

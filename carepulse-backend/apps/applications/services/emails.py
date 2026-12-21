@@ -1,16 +1,64 @@
-"""Emails about an application. Each attempt writes one EmailNotificationLog row, sent or failed."""
+"""Emails about an application: writing them, previewing them, and sending them.
+
+The preview and the real email are written by the same functions, so the admin sees exactly what is sent.
+Each sending attempt writes one EmailNotificationLog row, sent or failed.
+"""
 import logging
 
 from django.conf import settings
 
-from apps.authentication.services import NEW_ACCOUNT_SUBJECT, send_password_email
-from apps.notifications.services import send_email
+from apps.authentication.services import NEW_ACCOUNT_SUBJECT, password_email_body, send_password_email
+from apps.common.rules import ensure
+from apps.notifications.services import email_is_delivered, send_email
 
 from .. import messages
-from ..models import DeliveryStatus, EmailNotificationLog, EmailType
+from ..models import ApplicationStatus as S
+from ..models import DeliveryStatus, EmailNotificationLog, EmailType, NurseApplication
+from ..transitions import check_transition
 
 logger = logging.getLogger("carepulse")
 
+
+# ---- writing
+
+def _write(application, email_type, **values):
+    """(subject, body) of one of the emails in messages.EMAILS."""
+    subject, body, any_job = messages.EMAILS[email_type]
+    return subject, body.format(name=application.full_name, job=application.job_title or any_job, **values)
+
+
+def _account_details(nurse_id, email):
+    return messages.ACCOUNT_DETAILS.format(nurse_id=nurse_id, email=email, site=settings.FRONTEND_URL)
+
+
+def _write_account_preview(application):
+    """The link and staff ID do not exist until the account is created, so the preview marks their place."""
+    return NEW_ACCOUNT_SUBJECT, password_email_body(
+        application.full_name, messages.PREVIEW_LINK, new_account=True, intro=messages.ACCOUNT_INTRO,
+        details=_account_details(messages.PREVIEW_NURSE_ID, application.email),
+    )
+
+
+# ---- previewing: requested status -> the email that goes out with it
+
+PREVIEWS = {
+    S.SHORTLISTED: lambda application: _write(application, EmailType.SHORTLISTED),
+    S.REJECTED: lambda application: _write(application, EmailType.REJECTION, reason=messages.REASON_SLOT),
+    S.APPROVED: _write_account_preview,
+}
+
+
+def preview_email(*, application_id, new_status):
+    """The email an admin is about to send. Nothing is saved or sent."""
+    application = NurseApplication.objects.filter(pk=application_id).first()
+    ensure(application, messages.NOT_FOUND)
+    check_transition(application.status, new_status)
+    subject, body = PREVIEWS[new_status](application)
+    return {"to": application.email, "candidateName": application.full_name, "subject": subject, "body": body,
+            "reasonSlot": messages.REASON_SLOT, "delivered": email_is_delivered()}
+
+
+# ---- sending
 
 def _send_logged(*, application, email_type, subject, send, nurse=None):
     """Run send() and log the outcome. Returns True if the mail server accepted the email."""
@@ -29,17 +77,15 @@ def _send_logged(*, application, email_type, subject, send, nurse=None):
 
 def send_template(application, email_type, **values):
     """Send one of the emails in messages.EMAILS."""
-    subject, body = messages.EMAILS[email_type]
-    text = body.format(name=application.full_name, **values)
+    subject, body = _write(application, email_type, **values)
     return _send_logged(application=application, email_type=email_type, subject=subject,
-                        send=lambda: send_email(to=application.email, subject=subject, body=text))
+                        send=lambda: send_email(to=application.email, subject=subject, body=body))
 
 
 def send_account_email(application, user):
     """The set-password email, with the staff ID and sign-in steps added."""
     profile = user.nurse_profile
-    details = messages.ACCOUNT_DETAILS.format(nurse_id=profile.nurse_id, email=user.email,
-                                              site=settings.FRONTEND_URL)
+    details = _account_details(profile.nurse_id, user.email)
     return _send_logged(
         application=application, nurse=profile, email_type=EmailType.ACCOUNT_CREATION,
         subject=NEW_ACCOUNT_SUBJECT,

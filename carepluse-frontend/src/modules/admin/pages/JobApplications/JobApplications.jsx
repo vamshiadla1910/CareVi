@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useNotification } from '../../../../context/NotificationContext';
 import {
   ACCOUNT_STATUS_LABELS,
@@ -8,7 +8,8 @@ import {
   formatDateTime,
   getApplication,
   listApplications,
-  resendAccountEmail,
+  previewEmail,
+  resendEmail,
 } from '../../../../services/applicationService';
 import './JobApplications.css';
 
@@ -33,7 +34,6 @@ function toRow(a) {
     resumeFileName: a.resumeFileName,
     hasResumeFile: Boolean(a.hasResumeFile),
     resumeFileSize: a.resumeFileSize || 0,
-    statusHistory: a.statusHistory,
     emailLogs: a.emailLogs,
   };
 }
@@ -41,14 +41,13 @@ function toRow(a) {
 const isPdf = (a) => /\.pdf$/i.test(a.resumeFileName || '');
 const formatSize = (bytes) => (bytes >= 1024 * 1024 ? `${(bytes / (1024 * 1024)).toFixed(1)} MB` : `${Math.max(1, Math.round(bytes / 1024))} KB`);
 
-const FILTERS = ['All', 'Submitted', 'Under Review', 'Shortlisted', 'Approved', 'Email Sent', 'Rejected'];
+const FILTERS = ['All', 'Submitted', 'Shortlisted', 'Approved', 'Email Sent', 'Rejected'];
 
 // What each workflow button says and does
 const ACTIONS = {
-  under_review: { button: '🔍 Mark Under Review', title: 'Start Review?', verb: 'move to Under Review', className: 'ja-review' },
-  shortlisted: { button: '★ Shortlist', title: 'Shortlist Candidate?', verb: 'shortlist', className: 'ja-shortlist' },
-  approved: { button: '✓ Approve & Create Account', title: 'Approve Candidate?', verb: 'approve', className: 'ja-accept' },
-  rejected: { button: '⊘ Reject', title: 'Reject Candidate?', verb: 'reject', className: 'ja-reject' },
+  shortlisted: { button: '★ Shortlist', title: 'Shortlist', className: 'ja-shortlist' },
+  approved: { button: '✓ Approve & Create Account', title: 'Approve', className: 'ja-accept' },
+  rejected: { button: '⊘ Reject', title: 'Reject', className: 'ja-reject' },
 };
 
 export default function JobApplications() {
@@ -79,9 +78,12 @@ export default function JobApplications() {
   // The applicant's uploaded file, fetched with the admin session: { url, name, size }
   const [resumeDoc, setResumeDoc] = useState(null);
   const [resumeError, setResumeError] = useState('');
-  // confirm = the status the admin is about to set ('under_review' | 'shortlisted' | 'approved' | 'rejected')
+  // confirm = the status the admin is about to set ('shortlisted' | 'approved' | 'rejected')
   const [confirm, setConfirm] = useState(null);
-  const [remarks, setRemarks] = useState('');
+  // The email that goes out with that status, written by the backend
+  const [mail, setMail] = useState(null);
+  const [mailError, setMailError] = useState('');
+  const mailRequest = useRef(0); // only the newest popup may show its mail
   const [reason, setReason] = useState('');
   const [reasonError, setReasonError] = useState('');
   const [busy, setBusy] = useState(false);
@@ -136,22 +138,31 @@ export default function JobApplications() {
   const openView = async (a) => {
     setViewApp(a); setShowResume(false); setConfirm(null);
     try {
-      applyUpdate(await getApplication(a.id)); // adds status history and email log
+      applyUpdate(await getApplication(a.id)); // adds the email log
     } catch (err) {
       addToast(err.message || 'Could not load the application details.', 'error');
     }
   };
   const closeView = () => { setViewApp(null); setShowResume(false); };
 
-  const askConfirm = (status) => { setConfirm(status); setRemarks(''); setReason(''); setReasonError(''); };
+  const askConfirm = async (status) => {
+    const { id } = viewApp;
+    const request = ++mailRequest.current;
+    setConfirm(status); setReason(''); setReasonError(''); setMail(null); setMailError('');
+    try {
+      const email = await previewEmail(id, status);
+      if (request === mailRequest.current) setMail(email);
+    } catch (err) {
+      if (request === mailRequest.current) setMailError(err.message || 'Could not load the mail.');
+    }
+  };
 
   const decide = async () => {
-    if (!viewApp || !confirm || busy) return;
+    if (!viewApp || !confirm || !mail || busy) return;
     if (confirm === 'rejected' && !reason.trim()) { setReasonError('Please enter the reason for rejection.'); return; }
     setBusy(true);
     try {
       const res = await changeApplicationStatus(viewApp.id, confirm, {
-        remarks: remarks.trim(),
         rejectionReason: confirm === 'rejected' ? reason.trim() : '',
       });
       applyUpdate(res.application);
@@ -169,7 +180,7 @@ export default function JobApplications() {
     if (!viewApp || busy) return;
     setBusy(true);
     try {
-      const res = await resendAccountEmail(viewApp.id);
+      const res = await resendEmail(viewApp.id);
       applyUpdate(res.application);
       addToast(res.message, 'success');
     } catch (err) {
@@ -187,7 +198,10 @@ export default function JobApplications() {
   };
 
   const actions = viewApp ? NEXT_ACTIONS[viewApp.statusCode] || [] : [];
-  const canResend = viewApp && ['approved', 'email_sent'].includes(viewApp.statusCode) && viewApp.accountStatus === 'pending_setup';
+  // Set-password mail: until the nurse sets a password. Shortlist / reject mail: only if the last try failed.
+  const lastEmailFailed = viewApp?.emailLogs?.[0]?.deliveryStatus === 'failed';
+  const canResend = viewApp && (viewApp.accountStatus === 'pending_setup'
+    || (['shortlisted', 'rejected'].includes(viewApp.statusCode) && lastEmailFailed));
 
   return (
     <div className="ja-page">
@@ -263,20 +277,6 @@ export default function JobApplications() {
                   {viewApp.accountStatus && <div className="ja-field"><span>🔐 ACCOUNT STATUS</span><b>{ACCOUNT_STATUS_LABELS[viewApp.accountStatus] || viewApp.accountStatus}</b></div>}
                 </div>
               )}
-              {viewApp.statusHistory && (
-                <div className="ja-section">
-                  <h4>Status History</h4>
-                  <ol className="ja-timeline">
-                    {viewApp.statusHistory.map((h, i) => (
-                      <li key={i}>
-                        <span className={`ja-status-pill ja-status-${h.newStatusLabel.replace(/ /g, '-')}`}>{h.newStatusLabel}</span>
-                        <span className="ja-timeline-meta">{formatDateTime(h.changedAt)} · {h.changedBy}</span>
-                        {h.remarks && <p className="ja-timeline-remarks">{h.remarks}</p>}
-                      </li>
-                    ))}
-                  </ol>
-                </div>
-              )}
               {viewApp.emailLogs && viewApp.emailLogs.length > 0 && (
                 <div className="ja-section">
                   <h4>Emails Sent</h4>
@@ -298,31 +298,45 @@ export default function JobApplications() {
               {actions.map((status) => (
                 <button key={status} type="button" className={ACTIONS[status].className} onClick={() => askConfirm(status)} disabled={busy}>{ACTIONS[status].button}</button>
               ))}
-              {canResend && <button type="button" className="ja-review" onClick={resend} disabled={busy}>{busy ? 'Sending…' : '✉ Resend Setup Email'}</button>}
+              {canResend && <button type="button" className="ja-review" onClick={resend} disabled={busy}>{busy ? 'Sending…' : '✉ Resend Email'}</button>}
             </div>
           </div>
         </div>
       )}
       {confirm && (
         <div className="ja-overlay" onClick={() => !busy && setConfirm(null)}>
-          <div className="ja-confirm" onClick={(e) => e.stopPropagation()}>
-            <h3>{ACTIONS[confirm].title}</h3>
-            <p>Are you sure you want to {ACTIONS[confirm].verb} <b>{viewApp?.name}</b>?</p>
-            {confirm === 'approved' && (
-              <p className="ja-confirm-note">This creates the nurse&apos;s account and emails them a secure link to set their password. They can sign in only after setting it.</p>
-            )}
+          <div className="ja-confirm ja-mail" role="dialog" aria-modal="true" aria-labelledby="ja-mail-title" onClick={(e) => e.stopPropagation()}>
+            <h3 id="ja-mail-title">{ACTIONS[confirm].title}: {viewApp?.name}</h3>
+            <p>Check the mail below. Nothing is saved or sent until you click Send Mail.</p>
             {confirm === 'rejected' && (
-              <label className="ja-confirm-field">Reason for rejection <span className="ja-req">*</span>
-                <textarea rows={3} maxLength={1000} value={reason} onChange={(e) => { setReason(e.target.value); setReasonError(''); }} placeholder="This is emailed to the applicant" />
+              <label className="ja-confirm-field"><span>Reason for rejection <span className="ja-req">*</span></span>
+                <textarea rows={2} maxLength={1000} value={reason} onChange={(e) => { setReason(e.target.value); setReasonError(''); }} placeholder="Type the reason; it appears in the mail below" autoFocus />
                 {reasonError && <small>{reasonError}</small>}
               </label>
             )}
-            <label className="ja-confirm-field">Internal remarks (optional)
-              <textarea rows={2} maxLength={1000} value={remarks} onChange={(e) => setRemarks(e.target.value)} placeholder="Saved in the status history" />
-            </label>
+            {mailError ? (
+              <p className="ja-load-error">{mailError} <button type="button" className="ja-link-btn" onClick={() => askConfirm(confirm)}>Try again</button></p>
+            ) : !mail ? (
+              <p className="ja-mail-loading">Loading mail…</p>
+            ) : (
+              <>
+                <div className="ja-mail-card">
+                  <div className="ja-mail-row"><span>To</span><b>{mail.candidateName} &lt;{mail.to}&gt;</b></div>
+                  <div className="ja-mail-row"><span>Subject</span><b>{mail.subject}</b></div>
+                  {/* split/join, not replace(): "$&" typed in a reason must stay as typed */}
+                  <div className="ja-mail-body">{mail.body.split(mail.reasonSlot).join(reason.trim() || '(type the reason above)')}</div>
+                </div>
+                {confirm === 'approved' && (
+                  <p className="ja-confirm-note">Send Mail also creates the nurse&apos;s account. They can sign in only after setting a password from the link.</p>
+                )}
+                {!mail.delivered && (
+                  <p className="ja-mail-warning">Real email is not set up yet: this mail will only be printed in the Django terminal, not delivered. Add the email settings to the backend .env file.</p>
+                )}
+              </>
+            )}
             <div className="ja-form-actions">
               <button type="button" className="ja-cancel" onClick={() => setConfirm(null)} disabled={busy}>Cancel</button>
-              <button type="button" className={ACTIONS[confirm].className} onClick={decide} disabled={busy}>{busy ? 'Saving…' : 'Yes, continue'}</button>
+              {mail && <button type="button" className={ACTIONS[confirm].className} onClick={decide} disabled={busy}>{busy ? 'Sending…' : '✉ Send Mail'}</button>}
             </div>
           </div>
         </div>
