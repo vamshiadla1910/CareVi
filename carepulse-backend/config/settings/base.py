@@ -54,6 +54,7 @@ LOCAL_APPS = [
     "apps.applications",
     "apps.catalog",
     "apps.bookings",
+    "apps.payments",
     "apps.reviews",
     # Support
     "apps.notifications",
@@ -186,6 +187,13 @@ FRONTEND_URL = env("FRONTEND_URL", "http://localhost:3000").rstrip("/")
 PASSWORD_RESET_TIMEOUT = env_int("PASSWORD_RESET_TIMEOUT_SECONDS", 60 * 60 * 24 * 3)
 # "Forgot password" links: work once and expire after 1 hour.
 PASSWORD_RESET_LINK_TIMEOUT = env_int("PASSWORD_RESET_LINK_TIMEOUT_SECONDS", 60 * 60)
+
+# Cashfree Payment Gateway. Keep credentials in the backend environment only.
+CASHFREE_APP_ID = env("CASHFREE_APP_ID", "").strip()
+CASHFREE_SECRET_KEY = env("CASHFREE_SECRET_KEY", "").strip()
+CASHFREE_ENV = env("CASHFREE_ENV", "sandbox").strip().lower()
+CASHFREE_API_VERSION = env("CASHFREE_API_VERSION", "2025-01-01").strip()
+CASHFREE_RETURN_URL = env("CASHFREE_RETURN_URL", "").strip()
 
 CELERY_BROKER_URL = env("REDIS_URL", "redis://localhost:6379/0")
 CELERY_RESULT_BACKEND = CELERY_BROKER_URL

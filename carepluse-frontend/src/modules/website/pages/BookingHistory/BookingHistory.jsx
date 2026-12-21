@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { getBookingHistory } from '../../../../services/bookingService';
 import { getUserRequests } from '../../../../services/patientService';
+import { verifyPaymentRequest } from '../../../../services/paymentService';
 import Card from '../../../../components/Shared/Card/Card';
 import Button from '../../../../components/Button/Button';
 import Modal from '../../../../components/Shared/Modal/Modal';
@@ -103,6 +104,26 @@ export function BookingHistory() {
       window.removeEventListener('carepulse_bookings_updated', handleUpdate);
     };
   }, [loadHistory]);
+
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const paymentRequestId = params.get('paymentRequestId');
+    if (params.get('cashfree') !== 'return' || !paymentRequestId) return;
+
+    const verifyReturnedPayment = async () => {
+      try {
+        await verifyPaymentRequest(paymentRequestId);
+        window.dispatchEvent(new CustomEvent('carepulse_patients_updated'));
+      } catch (error) {
+        console.error('Cashfree return verification failed:', error);
+        setLoadError(error.message || 'Unable to verify your payment. Refresh your booking history or contact the care team.');
+      } finally {
+        navigate(window.location.pathname, { replace: true });
+      }
+    };
+
+    verifyReturnedPayment();
+  }, [navigate]);
 
   const completedBookings = useMemo(() => {
     const requestIds = new Set(requests.map((request) => request.id));
@@ -416,10 +437,6 @@ export function BookingHistory() {
           isOpen={Boolean(activePaymentPatient)}
           onClose={() => setActivePaymentPatient(null)}
           patient={activePaymentPatient}
-          onPaymentSuccess={() => {
-            setActivePaymentPatient(null);
-            loadHistory(true);
-          }}
         />
       )}
     </div>

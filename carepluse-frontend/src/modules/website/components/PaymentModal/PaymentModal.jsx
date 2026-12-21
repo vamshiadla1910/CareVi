@@ -1,107 +1,95 @@
 import React, { useState } from 'react';
 import Modal from '../../../../components/Shared/Modal/Modal';
 import Button from '../../../../components/Button/Button';
-import { processPayment } from '../../../../services/paymentService';
-import { recordPaymentSuccess } from '../../../../services/patientService';
-import { useNotification } from '../../../../context/NotificationContext';
-import {
-  CreditCard,
-  CheckCircle2,
-  AlertCircle,
-  ShieldCheck,
-  Lock,
-  Smartphone,
-  Building
-} from 'lucide-react';
+import { AlertCircle, CheckCircle2, CreditCard, LockKeyhole, ShieldCheck } from 'lucide-react';
+import { createCashfreeCheckout, verifyPaymentRequest } from '../../../../services/paymentService';
 import './PaymentModal.css';
 
-export function PaymentModal({ isOpen, onClose, patient, onPaymentSuccess }) {
-  const { addToast } = useNotification();
+let cashfreeSdkPromise;
 
-  const [paymentMethod, setPaymentMethod] = useState('UPI');
-  const [upiId, setUpiId] = useState('');
-  const [cardNumber, setCardNumber] = useState('');
-  const [cardExpiry, setCardExpiry] = useState('');
-  const [cardCvv, setCardCvv] = useState('');
-  const [cardHolder, setCardHolder] = useState('');
-  const [bankName, setBankName] = useState('HDFC Bank');
+function loadCashfreeSdk() {
+  if (window.Cashfree) return Promise.resolve(window.Cashfree);
+  if (!cashfreeSdkPromise) {
+    cashfreeSdkPromise = new Promise((resolve, reject) => {
+      const existingScript = document.querySelector('script[data-cashfree-sdk]');
+      const script = existingScript || document.createElement('script');
+      script.src = 'https://sdk.cashfree.com/js/v3/cashfree.js';
+      script.async = true;
+      script.dataset.cashfreeSdk = 'true';
+      script.onload = () => {
+        if (window.Cashfree) resolve(window.Cashfree);
+        else reject(new Error('Cashfree checkout could not be initialized. Please try again.'));
+      };
+      script.onerror = () => reject(new Error('Cashfree checkout could not be loaded. Check your connection and try again.'));
+      if (!existingScript) document.head.appendChild(script);
+    }).catch((error) => {
+      cashfreeSdkPromise = null;
+      throw error;
+    });
+  }
+  return cashfreeSdkPromise;
+}
+
+function formatAmount(value, currency = 'INR') {
+  const amount = Number(value);
+  if (!Number.isFinite(amount)) return 'Amount unavailable';
+  return new Intl.NumberFormat('en-IN', {
+    style: 'currency',
+    currency,
+    minimumFractionDigits: 2,
+  }).format(amount);
+}
+
+export function PaymentModal({ isOpen, onClose, patient }) {
   const [processing, setProcessing] = useState(false);
   const [errorMessage, setErrorMessage] = useState('');
+  const [paymentRequest, setPaymentRequest] = useState(null);
 
   if (!patient) return null;
 
-  const handlePayNow = async (e) => {
-    e.preventDefault();
-    setErrorMessage('');
+  const amount = formatAmount(patient.numericAmount ?? patient.paymentAmount);
+  const paid = paymentRequest?.status === 'PAID';
 
-    if (paymentMethod === 'UPI') {
-      const upi = upiId.trim();
-      if (!upi || !/^[a-zA-Z0-9._-]{2,}@[a-zA-Z0-9.-]{2,}$/.test(upi)) {
-        setErrorMessage('Enter a valid UPI ID, for example name@okhdfcbank.');
-        return;
-      }
-    } else if (paymentMethod === 'Card') {
-      const digits = cardNumber.replace(/\D/g, '');
-      const expiryMatch = /^(\d{2})\/(\d{2})$/.exec(cardExpiry);
-      const holderValid = cardHolder.trim().length >= 3;
-      let expiryValid = false;
-      if (expiryMatch) {
-        const month = Number(expiryMatch[1]);
-        const year = 2000 + Number(expiryMatch[2]);
-        if (month >= 1 && month <= 12) {
-          const expiry = new Date(year, month, 0, 23, 59, 59);
-          expiryValid = expiry >= new Date();
-        }
-      }
-      if (!holderValid) {
-        setErrorMessage('Enter the cardholder name.');
-        return;
-      }
-      if (digits.length !== 16) {
-        setErrorMessage('Card number must contain exactly 16 digits.');
-        return;
-      }
-      if (!expiryValid) {
-        setErrorMessage('Enter a valid future expiry date in MM/YY format.');
-        return;
-      }
-      if (!/^\d{3,4}$/.test(cardCvv)) {
-        setErrorMessage('CVV must contain 3 or 4 digits.');
-        return;
-      }
+  const handlePayNow = async () => {
+    if (!patient.paymentRequestId) {
+      setErrorMessage('This booking does not have a payment request yet. Please contact the care team.');
+      return;
     }
 
     setProcessing(true);
-
+    setErrorMessage('');
     try {
-      // 1. Process payment via secure service abstraction
-      const paymentResult = await processPayment({
-        patientId: patient.id,
-        amount: patient.paymentAmount,
-        paymentMethod: paymentMethod === 'UPI' ? `UPI (${upiId})` : paymentMethod === 'Card' ? 'Credit Card (Online)' : `Net Banking (${bankName})`,
-      });
-
-      // 2. Update patient record with verified payment details
-      await recordPaymentSuccess(patient.id, {
-        transactionId: paymentResult.transactionId,
-        paymentMethod: paymentMethod === 'UPI' ? 'UPI / Online' : paymentMethod === 'Card' ? 'Credit Card' : 'Net Banking',
-        paidDate: paymentResult.paidDate,
-        amount: patient.paymentAmount,
-      });
-
-      addToast('Payment verified successfully!', 'success');
-      if (onPaymentSuccess) {
-        onPaymentSuccess({
-          transactionId: paymentResult.transactionId,
-          amount: patient.paymentAmount,
-          paymentDate: paymentResult.paidDate,
-          paymentMethod: paymentMethod === 'UPI' ? 'UPI / QR' : paymentMethod === 'Card' ? 'Credit Card' : 'Net Banking',
-        });
+      const checkout = await createCashfreeCheckout(patient.paymentRequestId);
+      if (!checkout.payment_session_id) {
+        if (checkout.mode === 'local_simulation') {
+          throw new Error('The backend is still using local_simulation. Restart it with PAYMENT_MODE=cashfree_sandbox and configure rotated Cashfree sandbox keys.');
+        }
+        throw new Error(`Cashfree did not return a payment session (backend mode: ${checkout.mode || 'unknown'}). Check the backend mode and sandbox credentials.`);
       }
-      onClose();
-    } catch (err) {
-      setErrorMessage(err.message || 'Payment transaction failed. Please retry.');
-      addToast(err.message || 'Payment declined.', 'error');
+      const Cashfree = await loadCashfreeSdk();
+      const cashfree = Cashfree({
+        mode: checkout.mode === 'cashfree_production' || checkout.environment === 'production'
+          ? 'production'
+          : 'sandbox',
+      });
+      const checkoutResult = await cashfree.checkout({
+        paymentSessionId: checkout.payment_session_id,
+        redirectTarget: '_modal',
+      });
+      if (checkoutResult?.error) {
+        setErrorMessage(checkoutResult.error.message || 'Checkout was closed or could not be completed.');
+        return;
+      }
+      if (checkoutResult?.redirect) return;
+
+      const verified = await verifyPaymentRequest(patient.paymentRequestId);
+      setPaymentRequest(verified);
+      window.dispatchEvent(new CustomEvent('carepulse_patients_updated'));
+      if (verified.status !== 'PAID') {
+        setErrorMessage('Payment is not confirmed yet. If your account was debited, please refresh your booking history before trying again.');
+      }
+    } catch (error) {
+      setErrorMessage(error.message || 'Unable to open secure checkout. Please try again.');
     } finally {
       setProcessing(false);
     }
@@ -111,194 +99,86 @@ export function PaymentModal({ isOpen, onClose, patient, onPaymentSuccess }) {
     <Modal
       isOpen={isOpen}
       onClose={onClose}
-      title="Secure Healthcare Service Checkout"
-      maxWidth="580px"
-      footer={
+      title={paid ? 'Payment confirmed' : 'Complete your payment'}
+      maxWidth="680px"
+      footer={(
         <div className="payment-modal-footer">
           <Button variant="ghost" size="sm" onClick={onClose} disabled={processing}>
-            Cancel
+            Close
           </Button>
-          <Button
-            variant="primary"
-            size="md"
-            loading={processing}
-            icon={Lock}
-            iconPosition="left"
-            onClick={handlePayNow}
-          >
-            {processing ? 'Verifying Transaction...' : `Pay ${patient.paymentAmount || '₹10,000'}`}
-          </Button>
+          {!paid && (
+            <Button
+              variant="primary"
+              size="md"
+              loading={processing}
+              icon={LockKeyhole}
+              iconPosition="left"
+              onClick={handlePayNow}
+            >
+              {processing ? 'Opening secure checkout...' : `Continue to pay ${amount}`}
+            </Button>
+          )}
         </div>
-      }
+      )}
     >
       <div className="payment-modal-content">
-        {/* Order Summary Box */}
+        <div className="payment-checkout-heading">
+          <div>
+            <span className="payment-eyebrow">SECURE PATIENT PAYMENT</span>
+            <h2>{paid ? 'Your payment is confirmed' : 'Pay securely with Cashfree'}</h2>
+            <p>
+              {paid
+                ? 'The care team can now continue with your booking.'
+                : 'Choose UPI, PhonePe, cards, net banking, or another supported method in Cashfree checkout.'}
+            </p>
+          </div>
+          <div className="payment-amount-card">
+            <span>Amount due</span>
+            <strong>{amount}</strong>
+          </div>
+        </div>
+
         <div className="checkout-summary-box">
           <div className="summary-line">
-            <span className="summary-label">Patient Request ID:</span>
+            <span className="summary-label">Patient</span>
+            <strong className="summary-val">{patient.patientName || 'Patient'}</strong>
+          </div>
+          <div className="summary-line">
+            <span className="summary-label">Request ID</span>
             <strong className="summary-val monospace">{patient.id}</strong>
           </div>
           <div className="summary-line">
-            <span className="summary-label">Patient Name:</span>
-            <span className="summary-val">{patient.patientName}</span>
-          </div>
-          <div className="summary-line">
-            <span className="summary-label">Care Service:</span>
-            <span className="summary-val text-primary">{patient.purpose}</span>
-          </div>
-          <div className="summary-line highlight-line">
-            <span className="summary-label">Total Amount Payable:</span>
-            <strong className="summary-amount">{patient.paymentAmount || '₹10,000'}</strong>
+            <span className="summary-label">Care service</span>
+            <strong className="summary-val">{patient.purpose || 'Nursing care service'}</strong>
           </div>
           {patient.paymentDescription && (
             <p className="summary-desc">{patient.paymentDescription}</p>
           )}
         </div>
 
-        {/* Error Alert */}
         {errorMessage && (
           <div className="payment-error-alert" role="alert">
-            <AlertCircle size={18} className="error-icon" />
-            <div>
-              <strong>Payment Failed</strong>
-              <p>{errorMessage}</p>
-            </div>
+            <AlertCircle size={18} />
+            <p>{errorMessage}</p>
           </div>
         )}
 
-        {/* Payment Method Selector Tabs */}
-        <div className="payment-method-selector">
-          <label className="section-title">Select Payment Method:</label>
-          <div className="method-tabs-grid">
-            <button
-              type="button"
-              className={`method-tab-btn ${paymentMethod === 'UPI' ? 'tab-active' : ''}`}
-              onClick={() => { setPaymentMethod('UPI'); setErrorMessage(''); }}
-            >
-              <Smartphone size={18} />
-              <span>UPI / QR</span>
-            </button>
-
-            <button
-              type="button"
-              className={`method-tab-btn ${paymentMethod === 'Card' ? 'tab-active' : ''}`}
-              onClick={() => { setPaymentMethod('Card'); setErrorMessage(''); }}
-            >
-              <CreditCard size={18} />
-              <span>Debit / Credit Card</span>
-            </button>
-
-            <button
-              type="button"
-              className={`method-tab-btn ${paymentMethod === 'NetBanking' ? 'tab-active' : ''}`}
-              onClick={() => { setPaymentMethod('NetBanking'); setErrorMessage(''); }}
-            >
-              <Building size={18} />
-              <span>Net Banking</span>
-            </button>
+        {paid ? (
+          <div className="payment-demo-result">
+            <div className="demo-result-icon"><CheckCircle2 size={32} /></div>
+            <p>Payment status: <strong>Verified by the server</strong></p>
+            {paymentRequest.payment_method && <p>Method: {paymentRequest.payment_method}</p>}
           </div>
-        </div>
-
-        {/* Method Specific Form */}
-        <div className="method-form-container">
-          {paymentMethod === 'UPI' && (
-            <div className="upi-form">
-              <label className="field-lbl">Enter UPI ID (VPA)</label>
-              <input
-                type="text"
-                placeholder="e.g. yourname@okhdfcbank"
-                value={upiId}
-                onChange={(e) => setUpiId(e.target.value)}
-                className="checkout-input"
-                required
-              />
-              <span className="field-hint">Supports Google Pay, PhonePe, Paytm, BHIM UPI.</span>
-            </div>
-          )}
-
-          {paymentMethod === 'Card' && (
-            <div className="card-form-grid">
-              <div className="form-cell full">
-                <label className="field-lbl">Cardholder Name</label>
-                <input
-                  type="text"
-                  value={cardHolder}
-                  onChange={(e) => setCardHolder(e.target.value)}
-                  className="checkout-input"
-                  placeholder="Name on card"
-                  autoComplete="cc-name"
-                  required
-                />
-              </div>
-              <div className="form-cell full">
-                <label className="field-lbl">Card Number</label>
-                <input
-                  type="text"
-                  value={cardNumber}
-                  onChange={(e) => setCardNumber(e.target.value.replace(/\D/g, '').slice(0, 16))}
-                  className="checkout-input"
-                  placeholder="16-digit card number"
-                  inputMode="numeric"
-                  autoComplete="cc-number"
-                  maxLength="16"
-                  required
-                />
-              </div>
-              <div className="form-cell">
-                <label className="field-lbl">Valid Thru (MM/YY)</label>
-                <input
-                  type="text"
-                  value={cardExpiry}
-                  onChange={(e) => setCardExpiry(e.target.value)}
-                  className="checkout-input"
-                  placeholder="MM/YY"
-                  autoComplete="cc-exp"
-                  maxLength="5"
-                  required
-                />
-              </div>
-              <div className="form-cell">
-                <label className="field-lbl">CVV</label>
-                <input
-                  type="password"
-                  value={cardCvv}
-                  onChange={(e) => setCardCvv(e.target.value.replace(/\D/g, '').slice(0, 4))}
-                  className="checkout-input"
-                  placeholder="3 or 4 digits"
-                  inputMode="numeric"
-                  autoComplete="cc-csc"
-                  maxLength="4"
-                  required
-                />
-              </div>
-            </div>
-          )}
-
-          {paymentMethod === 'NetBanking' && (
-            <div className="netbanking-form">
-              <label className="field-lbl">Select Your Bank</label>
-              <select
-                value={bankName}
-                onChange={(e) => setBankName(e.target.value)}
-                className="checkout-select"
-              >
-                <option value="HDFC Bank">HDFC Bank</option>
-                <option value="State Bank of India">State Bank of India (SBI)</option>
-                <option value="ICICI Bank">ICICI Bank</option>
-                <option value="Axis Bank">Axis Bank</option>
-                <option value="Kotak Mahindra Bank">Kotak Mahindra Bank</option>
-              </select>
-            </div>
-          )}
-        </div>
-
-        {/* Security Assurance Badge */}
-        <div className="security-assurance-banner">
-          <ShieldCheck size={20} className="shield-icon" />
-          <p>
-            Demo checkout only: transactions are simulated, and no real payment is made. Do not enter real card or banking details.
-          </p>
-        </div>
+        ) : (
+          <div className="security-assurance-banner" role="note">
+            <ShieldCheck size={19} />
+            <p>
+              <strong>Secure gateway checkout.</strong> Payment details are entered on Cashfree;
+              this site never collects or stores your card or UPI credentials.
+            </p>
+            <CreditCard size={19} />
+          </div>
+        )}
       </div>
     </Modal>
   );
