@@ -1,15 +1,39 @@
-﻿node_modules
-**/node_modules/
-.env
-.env.*
-!.env.example
+# Dependencies and build output (recreate with: npm ci && npm run build)
+node_modules/
+dist/
+build/
+.vite/
+coverage/
+
+# Python
 .venv/
 venv/
 __pycache__/
-*.pyc
-db.sqlite3
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.coverage
+.coverage.*
+htmlcov/
+
+# Local data: databases, uploads, logs
+*.sqlite3
 media/
 staticfiles/
-dist/
-build/
 *.log
+
+# Secrets: real values live only in .env on each machine or server
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.crt
+
+# One-off debug scripts (they read .env and call outside services)
+/carepulse-backend/diag*.py
+
+# Editors and OS
+.DS_Store
+Thumbs.db
+.idea/

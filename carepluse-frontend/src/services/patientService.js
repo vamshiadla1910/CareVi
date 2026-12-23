@@ -251,8 +251,30 @@ function updateBell(records) {
 
 /* ---------- public functions (same names as before) ---------- */
 
+// Backend booking field -> the Book Appointment form field that shows its error
+const BOOKING_FORM_FIELDS = {
+  patient_name: 'patientName',
+  phone_number: 'phone',
+  service: 'serviceRequired',
+  purpose: 'purpose',
+  care_requirements: 'description',
+  preferred_time: 'treatmentTime',
+  appointment_date: 'preferredDate',
+  address: 'address',
+};
+
+/** { care_requirements: ['Too short.'] } -> { description: 'Too short.' } (fields the form does not show are left out) */
+function toBookingFormErrors(errors = {}) {
+  return Object.fromEntries(
+    Object.entries(errors)
+      .filter(([key]) => BOOKING_FORM_FIELDS[key])
+      .map(([key, msgs]) => [BOOKING_FORM_FIELDS[key], Array.isArray(msgs) ? String(msgs[0]) : String(msgs)]),
+  );
+}
+
 /**
  * Submit a new patient appointment request (Book Appointment form).
+ * On a validation error the thrown error carries fieldErrors, keyed by the form's field names.
  * Saved on the server with status "Pending Approval".
  */
 export async function submitPatientRequest(data) {
@@ -278,6 +300,7 @@ export async function submitPatientRequest(data) {
     if (err.status === 403) {
       throw Object.assign(new Error('Only patient accounts can book appointments. Please sign in with a patient account.'), { status: 403 });
     }
+    err.fieldErrors = toBookingFormErrors(err.errors);
     throw err;
   }
 
