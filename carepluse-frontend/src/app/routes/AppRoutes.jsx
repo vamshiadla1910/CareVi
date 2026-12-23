@@ -4,43 +4,43 @@ import Navbar from '../../components/Navbar/Navbar';
 import Footer from '../../components/Footer/Footer';
 
 // Public Pages
-import Home from '../../modules/website/pages/Home/Home';
-import About from '../../modules/website/pages/About/About';
-import Services from '../../modules/website/pages/Services/Services';
-import Contact from '../../modules/website/pages/Contact/Contact';
-import BookAppointment from '../../modules/website/pages/BookAppointment/BookAppointment';
-import Jobs from '../../modules/website/pages/Jobs/Jobs';
-import TrackApplication from '../../modules/website/pages/TrackApplication/TrackApplication';
+import Home from '../../modules/home/pages/Home';
+import About from '../../modules/about/pages/About';
+import Services from '../../modules/services/pages/Services';
+import Contact from '../../modules/contact/pages/Contact';
+import BookAppointment from '../../modules/booking/pages/BookAppointment';
+import Jobs from '../../modules/jobs/pages/Jobs';
+import TrackApplication from '../../modules/jobs/pages/TrackApplication';
 
 // User Auth & Profile Pages
-import UserRegister from '../../modules/authentication/Register/UserRegister';
-import UserLogin from '../../modules/authentication/Login/UserLogin';
-import UserProfile from '../../modules/website/pages/UserProfile/UserProfile';
-import UserRequests from '../../modules/website/pages/UserRequests/UserRequests';
-import BookingHistory from '../../modules/website/pages/BookingHistory/BookingHistory';
-import NurseReplacement from '../../modules/website/pages/NurseReplacement/NurseReplacement';
+import UserRegister from '../../modules/authentication/pages/UserRegister';
+import UserLogin from '../../modules/authentication/pages/UserLogin';
+import UserProfile from '../../modules/user/pages/UserProfile';
+import UserRequests from '../../modules/user/pages/UserRequests';
+import BookingHistory from '../../modules/booking/pages/BookingHistory';
+import NurseReplacement from '../../modules/booking/pages/NurseReplacement';
 
 // Admin Auth & Protected Routes
-import AdminLogin from '../../modules/authentication/Login/AdminLogin';
-import ForgotPassword from '../../modules/authentication/Password/ForgotPassword';
-import ResetPassword from '../../modules/authentication/Password/ResetPassword';
-import ProtectedRoute from '../../modules/authentication/ProtectedRoutes/ProtectedRoute';
+import AdminLogin from '../../modules/authentication/pages/AdminLogin';
+import ForgotPassword from '../../modules/authentication/pages/ForgotPassword';
+import ResetPassword from '../../modules/authentication/pages/ResetPassword';
+import ProtectedRoute from '../../modules/authentication/components/ProtectedRoute/ProtectedRoute';
 
 // Admin Layout & Pages
 import AdminLayout from '../../modules/admin/layout/AdminLayout';
-import Overview from '../../modules/admin/pages/Overview/Overview';
-import Patients from '../../modules/admin/pages/Patients/Patients';
-import Ratings from '../../modules/admin/pages/Ratings/Ratings';
-import NurseChangeRequests from '../../modules/admin/pages/NurseChangeRequests/NurseChangeRequests';
-import JobApplications from '../../modules/admin/pages/JobApplications/JobApplications';
-import NewNurse from '../../modules/admin/pages/AddNewNurse/NewNurse';
-import Profile from '../../modules/admin/pages/Profile/Profile';
+import Overview from '../../modules/admin/pages/Overview';
+import Patients from '../../modules/admin/pages/Patients';
+import Ratings from '../../modules/admin/pages/Ratings';
+import NurseChangeRequests from '../../modules/admin/pages/NurseChangeRequests';
+import JobApplications from '../../modules/admin/pages/JobApplications';
+import NewNurse from '../../modules/admin/pages/NewNurse';
+import Profile from '../../modules/admin/pages/Profile';
 
 // Nurse Dashboard Layout & Pages
 import NurseLayout from '../../modules/nurse/layout/NurseLayout';
-import NurseOverview from '../../modules/nurse/pages/NurseOverview/NurseOverview';
-import AssignedPatients from '../../modules/nurse/pages/AssignedPatients/AssignedPatients';
-import NurseProfile from '../../modules/nurse/pages/NurseProfile/NurseProfile';
+import NurseOverview from '../../modules/nurse/pages/NurseOverview';
+import AssignedPatients from '../../modules/nurse/pages/AssignedPatients';
+import NurseProfile from '../../modules/nurse/pages/NurseProfile';
 
 import './AppRoutes.css';
 
