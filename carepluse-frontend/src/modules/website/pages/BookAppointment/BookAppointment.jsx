@@ -386,6 +386,8 @@ export function BookAppointment() {
       setErrors({});
     } catch (err) {
       const msg = err.message || 'Failed to submit appointment request. Please try again.';
+      // Show the backend's per-field messages under the matching inputs
+      if (err.fieldErrors && Object.keys(err.fieldErrors).length) setErrors((prev) => ({ ...prev, ...err.fieldErrors }));
       setSubmitError(msg);
       addToast(msg, 'error');
     } finally { setLoading(false); }

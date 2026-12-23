@@ -1,0 +1,11 @@
+# Secret scanning rules for Gitleaks (https://github.com/gitleaks/gitleaks).
+# Uses all of Gitleaks' built-in rules; the only exception is listed below.
+title = "CarePulse secret scanning"
+
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "The fake password the backend tests sign in with. It is not used by any real account."
+regexTarget = "secret"
+regexes = ['''^Care-Pulse-2026$''']
