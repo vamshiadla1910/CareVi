@@ -2,18 +2,20 @@ import React, { useState, useEffect } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { Phone, Mail, MapPin, ShieldCheck, Activity } from "lucide-react";
 import "./Footer.css";
+import { ROUTES } from '../../app/config/routes';
+import { SYMBOLS } from '../../app/config/symbols';
 
 /* ================= DATA ================= */
 const CONTENT = {
   privacy: {
     title: "Patient Privacy Policy",
     sub: "Draft v1.0 • How we collect, use, store and protect your health data • DPDP Act 2023",
-    badge: "🔒 100% Private",
+    badge: `${SYMBOLS.LOCK} 100% Private`,
     leftTitle: "Your Data. Your Privacy. Our Responsibility.",
     leftText: "Consent-first • Minimum data • Secure storage • No selling of data",
     image: "/assets/images/about-mission.jpg",
     agree: "I have read and understood the Privacy Policy",
-    button: "Got It →",
+    button: `Got It ${SYMBOLS.ARROW_RIGHT}`,
     sections: [
       ["1. What We Collect", "Name, age, gender, phone, address, location, patient condition, mobility, allergies, medication, doctor's instructions, prescriptions, ID documents, and booking / payment details. We collect only what is needed to arrange safe nursing care."],
       ["2. Why We Collect It", "To verify identity, match the right nurse, share only the care details a nurse needs, send booking updates, process payment, and meet legal / safety duties. Health data is used only for care delivery, never for unrelated marketing."],
@@ -31,12 +33,12 @@ const CONTENT = {
   governance: {
     title: "Clinical Governance",
     sub: "How we keep every home visit safe, supervised and accountable.",
-    badge: "🛡 NABH & ISO Standards",
+    badge: `${SYMBOLS.SHIELD} NABH & ISO Standards`,
     leftTitle: "Safe Care. Supervised Nurses. Every Visit.",
     leftText: "Verified nurses • Clinical supervisor • Incident reporting • Audits",
     image: "/assets/images/about-clinical.jpg",
     agree: "I have read the Clinical Governance standards",
-    button: "Got It →",
+    button: `Got It ${SYMBOLS.ARROW_RIGHT}`,
     sections: [
       ["1. Nurse Verification", "Every nurse passes identity, address, qualification, council registration and experience checks before activation. Documents are re-checked on expiry or on complaint."],
       ["2. Scope Of Practice", "Nurses work only within their verified scope and only on valid doctor's instructions. No procedure outside qualification, registration or medical orders is permitted."],
@@ -54,12 +56,12 @@ const CONTENT = {
   terms: {
     title: "Terms & Conditions",
     sub: "Draft v1.0 • For Hyderabad Home Nursing Services Platform • Please read carefully before booking.",
-    badge: "✓ Trusted Care",
+    badge: `${SYMBOLS.CHECK} Trusted Care`,
     leftTitle: "Care With Compassion, Backed By Compliance.",
     leftText: "Verified nurses • Doctor-coordinated care • 24/7 clinical support",
     image: "/assets/images/about-clinical.jpg",
     agree: "I have read and agree to the Terms & Conditions",
-    button: "Accept & Continue →",
+    button: `Accept & Continue ${SYMBOLS.ARROW_RIGHT}`,
     sections: [
       ["1. Introduction, Acceptance & Definitions", "By creating an account, submitting a request or applying for work on this platform, you agree to these Terms. If you do not agree, please do not use the platform. CarePulse, Hyderabad, Telangana, India (\"we\", \"us\") operates this platform. Definitions: Platform, Company, Patient, Requester, Nurse / Provider, Admin, Service, Request, Application, Booking, Advance Amount, Verified Nurse. Version: Draft v1.0."],
       ["2. Our Role: A Platform, Not An Emergency Or Medical Provider", "The platform connects patients with nurses and allied professionals who have been through our verification process. Each professional is responsible for the care they provide. The platform is NOT an emergency service. In an emergency, call 112 / local emergency services or go to the nearest hospital immediately. Nothing on this platform is medical advice. Care is delivered only in line with the patient's doctor's instructions and the nurse's verified scope."],
@@ -114,7 +116,7 @@ function LegalModal({ type, onClose }) {
         onClick={(e) => e.stopPropagation()}
         style={{ position: "relative", width: "min(1080px,100%)", height: "min(640px,92vh)", background: "#fff", borderRadius: 22, overflow: "hidden", display: "flex", boxShadow: "0 30px 80px rgba(0,0,0,.4)" }}
       >
-        <button onClick={onClose} style={{ position: "absolute", top: 12, right: 12, zIndex: 10, width: 36, height: 36, border: 0, borderRadius: "50%", background: "#fff", color: "#123B5D", fontSize: 16, cursor: "pointer", boxShadow: "0 4px 14px rgba(0,0,0,.25)" }}>✕</button>
+        <button onClick={onClose} style={{ position: "absolute", top: 12, right: 12, zIndex: 10, width: 36, height: 36, border: 0, borderRadius: "50%", background: "#fff", color: "#123B5D", fontSize: 16, cursor: "pointer", boxShadow: "0 4px 14px rgba(0,0,0,.25)" }}>{SYMBOLS.CLOSE}</button>
 
         {/* LEFT IMAGE */}
         <div style={{ width: "38%", position: "relative", flexShrink: 0, overflow: "hidden", background: "#123B5D", display: "block" }}>
@@ -140,7 +142,7 @@ function LegalModal({ type, onClose }) {
           </div>
 
           <div style={{ marginTop: 14, background: "#fff3f3", border: "1px solid #ffc9c9", borderRadius: 12, padding: "10px 12px", fontSize: 13, lineHeight: 1.5, color: "#7a1a1a" }}>
-            <strong>⚠ Not an emergency service.</strong> In an emergency, call <b>112</b> or go to the nearest hospital immediately.
+            <strong>{SYMBOLS.WARNING} Not an emergency service.</strong> In an emergency, call <b>112</b> or go to the nearest hospital immediately.
           </div>
 
           <div style={{ flex: 1, overflowY: "auto", padding: "14px 6px 10px 0", marginTop: 4 }}>
@@ -162,7 +164,7 @@ function LegalModal({ type, onClose }) {
               onClick={() => {
                 if (!agreed) { alert("Please tick the checkbox to continue."); return; }
                 onClose();
-                if (type === "terms") window.location.href = "/book-appointment";
+                if (type === "terms") window.location.href = ROUTES.BOOK_APPOINTMENT;
               }}
               style={{ border: 0, cursor: "pointer", whiteSpace: "nowrap", color: "#fff", fontWeight: 700, padding: "11px 18px", borderRadius: 30, background: "linear-gradient(90deg,#008C83,#2563EB)" }}
             >
@@ -181,7 +183,7 @@ function Footer() {
   const [legalType, setLegalType] = useState(null);
 
   const onLogoClick = () => {
-    if (pathname === "/" || pathname === "/home") window.scrollTo({ top: 0, behavior: "smooth" });
+    if (pathname === ROUTES.HOME || pathname === ROUTES.HOME_ALIAS) window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
   const linkBtn = { background: "none", border: 0, color: "inherit", font: "inherit", cursor: "pointer", padding: 0, textDecoration: "underline" };
@@ -192,7 +194,7 @@ function Footer() {
         <div className="cp-footer-wrap">
           <div className="cp-footer-grid">
             <div className="cp-col cp-brand">
-              <Link to="/" className="cp-logo" onClick={onLogoClick} aria-label="CarePulse Nursing Consultancy – Home">
+              <Link to={ROUTES.HOME} className="cp-logo" onClick={onLogoClick} aria-label="CarePulse Nursing Consultancy – Home">
                 <span className="cp-logo-icon"><Activity size={26} /></span>
                 <div><strong>CarePulse</strong><small>NURSING CONSULTANCY</small></div>
               </Link>
@@ -203,24 +205,24 @@ function Footer() {
             <div className="cp-col">
               <h4>Quick Links</h4>
               <ul>
-                <li><Link to="/">Home</Link></li>
-                <li><Link to="/services">Services</Link></li>
-                <li><Link to="/about">About Us</Link></li>
-                <li><Link to="/contact">Contact</Link></li>
-                <li><Link to="/book-appointment">Book Appointment</Link></li>
-                <li><Link to="/admin">Admin Dashboard</Link></li>
+                <li><Link to={ROUTES.HOME}>Home</Link></li>
+                <li><Link to={ROUTES.SERVICES}>Services</Link></li>
+                <li><Link to={ROUTES.ABOUT}>About Us</Link></li>
+                <li><Link to={ROUTES.CONTACT}>Contact</Link></li>
+                <li><Link to={ROUTES.BOOK_APPOINTMENT}>Book Appointment</Link></li>
+                <li><Link to={ROUTES.ADMIN}>Admin Dashboard</Link></li>
               </ul>
             </div>
 
             <div className="cp-col">
               <h4>Our Nursing Services</h4>
               <ul>
-                <li><Link to="/services">Post-Surgical &amp; Wound Management</Link></li>
-                <li><Link to="/services">ICU &amp; High-Dependency Home Care</Link></li>
-                <li><Link to="/services">Elderly &amp; Geriatric Nursing Care</Link></li>
-                <li><Link to="/services">Palliative &amp; Hospice Support</Link></li>
-                <li><Link to="/services">Pediatric &amp; Neonatal Specialized Care</Link></li>
-                <li><Link to="/services">Infusion &amp; IV Antibiotic Therapy</Link></li>
+                <li><Link to={ROUTES.SERVICES}>Post-Surgical &amp; Wound Management</Link></li>
+                <li><Link to={ROUTES.SERVICES}>ICU &amp; High-Dependency Home Care</Link></li>
+                <li><Link to={ROUTES.SERVICES}>Elderly &amp; Geriatric Nursing Care</Link></li>
+                <li><Link to={ROUTES.SERVICES}>Palliative &amp; Hospice Support</Link></li>
+                <li><Link to={ROUTES.SERVICES}>Pediatric &amp; Neonatal Specialized Care</Link></li>
+                <li><Link to={ROUTES.SERVICES}>Infusion &amp; IV Antibiotic Therapy</Link></li>
               </ul>
             </div>
 
@@ -241,7 +243,7 @@ function Footer() {
 
         <div className="cp-bottom">
           <div className="cp-footer-wrap cp-bottom-inner">
-            <span>© 2026 CarePulse. All rights reserved. Registered Healthcare Consultancy.</span>
+            <span>{SYMBOLS.COPYRIGHT} 2026 CarePulse. All rights reserved. Registered Healthcare Consultancy.</span>
             <span className="cp-bottom-links">
               <button type="button" style={linkBtn} onClick={() => setLegalType("privacy")}>Patient Privacy Policy</button>
               <i>•</i>

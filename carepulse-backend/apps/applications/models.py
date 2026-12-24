@@ -1,4 +1,4 @@
-"""Nurse job applications: the application, its status history, and the emails sent about it.
+"""Nurse job applications: the application and the emails sent about it.
 
 The nurse account made on approval lives in apps.nurses (NurseProfile.application links back here).
 """
@@ -15,7 +15,6 @@ from apps.common.storage import private_storage
 
 class ApplicationStatus(models.TextChoices):
     SUBMITTED = "submitted", "Submitted"
-    UNDER_REVIEW = "under_review", "Under Review"
     SHORTLISTED = "shortlisted", "Shortlisted"
     REJECTED = "rejected", "Rejected"
     APPROVED = "approved", "Approved"          # account created, email not (yet) delivered
@@ -23,7 +22,7 @@ class ApplicationStatus(models.TextChoices):
 
 
 # An application in one of these blocks a new one with the same email or mobile number.
-OPEN_STATUSES = (ApplicationStatus.SUBMITTED, ApplicationStatus.UNDER_REVIEW, ApplicationStatus.SHORTLISTED)
+OPEN_STATUSES = (ApplicationStatus.SUBMITTED, ApplicationStatus.SHORTLISTED)
 
 
 def resume_upload_path(instance, filename):
@@ -69,26 +68,10 @@ class NurseApplication(BaseModel):
         return f"{self.full_name} – {self.job_title or 'General'} ({self.get_status_display()})"
 
 
-class ApplicationStatusHistory(UUIDModel):
-    """application_status_history: one row per status change. Never edited."""
-
-    application = models.ForeignKey(NurseApplication, on_delete=models.CASCADE, related_name="status_history")
-    previous_status = models.CharField(max_length=20, choices=ApplicationStatus.choices, blank=True)
-    new_status = models.CharField(max_length=20, choices=ApplicationStatus.choices)
-    changed_by = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, blank=True,
-                                   on_delete=models.SET_NULL, related_name="+")  # empty = the system
-    remarks = models.TextField(blank=True)
-    changed_at = models.DateTimeField(auto_now_add=True, db_index=True)
-
-    class Meta:
-        db_table = "application_status_history"
-        ordering = ["changed_at"]
-        verbose_name_plural = "application status history"
-
-
 class EmailType(models.TextChoices):
     APPLICATION_RECEIVED = "application_received", "Application Received"
     ACCOUNT_CREATION = "account_creation", "Account Creation"
+    SHORTLISTED = "shortlisted", "Shortlisted"
     REJECTION = "rejection", "Rejection"
 
 

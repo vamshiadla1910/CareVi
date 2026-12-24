@@ -1,9 +1,10 @@
 import { apiClient, isBackendConnected } from './api';
 import authService from './authService';
 import { loadList, saveList, onOtherTabChange, nextIdNumber } from './sharedStore';
+import { STORAGE_KEYS, APP_EVENTS } from '../app/config/storageKeys';
 
 // Saved in this browser so nurse change requests reach the admin dashboard
-const STORAGE_KEY = 'carepulse_replacements_db';
+const STORAGE_KEY = STORAGE_KEYS.REPLACEMENTS_DB;
 
 let memoryReplacements = loadList(STORAGE_KEY, []);
 let replacementCounter = nextIdNumber(memoryReplacements, 102);
@@ -11,13 +12,13 @@ let replacementCounter = nextIdNumber(memoryReplacements, 102);
 onOtherTabChange(STORAGE_KEY, () => {
   memoryReplacements = loadList(STORAGE_KEY, []);
   replacementCounter = nextIdNumber(memoryReplacements, 102);
-  window.dispatchEvent(new CustomEvent('carepulse_replacements_updated'));
+  window.dispatchEvent(new CustomEvent(APP_EVENTS.REPLACEMENTS_UPDATED));
 });
 
 const notifyReplacementListeners = () => {
   saveList(STORAGE_KEY, memoryReplacements);
   if (typeof window !== 'undefined') {
-    window.dispatchEvent(new CustomEvent('carepulse_replacements_updated'));
+    window.dispatchEvent(new CustomEvent(APP_EVENTS.REPLACEMENTS_UPDATED));
   }
 };
 

@@ -1,5 +1,6 @@
 import React, { createContext, useContext, useState, useEffect, useCallback } from 'react';
 import authService from '../services/authService';
+import { APP_EVENTS } from '../app/config/storageKeys';
 
 const AuthContext = createContext(null);
 
@@ -20,6 +21,12 @@ export function AuthProvider({ children }) {
       setLoading(false);
     });
     return () => { active = false; };
+  }, []);
+
+  useEffect(() => {
+    const handleSessionExpired = () => setUser(null);
+    window.addEventListener(APP_EVENTS.SESSION_EXPIRED, handleSessionExpired);
+    return () => window.removeEventListener(APP_EVENTS.SESSION_EXPIRED, handleSessionExpired);
   }, []);
 
   const login = async (identifier, password, rememberMe) => {

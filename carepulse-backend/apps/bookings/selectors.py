@@ -5,8 +5,8 @@ from .models import Booking
 
 
 def all_bookings():
-    # select_related fetches the patient and service in the same query (no extra query per row).
-    return Booking.objects.select_related("user", "service")
+    # Fetch related patient, service, and payment request data in the same query.
+    return Booking.objects.select_related("user", "service", "payment_request")
 
 
 def bookings_of(user):

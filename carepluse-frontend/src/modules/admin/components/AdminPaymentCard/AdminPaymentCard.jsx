@@ -5,6 +5,7 @@ import { sendPaymentRequestToPatient } from '../../../../services/patientService
 import { useNotification } from '../../../../context/NotificationContext';
 import { Send, CheckCircle2, AlertCircle, Clock, Receipt } from 'lucide-react';
 import './AdminPaymentCard.css';
+import { REQUEST_STATUS, LEGACY_REQUEST_STATUS, PAYMENT_STATUS } from '../../../../app/config/statuses';
 
 export function AdminPaymentCard({ patient, onPaymentSent }) {
   const { addToast } = useNotification();
@@ -16,11 +17,11 @@ export function AdminPaymentCard({ patient, onPaymentSent }) {
   const [showEditForm, setShowEditForm] = useState(false);
   if (!patient) return null;
 
-  const isPendingApproval = patient.status === 'Pending Approval' || patient.status === 'New Request' || patient.requestStatus === 'Pending Approval';
-  const isRejected = patient.status === 'Rejected' || patient.requestStatus === 'Rejected';
+  const isPendingApproval = patient.status === REQUEST_STATUS.PENDING_APPROVAL || patient.status === LEGACY_REQUEST_STATUS.NEW_REQUEST || patient.requestStatus === REQUEST_STATUS.PENDING_APPROVAL;
+  const isRejected = patient.status === REQUEST_STATUS.REJECTED || patient.requestStatus === REQUEST_STATUS.REJECTED;
   const isAccepted = !isPendingApproval && !isRejected;
-  const isPaid = patient.paymentStatus === 'Payment Successful' || patient.status === 'Payment Successful';
-  const isPendingPayment = patient.paymentStatus === 'Payment Pending' || patient.status === 'Payment Pending';
+  const isPaid = patient.paymentStatus === PAYMENT_STATUS.SUCCESSFUL || patient.status === PAYMENT_STATUS.SUCCESSFUL;
+  const isPendingPayment = patient.paymentStatus === PAYMENT_STATUS.PENDING || patient.status === PAYMENT_STATUS.PENDING;
 
   useEffect(() => {
     if (patient) {
@@ -29,7 +30,7 @@ export function AdminPaymentCard({ patient, onPaymentSent }) {
       setDescription(patient.paymentDescription || `Nursing Service Advance Payment for ${patient.purpose || 'Clinical Care'}`);
       setDueDate(patient.paymentDueDate || '');
       setNotes(patient.paymentNotes || '');
-      setShowEditForm(!patient.paymentStatus || patient.paymentStatus === 'Not Initiated');
+      setShowEditForm(!patient.paymentStatus || patient.paymentStatus === PAYMENT_STATUS.NOT_INITIATED);
     }
   }, [patient?.id, patient?.status, patient?.paymentStatus, patient?.paymentAmount, patient?.paymentDescription, patient?.paymentNotes, patient?.paymentDueDate]);
 

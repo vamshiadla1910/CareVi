@@ -6,29 +6,31 @@
  * unchanged. Records now come from the server, so a request made on one computer shows up in the
  * admin dashboard on any computer.
  *
- * Still browser-only: the payment-request and nurse-assignment steps (the backend has no payment or
- * nurse-assignment API yet). They are kept in this browser, linked to each request's reference.
+ * Payment requests and booking decisions are stored on the backend. Nurse assignment still uses
+ * the existing browser workflow until its API is connected.
  */
 import { AVAILABLE_AGENTS } from './mockData';
 import { assignNurse } from './nurseAssignmentService';
 import { createBookingFromPatientAssignment } from './bookingService';
-import { createPaymentRequest } from './paymentService';
+import { createPaymentRequest, getPaymentHistory, verifyPaymentRequest } from './paymentService';
 import authService, { backendRequest } from './authService';
 import { onOtherTabChange } from './sharedStore';
+import { STORAGE_KEYS, APP_EVENTS } from '../app/config/storageKeys';
+import { REQUEST_STATUS, PAYMENT_STATUS, PAYMENT_CODES, BOOKING_CODES, LEGACY_REQUEST_STATUS } from '../app/config/statuses';
 
 const BOOKINGS = '/api/v1/bookings';
 
 // Backend status → the words the dashboard already uses
 const STATUS_TEXT = {
-  PENDING: 'Pending Approval',
-  APPROVED: 'Accepted',
-  REJECTED: 'Rejected',
-  CANCELLED: 'Cancelled',
-  COMPLETED: 'Completed',
+  PENDING: REQUEST_STATUS.PENDING_APPROVAL,
+  APPROVED: REQUEST_STATUS.ACCEPTED,
+  REJECTED: REQUEST_STATUS.REJECTED,
+  CANCELLED: REQUEST_STATUS.CANCELLED,
+  COMPLETED: REQUEST_STATUS.COMPLETED,
 };
 
 /* ---------- browser-only payment / nurse steps, keyed by booking reference ---------- */
-const WORKFLOW_KEY = 'carepulse_patient_workflow';
+const WORKFLOW_KEY = STORAGE_KEYS.PATIENT_WORKFLOW;
 
 function loadWorkflow() {
   try {
@@ -56,8 +58,8 @@ function saveWorkflow(reference, changes, historyEntry) {
 
 const notifyListeners = () => {
   if (typeof window !== 'undefined') {
-    window.dispatchEvent(new CustomEvent('carepulse_patients_updated'));
-    window.dispatchEvent(new CustomEvent('carepulse_nurse_updated'));
+    window.dispatchEvent(new CustomEvent(APP_EVENTS.PATIENTS_UPDATED));
+    window.dispatchEvent(new CustomEvent(APP_EVENTS.NURSE_UPDATED));
   }
 };
 
@@ -84,27 +86,70 @@ function currentRole() {
   return authService.getCurrentUser()?.role || null;
 }
 
+function paymentReference(payment) {
+  return payment.booking_reference
+    || payment.bookingReference
+    || payment.patient_id
+    || payment.patientId
+    || payment.booking?.booking_reference
+    || payment.booking_id
+    || '';
+}
+
+function attachPaymentRequests(bookings, paymentRequests) {
+  const byBooking = new Map();
+  for (const payment of paymentRequests) {
+    const reference = paymentReference(payment);
+    if (reference) byBooking.set(String(reference), payment);
+  }
+  return bookings.map((booking) => ({
+    ...booking,
+    payment_request: booking.payment_request
+      || byBooking.get(String(booking.booking_reference))
+      || byBooking.get(String(booking.id))
+      || null,
+  }));
+}
+
 /** A booking from the server → the patient-request record the screens use. */
 function toPatientRecord(b) {
   bookingIdByReference.set(b.booking_reference, b.id);
   const extra = workflow[b.booking_reference] || {};
+  const payment = b.payment_request;
+  const paymentStatusValue = String(payment?.status || payment?.payment_status || '').toUpperCase();
+  const paymentLabels = {
+    REQUESTED: PAYMENT_STATUS.PENDING,
+    PENDING: PAYMENT_STATUS.PENDING,
+    PAID: PAYMENT_STATUS.SUCCESSFUL,
+    FAILED: PAYMENT_STATUS.FAILED,
+    EXPIRED: 'Payment Expired',
+    REFUND_PENDING: 'Refund Pending',
+    REFUNDED: 'Refunded',
+    'PAYMENT PENDING': PAYMENT_STATUS.PENDING,
+    'PAYMENT SUCCESSFUL': PAYMENT_STATUS.SUCCESSFUL,
+    'PAYMENT FAILED': PAYMENT_STATUS.FAILED,
+    'PAYMENT EXPIRED': 'Payment Expired',
+  };
+  const normalizedPayment = paymentStatusValue === PAYMENT_CODES.SUCCESS ? PAYMENT_CODES.PAID : paymentStatusValue;
+  const paymentStatus = b.status === BOOKING_CODES.REJECTED || b.status === BOOKING_CODES.CANCELLED
+    ? 'Payment Cancelled'
+    : payment ? paymentLabels[normalizedPayment] || PAYMENT_STATUS.PENDING : PAYMENT_STATUS.NOT_INITIATED;
   const requestDate = nowStamp(new Date(b.created_at));
   const service = b.service_name;
   const purpose = b.purpose && b.purpose !== service ? `${service} (${b.purpose})` : service;
 
-  // After approval, the browser-only payment / nurse steps show their own status.
   let status = STATUS_TEXT[b.status] || b.status;
-  if (b.status === 'APPROVED' && extra.status) status = extra.status;
+  if (b.status === BOOKING_CODES.APPROVED) {
+    if (paymentStatus === PAYMENT_STATUS.PENDING || paymentStatus === PAYMENT_STATUS.SUCCESSFUL || paymentStatus === PAYMENT_STATUS.FAILED || paymentStatus === 'Payment Expired') {
+      status = paymentStatus;
+    } else if (paymentStatus === PAYMENT_STATUS.NOT_INITIATED && extra.assignmentStatus === REQUEST_STATUS.NURSE_ASSIGNED) {
+      status = extra.status || REQUEST_STATUS.ACCEPTED;
+    }
+  }
 
-  const rejected = b.status === 'REJECTED';
+  const rejected = b.status === BOOKING_CODES.REJECTED;
+  const numericAmount = payment ? Number(payment.amount ?? payment.numericAmount ?? payment.numeric_amount) : null;
   return {
-    paymentAmount: null,
-    numericAmount: 0,
-    paymentDescription: '',
-    paymentDueDate: null,
-    paymentDate: null,
-    transactionId: null,
-    paymentMethod: null,
     acceptedDate: null,
     rejectedDate: null,
     assignedAgent: null,
@@ -132,8 +177,20 @@ function toPatientRecord(b) {
     status,
     requestStatus: status,
     bookingStatus: b.status,
-    paymentStatus: rejected ? 'Payment Cancelled' : extra.paymentStatus || 'Not Initiated',
-    assignmentStatus: rejected ? 'Not Assigned' : extra.assignmentStatus || 'Not Assigned',
+    paymentStatus,
+    assignmentStatus: rejected ? 'Not Assigned'
+      : paymentStatus === PAYMENT_STATUS.SUCCESSFUL ? extra.assignmentStatus || 'Ready for Assignment' : 'Not Assigned',
+    assignedAgent: paymentStatus === PAYMENT_STATUS.SUCCESSFUL ? extra.assignedAgent || null : null,
+    paymentAmount: numericAmount == null ? null : `₹${numericAmount.toLocaleString('en-IN', { minimumFractionDigits: 2 })}`,
+    numericAmount,
+    paymentRequestId: payment?.id || payment?.payment_request_id || null,
+    paymentDescription: payment?.description || '',
+    paymentNotes: payment?.notes || '',
+    paymentDueDate: payment?.due_date || payment?.dueDate || payment?.due_at || null,
+    paymentRequestDate: payment?.requested_at || payment?.created_at || null,
+    paymentDate: payment?.paid_at || payment?.paidDate || null,
+    transactionId: null,
+    paymentMethod: payment?.payment_method || null,
     rejectionReason: rejected ? b.admin_notes || 'Service requirements cannot be accommodated at this location/time.' : '',
     adminNotes: b.admin_notes,
     history: [
@@ -180,7 +237,7 @@ async function changeStatus(reference, status, adminNotes) {
  * The admin header's notification bell lists the newest requests saved under this key.
  * Keep a short copy of the newest server requests there (only when something new arrives).
  */
-const BELL_KEY = 'carepulse_patients_db';
+const BELL_KEY = STORAGE_KEYS.PATIENTS_DB;
 
 function updateBell(records) {
   const newest = records.slice(0, 3).map(({ id, patientName, purpose, createdAt }) => ({ id, patientName, purpose, createdAt }));
@@ -196,8 +253,30 @@ function updateBell(records) {
 
 /* ---------- public functions (same names as before) ---------- */
 
+// Backend booking field -> the Book Appointment form field that shows its error
+const BOOKING_FORM_FIELDS = {
+  patient_name: 'patientName',
+  phone_number: 'phone',
+  service: 'serviceRequired',
+  purpose: 'purpose',
+  care_requirements: 'description',
+  preferred_time: 'treatmentTime',
+  appointment_date: 'preferredDate',
+  address: 'address',
+};
+
+/** { care_requirements: ['Too short.'] } -> { description: 'Too short.' } (fields the form does not show are left out) */
+function toBookingFormErrors(errors = {}) {
+  return Object.fromEntries(
+    Object.entries(errors)
+      .filter(([key]) => BOOKING_FORM_FIELDS[key])
+      .map(([key, msgs]) => [BOOKING_FORM_FIELDS[key], Array.isArray(msgs) ? String(msgs[0]) : String(msgs)]),
+  );
+}
+
 /**
  * Submit a new patient appointment request (Book Appointment form).
+ * On a validation error the thrown error carries fieldErrors, keyed by the form's field names.
  * Saved on the server with status "Pending Approval".
  */
 export async function submitPatientRequest(data) {
@@ -223,13 +302,14 @@ export async function submitPatientRequest(data) {
     if (err.status === 403) {
       throw Object.assign(new Error('Only patient accounts can book appointments. Please sign in with a patient account.'), { status: 403 });
     }
+    err.fieldErrors = toBookingFormErrors(err.errors);
     throw err;
   }
 
   const patient = toPatientRecord(res.booking);
   // Lets the "My Requests" page open this request straight away
   try {
-    localStorage.setItem('carepulse_latest_request_id', patient.id);
+    localStorage.setItem(STORAGE_KEYS.LATEST_REQUEST_ID, patient.id);
   } catch { /* storage blocked */ }
   notifyListeners();
   return { success: true, message: res.message, patient };
@@ -242,8 +322,14 @@ export async function submitPatientRequest(data) {
 export async function getPatients(filter = {}) {
   const role = currentRole();
   let bookings = [];
-  if (role === 'admin') bookings = await fetchAll(`${BOOKINGS}/`);
-  else if (role === 'user') bookings = await fetchAll(`${BOOKINGS}/my-bookings/`);
+  if (role === 'admin' || role === 'user') {
+    const bookingUrl = role === 'admin' ? `${BOOKINGS}/` : `${BOOKINGS}/my-bookings/`;
+    const [bookingResults, paymentRequests] = await Promise.all([
+      fetchAll(bookingUrl),
+      getPaymentHistory(),
+    ]);
+    bookings = attachPaymentRequests(bookingResults, paymentRequests);
+  }
   let results = bookings.map(toPatientRecord);
   if (role === 'admin') updateBell(results);
 
@@ -265,12 +351,17 @@ export async function getPatients(filter = {}) {
 export async function getPatientById(id) {
   const bookingId = await bookingIdFor(id);
   const data = await backendRequest(`${BOOKINGS}/${bookingId}/`);
-  return toPatientRecord(data.booking);
+  let booking = data.booking;
+  if (!booking.payment_request) {
+    const paymentRequests = await getPaymentHistory();
+    booking = attachPaymentRequests([booking], paymentRequests)[0];
+  }
+  return toPatientRecord(booking);
 }
 
 /** Accept a request (admin). The note, if any, is shown to the patient. */
 export async function acceptPatientRequest(id, note = '') {
-  const booking = await changeStatus(id, 'APPROVED', note || undefined);
+  const booking = await changeStatus(id, BOOKING_CODES.APPROVED, note || undefined);
   saveWorkflow(id, { acceptedDate: nowStamp() }, {
     date: nowStamp(), action: `Request Accepted by Clinical Administrator${note ? `: ${note}` : ''}`, actor: 'Admin',
   });
@@ -278,10 +369,41 @@ export async function acceptPatientRequest(id, note = '') {
   return toPatientRecord(booking);
 }
 
+/** Approve a patient request and dispatch its payment request as one admin action. */
+export async function acceptPatientRequestWithPayment(id, { amount, description, notes = '', dueDate = null }, adminNote = '') {
+  const numericAmount = parseFloat(String(amount).replace(/[^0-9.]/g, ''));
+  if (!Number.isFinite(numericAmount) || numericAmount <= 0) {
+    throw new Error('Enter a valid payment amount before accepting this request.');
+  }
+  if (dueDate) {
+    const due = new Date(`${dueDate}T23:59:59`);
+    if (Number.isNaN(due.getTime()) || due < new Date()) {
+      throw new Error('Choose a valid future payment due date, or leave it blank.');
+    }
+  }
+
+  const current = await getPatientById(id);
+  if (current.bookingStatus === BOOKING_CODES.REJECTED || current.bookingStatus === BOOKING_CODES.CANCELLED) {
+    throw new Error(`Cannot accept a ${current.status.toLowerCase()} request.`);
+  }
+  if (current.bookingStatus === BOOKING_CODES.PENDING) {
+    await acceptPatientRequest(id, adminNote);
+  } else if (current.bookingStatus !== BOOKING_CODES.APPROVED) {
+    throw new Error('This request can no longer be accepted.');
+  }
+
+  return sendPaymentRequestToPatient(id, {
+    amount: numericAmount,
+    description,
+    notes,
+    dueDate,
+  });
+}
+
 /** Reject a request (admin). The reason is shown to the patient. */
 export async function rejectPatientRequest(id, reason = '') {
   const text = reason || 'Service requirements cannot be accommodated at this location/time.';
-  const booking = await changeStatus(id, 'REJECTED', text);
+  const booking = await changeStatus(id, BOOKING_CODES.REJECTED, text);
   saveWorkflow(id, { rejectedDate: nowStamp() }, {
     date: nowStamp(), action: `Request Rejected by Clinical Administrator: ${text}`, actor: 'Admin',
   });
@@ -289,63 +411,35 @@ export async function rejectPatientRequest(id, reason = '') {
   return toPatientRecord(booking);
 }
 
-/** Send a payment request to the patient (admin). Browser-only step, see the note at the top. */
+/** Send a payment request to the patient (admin). Amount and status are stored by the backend. */
 export async function sendPaymentRequestToPatient(id, { amount, description, notes = '', dueDate = null }) {
   const current = await getPatientById(id);
-  if (current.bookingStatus === 'REJECTED' || current.bookingStatus === 'CANCELLED') {
+  if (current.bookingStatus === BOOKING_CODES.REJECTED || current.bookingStatus === BOOKING_CODES.CANCELLED) {
     throw new Error(`Cannot send payment request for a ${current.status.toLowerCase()} request.`);
   }
-  if (current.bookingStatus === 'PENDING') {
+  if (current.bookingStatus === BOOKING_CODES.PENDING) {
     throw new Error('Accept this patient request before sending a payment request.');
   }
 
-  const numericAmount = parseFloat(String(amount).replace(/[^0-9.]/g, '')) || 0;
-  if (numericAmount <= 0) throw new Error('Please enter a valid positive payment amount.');
-  const formattedAmount = `₹${numericAmount.toLocaleString('en-IN')}`;
-
   await createPaymentRequest({
     patientId: id,
-    amount: formattedAmount,
+    amount,
     description: description || 'Clinical Nursing Care Advance Deposit',
     notes: notes || '',
     dueDate,
   });
 
-  saveWorkflow(id, {
-    status: 'Payment Pending',
-    paymentStatus: 'Payment Pending',
-    paymentAmount: formattedAmount,
-    numericAmount,
-    paymentDescription: description || 'Clinical Nursing Care Advance Deposit',
-    paymentNotes: notes || '',
-    paymentDueDate: dueDate || null,
-    paymentRequestDate: nowStamp(),
-  }, { date: nowStamp(), action: `Payment Request of ${formattedAmount} dispatched to Patient Portal`, actor: 'Admin' });
   notifyListeners();
   return getPatientById(id);
 }
 
-/** Record a verified payment. Browser-only step, see the note at the top. */
-export async function recordPaymentSuccess(id, { transactionId, paymentMethod, paidDate, amount }) {
-  const paid = paidDate || nowStamp();
-  saveWorkflow(id, {
-    status: 'Payment Successful',
-    paymentStatus: 'Payment Successful',
-    assignmentStatus: 'Ready for Assignment',
-    transactionId,
-    paymentMethod: paymentMethod || 'UPI / NetBanking',
-    paymentDate: paid,
-  }, {
-    date: paid,
-    action: `Payment Verified: ${transactionId} (${amount || workflow[id]?.paymentAmount || ''} via ${paymentMethod || 'Online'})`,
-    actor: 'Payment Gateway',
-  });
+/** A browser callback only asks the backend to verify; it cannot mark a request paid. */
+export async function recordPaymentSuccess(id) {
+  const current = await getPatientById(id);
+  if (!current.paymentRequestId) throw new Error('This booking has no payment request to verify.');
+  await verifyPaymentRequest(current.paymentRequestId);
   notifyListeners();
-  try {
-    return await getPatientById(id);
-  } catch {
-    return null;
-  }
+  return getPatientById(id);
 }
 
 /** Extra details kept in this browser (the request's own fields stay as the patient sent them). */
@@ -357,9 +451,9 @@ export async function updatePatientDetails(id, updates) {
 
 /** General status change. Accept / Reject / Cancel / Complete go to the server. */
 export async function updatePatientStatus(id, newStatus, note = '') {
-  const server = { Accepted: 'APPROVED', Approved: 'APPROVED', Rejected: 'REJECTED', Cancelled: 'CANCELLED', Completed: 'COMPLETED' };
-  if (newStatus === 'Accepted' || newStatus === 'Approved') return acceptPatientRequest(id, note);
-  if (newStatus === 'Rejected') return rejectPatientRequest(id, note);
+  const server = { Accepted: BOOKING_CODES.APPROVED, Approved: BOOKING_CODES.APPROVED, Rejected: BOOKING_CODES.REJECTED, Cancelled: BOOKING_CODES.CANCELLED, Completed: BOOKING_CODES.COMPLETED };
+  if (newStatus === REQUEST_STATUS.ACCEPTED || newStatus === LEGACY_REQUEST_STATUS.APPROVED) return acceptPatientRequest(id, note);
+  if (newStatus === REQUEST_STATUS.REJECTED) return rejectPatientRequest(id, note);
   if (server[newStatus]) {
     const booking = await changeStatus(id, server[newStatus], note || undefined);
     notifyListeners();
@@ -378,7 +472,7 @@ export async function updatePatientStatus(id, newStatus, note = '') {
  */
 export async function assignAgentToPatient(id, agent) {
   const current = await getPatientById(id);
-  if (current.paymentStatus !== 'Payment Successful') {
+  if (current.paymentStatus !== PAYMENT_STATUS.SUCCESSFUL) {
     throw new Error('Cannot assign a nurse until payment is confirmed as "Payment Successful".');
   }
 
@@ -395,7 +489,7 @@ export async function assignAgentToPatient(id, agent) {
     avatar: agent.avatar || 'https://images.unsplash.com/photo-1622253692010-333f2da6031d?auto=format&fit=crop&w=400&q=80',
     assignedAt,
   };
-  saveWorkflow(id, { status: 'Nurse Assigned', assignmentStatus: 'Nurse Assigned', assignedAgent }, {
+  saveWorkflow(id, { status: REQUEST_STATUS.NURSE_ASSIGNED, assignmentStatus: REQUEST_STATUS.NURSE_ASSIGNED, assignedAgent }, {
     date: assignedAt, action: `Assigned to Registered Nurse: ${agent.name} (${agent.agentId || 'CP-AGT'})`, actor: 'Admin',
   });
 
@@ -421,6 +515,7 @@ export default {
   getPatients,
   getPatientById,
   acceptPatientRequest,
+  acceptPatientRequestWithPayment,
   rejectPatientRequest,
   sendPaymentRequestToPatient,
   recordPaymentSuccess,

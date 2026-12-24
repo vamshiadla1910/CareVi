@@ -1,5 +1,7 @@
 import { apiClient, isBackendConnected } from './api';
 import { AVAILABLE_AGENTS } from './mockData';
+import { APP_EVENTS } from '../app/config/storageKeys';
+import { REQUEST_STATUS } from '../app/config/statuses';
 
 let assignmentCounter = 701;
 let memoryAssignments = [
@@ -11,14 +13,14 @@ let memoryAssignments = [
     nurseName: 'Staff Nurse Rajesh K.',
     serviceName: 'Infusion / IV Therapy',
     assignedDate: '2026-11-15 02:00 PM',
-    assignmentStatus: 'Nurse Assigned',
+    assignmentStatus: REQUEST_STATUS.NURSE_ASSIGNED,
   }
 ];
 
 const notifyAssignmentListeners = () => {
   if (typeof window !== 'undefined') {
-    window.dispatchEvent(new CustomEvent('carepulse_nurse_updated'));
-    window.dispatchEvent(new CustomEvent('carepulse_patients_updated'));
+    window.dispatchEvent(new CustomEvent(APP_EVENTS.NURSE_UPDATED));
+    window.dispatchEvent(new CustomEvent(APP_EVENTS.PATIENTS_UPDATED));
   }
 };
 
@@ -59,7 +61,7 @@ export async function assignNurse({ patientId, nurseId, nurse, patientRequest })
     nurseName: nurse?.name || 'Staff Nurse',
     serviceName: patientRequest?.purpose || 'Clinical Nursing Care',
     assignedDate: formattedDate,
-    assignmentStatus: 'Nurse Assigned',
+    assignmentStatus: REQUEST_STATUS.NURSE_ASSIGNED,
   };
 
   memoryAssignments.unshift(newAssignment);

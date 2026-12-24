@@ -5,15 +5,16 @@ import { useAuth } from "../../context/AuthContext";
 import { useNotification } from "../../context/NotificationContext";
 import { getInitials } from "../../utils/image";
 import "./Navbar.css";
+import { ROUTES } from '../../app/config/routes';
 
 /** Where "my profile" lives for each kind of account */
-const PROFILE_PATH = { admin: "/admin/profile", nurse: "/nurse/profile", user: "/profile" };
+const PROFILE_PATH = { admin: ROUTES.ADMIN_PROFILE, nurse: ROUTES.NURSE_PROFILE, user: ROUTES.PROFILE };
 
 /** Items in the signed-in user's dropdown (profile path is filled in per role) */
 const ACCOUNT_LINKS = [
   { key: "profile", label: "My Profile", icon: UserRound },
-  { key: "history", label: "Booking History", icon: History, to: "/profile/booking-history" },
-  { key: "replacement", label: "Request Nurse Replacement", icon: RefreshCw, to: "/profile/nurse-replacement" },
+  { key: "history", label: "Booking History", icon: History, to: ROUTES.PROFILE_BOOKING_HISTORY },
+  { key: "replacement", label: "Request Nurse Replacement", icon: RefreshCw, to: ROUTES.PROFILE_NURSE_REPLACEMENT },
 ];
 
 /** Round profile photo, or the person's initials when they have no photo */
@@ -40,11 +41,11 @@ function UserAvatar({ user, size = 36 }) {
 }
 
 const NAV_LINKS = [
-  { to: "/", label: "Home", end: true },
-  { to: "/about", label: "About" },
-  { to: "/services", label: "Services" },
-  { to: "/jobs", label: "Nursing Jobs" },
-  { to: "/contact", label: "Contact" },
+  { to: ROUTES.HOME, label: "Home", end: true },
+  { to: ROUTES.ABOUT, label: "About" },
+  { to: ROUTES.SERVICES, label: "Services" },
+  { to: ROUTES.JOBS, label: "Nursing Jobs" },
+  { to: ROUTES.CONTACT, label: "Contact" },
 ];
 
 const linkClass = ({ isActive }) => (isActive ? "navbar__link navbar__link--active" : "navbar__link");
@@ -62,7 +63,7 @@ const Navbar = () => {
 
   const fullName = user?.name || user?.fullName || "My Account";
   const firstName = fullName.split(" ")[0];
-  const profilePath = PROFILE_PATH[role] || "/profile";
+  const profilePath = PROFILE_PATH[role] || ROUTES.PROFILE;
   // Admin and nurse accounts only get "My Profile"; bookings and replacements are patient features
   const accountLinks = ACCOUNT_LINKS
     .filter((l) => role === "user" || l.key === "profile")
@@ -93,7 +94,7 @@ const Navbar = () => {
     setMenuOpen(false);
     logout();
     addToast("You have been logged out.", "success");
-    navigate("/", { replace: true });
+    navigate(ROUTES.HOME, { replace: true });
   };
 
   // User dropdown: close on outside tap / Escape; arrow keys move between items
@@ -155,7 +156,7 @@ const Navbar = () => {
   return (
     <header className={`navbar${menuOpen ? " navbar--open" : ""}`} ref={headerRef}>
       <nav className="navbar__pill" aria-label="Main navigation">
-        <Link to="/" className="navbar__logo">
+        <Link to={ROUTES.HOME} className="navbar__logo">
           <span className="navbar__logo-icon">+</span>
           <span className="navbar__logo-text-wrap">
             <span className="navbar__logo-text">Care<span>Pulse</span></span>
@@ -170,7 +171,7 @@ const Navbar = () => {
         </ul>
 
         <div className="navbar__actions">
-          <Link to="/book-appointment" className="navbar__btn navbar__btn--book">Book Appointment</Link>
+          <Link to={ROUTES.BOOK_APPOINTMENT} className="navbar__btn navbar__btn--book">Book Appointment</Link>
           {isAuthenticated ? (
             <button
               type="button"
@@ -185,7 +186,7 @@ const Navbar = () => {
               <ChevronDown size={16} className="navbar__user-chevron" aria-hidden="true" />
             </button>
           ) : (
-            <Link to="/login" className="navbar__btn navbar__btn--login">Login</Link>
+            <Link to={ROUTES.LOGIN} className="navbar__btn navbar__btn--login">Login</Link>
           )}
         </div>
 
@@ -257,7 +258,7 @@ const Navbar = () => {
           ))}
         </ul>
         <div className="navbar__mobile-actions">
-          <Link to="/book-appointment" className="navbar__btn navbar__btn--book">Book Appointment</Link>
+          <Link to={ROUTES.BOOK_APPOINTMENT} className="navbar__btn navbar__btn--book">Book Appointment</Link>
           {isAuthenticated ? (
             <div className="navbar__mobile-account">
               <div className="navbar__mobile-user">
@@ -277,7 +278,7 @@ const Navbar = () => {
               </button>
             </div>
           ) : (
-            <Link to="/login" className="navbar__btn navbar__btn--login">Login</Link>
+            <Link to={ROUTES.LOGIN} className="navbar__btn navbar__btn--login">Login</Link>
           )}
         </div>
       </div>

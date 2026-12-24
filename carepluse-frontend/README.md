@@ -31,77 +31,57 @@ nursing-consultancy/
 │   └── index.html
 │
 ├── src/
+│   ├── main.jsx & main.css
 │   ├── app/
 │   │   ├── App.jsx & App.css
 │   │   ├── routes/AppRoutes.jsx & AppRoutes.css
-│   │   └── config/navigation.js & navigation.css
+│   │   └── config/
+│   │       ├── navigation.js
+│   │       ├── routes.js       ← every page address (ROUTES.LOGIN, ROUTES.ADMIN_DASHBOARD, ...)
+│   │       ├── validation.js   ← email/phone patterns, password length, shared input messages
+│   │       ├── storageKeys.js  ← browser storage keys and app event names
+│   │       └── statuses.js     ← request, payment, application, review and visit statuses
 │   │
-│   ├── components/
-│   │   ├── Navbar/Navbar.jsx & Navbar.css
-│   │   ├── Footer/Footer.jsx & Footer.css
-│   │   ├── Button/Button.jsx & Button.css
-│   │   └── Shared/
-│   │       ├── Badge/Badge.jsx & Badge.css
-│   │       ├── Card/Card.jsx & Card.css
-│   │       ├── Modal/Modal.jsx & Modal.css
-│   │       ├── LoadingSpinner/LoadingSpinner.jsx & LoadingSpinner.css
-│   │       └── Toast/Toast.jsx & Toast.css
+│   ├── components/                 ← shared by every module
+│   │   ├── Navbar/  Footer/  Button/  ChangePassword/  Dashboard/
+│   │   └── Shared/  Badge/  Card/  Modal/  LoadingSpinner/  Toast/
 │   │
 │   ├── context/
-│   │   ├── AuthContext.jsx & AuthContext.css
-│   │   └── NotificationContext.jsx & NotificationContext.css
+│   │   ├── AuthContext.jsx
+│   │   └── NotificationContext.jsx
 │   │
-│   ├── modules/
-│   │   ├── website/
-│   │   │   ├── components/
-│   │   │   │   ├── Hero/Hero.jsx & Hero.css
-│   │   │   │   ├── WhyChooseUs/WhyChooseUs.jsx & WhyChooseUs.css
-│   │   │   │   ├── HowItWorks/HowItWorks.jsx & HowItWorks.css
-│   │   │   │   ├── ServiceCard/ServiceCard.jsx & ServiceCard.css
-│   │   │   │   ├── NurseCard/NurseCard.jsx & NurseCard.css
-│   │   │   │   ├── JobCard/JobCard.jsx & JobCard.css
-│   │   │   │   └── JobApplicationModal/JobApplicationModal.jsx & JobApplicationModal.css
-│   │   │   └── pages/
-│   │   │       ├── Home/Home.jsx & Home.css
-│   │   │       ├── About/About.jsx & About.css
-│   │   │       ├── Services/Services.jsx & Services.css
-│   │   │       ├── Contact/Contact.jsx & Contact.css
-│   │   │       └── Jobs/Jobs.jsx & Jobs.css
-│   │   │
-│   │   ├── admin/
-│   │   │   ├── layout/
-│   │   │   │   ├── AdminLayout.jsx & AdminLayout.css
-│   │   │   │   ├── AdminSidebar.jsx & AdminSidebar.css
-│   │   │   │   └── AdminHeader.jsx & AdminHeader.css
-│   │   │   ├── components/
-│   │   │   │   ├── StatusBadge/StatusBadge.jsx & StatusBadge.css
-│   │   │   │   ├── PatientDetailsModal/PatientDetailsModal.jsx & PatientDetailsModal.css
-│   │   │   │   ├── AssignAgentModal/AssignAgentModal.jsx & AssignAgentModal.css
-│   │   │   │   └── ApplicationDetailsModal/ApplicationDetailsModal.jsx & ApplicationDetailsModal.css
-│   │   │   └── pages/
-│   │   │       ├── Overview/Overview.jsx & Overview.css
-│   │   │       ├── Patients/Patients.jsx & Patients.css
-│   │   │       ├── JobApplications/JobApplications.jsx & JobApplications.css
-│   │   │       ├── Settings/Settings.jsx & Settings.css
-│   │   │       └── Profile/Profile.jsx & Profile.css
-│   │   │
-│   │   └── authentication/
-│   │       ├── Login/AdminLogin.jsx & AdminLogin.css
-│   │       └── ProtectedRoutes/ProtectedRoute.jsx & ProtectedRoute.css
+│   ├── modules/                    ← one folder per business area
+│   │   ├── home/            components/ (Hero, HowItWorks, WhyChooseUs, HomeFaq, NurseCard, ServiceCard)  pages/Home
+│   │   ├── about/           components/ (AboutHero, AboutMissionVision, AboutCorePillars, AboutClinicalRigor,
+│   │   │                                 AboutSpecialists, SpecialistCard, AboutCta)                         pages/About
+│   │   ├── services/        components/ (HomeServices, ServicesPageSection, ServiceCatalogCard, ServiceModal, Reveal)
+│   │   │                                                                                                    pages/Services
+│   │   ├── contact/         components/ (ContactReviews, ReviewCard, PatientReviewCard)            pages/Contact
+│   │   ├── jobs/            components/ (JobCard, JobApplicationModal, SubmissionWaitingScreen)    pages/Jobs, TrackApplication
+│   │   ├── booking/         components/ (PaymentModal, LocationPicker, IntakeCard, WaitingForApproval)
+│   │   │                                                    pages/BookAppointment, BookingHistory, NurseReplacement
+│   │   ├── user/                                            pages/UserProfile, UserRequests
+│   │   ├── authentication/  components/ (ProtectedRoute)    pages/UserLogin, AdminLogin, UserRegister,
+│   │   │                                                          ForgotPassword, ResetPassword
+│   │   ├── admin/           components/ (AdminLayout, AdminHeader, AdminSidebar, PatientAssignModal, AssignAgentModal,
+│   │   │                                 ApplicationDetailsModal, PatientDetailsModal, AdminPaymentCard, ...)
+│   │   │                    pages/ (Overview, Patients, JobApplications, NewNurse, NurseChangeRequests, Ratings, Profile)
+│   │   └── nurse/           components/ (NurseLayout, NurseHeader, NurseSidebar, VisitModal)
+│   │                        pages/ (NurseOverview, AssignedPatients, NurseProfile)
 │   │
-│   ├── services/
-│   │   ├── api.js & api.css
-│   │   ├── patientService.js & patientService.css
-│   │   ├── jobService.js & jobService.css
-│   │   ├── authService.js & authService.css
-│   │   └── mockData.js & mockData.css
+│   │   Every module follows modules/about (folders only where a module needs them):
+│   │     components/Name/Name.jsx + Name.css   one component per file (imports + the component only)
+│   │     pages/                                the module's pages, built from its components
+│   │     data/<module>Data.js                  fixed content, labels, messages, settings, statuses
+│   │     data/<module>DemoData.js              clearly marked made-up records (admin, nurse)
+│   │     hooks/useSomething.js                 React hooks shared by the module's components
+│   │     utils/<module>Utils.js                plain helper functions (no React, no fixed content)
 │   │
-│   ├── styles/
-│   │   ├── variables.css
-│   │   └── global.css
-│   │
-│   ├── main.jsx & main.css
-│   └── vite.config.js & vite.config.css
+│   ├── services/                   ← all backend calls (authService.js has backendRequest())
+│   ├── styles/   variables.css, global.css
+│   └── utils/    image.js, date.js (helpers used by more than one module)
+│
+├── vite.config.js
 │
 ├── package.json
 └── README.md
@@ -172,7 +152,7 @@ nursing-consultancy/
    - **Agent Assignment Modal:** Select from available certified nursing officers (qualification, specialization, shift preference, ratings), confirm allocation, and record assignment in audit log.
 
 4. **Job Applications (`/admin/job-applications`)**
-   - Candidate management with status badges (`Submitted`, `Under Review`, `Shortlisted`, `Rejected`).
+   - Candidate management with status badges (`Submitted`, `Shortlisted`, `Rejected`).
    - Applicant details modal with live resume preview document.
 
 5. **System Settings (`/admin/settings`)**

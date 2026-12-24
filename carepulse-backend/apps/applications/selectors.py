@@ -12,7 +12,7 @@ def has_open_application(email, phone):
 
 
 def status_counts():
-    """{"submitted": 3, "under_review": 0, ...}: every status, including the empty ones."""
+    """{"submitted": 3, "shortlisted": 0, ...}: every status, including the empty ones."""
     found = NurseApplication.objects.order_by().values_list("status").annotate(Count("id"))
     return {**dict.fromkeys(ApplicationStatus.values, 0), **dict(found)}
 
@@ -35,12 +35,11 @@ def application_for_applicant(application_id, email):
         application_id = uuid.UUID(str(application_id))
     except (TypeError, ValueError):
         return None
-    return (NurseApplication.objects.prefetch_related("status_history")
-            .filter(pk=application_id, email__iexact=email).first())
+    return NurseApplication.objects.filter(pk=application_id, email__iexact=email).first()
 
 
 def application_detail(application_id):
     return (NurseApplication.objects
             .select_related("reviewed_by", "nurse_profile__user")
-            .prefetch_related("status_history__changed_by", "email_logs")
+            .prefetch_related("email_logs")
             .filter(pk=application_id).first())

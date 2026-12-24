@@ -8,6 +8,8 @@ from rest_framework import serializers
 
 from apps.catalog.serializers import ServiceField
 from apps.common.validators import clean_person_name, normalize_indian_mobile
+from apps.payments.models import PaymentRequest
+from apps.payments.serializers import PaymentRequestSerializer
 
 from .models import Booking
 from .transitions import PATIENT_CANCELLABLE, allowed_next
@@ -98,6 +100,7 @@ class BookingSerializer(serializers.ModelSerializer):
     map_url = serializers.SerializerMethodField()
     can_cancel = serializers.SerializerMethodField()
     next_statuses = serializers.SerializerMethodField()
+    payment_request = serializers.SerializerMethodField()
 
     class Meta:
         model = Booking
@@ -110,6 +113,7 @@ class BookingSerializer(serializers.ModelSerializer):
             "care_requirements", "additional_notes",
             "status", "status_label", "admin_notes",
             "can_cancel", "next_statuses",
+            "payment_request",
             "created_at", "updated_at",
         )
         read_only_fields = fields
@@ -127,6 +131,13 @@ class BookingSerializer(serializers.ModelSerializer):
     def get_next_statuses(self, booking):
         """Statuses an admin may move this booking to next (the admin dashboard shows these as buttons)."""
         return allowed_next(booking.status)
+
+    def get_payment_request(self, booking):
+        try:
+            payment_request = booking.payment_request
+        except PaymentRequest.DoesNotExist:
+            return None
+        return PaymentRequestSerializer(payment_request).data
 
 
 class BookingStatusSerializer(serializers.Serializer):

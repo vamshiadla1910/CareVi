@@ -14,6 +14,15 @@ from django.core.mail import send_mail
 logger = logging.getLogger(__name__)
 
 
+# Backends that only print or keep emails instead of sending them
+NOT_DELIVERING = ("console", "locmem", "filebased", "dummy")
+
+
+def email_is_delivered():
+    """False while emails are only printed in the terminal (development without SMTP settings in .env)."""
+    return not any(name in settings.EMAIL_BACKEND for name in NOT_DELIVERING)
+
+
 def send_email(*, to, subject, body):
     """Send one email to one address. Raises if the mail server refuses it (callers decide what to show)."""
     sent = send_mail(subject, body, settings.DEFAULT_FROM_EMAIL, [to], fail_silently=False)

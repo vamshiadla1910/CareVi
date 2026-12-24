@@ -7,10 +7,9 @@ from apps.common.rules import check_rules
 from apps.users.selectors import email_is_registered, phone_is_registered
 
 from .. import messages
-from ..models import ApplicationStatus, EmailType, NurseApplication
+from ..models import EmailType, NurseApplication
 from ..selectors import has_open_application
 from .emails import send_template
-from .history import record_status
 
 # One account per email / mobile: without these, a nurse account could not be created on approval.
 SUBMISSION_RULES = (
@@ -30,12 +29,10 @@ def submit_application(*, data, resume, request=None):
                 job_id=data.get("jobId", ""), job_title=data.get("jobTitle", ""),
                 resume=resume, resume_name=resume.name[:255], resume_size=resume.size,
             )
-            record_status(application, "", ApplicationStatus.SUBMITTED,
-                          remarks="Application submitted by the nurse.")
     except IntegrityError:
         # The same form sent twice at the same moment (a double click): the database stops the second.
         raise ServiceError(messages.ALREADY_OPEN) from None
 
     log_action(action="application.submitted", target=application, request=request)
-    send_template(application, EmailType.APPLICATION_RECEIVED, job=application.job_title or "a nursing role")
+    send_template(application, EmailType.APPLICATION_RECEIVED)
     return application

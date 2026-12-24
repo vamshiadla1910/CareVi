@@ -5,7 +5,8 @@
  * A real backend must upload files to server storage instead.
  */
 
-const DB_NAME = 'carepulse_files';
+import { STORAGE_KEYS } from '../app/config/storageKeys';
+const DB_NAME = STORAGE_KEYS.FILES_DB;
 const STORE = 'files';
 
 function openDb() {

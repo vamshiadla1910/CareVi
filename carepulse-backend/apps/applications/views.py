@@ -2,10 +2,11 @@
 
 POST   /api/v1/applications/                     public: submit an application (multipart, with résumé)
 GET    /api/v1/applications/?status=&search=     admin: list applications
-GET    /api/v1/applications/<id>/                admin: one application with status history and email log
-PATCH  /api/v1/applications/<id>/status/         admin: under_review / shortlisted / rejected / approved
+GET    /api/v1/applications/<id>/                admin: one application with its email log
+PATCH  /api/v1/applications/<id>/status/         admin: shortlisted / rejected / approved, and email the applicant
+GET    /api/v1/applications/<id>/email-preview/?status=   admin: the email that status would send
 POST   /api/v1/applications/track/                public: applicant checks status (application ID + email)
-POST   /api/v1/applications/<id>/resend-email/   admin: send the set-password email again
+POST   /api/v1/applications/<id>/resend-email/   admin: send the email of the current status again
 GET    /api/v1/applications/<id>/resume/         admin: download the résumé
 """
 from django.http import FileResponse
@@ -31,6 +32,7 @@ from .serializers import (
     ApplicationSerializer,
     ApplicationSubmitSerializer,
     ApplicationTrackSerializer,
+    EmailPreviewQuerySerializer,
     StatusChangeSerializer,
     TrackRequestSerializer,
 )
@@ -38,7 +40,7 @@ from .throttles import ApplicationTrackThrottle, JobApplicationThrottle
 
 
 def _detail(application):
-    """The application re-read with its history, emails and account, as the admin dashboard shows it."""
+    """The application re-read with its emails and account, as the admin dashboard shows it."""
     return ApplicationDetailSerializer(application_detail(application.pk)).data
 
 
@@ -117,23 +119,34 @@ class ApplicationStatusView(AdminAPIView):
         s.is_valid(raise_exception=True)
         d = s.validated_data
         application, email_sent = services.change_status(services.StatusChange(
-            application_id=pk, new_status=d["status"], admin=request.user, remarks=d["remarks"],
+            application_id=pk, new_status=d["status"], admin=request.user,
             rejection_reason=d["rejectionReason"], specialization=d["specialization"], request=request,
         ))
         message = messages.STATUS_CHANGED.get((d["status"], email_sent), messages.MOVED)
-        return Response({"success": True, "message": message.format(label=application.get_status_display()),
+        return Response({"success": True, "message": message.format(
+                             label=application.get_status_display(), email=application.email),
                          "emailSent": email_sent, "application": _detail(application)})
 
     post = patch  # allow POST for clients that cannot send PATCH
+
+
+class ApplicationEmailPreviewView(AdminAPIView):
+    """What the admin sees before pressing Send Mail. Nothing is saved or sent."""
+
+    def get(self, request, pk):
+        s = EmailPreviewQuerySerializer(data=request.query_params)
+        s.is_valid(raise_exception=True)
+        return Response({"success": True, "email": services.preview_email(
+            application_id=pk, new_status=s.validated_data["status"])})
 
 
 class ApplicationResendEmailView(AdminAPIView):
     STATUS_CODES = {True: status.HTTP_200_OK, False: status.HTTP_502_BAD_GATEWAY}
 
     def post(self, request, pk):
-        application, sent = services.resend_account_email(application_id=pk, admin=request.user, request=request)
-        return Response({"success": sent, "message": messages.RESENT[sent], "emailSent": sent,
-                         "application": _detail(application)}, status=self.STATUS_CODES[sent])
+        application, sent = services.resend_email(application_id=pk, admin=request.user, request=request)
+        return Response({"success": sent, "message": messages.RESENT[sent].format(email=application.email),
+                         "emailSent": sent, "application": _detail(application)}, status=self.STATUS_CODES[sent])
 
 
 class ApplicationResumeView(AdminAPIView):
