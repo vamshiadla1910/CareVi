@@ -1,5 +1,6 @@
 import { apiClient, isBackendConnected } from './api';
 import authService from './authService';
+import { APP_EVENTS } from '../app/config/storageKeys';
 
 // Starts empty: only real bookings (made when a nurse is assigned) appear here
 let memoryBookings = [];
@@ -69,7 +70,7 @@ export async function createBookingFromPatientAssignment(patient, nurse) {
 
   memoryBookings.unshift(newBooking);
   if (typeof window !== 'undefined') {
-    window.dispatchEvent(new CustomEvent('carepulse_bookings_updated'));
+    window.dispatchEvent(new CustomEvent(APP_EVENTS.BOOKINGS_UPDATED));
   }
   return newBooking;
 }

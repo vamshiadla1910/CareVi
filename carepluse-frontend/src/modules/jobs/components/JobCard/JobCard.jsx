@@ -3,36 +3,11 @@ import {
   MapPin,
   GraduationCap,
   Briefcase,
-  ArrowRight,
-  HeartPulse,
-  HandHeart,
-  Bandage,
-  Baby,
-  Syringe,
-  Stethoscope,
+  ArrowRight
 } from 'lucide-react';
 import './JobCard.css';
-
-/** Pick a specialty icon from the job title/description */
-const SPECIALTIES = [
-  { keywords: ['critical', 'icu', 'intensive'], icon: HeartPulse },
-  { keywords: ['geriatric', 'elderly', 'senior'], icon: HandHeart },
-  { keywords: ['surgical', 'wound', 'post-operative'], icon: Bandage },
-  { keywords: ['pediatric', 'neonatal', 'child'], icon: Baby },
-  { keywords: ['infusion', 'phlebotomy', 'iv '], icon: Syringe },
-];
-
-const getSpecialtyIcon = (job) => {
-  const text = `${job.title} ${job.description}`.toLowerCase();
-  return SPECIALTIES.find(({ keywords }) => keywords.some((k) => text.includes(k)))?.icon || Stethoscope;
-};
-
-/** "2026-11-10" → "10 Nov 2026" (falls back to the raw value) */
-const formatDate = (value) => {
-  const d = new Date(value);
-  if (Number.isNaN(d.getTime())) return value;
-  return d.toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
-};
+import { getSpecialtyIcon } from '../../data/jobsHelpers';
+import { formatDate } from '../../../../utils/date';
 
 export function JobCard({ job, onApply }) {
   const Icon = getSpecialtyIcon(job);

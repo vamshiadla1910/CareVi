@@ -6,19 +6,21 @@
  * - The website shows only approved reviews (first name + initial, no contact details).
  */
 import { backendRequest } from './authService';
+import { STORAGE_KEYS, APP_EVENTS } from '../app/config/storageKeys';
+import { REVIEW_STATUS } from '../app/config/statuses';
 
 const REVIEWS = '/api/v1/reviews';
 
 // Reviews used to be kept in this browser only. They are on the server now, so remove the old copy.
 try {
-  if (typeof localStorage !== 'undefined') localStorage.removeItem('carepulse_reviews');
+  if (typeof localStorage !== 'undefined') localStorage.removeItem(STORAGE_KEYS.REVIEWS);
 } catch {
   // storage blocked: nothing to clean
 }
 
 const notifyReviewListeners = () => {
   if (typeof window !== 'undefined') {
-    window.dispatchEvent(new CustomEvent('carepulse_reviews_updated'));
+    window.dispatchEvent(new CustomEvent(APP_EVENTS.REVIEWS_UPDATED));
   }
 };
 
@@ -36,7 +38,7 @@ function toReview(r) {
     rating: r.rating,
     description: r.comment,
     submissionDate: dateOnly(r.created_at),
-    status: r.status_label || 'Approved',
+    status: r.status_label || REVIEW_STATUS.APPROVED,
     statusCode: r.status || 'APPROVED',
   };
 }

@@ -5,16 +5,14 @@ import Button from '../../../../components/Button/Button';
 import {
   CheckCircle2,
   Clock,
-  Calendar,
-  User,
-  Phone,
   ShieldCheck,
   ArrowRight,
   RefreshCw,
-  FileText,
   Home
 } from 'lucide-react';
 import './SubmissionWaitingScreen.css';
+import { ROUTES } from '../../../../app/config/routes';
+import { STORAGE_KEYS } from '../../../../app/config/storageKeys';
 
 export function SubmissionWaitingScreen({ patient, onReset, message }) {
   const navigate = useNavigate();
@@ -29,7 +27,7 @@ export function SubmissionWaitingScreen({ patient, onReset, message }) {
   const handleViewMyRequest = () => {
     // Preserve request in localStorage
     try {
-      localStorage.setItem('carepulse_latest_request_id', patient.id);
+      localStorage.setItem(STORAGE_KEYS.LATEST_REQUEST_ID, patient.id);
     } catch (e) {
       // ignore
     }
@@ -101,7 +99,7 @@ export function SubmissionWaitingScreen({ patient, onReset, message }) {
             size="lg"
             icon={Home}
             iconPosition="left"
-            onClick={() => navigate('/')}
+            onClick={() => navigate(ROUTES.HOME)}
           >
             Return to Home
           </Button>

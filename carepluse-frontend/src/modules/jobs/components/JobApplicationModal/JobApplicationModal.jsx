@@ -6,6 +6,9 @@ import { submitApplication } from '../../../../services/applicationService';
 import { Link } from 'react-router-dom';
 import { UploadCloud, CheckCircle2, FileText, Copy } from 'lucide-react';
 import './JobApplicationModal.css';
+import { ROUTES } from '../../../../app/config/routes';
+import { RESUME_MAX_BYTES } from '../../data/jobsData';
+import { VALIDATION_MESSAGES, VALIDATION_PATTERNS } from '../../../../app/config/validation';
 
 export function JobApplicationModal({ isOpen, onClose, job }) {
   const { addToast } = useNotification();
@@ -42,16 +45,16 @@ export function JobApplicationModal({ isOpen, onClose, job }) {
     const errs = {};
     if (!formData.fullName.trim()) errs.fullName = 'Full Name is required';
     if (!formData.phone) {
-      errs.phone = 'Phone number is required';
+      errs.phone = VALIDATION_MESSAGES.PHONE_REQUIRED;
     } else if (formData.phone.length !== 10) {
-      errs.phone = 'Phone number must be exactly 10 digits';
-    } else if (!/^[6-9]/.test(formData.phone)) {
-      errs.phone = 'Enter a valid Indian mobile number (starts with 6, 7, 8 or 9)';
+      errs.phone = VALIDATION_MESSAGES.PHONE_LENGTH;
+    } else if (!VALIDATION_PATTERNS.INDIAN_MOBILE_START.test(formData.phone)) {
+      errs.phone = VALIDATION_MESSAGES.PHONE_INDIAN;
     }
     if (!formData.email.trim()) {
-      errs.email = 'Email address is required';
-    } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.email)) {
-      errs.email = 'Enter a valid email address';
+      errs.email = VALIDATION_MESSAGES.EMAIL_REQUIRED;
+    } else if (!VALIDATION_PATTERNS.EMAIL.test(formData.email)) {
+      errs.email = VALIDATION_MESSAGES.EMAIL_INVALID;
     }
     if (!formData.qualification.trim()) errs.qualification = 'Qualification is required';
     if (!formData.experience.trim()) errs.experience = 'Experience is required';
@@ -76,7 +79,7 @@ export function JobApplicationModal({ isOpen, onClose, job }) {
         setErrors((prev) => ({ ...prev, resume: 'Please upload a PDF or Word (DOC/DOCX) file' }));
         return;
       }
-      if (file.size > 5 * 1024 * 1024) {
+      if (file.size > RESUME_MAX_BYTES) {
         setErrors((prev) => ({ ...prev, resume: 'File size must be under 5MB' }));
         return;
       }
@@ -139,7 +142,7 @@ export function JobApplicationModal({ isOpen, onClose, job }) {
               </button>
             </p>
             <p>
-              Track it any time on the <Link to="/track-application" onClick={handleClose}>Track Application</Link> page
+              Track it any time on the <Link to={ROUTES.TRACK_APPLICATION} onClick={handleClose}>Track Application</Link> page
               using this ID and your email address.
             </p>
           </div>

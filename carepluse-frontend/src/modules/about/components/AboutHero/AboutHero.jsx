@@ -1,18 +1,7 @@
 import React, { useCallback } from 'react';
-import { ArrowRight, Home as HomeIcon, Activity, Users } from 'lucide-react';
+import { ArrowRight } from 'lucide-react';
 import './AboutHero.css';
-
-/* ---------- Hero config ---------- */
-const HERO_IMAGE =
-  'https://images.unsplash.com/photo-1576765608535-5f04d1e3f289?auto=format&fit=crop&w=1400&q=80';
-const HERO_IMAGE_FALLBACK =
-  'https://images.unsplash.com/photo-1576091160550-2173dba999ef?auto=format&fit=crop&w=1400&q=80';
-
-const HERO_AREAS = [
-  { icon: HomeIcon, title: 'In-home nursing care', tone: 'teal' },
-  { icon: Activity, title: 'ICU step-down interventions', tone: 'blue' },
-  { icon: Users, title: 'Institutional nursing staffing', tone: 'teal' }
-];
+import { HERO_IMAGE, HERO_IMAGE_FALLBACK, HERO_AREAS } from '../../data/aboutData';
 
 /** 1. About hero — teal split panel, diagonal photo, floating service strip. */
 export function AboutHero() {

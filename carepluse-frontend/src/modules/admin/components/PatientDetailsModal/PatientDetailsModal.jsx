@@ -2,24 +2,10 @@ import React, { useState } from "react";
 import { createPortal } from "react-dom";
 import { acceptPatientRequestWithPayment, rejectPatientRequest } from "../../../../services/patientService";
 import "./PatientDetailsModal.css";
-
-/*
- * Works with both record shapes: requests saved by the website's Book Appointment
- * form (patientName, treatmentTime, requestDate…) and the short table rows
- * (name, treatment, date…).
- */
-function normalize(p) {
-  return {
-    ...p,
-    name: p.name || p.patientName || p.fullName || "—",
-    treatment: p.treatment || p.treatmentTime || "—",
-    date: p.date || p.requestDate || "—",
-    nurse: p.nurse || p.assignedAgent?.name || "Not yet assigned",
-    payment: p.payment || p.paymentStatus || "Not Initiated",
-    status: p.status || p.requestStatus || "Pending Approval",
-    notes: p.notes || p.adminNotes || (p.rejectionReason ? `Rejected: ${p.rejectionReason}` : ""),
-  };
-}
+import { normalizePatient as normalize } from '../../data/adminHelpers';
+import { ADMIN_MESSAGES } from '../../data/adminData';
+import { REQUEST_STATUS, LEGACY_REQUEST_STATUS, PAYMENT_STATUS } from '../../../../app/config/statuses';
+import { SYMBOLS } from '../../../../app/config/symbols';
 
 export default function PatientDetailsModal({ patient: rawPatient, onClose, onAccept, onReject, onPatientUpdated }) {
   const [amount, setAmount] = useState(() => rawPatient?.numericAmount ? String(rawPatient.numericAmount) : "");
@@ -34,17 +20,17 @@ export default function PatientDetailsModal({ patient: rawPatient, onClose, onAc
 
   if (!rawPatient) return null;
   const patient = normalize(rawPatient);
-  const isPendingApproval = patient.status === "Pending Approval" || patient.status === "New Request";
-  const isAccepted = !isPendingApproval && patient.status !== "Rejected";
-  const isRejected = patient.status === "Rejected";
-  const isPaymentPending = patient.payment === "Payment Pending";
-  const isPaid = patient.payment === "Payment Successful";
+  const isPendingApproval = patient.status === REQUEST_STATUS.PENDING_APPROVAL || patient.status === LEGACY_REQUEST_STATUS.NEW_REQUEST;
+  const isAccepted = !isPendingApproval && patient.status !== REQUEST_STATUS.REJECTED;
+  const isRejected = patient.status === REQUEST_STATUS.REJECTED;
+  const isPaymentPending = patient.payment === PAYMENT_STATUS.PENDING;
+  const isPaid = patient.payment === PAYMENT_STATUS.SUCCESSFUL;
 
   const ask = (kind) => {
     setActionError("");
     setDoneMsg("");
     if (kind === "accept" && (!Number(amount) || !Number.isFinite(Number(amount)) || Number(amount) <= 0)) {
-      setActionError("Enter a valid payment amount before accepting the request.");
+      setActionError(ADMIN_MESSAGES.PAYMENT_AMOUNT_INVALID);
       return;
     }
     setDecision(kind);
@@ -66,7 +52,7 @@ export default function PatientDetailsModal({ patient: rawPatient, onClose, onAc
         : await rejectPatientRequest(patient.id, reason.trim());
       if (decision === "accept") onAccept?.(updated); else onReject?.(updated);
       onPatientUpdated?.(updated);
-      setDoneMsg(decision === "accept" ? "✓ Request accepted and payment request sent." : "Request rejected.");
+      setDoneMsg(decision === "accept" ? `${SYMBOLS.CHECK} Request accepted and payment request sent.` : "Request rejected.");
       setDecision(null);
     } catch (err) {
       setActionError(err.message || "Could not update this request. Please try again.");
@@ -82,12 +68,12 @@ export default function PatientDetailsModal({ patient: rawPatient, onClose, onAc
         {/* HEADER - SAME AS SCREENSHOT */}
         <div className="pd-head">
           <h3>Patient Record: {patient.id} – {patient.name}</h3>
-          <button className="pd-x" onClick={onClose}>✕</button>
+          <button className="pd-x" onClick={onClose}>{SYMBOLS.CLOSE}</button>
         </div>
 
         {/* TOP PILLS - ONLY 1st + 4th */}
         <div className="pd-pills">
-          <span className={`pdm-status pdm-status--${isAccepted ? "ok" : isRejected ? "no" : "wait"}`}>● {patient.status}</span>
+          <span className={`pdm-status pdm-status--${isAccepted ? "ok" : isRejected ? "no" : "wait"}`}>{SYMBOLS.DOT} {patient.status}</span>
           <span className="pd-pill pd-pill-active">1. Patient Info</span>
           <span className="pd-pill pd-pill-active">4. Payment Details / Send Payment</span>
         </div>
@@ -97,60 +83,60 @@ export default function PatientDetailsModal({ patient: rawPatient, onClose, onAc
 
           {/* ========== 1. PATIENT INFORMATION ========== */}
           <div className="pd-section">
-            <h4 className="pd-sec-title"><span className="pd-sec-icon">👤</span> 1. PATIENT INFORMATION</h4>
+            <h4 className="pd-sec-title"><span className="pd-sec-icon">{SYMBOLS.USER}</span> 1. PATIENT INFORMATION</h4>
 
             <div className="pd-grid-2">
               <div className="pd-field">
-                <label>👤 PATIENT FULL NAME</label>
+                <label>{SYMBOLS.USER} PATIENT FULL NAME</label>
                 <strong>{patient.name}</strong>
               </div>
               <div className="pd-field">
-                <label>📞 PHONE CONTACT</label>
+                <label>{SYMBOLS.PHONE} PHONE CONTACT</label>
                 <strong className="pd-blue">{patient.phone}</strong>
               </div>
             </div>
 
             <div className="pd-field pd-field-full">
-              <label>📍 RESIDENCE ADDRESS</label>
+              <label>{SYMBOLS.LOCATION} RESIDENCE ADDRESS</label>
               <p>{patient.address}</p>
             </div>
 
             <div className="pd-grid-2">
               <div className="pd-field">
-                <label>🩺 CARE PURPOSE / SERVICE</label>
+                <label>{SYMBOLS.STETHOSCOPE} CARE PURPOSE / SERVICE</label>
                 <strong className="pd-blue">{patient.purpose}</strong>
               </div>
               <div className="pd-field">
-                <label>🕒 TREATMENT TIME / SHIFT</label>
+                <label>{SYMBOLS.CLOCK} TREATMENT TIME / SHIFT</label>
                 <strong>{patient.treatment}</strong>
               </div>
             </div>
 
             <div className="pd-grid-2">
               <div className="pd-field">
-                <label>📅 REQUEST SUBMISSION DATE</label>
+                <label>{SYMBOLS.CALENDAR} REQUEST SUBMISSION DATE</label>
                 <strong>{patient.date}</strong>
               </div>
               <div className="pd-field">
-                <label>🛡️ ASSIGNED CLINICAL NURSE</label>
+                <label>{SYMBOLS.SHIELD_EMOJI} ASSIGNED CLINICAL NURSE</label>
                 <strong>{patient.nurse || "Not yet assigned"}</strong>
               </div>
             </div>
 
             <div className="pd-field pd-field-full">
-              <label>📄 CLINICAL DESCRIPTION &amp; MEDICAL DETAILS</label>
+              <label>{SYMBOLS.DOCUMENT} CLINICAL DESCRIPTION &amp; MEDICAL DETAILS</label>
               <p>{patient.description}</p>
             </div>
 
             <div className="pd-field pd-field-full">
-              <label>📝 ADMIN NOTES</label>
+              <label>{SYMBOLS.NOTE} ADMIN NOTES</label>
               <p>{patient.notes || "—"}</p>
             </div>
           </div>
 
           {/* ========== 4. PAYMENT DETAILS ========== */}
           <div className="pd-section">
-            <h4 className="pd-sec-title"><span className="pd-sec-icon">💳</span> 4. PAYMENT DETAILS / SEND PAYMENT</h4>
+            <h4 className="pd-sec-title"><span className="pd-sec-icon">{SYMBOLS.CARD}</span> 4. PAYMENT DETAILS / SEND PAYMENT</h4>
 
             <div className="pd-grid-2">
               <div className="pd-field">
@@ -218,7 +204,7 @@ export default function PatientDetailsModal({ patient: rawPatient, onClose, onAc
                 <div className="pdm-confirm-btns">
                   <button type="button" className="pd-close" onClick={() => setDecision(null)} disabled={busy}>Cancel</button>
                   <button type="button" className={decision === "accept" ? "pd-accept" : "pd-reject"} onClick={confirmDecision} disabled={busy}>
-                    {busy ? "Saving..." : decision === "accept" ? "✓ Accept & Send Payment" : "⊘ Yes, Reject"}
+                    {busy ? "Saving..." : decision === "accept" ? `${SYMBOLS.CHECK} Accept & Send Payment` : `${SYMBOLS.BLOCK} Yes, Reject`}
                   </button>
                 </div>
               </>
@@ -231,10 +217,10 @@ export default function PatientDetailsModal({ patient: rawPatient, onClose, onAc
         <div className="pd-foot">
           <button className="pd-close" onClick={onClose}>Close</button>
           <button className="pd-reject" onClick={() => ask("reject")} disabled={busy || isRejected || isAccepted}>
-            {isRejected ? "⊘ Rejected" : "⊘ Reject Request"}
+            {isRejected ? `${SYMBOLS.BLOCK} Rejected` : `${SYMBOLS.BLOCK} Reject Request`}
           </button>
           <button className="pd-accept" onClick={() => ask("accept")} disabled={busy || isRejected || isPaymentPending || isPaid}>
-            {isPendingApproval ? "✓ Accept & Send Payment" : isPaymentPending ? "Payment Requested" : isPaid ? "Payment Confirmed" : "Send Payment Request"}
+            {isPendingApproval ? `${SYMBOLS.CHECK} Accept & Send Payment` : isPaymentPending ? "Payment Requested" : isPaid ? "Payment Confirmed" : "Send Payment Request"}
           </button>
         </div>
 

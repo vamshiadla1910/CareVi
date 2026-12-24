@@ -1,8 +1,9 @@
 import React from 'react';
 import { useNavigate } from 'react-router-dom';
 import Button from '../../../../components/Button/Button';
-import { ShieldCheck, HeartHandshake, Clock, Award, ArrowRight, UserCheck } from 'lucide-react';
+import { HeartHandshake, Clock, Award, ArrowRight, UserCheck } from 'lucide-react';
 import './Hero.css';
+import { ROUTES } from '../../../../app/config/routes';
 
 export function Hero() {
   const navigate = useNavigate();
@@ -41,7 +42,7 @@ export function Hero() {
             <Button
               variant="primary"
               size="lg"
-              onClick={() => navigate('/book-appointment')}
+              onClick={() => navigate(ROUTES.BOOK_APPOINTMENT)}
               icon={HeartHandshake}
               iconPosition="right"
               className="hero-primary-btn"
@@ -52,7 +53,7 @@ export function Hero() {
             <Button
               variant="outline"
               size="lg"
-              onClick={() => navigate('/services')}
+              onClick={() => navigate(ROUTES.SERVICES)}
               className="hero-secondary-btn"
               icon={ArrowRight}
               iconPosition="right"

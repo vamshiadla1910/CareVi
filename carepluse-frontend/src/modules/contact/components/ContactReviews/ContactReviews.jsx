@@ -1,41 +1,13 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { Plus, Star } from 'lucide-react';
+import { Plus } from 'lucide-react';
 import Modal from '../../../../components/Shared/Modal/Modal';
 import PatientReviewCard from '../PatientReviewCard/PatientReviewCard';
 import { getPublicReviews } from '../../../../services/reviewService';
-import { getInitials } from '../../../../utils/image';
 import './ContactReviews.css';
-
-const MIN_CARDS = 8; // enough cards to fill a wide screen
-const SECONDS_PER_CARD = 8;
-
-const formatDate = (value) => {
-  const d = new Date(value);
-  if (Number.isNaN(d.getTime())) return value;
-  return d.toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
-};
-
-function ReviewCard({ review, hidden }) {
-  return (
-    <li className="crv-card" aria-hidden={hidden || undefined}>
-      <div className="crv-stars" role="img" aria-label={`${review.rating} out of 5 stars`}>
-        {[1, 2, 3, 4, 5].map((n) => (
-          <Star key={n} size={18} fill={n <= review.rating ? '#F59E0B' : 'none'} color={n <= review.rating ? '#F59E0B' : '#CBD5E1'} />
-        ))}
-      </div>
-      <p className="crv-text">{review.description}</p>
-      <div className="crv-person">
-        <span className="crv-avatar" aria-hidden="true">{getInitials(review.userName)}</span>
-        <div>
-          <strong>{review.userName}</strong>
-          <span>{review.serviceName}</span>
-          <span>{formatDate(review.submissionDate)}</span>
-        </div>
-      </div>
-    </li>
-  );
-}
+import { MIN_CARDS, SECONDS_PER_CARD } from '../../data/contactData';
+import ReviewCard from '../ReviewCard/ReviewCard';
+import { APP_EVENTS } from '../../../../app/config/storageKeys';
 
 /** Approved patient reviews: cards slide slowly to the left in one line. Signed-in patients can add a review. */
 export default function ContactReviews() {
@@ -50,10 +22,10 @@ export default function ContactReviews() {
         .then((list) => alive && setReviews(list || []))
         .catch((err) => console.error('Error loading reviews:', err));
     load();
-    window.addEventListener('carepulse_reviews_updated', load);
+    window.addEventListener(APP_EVENTS.REVIEWS_UPDATED, load);
     return () => {
       alive = false;
-      window.removeEventListener('carepulse_reviews_updated', load);
+      window.removeEventListener(APP_EVENTS.REVIEWS_UPDATED, load);
     };
   }, []);
 

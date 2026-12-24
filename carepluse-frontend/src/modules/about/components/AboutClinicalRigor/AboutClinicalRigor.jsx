@@ -1,29 +1,7 @@
 import React from 'react';
-import { Stethoscope, Activity, ShieldCheck, Quote } from 'lucide-react';
+import { Quote } from 'lucide-react';
 import './AboutClinicalRigor.css';
-
-const CLINICAL_RIGOR_IMAGE = '/assets/images/about-skilled-nursing-walker.jpg';
-
-const CLINICAL_PROTOCOLS = [
-  {
-    icon: Stethoscope,
-    tone: 'teal',
-    title: 'Doctor-Aligned Medical Protocols',
-    text: 'Our nurses strictly execute primary physician treatment orders, vital logs, and intravenous medication schedules.'
-  },
-  {
-    icon: Activity,
-    tone: 'blue',
-    title: 'Proactive Early Intervention',
-    text: 'Trained eyes detect subtle physiological changes before they escalate into emergencies requiring ICU re-admission.'
-  },
-  {
-    icon: ShieldCheck,
-    tone: 'teal',
-    title: 'Sterile Technique & Infection Defense',
-    text: 'Strict aseptic protocols for wound management, Foley catheterization, and tracheostomy care protect fragile immune systems.'
-  }
-];
+import { CLINICAL_RIGOR_IMAGE, CLINICAL_PROTOCOLS } from '../../data/aboutData';
 
 /** 4. Clinical Rigor — photo + quote on the left, protocols on the right. */
 export function AboutClinicalRigor() {

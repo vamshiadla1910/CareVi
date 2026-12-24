@@ -11,5 +11,5 @@ urlpatterns = [
     path("my-bookings/", views.MyBookingsView.as_view(), name="my-bookings"),
     path("<uuid:pk>/", views.BookingDetailView.as_view(), name="detail"),
     path("<uuid:pk>/status/", views.BookingStatusView.as_view(), name="status"),
-    path("<uuid:pk>/cancel/", views.BookingCancelView.as_view(), name="cancel"),
+    path("<uuid:pk>/cancel/", views.BookingCancelView.as_view(), name="cancel"),  
 ]

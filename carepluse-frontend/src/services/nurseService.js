@@ -2,6 +2,8 @@ import { apiClient, isBackendConnected } from './api';
 import { INITIAL_VISITS } from './mockExtendedData';
 import { getPatients } from './patientService';
 import authService from './authService';
+import { APP_EVENTS } from '../app/config/storageKeys';
+import { VISIT_STATUS, LEGACY_REQUEST_STATUS, REQUEST_STATUS } from '../app/config/statuses';
 
 let memoryVisits = [...INITIAL_VISITS];
 let visitCounter = 9002;
@@ -9,7 +11,7 @@ let visitCounter = 9002;
 // In-memory patient visit tracking states: { [patientId]: { status: 'Pending'|'In Progress'|'Completed', startTime, endTime, duration, photoUrl } }
 let activeVisitTracking = {
   'PT-1004': {
-    status: 'Completed',
+    status: VISIT_STATUS.COMPLETED,
     startTime: '2026-11-19 06:05 PM',
     endTime: '2026-11-19 07:15 PM',
     duration: '1 hr 10 mins',
@@ -19,7 +21,7 @@ let activeVisitTracking = {
 
 const notifyNurseListeners = () => {
   if (typeof window !== 'undefined') {
-    window.dispatchEvent(new CustomEvent('carepulse_nurse_updated'));
+    window.dispatchEvent(new CustomEvent(APP_EVENTS.NURSE_UPDATED));
   }
 };
 
@@ -40,9 +42,9 @@ export async function getAssignedPatients(filter = {}) {
   // Find patients assigned to this nurse
   let assigned = allPatients.filter(
     (p) =>
-      (p.status === 'Assigned to Agent' ||
-       p.status === 'Nurse Assigned' ||
-       p.assignmentStatus === 'Nurse Assigned') &&
+      (p.status === LEGACY_REQUEST_STATUS.ASSIGNED_TO_AGENT ||
+       p.status === REQUEST_STATUS.NURSE_ASSIGNED ||
+       p.assignmentStatus === REQUEST_STATUS.NURSE_ASSIGNED) &&
       (!p.assignedAgent || p.assignedAgent?.id === nurseId || p.assignedAgent?.agentId === currentNurse?.nurseId || nurseId === 'agt-1')
   );
 
@@ -50,7 +52,7 @@ export async function getAssignedPatients(filter = {}) {
   if (assigned.length === 0) {
     assigned = allPatients.slice(0, 2).map((p) => ({
       ...p,
-      status: 'Assigned to Agent',
+      status: LEGACY_REQUEST_STATUS.ASSIGNED_TO_AGENT,
       assignedAgent: {
         id: nurseId,
         name: currentNurse?.name || 'Staff Nurse Rajesh K.',
@@ -61,10 +63,10 @@ export async function getAssignedPatients(filter = {}) {
 
   // Merge visit tracking state
   assigned = assigned.map((p) => {
-    const tracking = activeVisitTracking[p.id] || { status: 'Pending' };
+    const tracking = activeVisitTracking[p.id] || { status: VISIT_STATUS.PENDING };
     return {
       ...p,
-      visitStatus: tracking.status || 'Pending',
+      visitStatus: tracking.status || VISIT_STATUS.PENDING,
       visitStartTime: tracking.startTime || null,
       visitEndTime: tracking.endTime || null,
       visitDuration: tracking.duration || null,
@@ -97,9 +99,9 @@ export async function getAssignedPatients(filter = {}) {
 export async function getNurseDashboardStats() {
   const patients = await getAssignedPatients();
   const totalAssigned = patients.length;
-  const completedVisits = patients.filter((p) => p.visitStatus === 'Completed').length;
-  const inProgressVisits = patients.filter((p) => p.visitStatus === 'In Progress').length;
-  const pendingVisits = patients.filter((p) => p.visitStatus === 'Pending').length;
+  const completedVisits = patients.filter((p) => p.visitStatus === VISIT_STATUS.COMPLETED).length;
+  const inProgressVisits = patients.filter((p) => p.visitStatus === VISIT_STATUS.IN_PROGRESS).length;
+  const pendingVisits = patients.filter((p) => p.visitStatus === VISIT_STATUS.PENDING).length;
 
   return {
     totalAssigned,
@@ -123,7 +125,7 @@ export async function startVisit(patientId) {
 
   await new Promise((r) => setTimeout(r, 400));
   const current = activeVisitTracking[patientId];
-  if (current && current.status === 'In Progress') {
+  if (current && current.status === VISIT_STATUS.IN_PROGRESS) {
     throw new Error('A visit is already currently in progress for this patient.');
   }
 
@@ -131,7 +133,7 @@ export async function startVisit(patientId) {
   const formattedStartTime = `${now.toISOString().split('T')[0]} ${now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}`;
 
   activeVisitTracking[patientId] = {
-    status: 'In Progress',
+    status: VISIT_STATUS.IN_PROGRESS,
     startTime: formattedStartTime,
     rawStart: now.getTime(),
     endTime: null,
@@ -156,7 +158,7 @@ export async function endVisit(patientId, visitData = {}) {
 
   await new Promise((r) => setTimeout(r, 500));
   const current = activeVisitTracking[patientId];
-  if (!current || current.status !== 'In Progress') {
+  if (!current || current.status !== VISIT_STATUS.IN_PROGRESS) {
     throw new Error('Cannot end a visit that has not been started.');
   }
 
@@ -182,12 +184,12 @@ export async function endVisit(patientId, visitData = {}) {
     endTime: formattedEndTime,
     duration: durationStr,
     photoUrl: visitData.photoUrl || current.photoUrl || null,
-    status: 'Completed',
+    status: VISIT_STATUS.COMPLETED,
     notes: visitData.notes || 'Routine vital signs and sterile clinical procedure completed.',
   };
 
   activeVisitTracking[patientId] = {
-    status: 'Completed',
+    status: VISIT_STATUS.COMPLETED,
     startTime: current.startTime,
     endTime: formattedEndTime,
     duration: durationStr,

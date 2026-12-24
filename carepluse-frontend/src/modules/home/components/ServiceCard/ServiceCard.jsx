@@ -3,28 +3,11 @@ import Card from '../../../../components/Shared/Card/Card';
 import Button from '../../../../components/Button/Button';
 import {
   Activity,
-  HeartPulse,
-  Users,
-  ShieldAlert,
-  Baby,
-  Syringe,
-  CheckCircle,
-  UserCheck,
   ChevronRight,
   Sparkles
 } from 'lucide-react';
 import './ServiceCard.css';
-
-const ICON_MAP = {
-  Activity,
-  HeartPulse,
-  Users,
-  ShieldAlert,
-  Baby,
-  Syringe,
-  CheckCircle,
-  UserCheck,
-};
+import { SERVICE_ICON_MAP as ICON_MAP } from '../../data/homeData';
 
 export function ServiceCard({ service, onSelectService }) {
   const IconComponent = ICON_MAP[service.icon] || Activity;

@@ -2,33 +2,34 @@
  * Navigation Configuration for Public Website, Admin Dashboard, and Nurse Dashboard
  */
 
+import { ROUTES } from './routes';
 export const PUBLIC_NAV_LINKS = [
-  { label: 'Home', path: '/' },
-  { label: 'About', path: '/about' },
-  { label: 'Services', path: '/services' },
-  { label: 'Nursing Jobs', path: '/jobs' },
-  { label: 'Contact', path: '/contact' },
+  { label: 'Home', path: ROUTES.HOME },
+  { label: 'About', path: ROUTES.ABOUT },
+  { label: 'Services', path: ROUTES.SERVICES },
+  { label: 'Nursing Jobs', path: ROUTES.JOBS },
+  { label: 'Contact', path: ROUTES.CONTACT },
 ];
 
 export const BOOK_APPOINTMENT_LINK = {
   label: 'Book Appointment',
-  path: '/book-appointment',
+  path: ROUTES.BOOK_APPOINTMENT,
 };
 
 export const ADMIN_SIDEBAR_LINKS = [
-  { label: 'Overview', path: '/admin/dashboard', icon: 'LayoutDashboard' },
-  { label: 'Patient Details', path: '/admin/patients', icon: 'UserCheck' },
-  { label: 'Ratings', path: '/admin/ratings', icon: 'Star' },
-  { label: 'Nurse Change Requests', path: '/admin/nurse-change-requests', icon: 'RefreshCw' },
-  { label: 'Job Applications', path: '/admin/job-applications', icon: 'Briefcase' },
+  { label: 'Overview', path: ROUTES.ADMIN_DASHBOARD, icon: 'LayoutDashboard' },
+  { label: 'Patient Details', path: ROUTES.ADMIN_PATIENTS, icon: 'UserCheck' },
+  { label: 'Ratings', path: ROUTES.ADMIN_RATINGS, icon: 'Star' },
+  { label: 'Nurse Change Requests', path: ROUTES.ADMIN_NURSE_CHANGE_REQUESTS, icon: 'RefreshCw' },
+  { label: 'Job Applications', path: ROUTES.ADMIN_JOB_APPLICATIONS, icon: 'Briefcase' },
   { label: 'Settings', path: '/admin/settings', icon: 'Settings' },
-  { label: 'Profile', path: '/admin/profile', icon: 'User' },
+  { label: 'Profile', path: ROUTES.ADMIN_PROFILE, icon: 'User' },
 ];
 
 export const NURSE_SIDEBAR_LINKS = [
-  { label: 'Overview', path: '/nurse/overview', icon: 'LayoutDashboard' },
-  { label: 'Assigned Patient Details', path: '/nurse/assigned-patients', icon: 'UserCheck' },
-  { label: 'Profile', path: '/nurse/profile', icon: 'User' },
+  { label: 'Overview', path: ROUTES.NURSE_OVERVIEW, icon: 'LayoutDashboard' },
+  { label: 'Assigned Patient Details', path: ROUTES.NURSE_ASSIGNED_PATIENTS, icon: 'UserCheck' },
+  { label: 'Profile', path: ROUTES.NURSE_PROFILE, icon: 'User' },
 ];
 
 export const COMPANY_INFO = {

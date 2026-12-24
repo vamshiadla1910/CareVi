@@ -4,41 +4,10 @@ import Button from '../../../../components/Button/Button';
 import { AlertCircle, CheckCircle2, CreditCard, LockKeyhole, ShieldCheck } from 'lucide-react';
 import { createCashfreeCheckout, verifyPaymentRequest } from '../../../../services/paymentService';
 import './PaymentModal.css';
-
-let cashfreeSdkPromise;
-
-function loadCashfreeSdk() {
-  if (window.Cashfree) return Promise.resolve(window.Cashfree);
-  if (!cashfreeSdkPromise) {
-    cashfreeSdkPromise = new Promise((resolve, reject) => {
-      const existingScript = document.querySelector('script[data-cashfree-sdk]');
-      const script = existingScript || document.createElement('script');
-      script.src = 'https://sdk.cashfree.com/js/v3/cashfree.js';
-      script.async = true;
-      script.dataset.cashfreeSdk = 'true';
-      script.onload = () => {
-        if (window.Cashfree) resolve(window.Cashfree);
-        else reject(new Error('Cashfree checkout could not be initialized. Please try again.'));
-      };
-      script.onerror = () => reject(new Error('Cashfree checkout could not be loaded. Check your connection and try again.'));
-      if (!existingScript) document.head.appendChild(script);
-    }).catch((error) => {
-      cashfreeSdkPromise = null;
-      throw error;
-    });
-  }
-  return cashfreeSdkPromise;
-}
-
-function formatAmount(value, currency = 'INR') {
-  const amount = Number(value);
-  if (!Number.isFinite(amount)) return 'Amount unavailable';
-  return new Intl.NumberFormat('en-IN', {
-    style: 'currency',
-    currency,
-    minimumFractionDigits: 2,
-  }).format(amount);
-}
+import { formatAmount } from '../../data/bookingHelpers';
+import { loadCashfreeSdk } from '../../../../services/paymentService';
+import { APP_EVENTS } from '../../../../app/config/storageKeys';
+import { PAYMENT_CODES } from '../../../../app/config/statuses';
 
 export function PaymentModal({ isOpen, onClose, patient }) {
   const [processing, setProcessing] = useState(false);
@@ -48,7 +17,7 @@ export function PaymentModal({ isOpen, onClose, patient }) {
   if (!patient) return null;
 
   const amount = formatAmount(patient.numericAmount ?? patient.paymentAmount);
-  const paid = paymentRequest?.status === 'PAID';
+  const paid = paymentRequest?.status === PAYMENT_CODES.PAID;
 
   const handlePayNow = async () => {
     if (!patient.paymentRequestId) {
@@ -84,8 +53,8 @@ export function PaymentModal({ isOpen, onClose, patient }) {
 
       const verified = await verifyPaymentRequest(patient.paymentRequestId);
       setPaymentRequest(verified);
-      window.dispatchEvent(new CustomEvent('carepulse_patients_updated'));
-      if (verified.status !== 'PAID') {
+      window.dispatchEvent(new CustomEvent(APP_EVENTS.PATIENTS_UPDATED));
+      if (verified.status !== PAYMENT_CODES.PAID) {
         setErrorMessage('Payment is not confirmed yet. If your account was debited, please refresh your booking history before trying again.');
       }
     } catch (error) {

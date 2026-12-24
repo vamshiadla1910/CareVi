@@ -2,6 +2,7 @@ import React from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowRight } from 'lucide-react';
 import './AboutCta.css';
+import { ROUTES } from '../../../../app/config/routes';
 
 /** 6. Closing call to action — book an appointment or contact us. */
 export function AboutCta() {
@@ -16,10 +17,10 @@ export function AboutCta() {
             </p>
           </div>
           <div className="about-cta-actions">
-            <Link to="/book-appointment" className="about-cta-btn about-cta-btn--solid">
+            <Link to={ROUTES.BOOK_APPOINTMENT} className="about-cta-btn about-cta-btn--solid">
               Book an Appointment <ArrowRight size={18} aria-hidden="true" />
             </Link>
-            <Link to="/contact" className="about-cta-btn about-cta-btn--outline">
+            <Link to={ROUTES.CONTACT} className="about-cta-btn about-cta-btn--outline">
               Contact Us
             </Link>
           </div>

@@ -8,11 +8,12 @@
  * In development, Vite proxies /api to the backend (see vite.config.js).
  */
 
+import { STORAGE_KEYS, APP_EVENTS } from '../app/config/storageKeys';
 const AUTH_BASE = '/api/v1/auth';
-const SESSION_KEY = 'carepulse_session_user';
+const SESSION_KEY = STORAGE_KEYS.SESSION_USER;
 // Nurse-only profile fields the backend does not store yet (specialization…), kept in this browser.
 // Patient and admin profile fields are saved on the server.
-const EXTRAS_KEY = 'carepulse_profile_extras';
+const EXTRAS_KEY = STORAGE_KEYS.PROFILE_EXTRAS;
 
 const SERVER_DOWN_MESSAGE =
   'Cannot reach the CarePulse server. Please make sure the backend is running and try again.';
@@ -86,7 +87,7 @@ export async function backendRequest(url, { method = 'GET', body, retry = true, 
       return backendRequest(url, { method, body, retry: false, noRefresh });
     }
     await logout();
-    window.dispatchEvent(new Event('carepulse-session-expired'));
+    window.dispatchEvent(new Event(APP_EVENTS.SESSION_EXPIRED));
     throw Object.assign(new Error('Your session expired. Please sign in again.'), { status: 401 });
   }
 

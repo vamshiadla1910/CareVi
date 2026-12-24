@@ -1,65 +1,8 @@
-import React, { useEffect, useRef, useState } from "react";
+import React from "react";
 import "./HowItWorks.css";
-
-const steps = [
-  {
-    no: "01",
-    tag: "NEW REQUEST",
-    title: "Submit Your Request",
-    desc: "Fill our simple online contact form with patient condition, doctor recommendations, and requested shift timings.",
-    icon: "📋",
-  },
-  {
-    no: "02",
-    tag: "CONTACTED",
-    title: "Admin Contacts You",
-    desc: "Our clinical supervisor calls you within 30 minutes to review diagnosis, assess medical supplies, and understand home setup.",
-    icon: "📞",
-  },
-  {
-    no: "03",
-    tag: "CONFIRMED",
-    title: "Confirmation",
-    desc: "Once clinical parameters and shift details are finalized, the consultation schedule is officially confirmed.",
-    icon: "✅",
-  },
-  {
-    no: "04",
-    tag: "ASSIGNED TO AGENT",
-    title: "Nurse Assignment",
-    desc: "A licensed, credentialed nursing officer matching the specific clinical specialty is allocated and dispatched to your residence.",
-    icon: "👩‍⚕️",
-  },
-];
-
-/** Reveal each step when it scrolls into view (once). Shows everything at once if IntersectionObserver is missing. */
-function useRevealOnScroll(count) {
-  const refs = useRef([]);
-  const [visible, setVisible] = useState(() => new Array(count).fill(false));
-
-  useEffect(() => {
-    const els = refs.current.filter(Boolean);
-    if (typeof window === "undefined" || !("IntersectionObserver" in window)) {
-      setVisible(new Array(count).fill(true));
-      return undefined;
-    }
-    const io = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          if (!entry.isIntersecting) return;
-          const i = Number(entry.target.dataset.step);
-          setVisible((prev) => (prev[i] ? prev : prev.map((v, k) => (k === i ? true : v))));
-          io.unobserve(entry.target);
-        });
-      },
-      { threshold: 0.2, rootMargin: "0px 0px -40px 0px" }
-    );
-    els.forEach((el) => io.observe(el));
-    return () => io.disconnect();
-  }, [count]);
-
-  return { refs, visible };
-}
+import { HOW_IT_WORKS_STEPS as steps } from '../../data/homeData';
+import { useRevealOnScroll } from '../../data/useRevealOnScroll';
+import { SYMBOLS } from '../../../../app/config/symbols';
 
 export default function HowItWorks() {
   const { refs, visible } = useRevealOnScroll(steps.length);
@@ -67,7 +10,7 @@ export default function HowItWorks() {
   return (
     <section className="cp-how">
       <div className="cp-how-inner">
-        <span className="cp-how-pill">● STREAMLINED PROCESS</span>
+        <span className="cp-how-pill">{SYMBOLS.DOT} STREAMLINED PROCESS</span>
         <h2 className="cp-how-title">
           How Our Nursing Care <span className="cp-grad-text">Works</span>
         </h2>

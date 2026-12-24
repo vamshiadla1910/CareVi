@@ -7,6 +7,7 @@ import { getReviewServices, submitPatientReview } from '../../../../services/rev
 import { useAuth } from '../../../../context/AuthContext';
 import { useNotification } from '../../../../context/NotificationContext';
 import './PatientReviewCard.css';
+import { ROUTES } from '../../../../app/config/routes';
 
 export function PatientReviewCard({ onSubmitted }) {
   const { addToast } = useNotification();
@@ -126,10 +127,10 @@ export function PatientReviewCard({ onSubmitted }) {
           ) : (
             <>
               <p>Please sign in with your patient account to add a review.</p>
-              <Link to="/login" state={{ from: { pathname: '/contact' } }} className="write-another-btn">
+              <Link to={ROUTES.LOGIN} state={{ from: { pathname: ROUTES.CONTACT } }} className="write-another-btn">
                 Sign in to add a review
               </Link>
-              <p className="review-hint">New to CarePulse? <Link to="/register">Create an account</Link></p>
+              <p className="review-hint">New to CarePulse? <Link to={ROUTES.REGISTER}>Create an account</Link></p>
             </>
           )}
         </div>

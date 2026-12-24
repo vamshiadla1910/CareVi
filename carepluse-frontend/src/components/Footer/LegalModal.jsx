@@ -1,5 +1,7 @@
 import React, { useEffect, useState } from "react";
 import "./LegalModal.css";
+import { ROUTES } from '../../app/config/routes';
+import { SYMBOLS } from '../../app/config/symbols';
 
 const CONTENT = {
   terms: {
@@ -8,7 +10,7 @@ const CONTENT = {
     sub: "Draft v1.0 • For Hyderabad Home Nursing Services Platform • Please read carefully before booking.",
     leftTitle: <>Care With<br />Compassion,<br />Backed By<br />Compliance.</>,
     leftText: "Verified nurses • Doctor-coordinated care • 24/7 clinical support",
-    badge: "✓ Trusted Care",
+    badge: `${SYMBOLS.CHECK} Trusted Care`,
     image: "/assets/images/about-clinical.jpg",
     sections: [
       { h: "1. Introduction, Acceptance & Definitions", p: "By creating an account, submitting a request or applying for work on this platform, you agree to these Terms. If you do not agree, please do not use the platform. CarePulse, Hyderabad, Telangana, India (\"we\", \"us\") operates this platform. Definitions: Platform, Company, Patient, Requester, Nurse / Provider, Admin, Service, Request, Application, Booking, Advance Amount, Verified Nurse. Version: Draft v1.0. We will inform users about material changes." },
@@ -33,7 +35,7 @@ const CONTENT = {
     ],
     note: "Note: Working draft from your PDF, prepared for lawyer review. It is not legal advice. Fill [bracket] details — company legal name, registered address, CIN / GSTIN, Grievance Officer — before publishing.",
     agreeText: "I have read and agree to the Terms & Conditions",
-    button: "Accept & Continue →",
+    button: `Accept & Continue ${SYMBOLS.ARROW_RIGHT}`,
   },
   privacy: {
     eyebrow: "CAREPULSE • HYDERABAD",
@@ -41,7 +43,7 @@ const CONTENT = {
     sub: "Draft v1.0 • How we collect, use, store and protect your health data • DPDP Act 2023",
     leftTitle: <>Your Data.<br />Your Privacy.<br />Our<br />Responsibility.</>,
     leftText: "Consent-first • Minimum data • Secure storage • No selling of data",
-    badge: "🔒 100% Private",
+    badge: `${SYMBOLS.LOCK} 100% Private`,
     image: "/assets/images/about-mission.jpg",
     sections: [
       { h: "1. What We Collect", p: "Name, age, gender, phone, address, location, patient condition, mobility, allergies, medication, doctor's instructions, prescriptions, ID documents, and booking / payment details. We collect only what is needed to arrange safe nursing care." },
@@ -57,7 +59,7 @@ const CONTENT = {
     ],
     note: "Note: Working draft from your Privacy Policy PDF, prepared for lawyer review against DPDP Act 2023 and Rules 2025. It is not legal advice.",
     agreeText: "I have read and understood the Privacy Policy",
-    button: "Got It →",
+    button: `Got It ${SYMBOLS.ARROW_RIGHT}`,
   },
   governance: {
     eyebrow: "CAREPULSE • CLINICAL QUALITY",
@@ -65,7 +67,7 @@ const CONTENT = {
     sub: "How we keep every home visit safe, supervised and accountable.",
     leftTitle: <>Safe Care.<br />Supervised<br />Nurses.<br />Every Visit.</>,
     leftText: "Verified nurses • Clinical supervisor • Incident reporting • Audits",
-    badge: "🛡 NABH & ISO Standards",
+    badge: `${SYMBOLS.SHIELD} NABH & ISO Standards`,
     image: "/assets/images/about-clinical.jpg",
     sections: [
       { h: "1. Nurse Verification", p: "Every nurse passes identity, address, qualification, council registration and experience checks before activation. Documents are re-checked on expiry or on complaint. \"Verified\" is a point-in-time check, not a guarantee of outcome." },
@@ -81,7 +83,7 @@ const CONTENT = {
     ],
     note: "Note: This page summarises CarePulse clinical governance for patients and families. Full SOPs, audit checklists and training records are maintained internally by the clinical team.",
     agreeText: "I have read the Clinical Governance standards",
-    button: "Got It →",
+    button: `Got It ${SYMBOLS.ARROW_RIGHT}`,
   },
 };
 
@@ -107,7 +109,7 @@ export default function LegalModal({ type, onClose }) {
   return (
     <div className="legal-overlay" onClick={onClose}>
       <div className="legal-modal" onClick={(e) => e.stopPropagation()}>
-        <button className="legal-close" onClick={onClose} aria-label="Close">✕</button>
+        <button className="legal-close" onClick={onClose} aria-label="Close">{SYMBOLS.CLOSE}</button>
 
         {/* LEFT - IMAGE */}
         <div className="legal-left">
@@ -133,12 +135,12 @@ export default function LegalModal({ type, onClose }) {
 
           {type === "terms" && (
             <>
-              <div className="legal-alert"><strong>⚠ Not an emergency service.</strong><span> In an emergency, call <b>112</b> or go to the nearest hospital immediately.</span></div>
+              <div className="legal-alert"><strong>{SYMBOLS.WARNING} Not an emergency service.</strong><span> In an emergency, call <b>112</b> or go to the nearest hospital immediately.</span></div>
               <div className="legal-summary"><strong>In short:</strong> We connect you with verified nurses. We are not an emergency service. A booking is confirmed only after nurse assignment + payment verification.</div>
             </>
           )}
           {type === "governance" && (
-            <div className="legal-alert"><strong>⚠ Not an emergency service.</strong><span> In an emergency, call <b>112</b> or go to the nearest hospital immediately.</span></div>
+            <div className="legal-alert"><strong>{SYMBOLS.WARNING} Not an emergency service.</strong><span> In an emergency, call <b>112</b> or go to the nearest hospital immediately.</span></div>
           )}
 
           <div className="legal-body">
@@ -161,7 +163,7 @@ export default function LegalModal({ type, onClose }) {
               onClick={() => {
                 if (!agreed) { alert("Please tick the checkbox to continue."); return; }
                 onClose();
-                if (type === "terms") window.location.href = "/book-appointment";
+                if (type === "terms") window.location.href = ROUTES.BOOK_APPOINTMENT;
               }}
             >
               {data.button}

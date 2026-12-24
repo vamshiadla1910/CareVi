@@ -1,33 +1,7 @@
 import React from "react";
 import "./WhyChooseUs.css";
-
-const data = [
-  {
-    icon: "◉",
-    title: "Professional Nurses",
-    desc: "Certified and highly trained nursing professionals delivering safe home healthcare.",
-    points: ["Council Verified", "ACLS / BLS Certified", "Continuous Education"],
-  },
-  {
-    icon: "◈",
-    title: "Reliable Assistance",
-    desc: "Dependable nursing coverage with emergency backup and punctual attendance.",
-    points: ["Guaranteed Attendance", "Rapid Replacement", "Equipment Ready"],
-  },
-  {
-    icon: "♥",
-    title: "Patient Care",
-    desc: "Personalized care plans focused on recovery, comfort and medical support.",
-    points: ["Custom Plans", "Daily Monitoring", "Family Updates"],
-    active: true,
-  },
-  {
-    icon: "☎",
-    title: "24/7 Support",
-    desc: "Round-the-clock coordination managed by experienced nursing supervisors.",
-    points: ["Instant Support", "Doctor Coordination", "Quality Audits"],
-  },
-];
+import { WHY_CHOOSE_US as data } from '../../data/homeData';
+import { SYMBOLS } from '../../../../app/config/symbols';
 
 export default function WhyChooseUs() {
   return (
@@ -47,9 +21,9 @@ export default function WhyChooseUs() {
               <h3><span className="cp-grad-text">{c.title}</span></h3>
               <p>{c.desc}</p>
               <ul>
-                {c.points.map((p) => <li key={p}><span>✓</span>{p}</li>)}
+                {c.points.map((p) => <li key={p}><span>{SYMBOLS.CHECK}</span>{p}</li>)}
               </ul>
-              <div className="cp-arrow">Explore →</div>
+              <div className="cp-arrow">Explore {SYMBOLS.ARROW_RIGHT}</div>
             </article>
           ))}
         </div>

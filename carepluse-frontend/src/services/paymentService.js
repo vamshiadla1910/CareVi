@@ -46,6 +46,32 @@ export async function verifyPaymentRequest(paymentRequestId) {
   return data.payment_request || data.payment || null;
 }
 
+/* Cashfree's checkout script, loaded once and shared (used by PaymentModal.jsx). */
+let cashfreeSdkPromise;
+
+export function loadCashfreeSdk() {
+  if (window.Cashfree) return Promise.resolve(window.Cashfree);
+  if (!cashfreeSdkPromise) {
+    cashfreeSdkPromise = new Promise((resolve, reject) => {
+      const existingScript = document.querySelector('script[data-cashfree-sdk]');
+      const script = existingScript || document.createElement('script');
+      script.src = 'https://sdk.cashfree.com/js/v3/cashfree.js';
+      script.async = true;
+      script.dataset.cashfreeSdk = 'true';
+      script.onload = () => {
+        if (window.Cashfree) resolve(window.Cashfree);
+        else reject(new Error('Cashfree checkout could not be initialized. Please try again.'));
+      };
+      script.onerror = () => reject(new Error('Cashfree checkout could not be loaded. Check your connection and try again.'));
+      if (!existingScript) document.head.appendChild(script);
+    }).catch((error) => {
+      cashfreeSdkPromise = null;
+      throw error;
+    });
+  }
+  return cashfreeSdkPromise;
+}
+
 export default {
   createPaymentRequest,
   getPaymentById,

@@ -10,11 +10,10 @@ import {
   CheckCircle2,
   AlertCircle,
   Clock,
-  User,
-  HeartPulse,
   FileText
 } from 'lucide-react';
 import './VisitModal.css';
+import { VISIT_STATUS } from '../../../../app/config/statuses';
 
 export function VisitModal({ isOpen, onClose, patient, onVisitCompleted }) {
   const { addToast } = useNotification();
@@ -106,7 +105,7 @@ export function VisitModal({ isOpen, onClose, patient, onVisitCompleted }) {
           <div className="summary-start-box">
             <span className="start-label">Visit Started At:</span>
             <strong className="start-time">
-              <Clock size={14} /> {patient.visitStartTime || 'In Progress'}
+              <Clock size={14} /> {patient.visitStartTime || VISIT_STATUS.IN_PROGRESS}
             </strong>
           </div>
         </div>

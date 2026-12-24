@@ -1,13 +1,8 @@
 import React, { useState, useEffect } from "react";
 import "./AssignAgentModal.css";
-
-const NURSES = [
-  { id: "CP-AGT-01", name: "Staff Nurse Rajesh K.", qual: "B.Sc Nursing, BLS/ACLS Certified", skill: "Critical & Post-Operative Care", rating: "4.9 / 5.0", shift: "Morning / 12-Hour Day", exp: "5 Years", phone: "+91 98765 43210" },
-  { id: "CP-AGT-02", name: "Sister Sunita Patel", qual: "GNM, Geriatric Care Trained", skill: "Elderly & Chronic Disease Care", rating: "4.8 / 5.0", shift: "24-Hour Residential / Night", exp: "6 Years", phone: "+91 98765 43211" },
-  { id: "CP-AGT-03", name: "Staff Nurse Arun Varghese", qual: "B.Sc Nursing, ICU Specialist", skill: "Tracheostomy & Ventilator Care", rating: "5.0 / 5.0", shift: "12-Hour Night Shift", exp: "7 Years", phone: "+91 98765 43212" },
-  { id: "CP-AGT-04", name: "Sister Neha Kapoor", qual: "M.Sc Nursing, Pediatric Certified", skill: "Neonatal & Pediatric Home Nursing", rating: "4.9 / 5.0", shift: "Day Shift (8 AM - 4 PM)", exp: "4 Years", phone: "+91 98765 43213" },
-  { id: "CP-AGT-05", name: "Nurse Divya Nair", qual: "B.Sc Nursing, Wound Care Certified", skill: "Post-Surgical & Wound Care", rating: "4.8 / 5.0", shift: "Morning / Evening", exp: "5 Years", phone: "+91 98765 43214" },
-];
+import { CARE_NURSES as NURSES } from '../../data/adminDemoData';
+import { LEGACY_REQUEST_STATUS } from '../../../../app/config/statuses';
+import { SYMBOLS } from '../../../../app/config/symbols';
 
 export default function AssignAgentModal({ patient, mode = "assign", onClose, onConfirm }) {
   const [selected, setSelected] = useState(NURSES[0].id);
@@ -25,14 +20,14 @@ export default function AssignAgentModal({ patient, mode = "assign", onClose, on
 
   if (!patient) return null;
   const chosen = NURSES.find((n) => n.id === selected);
-  const isPaid = patient.payment === "Paid";
+  const isPaid = patient.payment === LEGACY_REQUEST_STATUS.PAID;
 
   return (
     <div className="aam-overlay" onClick={onClose}>
       <div className="aam-modal" onClick={(e) => e.stopPropagation()}>
         <div className="aam-head">
           <h2>{isReassign ? "Reassign Nurse" : "Nurse Assignment"} — {patient.id}</h2>
-          <button className="aam-x" onClick={onClose}>×</button>
+          <button className="aam-x" onClick={onClose}>{SYMBOLS.MULTIPLY}</button>
         </div>
 
         <div className="aam-body">
@@ -46,9 +41,9 @@ export default function AssignAgentModal({ patient, mode = "assign", onClose, on
           </div>
 
           {isPaid ? (
-            <div className="aam-verified">✓ &nbsp;Payment of <b>₹{Number(patient.amount || 0).toLocaleString("en-IN")}</b> verified (Txn: {patient.txn}). Ready for nurse assignment.</div>
+            <div className="aam-verified">{SYMBOLS.CHECK} &nbsp;Payment of <b>₹{Number(patient.amount || 0).toLocaleString("en-IN")}</b> verified (Txn: {patient.txn}). Ready for nurse assignment.</div>
           ) : (
-            <div className="aam-verified aam-verified-warn">🕒 &nbsp;Payment not yet completed. You can still assign a nurse.</div>
+            <div className="aam-verified aam-verified-warn">{SYMBOLS.CLOCK} &nbsp;Payment not yet completed. You can still assign a nurse.</div>
           )}
 
           <div className="aam-extra">
@@ -71,8 +66,8 @@ export default function AssignAgentModal({ patient, mode = "assign", onClose, on
                 <input type="radio" name="nurse-select" checked={selected === n.id} onChange={() => setSelected(n.id)} />
                 <div className="aam-nurse-main">
                   <div className="aam-nurse-top"><strong>{n.name}</strong><span className="aam-code">{n.id}</span></div>
-                  <p><span>🎓 {n.qual}</span><span>🛡 {n.skill}</span><b>⭐ {n.rating}</b></p>
-                  <p className="aam-meta">🕒 Shift: {n.shift} • Experience: {n.exp} • Phone: {n.phone}</p>
+                  <p><span>{SYMBOLS.GRADUATION} {n.qual}</span><span>{SYMBOLS.SHIELD} {n.skill}</span><b>{SYMBOLS.STAR_EMOJI} {n.rating}</b></p>
+                  <p className="aam-meta">{SYMBOLS.CLOCK} Shift: {n.shift} • Experience: {n.exp} • Phone: {n.phone}</p>
                 </div>
               </label>
             ))}
@@ -82,7 +77,7 @@ export default function AssignAgentModal({ patient, mode = "assign", onClose, on
         <div className="aam-foot">
           <button className="aam-btn aam-btn-light" onClick={onClose}>Cancel</button>
           <button className="aam-btn aam-btn-gradient" onClick={() => onConfirm(chosen)}>
-            👤 {isReassign ? "Reassign Nurse" : "Assign Nurse"}
+            {SYMBOLS.USER} {isReassign ? "Reassign Nurse" : "Assign Nurse"}
           </button>
         </div>
       </div>

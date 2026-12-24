@@ -9,22 +9,23 @@
  * work exactly like the rest of the site.
  */
 import { backendRequest } from './authService';
+import { APPLICATION_STATUS, APPLICATION_STATUS_LABELS } from '../app/config/statuses';
 
 const BASE = '/api/v1/applications/';
 
 /** Status codes the backend uses, in workflow order, with the labels the admin screens show. */
 export const APPLICATION_STATUSES = [
-  { value: 'submitted', label: 'Submitted' },
-  { value: 'shortlisted', label: 'Shortlisted' },
-  { value: 'rejected', label: 'Rejected' },
-  { value: 'approved', label: 'Approved' },
-  { value: 'email_sent', label: 'Email Sent' },
+  { value: APPLICATION_STATUS.SUBMITTED, label: APPLICATION_STATUS_LABELS.SUBMITTED },
+  { value: APPLICATION_STATUS.SHORTLISTED, label: APPLICATION_STATUS_LABELS.SHORTLISTED },
+  { value: APPLICATION_STATUS.REJECTED, label: APPLICATION_STATUS_LABELS.REJECTED },
+  { value: APPLICATION_STATUS.APPROVED, label: APPLICATION_STATUS_LABELS.APPROVED },
+  { value: APPLICATION_STATUS.EMAIL_SENT, label: APPLICATION_STATUS_LABELS.EMAIL_SENT },
 ];
 
 /** Which buttons an admin sees for each status (mirrors the backend's transitions.py). */
 export const NEXT_ACTIONS = {
-  submitted: ['shortlisted', 'rejected'],
-  shortlisted: ['approved', 'rejected'],
+  submitted: [APPLICATION_STATUS.SHORTLISTED, APPLICATION_STATUS.REJECTED],
+  shortlisted: [APPLICATION_STATUS.APPROVED, APPLICATION_STATUS.REJECTED],
   approved: [],
   email_sent: [],
   rejected: [],

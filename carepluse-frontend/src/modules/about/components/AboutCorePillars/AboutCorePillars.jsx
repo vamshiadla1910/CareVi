@@ -1,29 +1,6 @@
 import React from 'react';
-import { HeartHandshake, ShieldCheck, Award, Clock } from 'lucide-react';
 import './AboutCorePillars.css';
-
-const CORE_VALUES = [
-  {
-    icon: HeartHandshake,
-    title: 'Empathy & Dignity',
-    desc: 'We treat every patient with the profound respect, compassion, and dignity we would desire for our own parents and children.'
-  },
-  {
-    icon: ShieldCheck,
-    title: 'Clinical Integrity',
-    desc: 'We follow stringent clinical guidelines, aseptic procedures, and complete doctor synchronization to ensure patient safety.'
-  },
-  {
-    icon: Award,
-    title: 'Continuous Excellence',
-    desc: 'Our nursing teams participate in mandatory ongoing clinical simulations, infection control reviews, and BLS renewals.'
-  },
-  {
-    icon: Clock,
-    title: 'Unfailing Reliability',
-    desc: 'Punctual shift adherence, rapid emergency dispatch, and dependable backup coverage provide total peace of mind for families.'
-  }
-];
+import { CORE_VALUES } from '../../data/aboutData';
 
 /** 3. Core Pillars — intro on the left, 2×2 value cards on the right. */
 export function AboutCorePillars() {

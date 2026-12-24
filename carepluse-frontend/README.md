@@ -35,7 +35,12 @@ nursing-consultancy/
 │   ├── app/
 │   │   ├── App.jsx & App.css
 │   │   ├── routes/AppRoutes.jsx & AppRoutes.css
-│   │   └── config/navigation.js
+│   │   └── config/
+│   │       ├── navigation.js
+│   │       ├── routes.js       ← every page address (ROUTES.LOGIN, ROUTES.ADMIN_DASHBOARD, ...)
+│   │       ├── validation.js   ← email/phone patterns, password length, shared input messages
+│   │       ├── storageKeys.js  ← browser storage keys and app event names
+│   │       └── statuses.js     ← request, payment, application, review and visit statuses
 │   │
 │   ├── components/                 ← shared by every module
 │   │   ├── Navbar/  Footer/  Button/  ChangePassword/  Dashboard/
@@ -47,24 +52,34 @@ nursing-consultancy/
 │   │
 │   ├── modules/                    ← one folder per business area
 │   │   ├── home/            components/ (Hero, HowItWorks, WhyChooseUs, HomeFaq, NurseCard, ServiceCard)  pages/Home
-│   │   ├── about/           components/ (AboutHero, AboutMissionVision, AboutCorePillars,
-│   │   │                                 AboutClinicalRigor, AboutSpecialists, AboutCta)          pages/About
-│   │   ├── services/        components/ (HomeServices)                                            pages/Services
-│   │   ├── contact/         components/ (ContactReviews, PatientReviewCard)                       pages/Contact
-│   │   ├── jobs/            components/ (JobCard, JobApplicationModal, SubmissionWaitingScreen)   pages/Jobs, TrackApplication
-│   │   ├── booking/         components/ (PaymentModal)                pages/BookAppointment, BookingHistory, NurseReplacement
-│   │   ├── user/                                                      pages/UserProfile, UserRequests
-│   │   ├── authentication/  components/ (ProtectedRoute)              pages/UserLogin, AdminLogin, UserRegister,
-│   │   │                                                                    ForgotPassword, ResetPassword
-│   │   ├── admin/           layout/  components/  pages/ (Overview, Patients, JobApplications, NewNurse,
-│   │   │                                                  NurseChangeRequests, Ratings, Profile)
-│   │   └── nurse/           layout/  components/ (VisitModal)  pages/ (NurseOverview, AssignedPatients, NurseProfile)
+│   │   ├── about/           components/ (AboutHero, AboutMissionVision, AboutCorePillars, AboutClinicalRigor,
+│   │   │                                 AboutSpecialists, SpecialistCard, AboutCta)                         pages/About
+│   │   ├── services/        components/ (HomeServices, ServicesPageSection, ServiceCatalogCard, ServiceModal, Reveal)
+│   │   │                                                                                                    pages/Services
+│   │   ├── contact/         components/ (ContactReviews, ReviewCard, PatientReviewCard)            pages/Contact
+│   │   ├── jobs/            components/ (JobCard, JobApplicationModal, SubmissionWaitingScreen)    pages/Jobs, TrackApplication
+│   │   ├── booking/         components/ (PaymentModal, LocationPicker, IntakeCard, WaitingForApproval)
+│   │   │                                                    pages/BookAppointment, BookingHistory, NurseReplacement
+│   │   ├── user/                                            pages/UserProfile, UserRequests
+│   │   ├── authentication/  components/ (ProtectedRoute)    pages/UserLogin, AdminLogin, UserRegister,
+│   │   │                                                          ForgotPassword, ResetPassword
+│   │   ├── admin/           components/ (AdminLayout, AdminHeader, AdminSidebar, PatientAssignModal, AssignAgentModal,
+│   │   │                                 ApplicationDetailsModal, PatientDetailsModal, AdminPaymentCard, ...)
+│   │   │                    pages/ (Overview, Patients, JobApplications, NewNurse, NurseChangeRequests, Ratings, Profile)
+│   │   └── nurse/           components/ (NurseLayout, NurseHeader, NurseSidebar, VisitModal)
+│   │                        pages/ (NurseOverview, AssignedPatients, NurseProfile)
 │   │
-│   │   Every component has its own folder: components/Name/Name.jsx + Name.css
+│   │   Every module follows modules/about (folders only where a module needs them):
+│   │     components/Name/Name.jsx + Name.css   one component per file (imports + the component only)
+│   │     pages/                                the module's pages, built from its components
+│   │     data/<module>Data.js                  fixed content, labels, messages, settings, statuses
+│   │     data/<module>DemoData.js              clearly marked made-up records (admin, nurse)
+│   │     hooks/useSomething.js                 React hooks shared by the module's components
+│   │     utils/<module>Utils.js                plain helper functions (no React, no fixed content)
 │   │
 │   ├── services/                   ← all backend calls (authService.js has backendRequest())
 │   ├── styles/   variables.css, global.css
-│   └── utils/    image.js
+│   └── utils/    image.js, date.js (helpers used by more than one module)
 │
 ├── vite.config.js
 │

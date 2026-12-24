@@ -3,12 +3,8 @@ import { createPortal } from 'react-dom';
 import { updateJobApplicationStatus } from '../../../../services/jobService';
 import { useNotification } from '../../../../context/NotificationContext';
 import './ApplicationDetailsModal.css';
-
-const GREEN = { border: 'none', color: '#fff', cursor: 'pointer', background: '#16A34A', boxShadow: '0 3px 10px rgba(22,163,74,.30)', borderRadius: '9px', fontWeight: 700, padding: '11px 18px', fontSize: '13.5px', display: 'inline-flex', alignItems: 'center', gap: '6px' };
-const GREEN_ACTIVE = { border: '3px solid #14532D', color: '#fff', cursor: 'pointer', background: '#16A34A', boxShadow: '0 3px 10px rgba(22,163,74,.40)', borderRadius: '9px', fontWeight: 800, padding: '9px 16px', fontSize: '13.5px', display: 'inline-flex', alignItems: 'center', gap: '6px' };
-const RED = { border: 'none', color: '#fff', cursor: 'pointer', background: '#EF4444', borderRadius: '9px', fontWeight: 700, padding: '11px 18px', fontSize: '13.5px', display: 'inline-flex', alignItems: 'center', gap: '6px' };
-const RED_ACTIVE = { border: '3px solid #7F1D1D', color: '#fff', cursor: 'pointer', background: '#EF4444', boxShadow: '0 3px 10px rgba(239,68,68,.40)', borderRadius: '9px', fontWeight: 800, padding: '9px 16px', fontSize: '13.5px', display: 'inline-flex', alignItems: 'center', gap: '6px' };
-const CLOSE_BTN = { border: '1px solid #E2E8F0', background: '#fff', color: '#334155', borderRadius: '9px', fontWeight: 600, padding: '11px 18px', fontSize: '13.5px', cursor: 'pointer' };
+import { GREEN, GREEN_ACTIVE, RED, RED_ACTIVE, CLOSE_BTN, APPLICATION_DECISION } from '../../data/adminData';
+import { SYMBOLS } from '../../../../app/config/symbols';
 
 export function ApplicationDetailsModal({ isOpen, onClose, application, onStatusChanged }) {
   const { addToast } = useNotification();
@@ -42,7 +38,7 @@ export function ApplicationDetailsModal({ isOpen, onClose, application, onStatus
       await updateJobApplicationStatus(application.id, newStatus);
       setLocalStatus(newStatus);
       const updated = { ...application, status: newStatus };
-      setToast(newStatus === 'Accepted' ? `✓ ${application.candidateName} Accepted!` : `✕ ${application.candidateName} Rejected.`);
+      setToast(newStatus === APPLICATION_DECISION.ACCEPTED ? `${SYMBOLS.CHECK} ${application.candidateName} Accepted!` : `${SYMBOLS.CLOSE} ${application.candidateName} Rejected.`);
       if (addToast) addToast(`Application ${application.id} marked as "${newStatus}".`, 'success');
       if (onStatusChanged) onStatusChanged(updated);
     } catch (err) {
@@ -56,29 +52,29 @@ export function ApplicationDetailsModal({ isOpen, onClose, application, onStatus
       <div className="adm-popup" onClick={(e) => e.stopPropagation()}>
         <div className="adm-head">
           <h3>Job Application: {application.id} – {application.candidateName}</h3>
-          <button className="adm-close" onClick={onClose}>✕</button>
+          <button className="adm-close" onClick={onClose}>{SYMBOLS.CLOSE}</button>
         </div>
 
         <div className="adm-body">
           {toast && <div className="adm-toast">{toast}</div>}
 
           <div className="adm-grid">
-            <div><label>👤 FULL CANDIDATE NAME</label><strong>{application.candidateName}</strong></div>
-            <div><label>📞 CONTACT NUMBER</label><strong>{application.phone}</strong></div>
-            <div><label>✉️ EMAIL ADDRESS</label><strong>{application.email}</strong></div>
-            <div><label>📍 CURRENT LOCATION</label><strong>{application.location || 'Mumbai'}</strong></div>
-            <div><label>🎓 CLINICAL QUALIFICATION</label><strong>{application.qualification}</strong></div>
-            <div><label>💼 CLINICAL EXPERIENCE</label><strong>{application.experience}</strong></div>
+            <div><label>{SYMBOLS.USER} FULL CANDIDATE NAME</label><strong>{application.candidateName}</strong></div>
+            <div><label>{SYMBOLS.PHONE} CONTACT NUMBER</label><strong>{application.phone}</strong></div>
+            <div><label>{SYMBOLS.EMAIL_EMOJI} EMAIL ADDRESS</label><strong>{application.email}</strong></div>
+            <div><label>{SYMBOLS.LOCATION} CURRENT LOCATION</label><strong>{application.location || 'Mumbai'}</strong></div>
+            <div><label>{SYMBOLS.GRADUATION} CLINICAL QUALIFICATION</label><strong>{application.qualification}</strong></div>
+            <div><label>{SYMBOLS.BRIEFCASE} CLINICAL EXPERIENCE</label><strong>{application.experience}</strong></div>
           </div>
 
           <div className="adm-target">
             <div><label>TARGET ROLE:</label><strong>{application.jobTitle}</strong></div>
-            <div className="adm-target-right"><span>Applied: {application.applicationDate}</span><span className={`adm-pill ${currentStatus === 'Accepted' ? 'adm-green' : currentStatus === 'Rejected' ? 'adm-red' : 'adm-blue'}`}>● {currentStatus}</span></div>
+            <div className="adm-target-right"><span>Applied: {application.applicationDate}</span><span className={`adm-pill ${currentStatus === APPLICATION_DECISION.ACCEPTED ? 'adm-green' : currentStatus === APPLICATION_DECISION.REJECTED ? 'adm-red' : 'adm-blue'}`}>{SYMBOLS.DOT} {currentStatus}</span></div>
           </div>
 
           <div className="adm-resume">
-            <div><span className="adm-file">📄</span><div><strong>{application.resume || application.resumeFileName || 'Pooja_Deshmukh_Resume.pdf'}</strong><span>Verified PDF document • Uploaded by applicant</span></div></div>
-            <button className="adm-resume-btn" onClick={() => setShowResume(!showResume)}>{showResume ? '👁 Hide Resume Preview' : '👁 View Resume'}</button>
+            <div><span className="adm-file">{SYMBOLS.DOCUMENT}</span><div><strong>{application.resume || application.resumeFileName || 'Pooja_Deshmukh_Resume.pdf'}</strong><span>Verified PDF document • Uploaded by applicant</span></div></div>
+            <button className="adm-resume-btn" onClick={() => setShowResume(!showResume)}>{showResume ? `${SYMBOLS.EYE} Hide Resume Preview` : `${SYMBOLS.EYE} View Resume`}</button>
           </div>
 
           {showResume && (
@@ -117,11 +113,11 @@ export function ApplicationDetailsModal({ isOpen, onClose, application, onStatus
         {/* ===== BOTH BUTTONS ALWAYS - NEVER HIDE ===== */}
         <div className="adm-foot">
           <button style={CLOSE_BTN} onClick={onClose}>Close</button>
-          <button style={currentStatus === 'Rejected' ? RED_ACTIVE : RED} onClick={() => handleStatus('Rejected')} disabled={loading}>
-            {currentStatus === 'Rejected' ? '✕ Rejected ✓' : '✕ Reject Candidate'}
+          <button style={currentStatus === APPLICATION_DECISION.REJECTED ? RED_ACTIVE : RED} onClick={() => handleStatus(APPLICATION_DECISION.REJECTED)} disabled={loading}>
+            {currentStatus === APPLICATION_DECISION.REJECTED ? `${SYMBOLS.CLOSE} Rejected ${SYMBOLS.CHECK}` : `${SYMBOLS.CLOSE} Reject Candidate`}
           </button>
-          <button style={currentStatus === 'Accepted' ? GREEN_ACTIVE : GREEN} onClick={() => handleStatus('Accepted')} disabled={loading}>
-            {loading ? 'Please wait...' : currentStatus === 'Accepted' ? '✓ Accepted ✓' : '✓ Accept Candidate'}
+          <button style={currentStatus === APPLICATION_DECISION.ACCEPTED ? GREEN_ACTIVE : GREEN} onClick={() => handleStatus(APPLICATION_DECISION.ACCEPTED)} disabled={loading}>
+            {loading ? 'Please wait...' : currentStatus === APPLICATION_DECISION.ACCEPTED ? `${SYMBOLS.CHECK} Accepted ${SYMBOLS.CHECK}` : `${SYMBOLS.CHECK} Accept Candidate`}
           </button>
         </div>
       </div>

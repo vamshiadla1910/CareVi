@@ -1,95 +1,41 @@
-import React, { useState } from 'react';
-import { Link, useNavigate, useLocation } from 'react-router-dom';
-import { useAuth } from '../../../context/AuthContext';
-import { useNotification } from '../../../context/NotificationContext';
-import Button from '../../../components/Button/Button';
-import {
-  User,
-  Lock,
-  Eye,
-  EyeOff,
-  Activity,
-  ArrowLeft
-} from 'lucide-react';
+import React from 'react';
+import { Link } from 'react-router-dom';
+import { ArrowLeft } from 'lucide-react';
+import UserLoginHeader from '../components/UserLoginHeader/UserLoginHeader';
+import UserLoginForm from '../components/UserLoginForm/UserLoginForm';
+import UserLoginFooter from '../components/UserLoginFooter/UserLoginFooter';
 import './UserLogin.css';
 import './Password.css';
+import { ROUTES } from '../../../app/config/routes';
+import { useUserLogin } from '../data/useUserLogin';
 
 export function UserLogin() {
-  const navigate = useNavigate();
-  const location = useLocation();
-  const { login } = useAuth();
-  const { addToast } = useNotification();
-
-  // Coming from Register: pre-fill the new account's email
-  const [identifier, setIdentifier] = useState(location.state?.registeredEmail || '');
-  const [password, setPassword] = useState('');
-  const [rememberMe, setRememberMe] = useState(false);
-  const [showPassword, setShowPassword] = useState(false);
-  const [errors, setErrors] = useState({});
-  const [loading, setLoading] = useState(false);
-  const [loginError, setLoginError] = useState('');
-
-  const clearError = (field) => {
-    if (errors[field]) setErrors((prev) => ({ ...prev, [field]: '' }));
-  };
-
-  const goAfterSignIn = (user) => {
-    addToast(`Welcome back, ${user.name || user.fullName || 'User'}!`, 'success');
-    if (user.role === 'admin') {
-      navigate('/admin/dashboard');
-    } else if (user.role === 'nurse') {
-      navigate('/nurse/overview');
-    } else {
-      const origin = location.state?.from?.pathname || '/';
-      navigate(origin, { replace: true });
-    }
-  };
-
-  const validatePassword = () => {
-    const errs = {};
-    if (!identifier.trim()) {
-      errs.identifier = 'Please enter your registered Email ID or Phone Number';
-    }
-    if (!password) {
-      errs.password = 'Password is required';
-    }
-    setErrors(errs);
-    return Object.keys(errs).length === 0;
-  };
-
-  const handleSubmit = async (e) => {
-    e.preventDefault();
-    setLoginError('');
-
-    if (!validatePassword()) return;
-
-    setLoading(true);
-    try {
-      const res = await login(identifier, password, rememberMe);
-      goAfterSignIn(res.user);
-    } catch (err) {
-      setLoginError(err.message || 'Login failed. Please check your details.');
-      addToast(err.message || 'Login failed', 'error');
-    } finally {
-      setLoading(false);
-    }
-  };
+  const {
+    location,
+    clearError,
+    errors,
+    handleSubmit,
+    identifier,
+    loading,
+    loginError,
+    password,
+    rememberMe,
+    setIdentifier,
+    setPassword,
+    setRememberMe,
+    setShowPassword,
+    showPassword,
+  } = useUserLogin();
 
   return (
     <div className="user-login-page">
       <div className="user-login-container">
-        <Link to="/" className="back-link">
+        <Link to={ROUTES.HOME} className="back-link">
           <ArrowLeft size={16} />
           <span>Back to Public Website</span>
         </Link>
 
-        <div className="login-header">
-          <div className="login-logo-wrap">
-            <Activity size={22} className="logo-icon" />
-          </div>
-          <h2>Sign In to CarePulse</h2>
-          <p>Manage your care bookings and nurse shifts.</p>
-        </div>
+        <UserLoginHeader />
 
         <div className="login-card">
           {location.state?.fromBooking && !loginError && (
@@ -104,91 +50,9 @@ export function UserLogin() {
             </div>
           )}
 
-          <form onSubmit={handleSubmit} className="login-form" noValidate>
-            {/* Identifier: Email OR Phone */}
-            <div className="form-group">
-              <label htmlFor="loginIdentifier">Email ID or Phone Number</label>
-              <div className="input-wrap">
-                <User size={18} className="field-icon" />
-                <input
-                  type="text"
-                  id="loginIdentifier"
-                  autoComplete="username"
-                  placeholder="Email address or 10-digit mobile number"
-                  value={identifier}
-                  onChange={(e) => {
-                    setIdentifier(e.target.value);
-                    clearError('identifier');
-                  }}
-                  className={`field-input ${errors.identifier ? 'field-error' : ''}`}
-                />
-              </div>
-              {errors.identifier && <span className="error-text">{errors.identifier}</span>}
-            </div>
+          <UserLoginForm clearError={clearError} errors={errors} handleSubmit={handleSubmit} identifier={identifier} loading={loading} password={password} rememberMe={rememberMe} setIdentifier={setIdentifier} setPassword={setPassword} setRememberMe={setRememberMe} setShowPassword={setShowPassword} showPassword={showPassword} />
 
-            {/* Password */}
-            <div className="form-group">
-              <div className="label-with-action">
-                <label htmlFor="loginPass">Password</label>
-                <Link to="/forgot-password" className="forgot-link">Forgot password?</Link>
-              </div>
-              <div className="input-wrap">
-                <Lock size={18} className="field-icon" />
-                <input
-                  type={showPassword ? 'text' : 'password'}
-                  id="loginPass"
-                  autoComplete="current-password"
-                  placeholder="Your password"
-                  value={password}
-                  onChange={(e) => {
-                    setPassword(e.target.value);
-                    clearError('password');
-                  }}
-                  className={`field-input ${errors.password ? 'field-error' : ''}`}
-                />
-                <button
-                  type="button"
-                  className="eye-toggle"
-                  onClick={() => setShowPassword(!showPassword)}
-                  aria-label="Toggle password visibility"
-                >
-                  {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
-                </button>
-              </div>
-              {errors.password && <span className="error-text">{errors.password}</span>}
-            </div>
-
-            {/* Remember Me */}
-            <div className="remember-row">
-              <label className="remember-label">
-                <input
-                  type="checkbox"
-                  checked={rememberMe}
-                  onChange={(e) => setRememberMe(e.target.checked)}
-                  className="remember-checkbox"
-                />
-                <span>Remember me on this browser</span>
-              </label>
-            </div>
-
-            <Button
-              type="submit"
-              variant="primary"
-              size="sm"
-              fullWidth
-              loading={loading}
-              className="submit-btn"
-            >
-              Sign In to Account
-            </Button>
-          </form>
-
-          <div className="login-footer">
-            <span>Don't have an account yet?</span>
-            <Link to="/register" state={{ from: location.state?.from, fromBooking: location.state?.fromBooking }} className="register-link">
-              Register now &rarr;
-            </Link>
-          </div>
+          <UserLoginFooter location={location} />
         </div>
       </div>
     </div>

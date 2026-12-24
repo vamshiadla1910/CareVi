@@ -2,9 +2,11 @@ import { apiClient, isBackendConnected } from './api';
 import { SAMPLE_JOBS } from './mockData';
 import { loadList, saveList, onOtherTabChange, nextIdNumber } from './sharedStore';
 import { saveFile } from './fileStore';
+import { STORAGE_KEYS, APP_EVENTS } from '../app/config/storageKeys';
+import { APPLICATION_STATUS_LABELS } from '../app/config/statuses';
 
 // Saved in this browser so job applications reach the admin dashboard
-const STORAGE_KEY = 'carepulse_job_applications_db';
+const STORAGE_KEY = STORAGE_KEYS.JOB_APPLICATIONS_DB;
 
 let memoryJobs = [...SAMPLE_JOBS];
 let memoryApplications = loadList(STORAGE_KEY, []);
@@ -13,13 +15,13 @@ let applicationIdCounter = nextIdNumber(memoryApplications, 504);
 onOtherTabChange(STORAGE_KEY, () => {
   memoryApplications = loadList(STORAGE_KEY, []);
   applicationIdCounter = nextIdNumber(memoryApplications, 504);
-  window.dispatchEvent(new CustomEvent('carepulse_jobs_updated'));
+  window.dispatchEvent(new CustomEvent(APP_EVENTS.JOBS_UPDATED));
 });
 
 const notifyJobListeners = () => {
   saveList(STORAGE_KEY, memoryApplications);
   if (typeof window !== 'undefined') {
-    window.dispatchEvent(new CustomEvent('carepulse_jobs_updated'));
+    window.dispatchEvent(new CustomEvent(APP_EVENTS.JOBS_UPDATED));
   }
 };
 
@@ -103,7 +105,7 @@ export async function submitJobApplication(applicationData) {
     hasResumeFile: false,
     applicationDate: formattedDate,
     createdAt: now.toISOString(),
-    status: 'Submitted',
+    status: APPLICATION_STATUS_LABELS.SUBMITTED,
   };
 
   // Keep the uploaded resume itself, so the admin can open the same file

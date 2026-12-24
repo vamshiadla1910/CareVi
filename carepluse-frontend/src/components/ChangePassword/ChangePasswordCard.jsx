@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Lock } from 'lucide-react';
 import { changePassword } from '../../services/authService';
 import './ChangePasswordCard.css';
+import { VALIDATION_MESSAGES, PASSWORD_MIN_LENGTH } from '../../app/config/validation';
 
 const EMPTY = { currentPassword: '', newPassword: '', confirmPassword: '' };
 
@@ -18,7 +19,7 @@ export function ChangePasswordCard() {
   const handleSubmit = async (e) => {
     e.preventDefault();
     if (!form.currentPassword || !form.newPassword || !form.confirmPassword) { setError('Fill all password fields'); return; }
-    if (form.newPassword.length < 8) { setError('New password must be at least 8 characters'); return; }
+    if (form.newPassword.length < PASSWORD_MIN_LENGTH) { setError(VALIDATION_MESSAGES.NEW_PASSWORD_MIN_LENGTH); return; }
     if (form.newPassword !== form.confirmPassword) { setError('New password and confirm password do not match'); return; }
     setSaving(true);
     try {
