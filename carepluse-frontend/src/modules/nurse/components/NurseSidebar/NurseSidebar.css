@@ -26,15 +26,23 @@
   width: 100%;
   display: flex;
   align-items: center;
-  gap: 11px;
+  justify-content: space-between;
+  gap: 8px;
   background: #fff;
   border: none;
   border-radius: 14px;
-  padding: 13px 14px;
+  padding: 8px 12px;
   cursor: pointer;
   font-family: inherit;
   text-align: left;
   box-shadow: 0 4px 14px rgba(0, 0, 0, 0.12);
+}
+.nurse-logo-img {
+  height: 54px;
+  width: auto;
+  max-width: calc(100% - 22px);
+  display: block;
+  object-fit: contain;
 }
 .nurse-logo-icon {
   width: 42px; height: 42px; min-width: 42px;

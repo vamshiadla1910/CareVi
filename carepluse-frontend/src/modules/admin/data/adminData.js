@@ -15,13 +15,13 @@ export const ADMIN_MENU = [
 
 // Used by AdminHeader.jsx
 export const ADMIN_PAGE_TITLES = {
-  [ROUTES.ADMIN_DASHBOARD]: ['Overview', 'CarePulse Clinical Portal > Overview'],
-  [ROUTES.ADMIN_PATIENTS]: ['Patient Details', 'CarePulse Clinical Portal > Patient Details'],
-  [ROUTES.ADMIN_RATINGS]: ['Ratings', 'CarePulse Clinical Portal > Ratings'],
-  [ROUTES.ADMIN_NURSE_CHANGE_REQUESTS]: ['Nurse Change Requests', 'CarePulse Clinical Portal > Nurse Change Requests'],
-  [ROUTES.ADMIN_JOB_APPLICATIONS]: ['Nursing Recruitment Portal', 'CarePulse Clinical Portal > Nursing Recruitment Portal'],
-  [ROUTES.ADMIN_NEW_NURSE]: ['New Nurse', 'CarePulse Clinical Portal > New Nurse'],
-  [ROUTES.ADMIN_PROFILE]: ['Profile', 'CarePulse Clinical Portal > Profile'],
+  [ROUTES.ADMIN_DASHBOARD]: ['Overview', 'CareVi Clinical Portal > Overview'],
+  [ROUTES.ADMIN_PATIENTS]: ['Patient Details', 'CareVi Clinical Portal > Patient Details'],
+  [ROUTES.ADMIN_RATINGS]: ['Ratings', 'CareVi Clinical Portal > Ratings'],
+  [ROUTES.ADMIN_NURSE_CHANGE_REQUESTS]: ['Nurse Change Requests', 'CareVi Clinical Portal > Nurse Change Requests'],
+  [ROUTES.ADMIN_JOB_APPLICATIONS]: ['Nursing Recruitment Portal', 'CareVi Clinical Portal > Nursing Recruitment Portal'],
+  [ROUTES.ADMIN_NEW_NURSE]: ['New Nurse', 'CareVi Clinical Portal > New Nurse'],
+  [ROUTES.ADMIN_PROFILE]: ['Profile', 'CareVi Clinical Portal > Profile'],
 };
 
 // Used by JobApplications.jsx

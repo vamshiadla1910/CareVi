@@ -130,7 +130,7 @@ export function PatientReviewCard({ onSubmitted }) {
               <Link to={ROUTES.LOGIN} state={{ from: { pathname: ROUTES.CONTACT } }} className="write-another-btn">
                 Sign in to add a review
               </Link>
-              <p className="review-hint">New to CarePulse? <Link to={ROUTES.REGISTER}>Create an account</Link></p>
+              <p className="review-hint">New to CareVi? <Link to={ROUTES.REGISTER}>Create an account</Link></p>
             </>
           )}
         </div>

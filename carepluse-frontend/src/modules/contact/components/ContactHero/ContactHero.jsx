@@ -6,7 +6,7 @@ export function ContactHero() {
   return (
     <section className="contact-hero">
       <span className="contact-hero-pill">{SYMBOLS.DOT} We Reply Within 30 Minutes</span>
-      <h1>Contact <span>CarePulse</span></h1>
+      <h1>Contact <span>CareVi</span></h1>
       <p>Talk to our care team — 24/7 support for home nursing, ICU & elderly care.</p>
       <div className="contact-hero-pills">
         <span>{SYMBOLS.SHIELD_EMOJI} 500+ Verified Nurses</span>

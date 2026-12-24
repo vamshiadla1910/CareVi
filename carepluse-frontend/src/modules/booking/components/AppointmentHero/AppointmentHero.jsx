@@ -6,7 +6,7 @@ export function AppointmentHero() {
   return (
     <section className="appointment-hero-section">
       <div className="container text-center">
-        <span className="section-badge"><CalendarCheck size={14} /> CarePulse Clinical Intake</span>
+        <span className="section-badge"><CalendarCheck size={14} /> CareVi Clinical Intake</span>
         <h1 className="appointment-hero-title">Book a Nursing Care Appointment</h1>
         <p className="appointment-hero-sub">Request professional nursing care for yourself or your loved ones. Submit your appointment request, and our team will contact you after reviewing your requirements.</p>
         <div className="hero-reassurance-pills">

@@ -1,5 +1,6 @@
 .as-sidebar { width: 275px; flex-shrink: 0; background: linear-gradient(180deg, #008C83 0%, #0A7A9A 45%, #2563EB 100%); color: #fff; display: flex; flex-direction: column; padding: 18px 14px 14px; position: sticky; top: 0; height: 100vh; box-sizing: border-box; box-shadow: 4px 0 20px rgba(37, 99, 235, 0.15); }
-.as-logo { display: flex; align-items: center; gap: 10px; background: #fff; border-radius: 14px; padding: 10px 12px; margin-bottom: 18px; box-shadow: 0 4px 14px rgba(0,0,0,0.12); }
+.as-logo { display: flex; align-items: center; justify-content: space-between; gap: 8px; background: #fff; border-radius: 14px; padding: 8px 12px; margin-bottom: 18px; box-shadow: 0 4px 14px rgba(0,0,0,0.12); }
+.as-logo-img { height: 54px; width: auto; max-width: calc(100% - 22px); display: block; object-fit: contain; }
 .as-logo-icon { width: 42px; height: 42px; border-radius: 12px; background: linear-gradient(90deg, #008C83, #2563EB); display: flex; align-items: center; justify-content: center; font-size: 22px; font-weight: 800; color: #fff; flex-shrink: 0; }
 .as-logo-text b { display: block; font-size: 20px; line-height: 1; background: linear-gradient(90deg, #008C83, #2563EB); -webkit-background-clip: text; background-clip: text; color: transparent; }
 .as-logo-text small { font-size: 10px; letter-spacing: 1.2px; color: #64748B; font-weight: 700; }

@@ -21,11 +21,7 @@ export default function NurseSidebar({ onClose }) {
       {/* TOP - LOGO WHITE CARD - SAME AS ADMIN */}
       <div className="nurse-side-top">
         <button type="button" className="nurse-logo-card" onClick={() => navigate(ROUTES.NURSE_OVERVIEW)}>
-          <span className="nurse-logo-icon">~</span>
-          <span className="nurse-logo-text">
-            <b>CarePulse</b>
-            <small>NURSE PORTAL</small>
-          </span>
+          <img src="/assets/images/carevi-logo.png" alt="CareVi" className="nurse-logo-img" />
           <span className="nurse-logo-arrow">{SYMBOLS.CHEVRON_LEFT}</span>
         </button>
 
@@ -47,7 +43,7 @@ export default function NurseSidebar({ onClose }) {
       {/* BOTTOM - SAME AS ADMIN */}
       <div className="nurse-side-bottom">
         <button type="button" className="nurse-home-btn" onClick={() => navigate(ROUTES.HOME)}>
-          {SYMBOLS.ARROW_UP_RIGHT} CarePulse Home
+          {SYMBOLS.ARROW_UP_RIGHT} CareVi Home
         </button>
 
         <div className="nurse-side-profile">

@@ -113,23 +113,23 @@ export const SERVICE_ICON_MAP = {
 // Used by HomeFaq.jsx
 export const FAQS = [
   {
-    q: 'What nursing services does CarePulse provide?',
-    a: 'CarePulse provides professional home nursing services, including elderly care, post-operative care, ICU-level nursing support at home, patient monitoring, wound care and palliative care, depending on availability and clinical requirements.',
+    q: 'What nursing services does CareVi provide?',
+    a: 'CareVi provides professional home nursing services, including elderly care, post-operative care, ICU-level nursing support at home, patient monitoring, wound care and palliative care, depending on availability and clinical requirements.',
   },
   {
-    q: 'How can I book a nurse through CarePulse?',
+    q: 'How can I book a nurse through CareVi?',
     a: 'You can submit a nursing service request through our website by providing patient details, required services and preferred schedule. Our team will review your request, coordinate with available nursing professionals and confirm the suitable nurse.',
   },
   {
     q: 'Are the nurses registered and verified?',
-    a: 'Yes. CarePulse aims to connect patients with qualified and verified nursing professionals. Their identity, qualifications and relevant professional registration details are checked as part of our verification process.',
+    a: 'Yes. CareVi aims to connect patients with qualified and verified nursing professionals. Their identity, qualifications and relevant professional registration details are checked as part of our verification process.',
   },
   {
     q: 'Can I cancel or reschedule a nursing service after booking?',
     a: 'Yes. You can request cancellation or rescheduling by contacting our support team. Refund eligibility and applicable cancellation charges depend on the booking conditions and our Refund & Cancellation Policy.',
   },
   {
-    q: 'Does CarePulse provide 24/7 nursing assistance?',
-    a: 'CarePulse offers nursing assistance based on service availability and confirmed bookings. You can contact our support team for assistance. For medical emergencies, immediately contact emergency services or visit the nearest hospital.',
+    q: 'Does CareVi provide 24/7 nursing assistance?',
+    a: 'CareVi offers nursing assistance based on service availability and confirmed bookings. You can contact our support team for assistance. For medical emergencies, immediately contact emergency services or visit the nearest hospital.',
   },
 ];

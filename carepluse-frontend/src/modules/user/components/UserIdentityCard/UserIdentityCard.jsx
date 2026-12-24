@@ -29,7 +29,7 @@ export function UserIdentityCard({ handleLogout, handleOpenEdit, role, user }) {
     
       <h2 className="user-display-name">{user?.name || user?.fullName || ''}</h2>
       <span className="user-role-pill">{role ? role.toUpperCase() : 'PATIENT'}</span>
-      <p className="user-member-since">CarePulse Member since {user?.joinedDate || ''}</p>
+      <p className="user-member-since">CareVi Member since {user?.joinedDate || ''}</p>
     
       <div className="user-id-actions">
         <Button

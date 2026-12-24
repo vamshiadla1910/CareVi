@@ -69,15 +69,18 @@
 }
 
 .register-logo-wrap {
-  width: 36px;
-  height: 36px;
-  border-radius: var(--radius-md);
-  background: linear-gradient(135deg, var(--color-primary-blue), #1e83bc);
   display: flex;
   align-items: center;
   justify-content: center;
-  margin: 0 auto 0.35rem;
-  box-shadow: 0 4px 12px rgba(41, 152, 216, 0.3);
+  margin: 0 auto 0.45rem;
+}
+
+.register-logo-wrap .auth-brand-logo {
+  height: 68px;
+  width: auto;
+  max-width: 100%;
+  display: block;
+  object-fit: contain;
 }
 
 .logo-icon {

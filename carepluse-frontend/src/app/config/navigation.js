@@ -33,8 +33,8 @@ export const NURSE_SIDEBAR_LINKS = [
 ];
 
 export const COMPANY_INFO = {
-  name: 'CarePulse Nursing Consultancy',
-  shortName: 'CarePulse',
+  name: 'CareVi Nursing Consultancy',
+  shortName: 'CareVi',
   tagline: 'Compassionate Care, Clinical Excellence',
   phone: '+91 (022) 2854-9900',
   phoneRaw: '+9102228549900',

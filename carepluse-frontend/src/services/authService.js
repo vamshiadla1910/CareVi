@@ -16,7 +16,7 @@ const SESSION_KEY = STORAGE_KEYS.SESSION_USER;
 const EXTRAS_KEY = STORAGE_KEYS.PROFILE_EXTRAS;
 
 const SERVER_DOWN_MESSAGE =
-  'Cannot reach the CarePulse server. Please make sure the backend is running and try again.';
+  'Cannot reach the CareVi server. Please make sure the backend is running and try again.';
 
 // ---------------------------------------------------------------- HTTP helper
 

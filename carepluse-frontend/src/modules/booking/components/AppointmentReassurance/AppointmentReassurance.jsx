@@ -7,7 +7,7 @@ export function AppointmentReassurance() {
     <section className="appointment-reassurance-section section-padding">
       <div className="container">
         <div className="text-center reassurance-header">
-          <span className="section-badge"><ShieldCheck size={14} />CarePulse Standard of Care</span>
+          <span className="section-badge"><ShieldCheck size={14} />CareVi Standard of Care</span>
           <h2 className="section-title">How Your Appointment Workflow Operates</h2>
           <p className="section-subtitle">We follow a rigorous clinical protocol to ensure every patient receives safe, doctor-aligned nursing care.</p>
         </div>

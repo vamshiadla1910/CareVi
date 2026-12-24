@@ -28,9 +28,15 @@
 .navbar__logo {
   display: flex;
   align-items: center;
-  gap: 10px;
   text-decoration: none;
   flex-shrink: 0
+}
+
+.navbar__logo-img {
+  height: 54px;
+  width: auto;
+  display: block;
+  object-fit: contain
 }
 
 .navbar__logo-icon {
@@ -267,6 +273,10 @@
 
   .navbar__actions {
     display: none
+  }
+
+  .navbar__logo-img {
+    height: 44px
   }
 
   .navbar__logo-icon {

@@ -14,7 +14,7 @@ export function AboutCorePillars() {
               The Values That Guide Our <span>Hands &amp; Hearts</span>
             </h2>
             <p className="acp-sub">
-              At CarePulse, clinical competence is inseparable from sincere human empathy.
+              At CareVi, clinical competence is inseparable from sincere human empathy.
             </p>
             <ol className="acp-index" aria-label="Our four pillars">
               {CORE_VALUES.map((val, i) => (

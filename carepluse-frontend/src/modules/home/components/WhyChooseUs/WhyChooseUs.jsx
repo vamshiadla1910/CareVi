@@ -7,7 +7,7 @@ export default function WhyChooseUs() {
   return (
     <section className="cp-why">
       <div className="cp-why-inner">
-        <span className="cp-pill">WHY CHOOSE CARE PULSE</span>
+        <span className="cp-pill">WHY CHOOSE CAREVI</span>
         <h2 className="cp-main-title">
           Setting the Benchmark in <span className="cp-grad-text">Clinical Nursing</span>
         </h2>

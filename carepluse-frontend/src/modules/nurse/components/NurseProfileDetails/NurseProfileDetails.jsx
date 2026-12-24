@@ -8,7 +8,7 @@ export function NurseProfileDetails({ saved }) {
       {/* LEFT - CREDENTIALS */}
       <div className="nurse-cred-card">
         <h3>Professional Clinical Credentials</h3>
-        <p className="nurse-cred-sub">Official nursing license and clinical verification registered with CarePulse.</p>
+        <p className="nurse-cred-sub">Official nursing license and clinical verification registered with CareVi.</p>
         <div className="nurse-cred-grid">
           <div><label>REGISTERED NAME</label><b>{saved.name}</b></div>
           <div><label>STAFF AGENT ID</label><b className="blue">{saved.nurseId}</b></div>

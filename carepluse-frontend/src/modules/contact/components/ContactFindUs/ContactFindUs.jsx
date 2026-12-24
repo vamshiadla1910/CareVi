@@ -9,7 +9,7 @@ export function ContactFindUs() {
         <h2>Find Us Easily</h2>
         <p className="find-sub">Located in the heart of Mumbai — easy to reach by metro & cab.</p>
         <div className="map-box">
-          <iframe title="CarePulse Location" src="https://www.google.com/maps?q=Bandra+Kurla+Complex,+Mumbai&output=embed" loading="lazy" />
+          <iframe title="CareVi Location" src="https://www.google.com/maps?q=Bandra+Kurla+Complex,+Mumbai&output=embed" loading="lazy" />
           <div className="map-popup">
             <b>Bandra Kurla Complex</b>
             <p>Bandra Kurla Complex, Bandra East,<br />Mumbai, Maharashtra, India</p>

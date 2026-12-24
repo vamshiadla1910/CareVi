@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from "react";
 import { Link, useLocation } from "react-router-dom";
-import { Phone, Mail, MapPin, ShieldCheck, Activity } from "lucide-react";
+import { Phone, Mail, MapPin, ShieldCheck } from "lucide-react";
 import "./Footer.css";
 import { ROUTES } from '../../app/config/routes';
 import { SYMBOLS } from '../../app/config/symbols';
@@ -46,12 +46,12 @@ const CONTENT = {
       ["4. Care Plans & Documentation", "Every booking has a written care plan — condition, medication, wound / vitals, mobility, allergies and doctor's orders. Nurses record visit start / stop, vitals, procedures done, and any change in condition."],
       ["5. Infection Control & Safety", "Nurses follow hand hygiene, PPE, sterile dressing and waste-disposal practice. Home safety is checked before care starts. If the environment is unsafe, the nurse may stop the service and escalate."],
       ["6. Incident Reporting", "Falls, medication errors, deterioration, unsafe conditions or complaints are reported the same day, investigated by the supervisor, and closed with corrective action."],
-      ["7. Emergency Escalation", "CarePulse is NOT an emergency service. In an emergency, the nurse / family must call 112 or go to the nearest hospital first, then inform us."],
+      ["7. Emergency Escalation", "CareVi is NOT an emergency service. In an emergency, the nurse / family must call 112 or go to the nearest hospital first, then inform us."],
       ["8. Quality Audits & Feedback", "We audit visits, documents, ratings and complaints every month. Patient feedback after completed bookings is reviewed and drives training, re-verification or removal where needed."],
       ["9. Training & Competency", "Nurses complete induction, infection-control, elderly / ICU / palliative care training as per their role, plus refresher training on incidents and audit findings."],
       ["10. Patient Rights", "Patients have the right to safe, respectful, confidential care, to know the nurse's name and ID, to ask questions, to refuse a service, and to complain without fear of reduced care."],
     ],
-    note: "Note: This page summarises CarePulse clinical governance for patients and families. Full SOPs and audit checklists are maintained internally.",
+    note: "Note: This page summarises CareVi clinical governance for patients and families. Full SOPs and audit checklists are maintained internally.",
   },
   terms: {
     title: "Terms & Conditions",
@@ -63,7 +63,7 @@ const CONTENT = {
     agree: "I have read and agree to the Terms & Conditions",
     button: `Accept & Continue ${SYMBOLS.ARROW_RIGHT}`,
     sections: [
-      ["1. Introduction, Acceptance & Definitions", "By creating an account, submitting a request or applying for work on this platform, you agree to these Terms. If you do not agree, please do not use the platform. CarePulse, Hyderabad, Telangana, India (\"we\", \"us\") operates this platform. Definitions: Platform, Company, Patient, Requester, Nurse / Provider, Admin, Service, Request, Application, Booking, Advance Amount, Verified Nurse. Version: Draft v1.0."],
+      ["1. Introduction, Acceptance & Definitions", "By creating an account, submitting a request or applying for work on this platform, you agree to these Terms. If you do not agree, please do not use the platform. CareVi, Hyderabad, Telangana, India (\"we\", \"us\") operates this platform. Definitions: Platform, Company, Patient, Requester, Nurse / Provider, Admin, Service, Request, Application, Booking, Advance Amount, Verified Nurse. Version: Draft v1.0."],
       ["2. Our Role: A Platform, Not An Emergency Or Medical Provider", "The platform connects patients with nurses and allied professionals who have been through our verification process. Each professional is responsible for the care they provide. The platform is NOT an emergency service. In an emergency, call 112 / local emergency services or go to the nearest hospital immediately. Nothing on this platform is medical advice. Care is delivered only in line with the patient's doctor's instructions and the nurse's verified scope."],
       ["3. Eligibility & Accounts", "You confirm that you are at least 18 years old and that the information you give us is true, complete and kept up to date. If you make a request for someone else, you confirm you are authorised to do so and to share their information with us. Registration is with a verified mobile number (OTP). One account per person. Keep your login details confidential. We may refuse, suspend or close accounts that break these Terms."],
       ["4. Patient Responsibilities", "Give accurate condition, mobility, allergy, medication and doctor's-instruction details. Upload only documents you are entitled to share. Provide a safe, accessible service address, an adult present where needed, and keep pets secured. Arrange consumables and equipment the nurse cannot supply. Do not ask a nurse to do anything outside the booked service, outside their qualification, or against medical orders. Treat nurses with respect. Do not contact the nurse to bypass the platform."],
@@ -136,7 +136,7 @@ function LegalModal({ type, onClose }) {
         {/* RIGHT MATTER */}
         <div style={{ flex: 1, display: "flex", flexDirection: "column", minWidth: 0, padding: "26px 28px 18px", background: "#fff" }}>
           <div>
-            <div style={{ fontSize: 11, letterSpacing: 2, fontWeight: 800, color: "#008C83" }}>CAREPULSE • HYDERABAD</div>
+            <div style={{ fontSize: 11, letterSpacing: 2, fontWeight: 800, color: "#008C83" }}>CAREVI • HYDERABAD</div>
             <h2 style={{ fontFamily: "Inter,sans-serif", fontSize: 30, margin: "6px 0 4px", background: "linear-gradient(90deg,#008C83,#2563EB)", WebkitBackgroundClip: "text", backgroundClip: "text", color: "transparent" }}>{d.title}</h2>
             <p style={{ fontSize: 13, color: "#5b6b7c", margin: 0, lineHeight: 1.5 }}>{d.sub}</p>
           </div>
@@ -194,9 +194,8 @@ function Footer() {
         <div className="cp-footer-wrap">
           <div className="cp-footer-grid">
             <div className="cp-col cp-brand">
-              <Link to={ROUTES.HOME} className="cp-logo" onClick={onLogoClick} aria-label="CarePulse Nursing Consultancy – Home">
-                <span className="cp-logo-icon"><Activity size={26} /></span>
-                <div><strong>CarePulse</strong><small>NURSING CONSULTANCY</small></div>
+              <Link to={ROUTES.HOME} className="cp-logo" onClick={onLogoClick} aria-label="CareVi – Home">
+                <img src="/assets/images/carevi-logo.png" alt="CareVi - Care Today, Healthier Tomorrow" className="cp-logo-img" />
               </Link>
               <p>Premier clinical nursing consultancy dedicated to providing certified, compassionate, and doctor-coordinated nursing care at home and across healthcare institutions.</p>
               <div className="cp-badge"><ShieldCheck size={16} /> NABH &amp; ISO 9001:2015 Compliant Standards</div>
@@ -243,7 +242,7 @@ function Footer() {
 
         <div className="cp-bottom">
           <div className="cp-footer-wrap cp-bottom-inner">
-            <span>{SYMBOLS.COPYRIGHT} 2026 CarePulse. All rights reserved. Registered Healthcare Consultancy.</span>
+            <span>{SYMBOLS.COPYRIGHT} 2026 CareVi. All rights reserved. Registered Healthcare Consultancy.</span>
             <span className="cp-bottom-links">
               <button type="button" style={linkBtn} onClick={() => setLegalType("privacy")}>Patient Privacy Policy</button>
               <i>•</i>

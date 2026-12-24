@@ -156,12 +156,8 @@ const Navbar = () => {
   return (
     <header className={`navbar${menuOpen ? " navbar--open" : ""}`} ref={headerRef}>
       <nav className="navbar__pill" aria-label="Main navigation">
-        <Link to={ROUTES.HOME} className="navbar__logo">
-          <span className="navbar__logo-icon">+</span>
-          <span className="navbar__logo-text-wrap">
-            <span className="navbar__logo-text">Care<span>Pulse</span></span>
-            <span className="navbar__logo-sub">NURSING CONSULTANCY</span>
-          </span>
+        <Link to={ROUTES.HOME} className="navbar__logo" aria-label="CareVi Home">
+          <img src="/assets/images/carevi-logo.png" alt="CareVi - Care Today, Healthier Tomorrow" className="navbar__logo-img" />
         </Link>
 
         <ul className="navbar__links">

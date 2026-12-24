@@ -178,7 +178,7 @@ export const SAMPLE_JOBS = [
   {
     id: "job-101",
     title: "Critical Care Home Nurse (ICU)",
-    organization: "CarePulse Home Healthcare Division",
+    organization: "CareVi Home Healthcare Division",
     location: "Hyderabad (On-Site & In-Home)",
     type: "Full-time",
     qualification: "B.Sc Nursing / GNM with ICU experience",
@@ -226,7 +226,7 @@ export const SAMPLE_JOBS = [
   {
     id: "job-105",
     title: "IV Infusion & Phlebotomy Field Nurse",
-    organization: "CarePulse Diagnostics & Infusion Clinic",
+    organization: "CareVi Diagnostics & Infusion Clinic",
     location: "Hyderabad (Day Shift)",
     type: "Full-time",
     qualification: "GNM / B.Sc Nursing, Valid Registration",

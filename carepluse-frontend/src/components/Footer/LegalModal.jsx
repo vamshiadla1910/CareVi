@@ -5,7 +5,7 @@ import { SYMBOLS } from '../../app/config/symbols';
 
 const CONTENT = {
   terms: {
-    eyebrow: "CAREPULSE • HYDERABAD",
+    eyebrow: "CAREVI • HYDERABAD",
     title: "Terms & Conditions",
     sub: "Draft v1.0 • For Hyderabad Home Nursing Services Platform • Please read carefully before booking.",
     leftTitle: <>Care With<br />Compassion,<br />Backed By<br />Compliance.</>,
@@ -13,7 +13,7 @@ const CONTENT = {
     badge: `${SYMBOLS.CHECK} Trusted Care`,
     image: "/assets/images/about-clinical.jpg",
     sections: [
-      { h: "1. Introduction, Acceptance & Definitions", p: "By creating an account, submitting a request or applying for work on this platform, you agree to these Terms. If you do not agree, please do not use the platform. CarePulse, Hyderabad, Telangana, India (\"we\", \"us\") operates this platform. Definitions: Platform, Company, Patient, Requester, Nurse / Provider, Admin, Service, Request, Application, Booking, Advance Amount, Verified Nurse. Version: Draft v1.0. We will inform users about material changes." },
+      { h: "1. Introduction, Acceptance & Definitions", p: "By creating an account, submitting a request or applying for work on this platform, you agree to these Terms. If you do not agree, please do not use the platform. CareVi, Hyderabad, Telangana, India (\"we\", \"us\") operates this platform. Definitions: Platform, Company, Patient, Requester, Nurse / Provider, Admin, Service, Request, Application, Booking, Advance Amount, Verified Nurse. Version: Draft v1.0. We will inform users about material changes." },
       { h: "2. Our Role: A Platform, Not An Emergency Or Medical Provider", p: "The platform connects patients with nurses and allied professionals who have been through our verification process. Each professional is responsible for the care they provide. The platform is NOT an emergency service. In an emergency, call 112 / local emergency services or go to the nearest hospital immediately. Nothing on this platform is medical advice. Care is delivered only in line with the patient's doctor's instructions and the nurse's verified scope." },
       { h: "3. Eligibility & Accounts", p: "You confirm that you are at least 18 years old and that the information you give us is true, complete and kept up to date. If you make a request for someone else, you confirm you are authorised to do so and to share their information with us. Registration is with a verified mobile number (OTP). One account per person. Keep your login details confidential and tell us about any unauthorised use. We may refuse, suspend or close accounts that break these Terms." },
       { h: "4. Patient Responsibilities", p: "Give accurate condition, mobility, allergy, medication and doctor's-instruction details. Upload only documents you are entitled to share. Provide a safe, accessible service address, an adult present where needed, and keep pets secured. Arrange consumables and equipment the nurse cannot supply. Do not ask a nurse to do anything outside the booked service, outside their qualification, or against medical orders. Treat nurses with respect. Do not contact the nurse to bypass the platform. Tell us promptly of any change in the patient's condition; in a deteriorating condition, call emergency services first." },
@@ -38,7 +38,7 @@ const CONTENT = {
     button: `Accept & Continue ${SYMBOLS.ARROW_RIGHT}`,
   },
   privacy: {
-    eyebrow: "CAREPULSE • HYDERABAD",
+    eyebrow: "CAREVI • HYDERABAD",
     title: "Patient Privacy Policy",
     sub: "Draft v1.0 • How we collect, use, store and protect your health data • DPDP Act 2023",
     leftTitle: <>Your Data.<br />Your Privacy.<br />Our<br />Responsibility.</>,
@@ -62,7 +62,7 @@ const CONTENT = {
     button: `Got It ${SYMBOLS.ARROW_RIGHT}`,
   },
   governance: {
-    eyebrow: "CAREPULSE • CLINICAL QUALITY",
+    eyebrow: "CAREVI • CLINICAL QUALITY",
     title: "Clinical Governance",
     sub: "How we keep every home visit safe, supervised and accountable.",
     leftTitle: <>Safe Care.<br />Supervised<br />Nurses.<br />Every Visit.</>,
@@ -76,12 +76,12 @@ const CONTENT = {
       { h: "4. Care Plans & Documentation", p: "Every booking has a written care plan — condition, medication, wound / vitals, mobility, allergies and doctor's orders. Nurses record visit start / stop, vitals, procedures done, and any change in condition in the system." },
       { h: "5. Infection Control & Safety", p: "Nurses follow hand hygiene, PPE, sterile dressing and waste-disposal practice. Home safety is checked before care starts. If the environment is unsafe, the nurse may stop the service and escalate." },
       { h: "6. Incident Reporting", p: "Falls, medication errors, deterioration, unsafe conditions or complaints are reported the same day, investigated by the supervisor, and closed with corrective action. Serious incidents are reported to authorities where required." },
-      { h: "7. Emergency Escalation", p: "CarePulse is NOT an emergency service. In an emergency, the nurse / family must call 112 or go to the nearest hospital first, then inform us. The nurse will advise calling emergency services or the patient's doctor." },
+      { h: "7. Emergency Escalation", p: "CareVi is NOT an emergency service. In an emergency, the nurse / family must call 112 or go to the nearest hospital first, then inform us. The nurse will advise calling emergency services or the patient's doctor." },
       { h: "8. Quality Audits & Feedback", p: "We audit visits, documents, ratings and complaints every month. Patient feedback after completed bookings is reviewed and drives training, re-verification or removal where needed." },
       { h: "9. Training & Competency", p: "Nurses complete induction, infection-control, elderly / ICU / palliative care training as per their role, plus refresher training on incidents and audit findings. Expired certificates block new assignments." },
       { h: "10. Patient Rights", p: "Patients have the right to safe, respectful, confidential care, to know the nurse's name and ID, to ask questions, to refuse a service, and to complain without fear of reduced care." },
     ],
-    note: "Note: This page summarises CarePulse clinical governance for patients and families. Full SOPs, audit checklists and training records are maintained internally by the clinical team.",
+    note: "Note: This page summarises CareVi clinical governance for patients and families. Full SOPs, audit checklists and training records are maintained internally by the clinical team.",
     agreeText: "I have read the Clinical Governance standards",
     button: `Got It ${SYMBOLS.ARROW_RIGHT}`,
   },

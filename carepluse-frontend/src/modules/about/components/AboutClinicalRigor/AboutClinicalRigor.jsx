@@ -24,7 +24,7 @@ export function AboutClinicalRigor() {
                 Our commitment is simple: every patient entrusted to our care receives the same uncompromising clinical vigilance and heartfelt warmth as our own family.
               </p>
             </blockquote>
-            <cite>— Clinical Governing Board, CarePulse</cite>
+            <cite>— Clinical Governing Board, CareVi</cite>
           </figcaption>
         </figure>
 

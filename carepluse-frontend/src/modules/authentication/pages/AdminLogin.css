@@ -63,15 +63,18 @@
 }
 
 .login-logo-wrap {
-  width: 58px;
-  height: 58px;
-  border-radius: var(--radius-md);
-  background: linear-gradient(135deg, var(--color-primary-blue), #1a7eb8);
   display: flex;
   align-items: center;
   justify-content: center;
-  margin: 0 auto 1.25rem;
-  box-shadow: 0 4px 14px rgba(41, 152, 216, 0.35);
+  margin: 0 auto 1rem;
+}
+
+.login-logo-wrap .auth-brand-logo {
+  height: 88px;
+  width: auto;
+  max-width: 100%;
+  display: block;
+  object-fit: contain;
 }
 
 .login-logo-icon {

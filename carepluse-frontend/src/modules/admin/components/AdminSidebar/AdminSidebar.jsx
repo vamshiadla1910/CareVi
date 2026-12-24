@@ -27,11 +27,7 @@ export default function AdminSidebar({ onClose }) {
         <X size={20} aria-hidden="true" />
       </button>
       <div className="as-logo">
-        <span className="as-logo-icon">{SYMBOLS.WAVE}</span>
-        <div className="as-logo-text">
-          <b>CarePulse</b>
-          <small>CLINICAL ADMIN</small>
-        </div>
+        <img src="/assets/images/carevi-logo.png" alt="CareVi" className="as-logo-img" />
         <span className="as-collapse">{SYMBOLS.CHEVRON_LEFT}</span>
       </div>
 

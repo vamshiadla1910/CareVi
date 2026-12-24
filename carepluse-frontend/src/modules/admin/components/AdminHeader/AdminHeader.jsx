@@ -15,7 +15,7 @@ export default function AdminHeader({ menuOpen, onMenu }) {
   const navigate = useNavigate();
   const { user } = useAuth();
   const admin = getAdminProfile(user);
-  const [title, sub] = TITLES[pathname] || ['Profile', 'CarePulse Clinical Portal > Profile'];
+  const [title, sub] = TITLES[pathname] || ['Profile', 'CareVi Clinical Portal > Profile'];
 
   const [open, setOpen] = useState(false);
   const [notifications, setNotifications] = useState([]);

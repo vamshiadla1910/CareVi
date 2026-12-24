@@ -1,14 +1,13 @@
 import React from 'react';
-import { Activity } from 'lucide-react';
 
 /** Logo, title and subtitle of the sign-in page. */
 export function UserLoginHeader() {
   return (
     <div className="login-header">
       <div className="login-logo-wrap">
-        <Activity size={22} className="logo-icon" />
+        <img src="/assets/images/carevi-logo.png" alt="CareVi" className="auth-brand-logo" />
       </div>
-      <h2>Sign In to CarePulse</h2>
+      <h2>Sign In to CareVi</h2>
       <p>Manage your care bookings and nurse shifts.</p>
     </div>
   );

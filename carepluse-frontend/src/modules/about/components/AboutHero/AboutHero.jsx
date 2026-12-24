@@ -27,7 +27,7 @@ export function AboutHero() {
 
           <div className="ath-content">
             <span className="ath-badge ath-up" style={{ animationDelay: '.05s' }}>
-              About CarePulse
+              About CareVi
             </span>
 
             <h1 id="about-hero-title" className="ath-title">
@@ -43,7 +43,7 @@ export function AboutHero() {
             </h1>
 
             <p className="ath-sub ath-up" style={{ animationDelay: '.55s' }}>
-              Founded by clinical healthcare veterans, CarePulse Nursing Consultancy delivers comprehensive in-home nursing care, ICU step-down interventions, and institutional nursing staffing across premier healthcare ecosystems.
+              Founded by clinical healthcare veterans, CareVi Nursing Consultancy delivers comprehensive in-home nursing care, ICU step-down interventions, and institutional nursing staffing across premier healthcare ecosystems.
             </p>
 
             <div className="ath-ctas ath-up" style={{ animationDelay: '.68s' }}>

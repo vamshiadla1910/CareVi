@@ -29,7 +29,7 @@ export const INITIAL_REGISTER_FORM = {
 
 // Used by authentication pages (moved out of page logic; text unchanged)
 export const AUTH_MESSAGES = {
-  ADMIN_ONLY: 'This sign-in is for CarePulse administrators only. Please use the main sign-in page.',
+  ADMIN_ONLY: 'This sign-in is for CareVi administrators only. Please use the main sign-in page.',
   ADMIN_AUTH_FAILED: 'Authentication failed. Please check credentials.',
   ADMIN_AUTH_FAILED_TOAST: 'Authentication failed.',
   ADMIN_PASSWORD_MIN: 'Password must be at least 6 characters',
