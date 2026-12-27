@@ -1,6 +1,7 @@
 import React from 'react';
 import { NURSE_SERVICES as SERVICES } from '../../data/adminData';
 import { SYMBOLS } from '../../../../app/config/symbols';
+import './NewNurseStats.css';
 
 /** Nurse counters. */
 export function NewNurseStats({ nurseCount }) {

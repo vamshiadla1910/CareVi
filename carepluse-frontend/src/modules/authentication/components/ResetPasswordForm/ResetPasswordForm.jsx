@@ -1,6 +1,7 @@
 import React from 'react';
 import { Lock, EyeOff, Eye } from 'lucide-react';
 import Button from '../../../../components/Button/Button';
+import './ResetPasswordForm.css';
 
 /** New password form (from the emailed link). */
 export function ResetPasswordForm({ confirmPassword, errors, handleSubmit, loading, password, setConfirmPassword, setErrors, setPassword, setShowPassword, showPassword }) {

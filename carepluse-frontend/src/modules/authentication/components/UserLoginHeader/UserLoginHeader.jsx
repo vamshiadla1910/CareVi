@@ -1,4 +1,5 @@
 import React from 'react';
+import './UserLoginHeader.css';
 
 /** Logo, title and subtitle of the sign-in page. */
 export function UserLoginHeader() {

@@ -1,24 +1,24 @@
-import React, { useEffect } from 'react';
-import { Routes, Route, Navigate, Outlet, useLocation } from 'react-router-dom';
-import Navbar from '../../components/Navbar/Navbar';
-import Footer from '../../components/Footer/Footer';
+import React from 'react';
+import { Routes, Route, Navigate } from 'react-router-dom';
+import PublicWebsiteLayout from './PublicWebsiteLayout/PublicWebsiteLayout';
+import ScrollToTop from './ScrollToTop/ScrollToTop';
 
 // Public Pages
-import Home from '../../modules/home/pages/Home';
-import About from '../../modules/about/pages/About';
-import Services from '../../modules/services/pages/Services';
-import Contact from '../../modules/contact/pages/Contact';
-import BookAppointment from '../../modules/booking/pages/BookAppointment';
-import Jobs from '../../modules/jobs/pages/Jobs';
-import TrackApplication from '../../modules/jobs/pages/TrackApplication';
+import Home from '../../modules/website/home/pages/Home';
+import About from '../../modules/website/about/pages/About';
+import Services from '../../modules/website/services/pages/Services';
+import Contact from '../../modules/website/contact/pages/Contact';
+import BookAppointment from '../../modules/website/booking/pages/BookAppointment';
+import Jobs from '../../modules/website/jobs/pages/Jobs';
+import TrackApplication from '../../modules/website/jobs/pages/TrackApplication';
 
 // User Auth & Profile Pages
 import UserRegister from '../../modules/authentication/pages/UserRegister';
 import UserLogin from '../../modules/authentication/pages/UserLogin';
-import UserProfile from '../../modules/user/pages/UserProfile';
-import UserRequests from '../../modules/user/pages/UserRequests';
-import BookingHistory from '../../modules/booking/pages/BookingHistory';
-import NurseReplacement from '../../modules/booking/pages/NurseReplacement';
+import UserProfile from '../../modules/website/account/pages/UserProfile';
+import UserRequests from '../../modules/website/account/pages/UserRequests';
+import BookingHistory from '../../modules/website/booking/pages/BookingHistory';
+import NurseReplacement from '../../modules/website/booking/pages/NurseReplacement';
 
 // Admin Auth & Protected Routes
 import AdminLogin from '../../modules/authentication/pages/AdminLogin';
@@ -42,35 +42,7 @@ import NurseOverview from '../../modules/nurse/pages/NurseOverview';
 import AssignedPatients from '../../modules/nurse/pages/AssignedPatients';
 import NurseProfile from '../../modules/nurse/pages/NurseProfile';
 
-import './AppRoutes.css';
 import { ROUTES } from '../config/routes';
-
-/**
- * Scroll To Top On Every Page Change
- */
-function ScrollToTop() {
-  const { pathname } = useLocation();
-  useEffect(() => {
-    // jump straight to the top of the new page (global scroll-behavior: smooth would animate it)
-    window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
-  }, [pathname]);
-  return null;
-}
-
-/**
- * Public Website Layout Wrapper
- */
-function PublicWebsiteLayout() {
-  return (
-    <div className="public-site-layout">
-      <Navbar />
-      <main className="public-main-content">
-        <Outlet />
-      </main>
-      <Footer />
-    </div>
-  );
-}
 
 export function AppRoutes() {
   return (

@@ -2,6 +2,7 @@ import React from 'react';
 import { getInitials } from '../../../../utils/image';
 import { User, Camera, X, Mail, Phone, Lock, EyeOff, Eye } from 'lucide-react';
 import Button from '../../../../components/Button/Button';
+import './UserRegisterForm.css';
 
 /** Registration form (name, email, phone, photo, password). */
 export function UserRegisterForm({ avatar, avatarBusy, errors, formData, handleChange, handlePhotoChange, handleSubmit, loading, photoInputRef, removePhoto, setShowConfirmPassword, setShowPassword, showConfirmPassword, showPassword }) {

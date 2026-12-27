@@ -4,8 +4,8 @@ import { ArrowLeft } from 'lucide-react';
 import ForgotPasswordHeader from '../components/ForgotPasswordHeader/ForgotPasswordHeader';
 import ForgotPasswordForm from '../components/ForgotPasswordForm/ForgotPasswordForm';
 import './UserLogin.css';
-import './Password.css';
 import { useForgotPassword } from '../data/useForgotPassword';
+import './ForgotPassword.css';
 
 /**
  * Forgot password: registered email + new password + confirm. No email is sent.

@@ -1,0 +1,6 @@
+/* Component styles split from the page stylesheet (modules/nurse/pages/AssignedPatients.css). */
+.np-modal-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+.np-modal-head h3 { margin: 0; font-size: 20px; color: #123B5D; }
+.np-modal-head p { margin: 5px 0 0; font-size: 13px; color: #64748B; }
+/* ✅ GRADIENT CHECKED - TEAL TO BLUE */
+.np-btn-submit { flex: 1.4; border: none; background: linear-gradient(90deg, #008C83, #2563EB); color: #fff; border-radius: 10px; padding: 12px; font-size: 14px; font-weight: 800; cursor: pointer; font-family: inherit; }

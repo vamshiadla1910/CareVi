@@ -1,5 +1,6 @@
 import React from 'react';
 import { SYMBOLS } from '../../../../app/config/symbols';
+import './PatientsTable.css';
 
 /** The patient requests table. */
 export function PatientsTable({ filtered, openAssign, openView }) {

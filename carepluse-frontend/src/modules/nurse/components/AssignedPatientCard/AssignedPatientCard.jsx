@@ -1,6 +1,7 @@
 import React from 'react';
 import { fmtElapsed, fmtTime } from '../../data/nurseHelpers';
 import { SYMBOLS } from '../../../../app/config/symbols';
+import './AssignedPatientCard.css';
 
 /** One assigned patient, with the start/stop visit buttons. */
 export function AssignedPatientCard({ openStart, openStop, p, run, setDetailPatient }) {

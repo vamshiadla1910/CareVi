@@ -2,6 +2,7 @@ import React from 'react';
 import Button from '../../../../components/Button/Button';
 import { ROUTES } from '../../../../app/config/routes';
 import { ArrowRight } from 'lucide-react';
+import './OverviewWelcome.css';
 
 /** Welcome banner. */
 export function OverviewWelcome({ navigate }) {

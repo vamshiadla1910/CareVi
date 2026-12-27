@@ -1,0 +1,35 @@
+/* Component styles split from the page stylesheet (modules/website/contact/pages/Contact.css). */
+/* ===== TOP ===== */
+.contact-hero{
+  background:linear-gradient(90deg, #008C83 0%, #2563EB 100%);
+  margin:96px auto 0; /* 96px = navbar height + gap, so hero NOT under navbar */
+  margin-bottom:20;
+  padding:40px 20px 36px;
+  text-align:center;
+  box-shadow:0 18px 40px rgba(37,99,235,.22);
+}
+.contact-hero-pill{
+  display:inline-flex; align-items:center; gap:6px;
+  background:rgba(255,255,255,.14);
+  border:1px solid rgba(255,255,255,.28);
+  color:#fff; font-size:13px; font-weight:600;
+  padding:8px 15px; border-radius:999px;
+}
+.contact-hero h1{ font-size:40px; margin:16px 0 10px; color:#fff; font-weight:800; line-height:1.15; }
+.contact-hero h1 span{ color:#fff; text-decoration:underline; text-decoration-color:#FACC15; text-underline-offset:8px; text-decoration-thickness:4px; }
+.contact-hero > p{ font-size:16px; line-height:1.6; color:#E0F2FE; max-width:640px; margin:0 auto; font-weight:500; }
+.contact-hero-pills{ display:flex; justify-content:center; flex-wrap:wrap; gap:10px; margin-top:22px; }
+.contact-hero-pills span{
+  background:rgba(255,255,255,.14);
+  border:1px solid rgba(255,255,255,.28);
+  color:#fff; font-size:13px; font-weight:600;
+  padding:9px 15px; border-radius:999px;
+}
+
+/* ===== RESPONSIVE ===== */
+@media(max-width:900px){
+  .contact-hero{ margin-top:88px; }
+  .contact-hero h1{ font-size:30px; }}
+@media(max-width:640px){
+  .contact-hero{ padding:28px 16px 24px; margin-top:84px; }
+  .contact-hero h1{ font-size:26px; }}

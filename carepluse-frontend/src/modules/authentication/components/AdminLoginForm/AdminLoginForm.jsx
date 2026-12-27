@@ -3,6 +3,7 @@ import { Mail, Lock, EyeOff, Eye } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { ROUTES } from '../../../../app/config/routes';
 import Button from '../../../../components/Button/Button';
+import './AdminLoginForm.css';
 
 /** Admin sign-in form. */
 export function AdminLoginForm({ email, errors, handleSubmit, loading, password, rememberMe, setEmail, setErrors, setPassword, setRememberMe, setShowPassword, showPassword }) {

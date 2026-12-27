@@ -1,0 +1,181 @@
+/* =========================================================
+   Request a Nurse Replacement  (/profile/nurse-replacement)
+   Simple one-page form. All classes use the "nr-" prefix.
+   Brand: teal #008C83 → blue #2563EB, navy #0A2A4A
+   ========================================================= */
+
+.nr-page {
+  --nr-teal: #008C83;
+  --nr-blue: #2563EB;
+  --nr-navy: #0A2A4A;
+  --nr-muted: #64748B;
+  --nr-border: #DBE7EF;
+  --nr-soft: #F1F8FC;
+  --nr-grad: linear-gradient(135deg, #008C83 0%, #2563EB 100%);
+
+  min-height: 100vh;
+  background:
+    radial-gradient(900px 420px at 100% 0%, rgba(37, 99, 235, 0.07), transparent 60%),
+    radial-gradient(700px 380px at 0% 25%, rgba(0, 140, 131, 0.07), transparent 60%),
+    #F5FAFD;
+  /* clear the floating navbar (18px + 70px pill + 16px) */
+  padding: calc(104px + 1.25rem) 0 4.5rem;
+  font-family: var(--font-body, Inter, system-ui, sans-serif);
+}
+
+.nr-container {
+  width: min(820px, calc(100% - 40px));
+  margin: 0 auto;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+/* ---------- Back link ---------- */
+.nr-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 1.25rem;
+  padding: 8px 14px 8px 10px;
+  border: 1px solid var(--nr-border);
+  border-radius: 999px;
+  background: #fff;
+  color: var(--nr-navy);
+  font-size: 0.88rem;
+  font-weight: 600;
+  text-decoration: none;
+  transition: border-color 0.2s ease, color 0.2s ease, transform 0.2s ease;
+}
+
+.nr-back:hover {
+  border-color: var(--nr-teal);
+  color: var(--nr-teal);
+  transform: translateX(-2px);
+}
+
+.nr-back:focus-visible,
+.nr-pill:focus-visible,
+.nr-delete:focus-visible,
+.nr-confirm-cancel:focus-visible,
+.nr-confirm-delete:focus-visible {
+  outline: 2px solid var(--nr-blue);
+  outline-offset: 2px;
+}
+
+/* ---------- Form card ---------- */
+.nr-card {
+  background: #fff;
+  border: 1px solid var(--nr-border);
+  border-radius: 24px;
+  box-shadow: 0 18px 44px rgba(15, 23, 42, 0.07);
+  padding: 1.75rem 1.9rem;
+  margin-bottom: 2rem;
+}
+
+.nr-pill.is-active {
+  border-color: transparent;
+  background: var(--nr-grad);
+  color: #fff;
+}
+
+.nr-counter.is-ok {
+  color: var(--nr-teal);
+  font-weight: 700;
+}
+
+/* Loading skeleton */
+.nr-skeleton {
+  display: grid;
+  gap: 0.85rem;
+}
+
+.nr-skel {
+  display: block;
+  border-radius: 12px;
+  background: linear-gradient(90deg, #EEF4F8 25%, #F8FBFD 50%, #EEF4F8 75%);
+  background-size: 200% 100%;
+  animation: nrShimmer 1.2s linear infinite;
+}
+
+.nr-skel--avatar { width: 76px; height: 76px; border-radius: 50%; }
+.nr-skel--line { height: 16px; }
+.nr-skel--short { width: 60%; }
+
+@keyframes nrShimmer {
+  to { background-position: -200% 0; }
+}
+
+@keyframes nrFadeIn {
+  from { opacity: 0; transform: translateY(-6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* No booking */
+.nr-empty {
+  text-align: center;
+  padding: 1rem 1rem 0.25rem;
+}
+
+.nr-empty-icon {
+  width: 60px;
+  height: 60px;
+  margin: 0 auto 0.75rem;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: #FEF3C7;
+  color: #B45309;
+}
+
+.nr-empty h2 {
+  margin: 0 0 0.35rem;
+  font-size: 1.2rem;
+  color: var(--nr-navy);
+}
+
+.nr-empty p {
+  margin: 0 auto 1rem;
+  max-width: 360px;
+  font-size: 0.92rem;
+  color: var(--nr-muted);
+}
+
+.nr-badge--pending-review { background: #FEF3C7; color: #92400E; }
+.nr-badge--approved,
+.nr-badge--replacement-assigned,
+.nr-badge--completed { background: #DCFCE7; color: #166534; }
+.nr-badge--rejected,
+.nr-badge--declined { background: #FEE2E2; color: #991B1B; }
+
+@media (max-width: 640px) {
+  .nr-page {
+    /* phone navbar: 12px + 64px pill + gap */
+    padding: calc(88px + 0.75rem) 0 3rem;
+  }
+
+  .nr-container {
+    width: calc(100% - 32px);
+  }
+
+  .nr-card {
+    padding: 1.2rem 1.1rem;
+    border-radius: 20px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nr-skel,
+  .nr-success,
+  .nr-confirm { animation: none; }
+  .nr-back,
+  .nr-pill,
+  .nr-delete,
+  .nr-input { transition: none; }
+}

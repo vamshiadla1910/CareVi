@@ -1,5 +1,6 @@
 import React from 'react';
 import { SYMBOLS } from '../../../../app/config/symbols';
+import './NurseProfileDetails.css';
 
 /** Credentials and contact details. */
 export function NurseProfileDetails({ saved }) {

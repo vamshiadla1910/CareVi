@@ -1,0 +1,24 @@
+/* Component styles split from the page stylesheet (modules/website/booking/pages/BookingHistory.css). */
+.history-header-block {
+  margin-bottom: 2.5rem;
+}
+
+.header-text-row {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1.5rem;
+  flex-wrap: wrap;
+}
+
+.header-text-row h1 {
+  font-size: 2.25rem;
+  color: var(--color-dark-blue);
+  margin-bottom: 0.25rem;
+}
+
+.header-text-row p {
+  font-size: 1rem;
+  color: var(--color-text-muted);
+  margin: 0;
+}

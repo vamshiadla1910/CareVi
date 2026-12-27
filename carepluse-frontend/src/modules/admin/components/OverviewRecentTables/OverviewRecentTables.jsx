@@ -5,6 +5,7 @@ import { ROUTES } from '../../../../app/config/routes';
 import { ChevronRight } from 'lucide-react';
 import StatusBadge from '../StatusBadge/StatusBadge';
 import { formatDateTime } from '../../../../services/applicationService';
+import './OverviewRecentTables.css';
 
 /** Latest patient requests and job applications. */
 export function OverviewRecentTables({ navigate, recentJobApplications, recentPatients, setViewingPatient }) {

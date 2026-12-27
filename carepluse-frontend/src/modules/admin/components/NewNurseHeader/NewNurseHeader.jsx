@@ -1,4 +1,5 @@
 import React from 'react';
+import './NewNurseHeader.css';
 
 /** Page title and buttons. */
 export function NewNurseHeader({ handleAdd, handleReset }) {

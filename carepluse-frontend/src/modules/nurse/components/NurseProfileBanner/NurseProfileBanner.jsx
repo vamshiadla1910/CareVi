@@ -1,6 +1,7 @@
 import React from 'react';
 import { getInitials } from '../../../../utils/image';
 import { SYMBOLS } from '../../../../app/config/symbols';
+import './NurseProfileBanner.css';
 
 /** Photo, name and the edit button. */
 export function NurseProfileBanner({ openEdit, saved }) {

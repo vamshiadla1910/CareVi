@@ -1,0 +1,6 @@
+/* Component styles split from the page stylesheet (modules/nurse/pages/AssignedPatients.css). */
+.ap-page-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; margin-bottom: 16px; }
+.ap-page-head h2 { margin: 0 0 6px; font-size: 26px; color: #123B5D; }
+.ap-page-head p { margin: 0; font-size: 14px; color: #64748B; }
+.ap-refresh { flex-shrink: 0; border: 1px solid #2563EB; background: #fff; color: #2563EB; border-radius: 10px; padding: 10px 16px; font-size: 13.5px; font-weight: 800; cursor: pointer; font-family: inherit; white-space: nowrap; }
+@media (max-width: 900px) { .ap-page-head { flex-direction: column; }}

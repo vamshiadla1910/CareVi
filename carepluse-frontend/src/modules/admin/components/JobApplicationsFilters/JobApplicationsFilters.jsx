@@ -1,6 +1,7 @@
 import React from 'react';
 import { APPLICATION_FILTERS as FILTERS } from '../../data/adminData';
 import { SYMBOLS } from '../../../../app/config/symbols';
+import './JobApplicationsFilters.css';
 
 /** Search and status filter. */
 export function JobApplicationsFilters({ counts, filter, search, setFilter, setSearch }) {

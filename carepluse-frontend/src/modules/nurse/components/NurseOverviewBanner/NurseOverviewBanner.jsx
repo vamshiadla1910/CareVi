@@ -1,6 +1,7 @@
 import React from 'react';
 import { ROUTES } from '../../../../app/config/routes';
 import { SYMBOLS } from '../../../../app/config/symbols';
+import './NurseOverviewBanner.css';
 
 /** 1. Welcome banner. */
 export function NurseOverviewBanner({ navigate }) {

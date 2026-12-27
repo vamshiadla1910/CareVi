@@ -1,0 +1,147 @@
+/* Component styles split from the page stylesheet (modules/website/services/pages/Services.css). */
+/* ---------- Details popup (native <dialog>) ---------- */
+.svc-modal {
+  width: min(720px, calc(100vw - 32px));
+  max-height: calc(100dvh - 32px);
+  margin: auto;
+  padding: 0;
+  border: 1px solid var(--cp-book-border);
+  border-radius: 22px;
+  background: #FFFFFF;
+  box-shadow: 0 28px 60px rgba(10, 37, 64, .25);
+  overflow: auto;
+}
+.svc-modal::backdrop { background: rgba(15, 42, 61, .55); }
+
+.svc-modal-panel {
+  --svc-accent: var(--cp-book-teal-deep);
+  position: relative;
+  display: grid;
+  grid-template-columns: 38% 1fr;
+}
+
+.svc-modal-media { position: relative; min-height: 100%; background: var(--cp-book-pill-bg); }
+.svc-modal-media img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.svc-modal-close {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  z-index: 1;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  border: 1px solid var(--cp-book-border);
+  background: #FFFFFF;
+  color: var(--color-dark-blue);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background .2s ease, border-color .2s ease;
+}
+.svc-modal-close:hover:not(:disabled) {
+  background: var(--cp-book-surface-tint);
+  border-color: var(--cp-book-blue);
+}
+
+.svc-modal-body {
+  display: flex;
+  flex-direction: column;
+  gap: .85rem;
+  padding: 1.75rem 1.75rem 1.6rem;
+}
+.svc-modal-badge {
+  align-self: flex-start;
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: var(--cp-book-pill-bg);
+  border: 1px solid var(--cp-book-pill-border);
+  color: var(--cp-book-pill-text);
+  font-size: .72rem;
+  font-weight: 700;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+}
+.svc-modal-title {
+  margin: 0;
+  padding-right: 2.5rem;
+  font-family: var(--font-heading);
+  font-size: 1.4rem;
+  font-weight: 800;
+  color: var(--color-dark-blue);
+}
+.svc-modal-desc {
+  margin: 0;
+  font-size: .95rem;
+  line-height: 1.65;
+  color: var(--color-text-muted);
+}
+.svc-modal-heading {
+  margin: .3rem 0 0;
+  font-size: .78rem;
+  font-weight: 700;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  color: var(--svc-accent);
+}
+.svc-modal-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: .5rem;
+}
+.svc-modal-list li {
+  display: flex;
+  align-items: flex-start;
+  gap: .55rem;
+  font-size: .9rem;
+  line-height: 1.5;
+  color: var(--color-text-main);
+}
+.svc-modal-list svg { flex-shrink: 0; margin-top: 3px; color: var(--svc-accent); }
+
+.svc-modal-suited {
+  padding: .85rem 1rem;
+  border-radius: 12px;
+  background: var(--cp-book-surface-tint);
+  border: 1px solid var(--cp-book-border);
+  border-left: 3px solid var(--svc-accent);
+}
+.svc-modal-suited strong {
+  display: block;
+  margin-bottom: .2rem;
+  font-size: .8rem;
+  color: var(--color-dark-blue);
+}
+.svc-modal-suited p {
+  margin: 0;
+  font-size: .88rem;
+  line-height: 1.55;
+  color: var(--color-text-muted);
+}
+.svc-modal-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .6rem;
+  margin-top: .3rem;
+}
+@media (max-width: 640px) {
+  .svc-modal-panel { grid-template-columns: 1fr; }
+  .svc-modal-media { min-height: 180px; }
+  .svc-modal-body { padding: 1.25rem; }}
+
+/* Details popup: long sub-service lists (up to 20) read better in 2 columns */
+.svc-modal { width: min(820px, calc(100vw - 32px)); }
+@media (min-width: 641px) {
+  .svc-modal-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: .45rem 1rem;
+  }}

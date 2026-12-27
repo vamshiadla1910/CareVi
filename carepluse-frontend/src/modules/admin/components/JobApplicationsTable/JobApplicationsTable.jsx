@@ -1,5 +1,6 @@
 import React from 'react';
 import { SYMBOLS } from '../../../../app/config/symbols';
+import './JobApplicationsTable.css';
 
 /** The applications table. */
 export function JobApplicationsTable({ apps, filtered, load, loadError, loading, openView }) {

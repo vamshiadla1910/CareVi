@@ -1,0 +1,19 @@
+/* Component styles split from the page stylesheet (modules/admin/pages/Patients.css). */
+.pd-pay-outer{margin-top:6px}
+.pd-pay-inner{background:#F8FAFC;border:1px solid #E2E8F0;border-radius:12px;padding:16px}
+.pd-pay-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.pd-pay-badge{font-size:11px;font-weight:800;padding:6px 11px;border-radius:999px;background:#FEF3C7;color:#92400E}
+.pd-pay-badge-paid{background:#DCFCE7!important;color:#15803D!important}
+.pd-warn{background:#FFFBEB;border:1px solid #FDE68A;color:#92400E;border-radius:10px;padding:11px 13px;font-size:13px;margin:14px 0}
+.pd-pay-field{margin-bottom:14px}
+.pd-pay-field label{display:block;font-size:12.5px;font-weight:600;color:#123B5D;margin-bottom:6px}
+.pd-star{color:#DC2626}
+.pd-pay-field input,.pd-pay-field textarea{width:100%;padding:11px 12px;border:1px solid #CBD5E1;border-radius:10px;outline:none;font-size:13px;font-family:inherit;color:#123B5D;background:#fff}
+.pd-pay-field input:focus,.pd-pay-field textarea:focus{border-color:#2563EB;box-shadow:0 0 0 3px rgba(37,99,235,.12)}
+.pd-rupee{display:flex;align-items:center;border:1px solid #CBD5E1;border-radius:10px;background:#fff;overflow:hidden}
+.pd-rupee span{padding:0 12px;font-weight:700;color:#475569}
+.pd-rupee input{border:none!important;box-shadow:none!important}
+.pd-input-error{border-color:#DC2626!important;box-shadow:0 0 0 3px rgba(220,38,38,.12)!important}
+.pd-notes{margin-top:6px}
+.pd-notes h4{margin:0 0 8px;font-size:13.5px;color:#123B5D}
+.pd-notes textarea{width:100%;padding:11px 12px;border:1px solid #CBD5E1;border-radius:10px;outline:none;font-size:13px;font-family:inherit;color:#123B5D;resize:vertical}

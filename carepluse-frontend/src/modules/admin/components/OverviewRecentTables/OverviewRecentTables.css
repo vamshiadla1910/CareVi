@@ -1,0 +1,14 @@
+/* Component styles split from the page stylesheet (modules/admin/pages/Overview.css). */
+.recent-tables-grid { display:grid; grid-template-columns:1fr; gap:1.75rem; }
+.recent-table-card { padding:1.5rem; }
+.recent-table-header { display:flex; align-items:center; justify-content:space-between; margin-bottom:1.25rem; padding-bottom:.85rem; border-bottom:1px solid #E2E8F0; flex-wrap:wrap; gap:.75rem; }
+.recent-table-header h3 { font-size:1.25rem; font-weight:800; margin-bottom:.2rem; }
+.recent-table-header p { font-size:.825rem; margin:0; font-weight:600; }
+.overview-table { width:100%; border-collapse:collapse; font-size:.9rem; text-align:left; }
+.overview-table th { padding:.75rem 1rem; background:#F8FAFC; color:#123B5D; font-weight:800; font-size:.75rem; text-transform:uppercase; letter-spacing:.05em; border-bottom:1px solid #E2E8F0; }
+.overview-table td { padding:.85rem 1rem; border-bottom:1px solid #E2E8F0; color:#334155; vertical-align:middle; }
+.overview-table tr:hover td { background:#FAFCFE; }
+.table-sub-id { font-size:.75rem; font-family:monospace; color:#94A3B8; }
+.table-purpose-tag { font-size:.825rem; color:#123B5D; font-weight:600; }
+.table-date { font-size:.8rem; color:#64748B; white-space:nowrap; }
+.font-medium { font-weight:600; }

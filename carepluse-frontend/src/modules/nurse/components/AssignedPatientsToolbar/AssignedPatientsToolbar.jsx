@@ -1,5 +1,6 @@
 import React from 'react';
 import { SYMBOLS } from '../../../../app/config/symbols';
+import './AssignedPatientsToolbar.css';
 
 /** Search box and visit status filter. */
 export function AssignedPatientsToolbar({ search, setSearch, setVisitStatus, visitStatus }) {

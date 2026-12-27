@@ -1,5 +1,6 @@
 import React from 'react';
 import { SYMBOLS } from '../../../../app/config/symbols';
+import './PatientDetailsPopup.css';
 
 /** View details pop-up. */
 export function PatientDetailsPopup({ detailPatient, setDetailPatient }) {

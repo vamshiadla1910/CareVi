@@ -1,5 +1,6 @@
 import React from 'react';
 import { SYMBOLS } from '../../../../app/config/symbols';
+import './JobApplicationsHeader.css';
 
 /** Page title and refresh. */
 export function JobApplicationsHeader({ load, loading }) {

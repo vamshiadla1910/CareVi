@@ -1,8 +1,9 @@
 import React from 'react';
 import Card from '../../../../components/Shared/Card/Card';
 import { Search } from 'lucide-react';
-import { REPLACEMENT_STATUS } from '../../data/adminData';
+import { REPLACEMENT_FILTER_OPTIONS } from '../../data/adminData';
 import Button from '../../../../components/Button/Button';
+import './ReplacementFilters.css';
 
 /** Search and status filters. */
 export function ReplacementFilters({ search, setSearch, setStatusFilter, statusFilter }) {
@@ -27,12 +28,9 @@ export function ReplacementFilters({ search, setSearch, setStatusFilter, statusF
             onChange={(e) => setStatusFilter(e.target.value)}
             className="filter-select"
           >
-            <option value="All">All Requests</option>
-            <option value="Pending Review">Pending Review</option>
-            <option value={REPLACEMENT_STATUS.UNDER_REVIEW}>Under Review</option>
-            <option value={REPLACEMENT_STATUS.APPROVED}>Approved</option>
-            <option value={REPLACEMENT_STATUS.RESOLVED}>Resolved</option>
-            <option value={REPLACEMENT_STATUS.REJECTED}>Rejected</option>
+            {REPLACEMENT_FILTER_OPTIONS.map((opt) => (
+              <option key={opt.value} value={opt.value}>{opt.label}</option>
+            ))}
           </select>
         </div>
     

@@ -1,5 +1,6 @@
 import React from 'react';
 import Card from '../../../../components/Shared/Card/Card';
+import './OverviewCharts.css';
 
 /** Service share and status charts. */
 export function OverviewCharts({ assignedPatients, confirmedPatients, newPatientRequests, patients, serviceDemand, totalPatients }) {

@@ -1,0 +1,9 @@
+/* Component styles split from the page stylesheet (modules/website/account/pages/UserRequests.css). */
+.empty-requests-card {
+  padding: 60px 20px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+}

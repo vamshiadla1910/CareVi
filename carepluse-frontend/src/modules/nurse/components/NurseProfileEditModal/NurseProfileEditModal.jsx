@@ -2,6 +2,7 @@ import React from 'react';
 import { getInitials } from '../../../../utils/image';
 import { Camera, X } from 'lucide-react';
 import { SYMBOLS } from '../../../../app/config/symbols';
+import './NurseProfileEditModal.css';
 
 /** Edit profile pop-up. */
 export function NurseProfileEditModal({ form, handlePhotoChange, onChange, onSave, photoBusy, photoError, photoInputRef, saving, setEditOpen, setForm, setPhotoError }) {

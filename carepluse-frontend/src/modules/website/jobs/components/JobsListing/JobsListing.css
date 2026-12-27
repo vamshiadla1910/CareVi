@@ -1,0 +1,129 @@
+/* Component styles split from the page stylesheet (modules/website/jobs/pages/Jobs.css). */
+.jobs-main-section {
+  padding: 40px 0 76px;
+  scroll-margin-top: 24px;
+}
+
+.jobs-meta-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin: 0 2px 18px;
+  color: var(--jobs-muted);
+  font-size: 0.91rem;
+}
+
+.jobs-meta-header strong {
+  color: var(--jobs-ink);
+}
+
+.jobs-cards-grid {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center; /* keeps an incomplete last row centred */
+  gap: 26px;
+}
+
+.jobs-loading,
+.no-jobs-found {
+  display: flex;
+  min-height: 250px;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 36px 24px;
+  border: 1px dashed #c8d9dc;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.72);
+  text-align: center;
+}
+
+.jobs-loading {
+  color: var(--jobs-muted);
+  font-weight: 600;
+}
+
+.no-jobs-icon {
+  margin-bottom: 12px;
+  color: #7caeb2;
+}
+
+.no-jobs-found h3 {
+  margin: 0 0 8px;
+  color: var(--jobs-ink);
+  font-size: 1.2rem;
+}
+
+.no-jobs-found p {
+  max-width: 450px;
+  margin: 0 0 20px;
+  color: var(--jobs-muted);
+  line-height: 1.6;
+}
+
+@media (max-width: 600px) {
+
+  .jobs-main-section {
+    padding: 30px 0 60px;
+  }
+
+  .jobs-meta-header {
+    align-items: flex-start;
+    margin-top: 24px;
+    font-size: 0.86rem;
+  }
+
+  .jobs-cards-grid {
+    gap: 16px;
+  }}
+
+.jobs-list-head {
+  max-width: 720px;
+  margin: 0 auto 34px;
+  text-align: center;
+}
+
+.jobs-list-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 7px 16px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #007E76, #2563EB);
+  box-shadow: 0 6px 16px rgba(37, 99, 235, 0.22);
+  color: #fff;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.jobs-list-head h2 {
+  margin: 14px 0 8px;
+  color: #123B5D;
+  font-size: clamp(1.8rem, 3.4vw, 2.6rem);
+  font-weight: 800;
+  line-height: 1.2;
+  letter-spacing: -0.025em;
+}
+
+.jobs-list-head h2 span {
+  background: linear-gradient(90deg, #007E76, #2563EB);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.jobs-list-head p {
+  margin: 0;
+  color: var(--jobs-muted);
+  font-size: 1.02rem;
+  line-height: 1.6;
+}
+
+@media (max-width: 600px) {
+  .jobs-list-head { margin-bottom: 24px; }}
+
+@media (forced-colors: active) {
+  .jobs-list-head h2 span { background: none; color: CanvasText; }}

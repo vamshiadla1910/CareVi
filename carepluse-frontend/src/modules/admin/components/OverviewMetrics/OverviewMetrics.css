@@ -1,0 +1,14 @@
+/* Component styles split from the page stylesheet (modules/admin/pages/Overview.css). */
+.metrics-cards-grid { display:grid; grid-template-columns:repeat(5,1fr); gap:1.25rem; }
+@media (max-width:1200px){ .metrics-cards-grid{grid-template-columns:repeat(3,1fr);}}
+@media (max-width:768px){ .metrics-cards-grid{grid-template-columns:repeat(2,1fr);}}
+@media (max-width:480px){ .metrics-cards-grid{grid-template-columns:1fr;}}
+.metric-card { display:flex; align-items:flex-start; gap:1rem; padding:1.25rem; border-radius:12px; background:#fff; border:1px solid #E2E8F0; transition:all .2s; }
+.metric-card:hover { transform:translateY(-2px); box-shadow:0 8px 20px rgba(0,140,131,.12); }
+.metric-card-alert { border-color:rgba(0,140,131,.4); background:#F8FCFE; }
+.metric-icon-wrap { width:44px; height:44px; border-radius:10px; display:flex; align-items:center; justify-content:center; flex-shrink:0; }
+.icon-total { background:#DFF3FF; color:#2563EB; } .icon-new { background:#FEF3C7; color:#B45309; } .icon-confirmed { background:#DCFCE7; color:#166534; } .icon-assigned { background:#E0E7FF; color:#4338CA; } .icon-jobs { background:#F3E8FF; color:#7E22CE; }
+.metric-content { display:flex; flex-direction:column; }
+.metric-label { font-size:.775rem; font-weight:800; text-transform:uppercase; letter-spacing:.04em; margin-bottom:.2rem; }
+.metric-value { font-size:1.75rem; color:#123B5D; line-height:1.1; font-weight:800; }
+.metric-subtext { font-size:.725rem; color:#94A3B8; margin-top:.25rem; }

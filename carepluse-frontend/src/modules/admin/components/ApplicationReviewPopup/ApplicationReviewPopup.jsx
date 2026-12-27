@@ -3,6 +3,7 @@ import { isPdf, formatSize } from '../../data/adminHelpers';
 import { ACCOUNT_STATUS_LABELS, formatDateTime } from '../../../../services/applicationService';
 import { APPLICATION_ACTIONS as ACTIONS } from '../../data/adminData';
 import { SYMBOLS } from '../../../../app/config/symbols';
+import './ApplicationReviewPopup.css';
 
 /** Application details, resume and decision buttons. */
 export function ApplicationReviewPopup({ actions, askConfirm, busy, canResend, closeView, downloadResume, resend, resumeDoc, resumeError, setShowResume, showResume, viewApp }) {

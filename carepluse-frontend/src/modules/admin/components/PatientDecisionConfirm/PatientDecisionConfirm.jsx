@@ -1,6 +1,7 @@
 import React from 'react';
 import { REQUEST_STATUS } from '../../../../app/config/statuses';
 import { SYMBOLS } from '../../../../app/config/symbols';
+import './PatientDecisionConfirm.css';
 
 /** Confirm accept / reject pop-up. */
 export function PatientDecisionConfirm({ confirmAction, decisionError, decisionSaving, handleConfirmDecision, isPendingApproval, payAmount, selected, setConfirmAction }) {

@@ -1,0 +1,123 @@
+/* Shared brand variables — WhyChooseUs.css also reads these, keep them here */
+:root {
+  --teal: #008C83;
+  --blue: #2563EB;
+  --grad: linear-gradient(135deg, #008C83, #2563EB);
+}
+
+/* ---------- Header ---------- */
+.svc-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 1.5rem 3rem;
+  margin-bottom: 2.5rem;
+}
+.svc-head-right {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 1rem;
+  max-width: 460px;
+}
+.svc-head-right p {
+  margin: 0;
+  font-size: 1rem;
+  line-height: 1.7;
+  color: var(--color-text-muted);
+}
+
+/* ---------- Buttons ---------- */
+.svc-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 46px;
+  padding: 0 1.25rem;
+  border-radius: 12px;
+  font-family: inherit;
+  font-size: .92rem;
+  font-weight: 700;
+  text-decoration: none;
+  cursor: pointer;
+  transition: transform .2s ease, box-shadow .2s ease, background .2s ease, border-color .2s ease, color .2s ease;
+}
+.svc-btn--solid {
+  border: 0;
+  background: var(--cp-book-grad);
+  color: #FFFFFF;
+  box-shadow: var(--cp-book-btn-shadow);
+}
+.svc-btn--solid:hover:not(:disabled) {
+  background: var(--cp-book-grad-hover);
+  color: #FFFFFF;
+  transform: translateY(-2px);
+  box-shadow: var(--cp-book-btn-shadow-hover);
+}
+.svc-btn--ghost {
+  border: 1.5px solid var(--cp-book-border-strong);
+  background: var(--cp-book-surface);
+  color: var(--color-dark-blue);
+}
+.svc-btn--ghost:hover:not(:disabled) {
+  border-color: var(--cp-book-blue);
+  background: var(--cp-book-surface-tint);
+  color: var(--cp-book-blue-deep);
+}
+.svc-btn:focus-visible,
+.svc-modal-close:focus-visible {
+  outline: 3px solid var(--cp-book-blue);
+  outline-offset: 3px;
+}
+.svc-card--blue {
+  --svc-accent: var(--cp-book-blue);
+  --svc-icon-grad: var(--cp-book-grad-diag);
+}
+.svc-card-actions .svc-btn { flex: 1 1 auto; }
+.svc-modal-panel.svc-card--blue { --svc-accent: var(--cp-book-blue); }
+@media (max-width: 640px) {
+  .svc-card-actions .svc-btn { flex: 1 1 100%; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .svc-btn,
+  .svc-card,
+  .svc-modal-close { transition: none; }
+  .svc-btn--solid:hover:not(:disabled),
+  .svc-card:hover { transform: none; }
+}
+@media (forced-colors: active) {
+  .svc-pill,
+  .svc-btn,
+  .svc-card,
+  .svc-card-icon,
+  .svc-modal,
+  .svc-modal-badge,
+  .svc-modal-suited {
+    border: 1px solid CanvasText;
+    box-shadow: none;
+  }
+}
+@keyframes svcIntroIn {
+  from { opacity: 0; transform: translateY(28px); }
+  to { opacity: 1; transform: none; }
+}
+.svc-reveal.is-in .svc-reveal-inner { opacity: 1; transform: none; }
+
+/* ---------- Card photo: quick top-to-bottom reveal (done within 0.5s) ---------- */
+.svc-reveal .svc-card-media { overflow: hidden; }
+.svc-reveal .svc-card-media img {
+  clip-path: inset(0 0 100% 0);
+  transform: scale(1.18);
+  transition:
+    clip-path .5s cubic-bezier(.65, 0, .2, 1),
+    transform .5s cubic-bezier(.2, .7, .2, 1);
+}
+.svc-reveal.is-in .svc-card-media img {
+  clip-path: inset(0);
+  transform: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .svc-reveal .svc-card-media img { clip-path: none; transform: none; transition: none; }
+}

@@ -1,0 +1,64 @@
+/* Component styles split from the page stylesheet (modules/website/home/pages/Home.css). */
+/* Service Details Modal Specifics */
+.service-modal-content {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+.modal-lead-desc {
+  font-size: 1.025rem;
+  line-height: 1.65;
+  color: var(--color-text-main);
+  margin: 0;
+}
+
+.modal-subheading {
+  font-size: 1.05rem;
+  color: var(--color-dark-blue);
+  margin-top: 0.5rem;
+  margin-bottom: 0.25rem;
+}
+
+.modal-features-list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  padding: 0;
+  margin: 0;
+}
+
+.modal-features-list li {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
+  font-size: 0.925rem;
+  color: var(--color-text-main);
+}
+
+.modal-feat-icon {
+  color: var(--color-primary-blue);
+  margin-top: 2px;
+  flex-shrink: 0;
+}
+
+.modal-recommended-box {
+  background-color: var(--color-light-bg);
+  padding: 1rem;
+  border-radius: var(--radius-md);
+  border-left: 3px solid var(--color-primary-blue);
+}
+
+.modal-recommended-box strong {
+  display: block;
+  font-size: 0.875rem;
+  color: var(--color-dark-blue);
+  margin-bottom: 0.25rem;
+}
+
+.modal-recommended-box p {
+  font-size: 0.875rem;
+  color: var(--color-text-muted);
+  margin: 0;
+}

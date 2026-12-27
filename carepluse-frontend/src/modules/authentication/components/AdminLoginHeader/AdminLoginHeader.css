@@ -1,0 +1,13 @@
+/* Component styles split from the page stylesheet (modules/authentication/pages/AdminLogin.css). */
+.login-title {
+  font-size: 1.65rem;
+  color: var(--color-dark-blue);
+  margin-bottom: 0.5rem;
+}
+
+.login-subtitle {
+  font-size: 0.875rem;
+  color: var(--color-text-muted);
+  line-height: 1.5;
+  margin: 0;
+}

@@ -1,0 +1,9 @@
+/* Component styles split from the page stylesheet (modules/nurse/pages/NurseOverview.css). */
+/* BANNER */
+.ov-banner { display: flex; justify-content: space-between; align-items: flex-end; gap: 20px; background: linear-gradient(90deg, #0097A7 0%, #008C83 35%, #2563EB 100%); border-radius: 16px; padding: 24px 26px; color: #fff; box-shadow: 0 4px 14px rgba(37,99,235,.18); }
+.ov-banner > div { max-width: 680px; }
+.ov-pill { display: inline-block; font-size: 11px; font-weight: 800; letter-spacing: .8px; border: 1px solid rgba(255,255,255,.45); border-radius: 999px; padding: 6px 13px; margin-bottom: 13px; }
+.ov-banner h2 { margin: 0 0 8px; font-size: 26px; font-weight: 800; line-height: 1.2; }
+.ov-banner p { margin: 0; font-size: 13.5px; line-height: 1.6; opacity: .92; }
+.ov-banner button { flex-shrink: 0; border: none; background: #fff; color: #123B5D; border-radius: 10px; padding: 13px 20px; font-size: 13.5px; font-weight: 800; cursor: pointer; font-family: inherit; white-space: nowrap; }
+@media (max-width: 1000px) { .ov-banner { flex-direction: column; align-items: flex-start; }}

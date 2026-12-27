@@ -150,3 +150,30 @@ export const ADMIN_PAGE_MESSAGES = {
   LOAD_REVIEWS_FAILED: 'Failed to load patient reviews data.',
   UPDATE_REVIEW_FAILED: 'Could not update the review.',
 };
+
+// Used by NewNurseForm.jsx
+export const NURSE_EXPERIENCE_OPTIONS = ['1 Year', '2 Years', '3 Years', '5 Years', '6 Years', '8 Years', '10+ Years'];
+export const NURSE_SHIFT_OPTIONS = ['Morning Shift', 'Evening Shift', 'Night Shift', '12-Hour Day Shift', '24-Hour Care'];
+
+// Used by RatingsFilters.jsx
+export const RATING_FILTER_OPTIONS = [
+  { value: 'All', label: 'All Ratings' },
+  { value: '5', label: '5 Stars Only' },
+  { value: '4', label: '4 Stars Only' },
+  { value: '3', label: '3 Stars Only' },
+  { value: '2', label: '2 Stars Only' },
+  { value: '1', label: '1 Star Only' },
+];
+
+// Used by ReplacementFilters.jsx
+export const REPLACEMENT_FILTER_OPTIONS = [
+  { value: 'All', label: 'All Requests' },
+  { value: 'Pending Review', label: 'Pending Review' },
+  { value: REPLACEMENT_STATUS.UNDER_REVIEW, label: REPLACEMENT_STATUS.UNDER_REVIEW },
+  { value: REPLACEMENT_STATUS.APPROVED, label: REPLACEMENT_STATUS.APPROVED },
+  { value: REPLACEMENT_STATUS.RESOLVED, label: REPLACEMENT_STATUS.RESOLVED },
+  { value: REPLACEMENT_STATUS.REJECTED, label: REPLACEMENT_STATUS.REJECTED },
+];
+
+// Used by RatingsStars.jsx
+export const STAR_VALUES = [1, 2, 3, 4, 5];

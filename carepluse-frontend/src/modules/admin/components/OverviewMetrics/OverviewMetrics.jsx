@@ -1,6 +1,7 @@
 import React from 'react';
 import Card from '../../../../components/Shared/Card/Card';
 import { Users, AlertCircle, CheckCircle, UserCheck, Briefcase } from 'lucide-react';
+import './OverviewMetrics.css';
 
 /** Counter cards (requests, patients, applications). */
 export function OverviewMetrics({ assignedPatients, confirmedPatients, newPatientRequests, totalJobApps, totalPatients }) {

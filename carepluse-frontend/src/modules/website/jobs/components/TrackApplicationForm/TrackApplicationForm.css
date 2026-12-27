@@ -1,0 +1,7 @@
+/* Component styles split from the page stylesheet (modules/website/jobs/pages/TrackApplication.css). */
+.track-app-form { background: var(--color-white); border-radius: 16px; padding: 24px; box-shadow: 0 8px 24px rgba(18, 59, 93, 0.08); display: flex; flex-direction: column; gap: 16px; }
+.track-app-field { display: flex; flex-direction: column; gap: 6px; font-weight: 600; color: var(--color-dark-blue); font-size: 14px; }
+.track-app-field input { border: 1px solid #CBD5E1; border-radius: 10px; padding: 11px 12px; font: inherit; font-weight: 400; }
+.track-app-field input:focus { outline: 2px solid var(--color-primary-blue); border-color: transparent; }
+.track-app-field small { color: #DC2626; font-weight: 500; }
+.track-app-error { color: #DC2626; background: #FEF2F2; border-radius: 8px; padding: 10px 12px; margin: 0; font-size: 14px; }

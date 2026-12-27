@@ -1,0 +1,105 @@
+/* Component styles split from the page stylesheet (modules/website/services/pages/Services.css). */
+.svc-card {
+  --svc-accent: var(--cp-book-teal-deep);
+  --svc-icon-grad: linear-gradient(135deg var(--in-oklab), #007E76 0%, #1A7A9E 100%);
+
+  display: grid;
+  grid-template-columns: 40% 1fr;
+  min-height: 100%;
+  background: var(--cp-book-surface);
+  border: 1px solid var(--cp-book-border);
+  border-radius: 20px;
+  overflow: hidden;
+  text-align: left;
+  box-shadow: var(--cp-book-shadow);
+  transition: transform .25s ease, box-shadow .25s ease, border-color .25s ease;
+}
+.svc-card:hover {
+  transform: translateY(-4px);
+  border-color: var(--cp-book-border-strong);
+  box-shadow: var(--cp-book-shadow-hover);
+}
+
+.svc-card-media {
+  position: relative;
+  min-height: 240px;
+  background: var(--cp-book-pill-bg);
+}
+.svc-card-media img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.svc-card-body {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  padding: 1.4rem 1.4rem 1.4rem 1.5rem;
+}
+.svc-card-head {
+  display: flex;
+  align-items: flex-start;
+  gap: .85rem;
+}
+.svc-card-icon {
+  width: 44px;
+  height: 44px;
+  flex-shrink: 0;
+  border-radius: 12px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--svc-icon-grad);
+  color: #FFFFFF;
+  box-shadow: 0 8px 18px rgba(37, 99, 235, .2);
+}
+.svc-card-title {
+  margin: 0 0 .2rem;
+  font-family: var(--font-heading);
+  font-size: 1.12rem;
+  font-weight: 800;
+  line-height: 1.25;
+  color: var(--color-dark-blue);
+}
+.svc-card-sub {
+  margin: 0;
+  font-size: .85rem;
+  font-weight: 600;
+  color: var(--svc-accent);
+}
+
+.svc-card-points {
+  list-style: none;
+  margin: 0;
+  padding: .9rem 0 0;
+  border-top: 1px dashed var(--cp-book-border-strong);
+  display: grid;
+  gap: .55rem;
+}
+.svc-card-points li {
+  display: flex;
+  align-items: flex-start;
+  gap: .55rem;
+  font-size: .88rem;
+  line-height: 1.5;
+  color: var(--color-text-main);
+}
+.svc-card-points svg {
+  flex-shrink: 0;
+  margin-top: 3px;
+  color: var(--svc-accent);
+}
+
+.svc-card-actions {
+  margin-top: auto;
+  display: flex;
+  flex-wrap: wrap;
+  gap: .6rem;
+}
+@media (max-width: 640px) {
+  .svc-card { grid-template-columns: 1fr; }
+  .svc-card-media { min-height: 200px; }
+  .svc-card-body { padding: 1.2rem; }}

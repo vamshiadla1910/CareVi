@@ -1,5 +1,6 @@
 import React from 'react';
 import { SYMBOLS } from '../../../../app/config/symbols';
+import './NurseOverviewStats.css';
 
 /** 2. Visit counters. */
 export function NurseOverviewStats() {

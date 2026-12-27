@@ -1,0 +1,7 @@
+/* Component styles split from the page stylesheet (modules/admin/pages/Patients.css). */
+.pt-head{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;flex-wrap:wrap;margin-bottom:14px}
+.pt-head h2{margin:0 0 5px;font-size:21px;font-weight:800;background:linear-gradient(90deg,#008C83,#2563EB);-webkit-background-clip:text;background-clip:text;color:transparent}
+.pt-head p{margin:0;font-size:12.5px;color:#64748B;max-width:720px;line-height:1.5}
+.pt-refresh{border:1px solid #E2E8F0;background:#fff;color:#334155;border-radius:10px;padding:9px 14px;font-weight:600;font-size:13px;cursor:pointer;font-family:inherit;white-space:nowrap}
+.pt-refresh:hover{border-color:#2563EB;color:#2563EB}
+@media(max-width:900px){.pt-head{flex-direction:column}.pt-refresh{align-self:flex-start}}

@@ -1,0 +1,5 @@
+/* Star rating summary in the admin ratings table. */
+.table-stars-row { display:flex; align-items:center; gap:2px; }
+.star-filled { color:#F59E0B; }
+.star-empty { color:#CBD5E1; }
+.star-rating-number { margin-left:6px; font-weight:700; font-size:.82rem; color:#475569; }

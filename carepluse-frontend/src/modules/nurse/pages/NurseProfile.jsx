@@ -1,5 +1,5 @@
 import React from 'react';
-import ChangePasswordCard from '../../../components/ChangePassword/ChangePasswordCard';
+import ChangePasswordCard from '../../../components/ChangePasswordCard/ChangePasswordCard';
 import NurseProfileTop from '../components/NurseProfileTop/NurseProfileTop';
 import NurseProfileBanner from '../components/NurseProfileBanner/NurseProfileBanner';
 import NurseProfileDetails from '../components/NurseProfileDetails/NurseProfileDetails';

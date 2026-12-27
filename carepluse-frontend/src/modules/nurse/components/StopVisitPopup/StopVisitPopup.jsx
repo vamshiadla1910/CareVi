@@ -1,6 +1,7 @@
 import React from 'react';
 import { fmtElapsed, fmtTime } from '../../data/nurseHelpers';
 import { SYMBOLS } from '../../../../app/config/symbols';
+import './StopVisitPopup.css';
 
 /** Stop visit pop-up. */
 export function StopVisitPopup({ cameraError, cameraOn, canvasRef, capturePhoto, closeStop, confirmStop, photo, photoError, retakePhoto, running, startCamera, stopPatient, videoRef }) {

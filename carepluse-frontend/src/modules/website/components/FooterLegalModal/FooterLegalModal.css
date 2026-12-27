@@ -1,0 +1,228 @@
+/* Legal popup owned by the website footer */
+.footer-legal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(10, 30, 60, .65);
+  z-index: 99999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+
+.footer-legal-modal {
+  position: relative;
+  width: min(1080px, 100%);
+  height: min(640px, 92vh);
+  background: #fff;
+  border-radius: 22px;
+  overflow: hidden;
+  display: flex;
+  box-shadow: 0 30px 80px rgba(0, 0, 0, .4);
+}
+
+.footer-legal-close {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  z-index: 10;
+  width: 36px;
+  height: 36px;
+  border: 0;
+  border-radius: 50%;
+  background: #fff;
+  color: #123B5D;
+  font-size: 16px;
+  cursor: pointer;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, .25);
+}
+
+.footer-legal-left {
+  width: 38%;
+  position: relative;
+  flex-shrink: 0;
+  overflow: hidden;
+  background: #123B5D;
+  display: block;
+}
+
+.footer-legal-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.footer-legal-shade {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(0, 0, 0, .05) 0%, rgba(0, 0, 0, .30) 45%, rgba(8, 30, 52, .95) 80%);
+}
+
+.footer-legal-caption {
+  position: absolute;
+  left: 22px;
+  right: 22px;
+  bottom: 22px;
+  z-index: 2;
+  color: #fff;
+}
+
+.footer-legal-badge {
+  display: inline-block;
+  background: #fff;
+  color: #008C83;
+  font-weight: 800;
+  font-size: 12px;
+  padding: 6px 12px;
+  border-radius: 20px;
+}
+
+.footer-legal-title {
+  font-family: "Inter", sans-serif;
+  font-size: 30px;
+  line-height: 1.15;
+  margin: 14px 0 10px;
+  color: #fff;
+  text-shadow: 0 2px 12px rgba(0, 0, 0, .7);
+}
+
+.footer-legal-text {
+  font-size: 13px;
+  line-height: 1.5;
+  margin: 0;
+  color: #fff;
+  text-shadow: 0 1px 8px rgba(0, 0, 0, .6);
+}
+
+.footer-legal-helpline {
+  margin-top: 16px;
+  background: rgba(255, 255, 255, .18);
+  border: 1px solid rgba(255, 255, 255, .45);
+  border-radius: 12px;
+  padding: 10px 12px;
+}
+
+.footer-legal-helpline-label {
+  font-size: 12px;
+  color: #eaf6ff;
+}
+
+.footer-legal-helpline-number {
+  color: #fff;
+  font-weight: 800;
+  font-size: 16px;
+}
+
+.footer-legal-right {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: 26px 28px 18px;
+  background: #fff;
+}
+
+.footer-legal-eyebrow {
+  font-size: 11px;
+  letter-spacing: 2px;
+  font-weight: 800;
+  color: #008C83;
+}
+
+.footer-legal-heading {
+  font-family: "Inter", sans-serif;
+  font-size: 30px;
+  margin: 6px 0 4px;
+  background: linear-gradient(90deg, #008C83, #2563EB);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.footer-legal-sub {
+  font-size: 13px;
+  color: #5b6b7c;
+  margin: 0;
+  line-height: 1.5;
+}
+
+.footer-legal-warning {
+  margin-top: 14px;
+  background: #fff3f3;
+  border: 1px solid #ffc9c9;
+  border-radius: 12px;
+  padding: 10px 12px;
+  font-size: 13px;
+  line-height: 1.5;
+  color: #7a1a1a;
+}
+
+.footer-legal-body {
+  flex: 1;
+  overflow-y: auto;
+  padding: 14px 6px 10px 0;
+  margin-top: 4px;
+}
+
+.footer-legal-section {
+  margin-bottom: 16px;
+}
+
+.footer-legal-section-title {
+  font-size: 15px;
+  color: #123B5D;
+  margin: 0 0 6px;
+}
+
+.footer-legal-section-text {
+  font-size: 13.5px;
+  line-height: 1.65;
+  color: #3d4f61;
+  margin: 0;
+}
+
+.footer-legal-note {
+  font-size: 12px;
+  color: #7a8a99;
+  line-height: 1.6;
+  background: #f6f8fa;
+  padding: 10px;
+  border-radius: 10px;
+}
+
+.footer-legal-footer {
+  border-top: 1px solid #e8eef3;
+  padding-top: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+
+.footer-legal-check {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  font-size: 13px;
+  color: #123B5D;
+  cursor: pointer;
+}
+
+.footer-legal-checkbox {
+  width: 17px;
+  height: 17px;
+  accent-color: #008C83;
+}
+
+.footer-legal-accept {
+  border: 0;
+  cursor: pointer;
+  white-space: nowrap;
+  color: #fff;
+  font-weight: 700;
+  padding: 11px 18px;
+  border-radius: 30px;
+  background: linear-gradient(90deg, #008C83, #2563EB);
+}

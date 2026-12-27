@@ -1,0 +1,15 @@
+/* Component styles split from the page stylesheet (modules/admin/pages/NewNurse.css). */
+.nn-btn-light{background:#F1F5F9!important;color:#334155!important;border:1px solid #E2E8F0!important}
+.nn-card{background:#fff;border-radius:16px;padding:20px;box-shadow:0 4px 14px rgba(0,0,0,.05);margin-bottom:16px}
+.nn-card h3{margin:0;font-size:16px;font-weight:800;color:#123B5D}
+.nn-sub{margin:6px 0 16px;font-size:12.5px;color:#64748B}
+.nn-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.nn-field{display:flex;flex-direction:column;gap:6px}
+.nn-field label{font-size:13px;font-weight:700;color:#334155}
+.nn-field label span{color:#DC2626}
+.nn-field input,.nn-field select{padding:11px 12px;border:1px solid #CBD5E1;border-radius:9px;font-size:13.5px;font-family:inherit;outline:none;color:#123B5D;background:#fff}
+.nn-field input:focus,.nn-field select:focus{border-color:#2563EB;box-shadow:0 0 0 3px rgba(37,99,235,.12)}
+.nn-field small{color:#DC2626;font-size:12px;font-weight:600}
+.nn-success{background:#DCFCE7;color:#15803D;border:1px solid #BBF7D0;border-radius:10px;padding:11px 13px;font-size:13px;font-weight:600;margin-top:14px}
+.nn-form-btns{display:flex;gap:10px;justify-content:flex-end;margin-top:18px}
+@media(max-width:900px){.nn-grid{grid-template-columns:1fr}}

@@ -1,6 +1,7 @@
 import React from 'react';
 import { ROUTES } from '../../../../app/config/routes';
 import { SYMBOLS } from '../../../../app/config/symbols';
+import './NurseOverviewMain.css';
 
 /** 3. Today's visits and the side panel. */
 export function NurseOverviewMain({ navigate }) {

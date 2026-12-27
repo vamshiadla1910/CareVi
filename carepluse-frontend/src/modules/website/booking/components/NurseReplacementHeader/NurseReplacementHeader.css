@@ -1,0 +1,35 @@
+/* Component styles split from the page stylesheet (modules/website/booking/pages/NurseReplacement.css). */
+/* ---------- Header ---------- */
+.nr-header {
+  margin-bottom: 1.5rem;
+}
+
+.nr-header-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: #E8F7F5;
+  border: 1px solid #CDE9E6;
+  color: var(--nr-teal);
+  font-size: 0.74rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.nr-header h1 {
+  margin: 0.8rem 0 0.4rem;
+  font-family: var(--font-heading, inherit);
+  font-size: clamp(1.7rem, 3.2vw, 2.3rem);
+  font-weight: 800;
+  line-height: 1.15;
+  color: var(--nr-navy);
+}
+
+.nr-header p {
+  margin: 0;
+  font-size: 1rem;
+  color: var(--nr-muted);
+}

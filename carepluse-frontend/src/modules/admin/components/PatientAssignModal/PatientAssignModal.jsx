@@ -3,6 +3,7 @@ import { useLockBackground } from '../../data/useLockBackground';
 import { CARE_NURSES as NURSES } from '../../data/adminDemoData';
 import { LEGACY_REQUEST_STATUS, PAYMENT_STATUS } from '../../../../app/config/statuses';
 import { SYMBOLS } from '../../../../app/config/symbols';
+import './PatientAssignModal.css';
 
 export function PatientAssignModal({ patient, mode = "assign", onClose, onConfirm }) {
   useLockBackground(true);

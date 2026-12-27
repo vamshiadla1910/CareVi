@@ -4,6 +4,7 @@ import { UserCheck, CheckCircle } from 'lucide-react';
 import { REPLACEMENT_CANDIDATES } from '../../data/adminDemoData';
 import Button from '../../../../components/Button/Button';
 import { REPLACEMENT_STATUS } from '../../data/adminData';
+import './ReplacementReviewModal.css';
 
 /** Review a request and choose a replacement nurse. */
 export function ReplacementReviewModal({ actionNotes, chosenReplacementNurse, getStatusClass, handleStatusUpdate, selectedRequest, setActionNotes, setChosenReplacementNurse, setSelectedRequest, updating }) {

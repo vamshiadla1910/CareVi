@@ -1,0 +1,14 @@
+/* Component styles split from the page stylesheet (modules/website/account/pages/UserRequests.css). */
+.requests-header-block { margin-bottom: 28px; }
+
+.header-flex-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+
+.header-flex-row h1 { font-size: 1.85rem; font-weight: 800; color: var(--color-dark-blue, #123B5D); margin: 6px 0 8px; }
+
+.header-flex-row p { color: #556B82; font-size: 0.96rem; max-width: 680px; margin: 0; }

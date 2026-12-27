@@ -1,0 +1,25 @@
+/* Component styles split from the page stylesheet (modules/authentication/pages/UserRegister.css). */
+.register-header {
+  text-align: center;
+  margin-bottom: 0.6rem;
+}
+
+.register-logo-wrap {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 auto 0.45rem;
+}
+
+.register-header h2 {
+  font-size: 1.25rem;
+  color: var(--color-dark-blue);
+  margin-bottom: 0.25rem;
+}
+
+.register-header p {
+  font-size: 0.75rem;
+  color: var(--color-text-muted);
+  line-height: 1.4;
+  margin: 0;
+}

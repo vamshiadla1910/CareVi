@@ -1,4 +1,5 @@
 import React from 'react';
+import './ForgotPasswordHeader.css';
 
 /** Title of the forgot-password page. */
 export function ForgotPasswordHeader({ admin }) {

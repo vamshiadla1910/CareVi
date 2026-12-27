@@ -1,4 +1,5 @@
 import React from 'react';
+import './UserRegisterHeader.css';
 
 /** Logo, title and subtitle of the registration page. */
 export function UserRegisterHeader() {

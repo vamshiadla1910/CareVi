@@ -1,0 +1,7 @@
+/* Component styles split from the page stylesheet (modules/admin/pages/Patients.css). */
+.pd-confirm-overlay{position:fixed!important;inset:0!important;background:rgba(15,23,42,.6);display:flex;align-items:center;justify-content:center;z-index:3000;padding:16px;overscroll-behavior:contain}
+.pd-confirm{background:#fff;width:100%;max-width:420px;border-radius:16px;padding:22px;text-align:center;box-shadow:0 20px 50px rgba(0,0,0,.25)}
+.pd-confirm h4{margin:0 0 8px;font-size:17px;color:#123B5D}
+.pd-confirm p{margin:0 0 18px;font-size:13.5px;color:#475569;line-height:1.6}
+.pd-confirm-btns{display:flex;justify-content:center;gap:10px}
+.pd-cancel{background:#F1F5F9!important;color:#334155!important;border:1px solid #E2E8F0!important;border-radius:9px;padding:11px 18px;font-weight:700;font-size:13px;cursor:pointer;font-family:inherit}

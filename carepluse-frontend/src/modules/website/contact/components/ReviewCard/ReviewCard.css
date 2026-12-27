@@ -1,0 +1,58 @@
+/* Patient review card styles (moved from ContactReviews.css). */
+.crv-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.8rem;
+  width: 340px;
+  margin-right: 22px; /* margin, not gap, so half the row is exactly one set */
+  padding: 1.4rem;
+  border-radius: 22px;
+  background: #fff;
+  box-shadow: 0 10px 26px rgba(10, 42, 74, 0.09);
+  box-sizing: border-box;
+}
+
+.crv-stars { display: flex; gap: 3px; }
+
+.crv-text {
+  display: -webkit-box;
+  -webkit-line-clamp: 5;
+  line-clamp: 5;
+  -webkit-box-orient: vertical;
+  margin: 0;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  color: #334155;
+  font-size: 0.95rem;
+  line-height: 1.6;
+}
+
+.crv-person {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: auto;
+  padding-top: 0.9rem;
+  border-top: 1px solid #E1EDF2;
+}
+
+.crv-person > div { min-width: 0; }
+.crv-person strong,
+.crv-person div span { display: block; overflow-wrap: anywhere; }
+.crv-person strong { color: #0A2A4A; }
+.crv-person div span { color: #52667A; font-size: 0.82rem; line-height: 1.45; }
+
+.crv-avatar {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #007E76, #2563EB);
+  color: #fff;
+  font-weight: 700;
+}
+
+@media (max-width: 600px) {
+  .crv-card { width: 285px; margin-right: 16px; }}

@@ -1,6 +1,7 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { ROUTES } from '../../../../app/config/routes';
+import './UserRegisterFooter.css';
 
 /** Link to the sign-in page. */
 export function UserRegisterFooter({ from, fromBooking }) {

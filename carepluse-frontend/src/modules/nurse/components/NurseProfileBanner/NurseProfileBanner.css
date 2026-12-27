@@ -1,0 +1,21 @@
+/* Component styles split from the page stylesheet (modules/nurse/pages/NurseProfile.css). */
+.nurse-profile-banner { margin-top: 16px; background: linear-gradient(90deg, #008C83, #2563EB); border-radius: 16px; padding: 24px; display: flex; justify-content: space-between; align-items: flex-start; gap: 20px; color: #fff; box-shadow: 0 4px 16px rgba(37,99,235,.25); }
+.nurse-banner-left { display: flex; gap: 20px; align-items: flex-start; min-width: 0; }
+.nurse-banner-photo { width: 110px; height: 110px; border-radius: 50%; object-fit: cover; border: 4px solid rgba(255,255,255,.9); flex-shrink: 0; }
+.nurse-banner-badges { display: flex; gap: 8px; flex-wrap: wrap; }
+.nurse-id-pill { background: rgba(255,255,255,.18); border: 1px solid rgba(255,255,255,.35); color: #fff; font-size: 12px; font-weight: 800; padding: 6px 12px; border-radius: 999px; }
+.nurse-role-pill { background: rgba(255,255,255,.18); border: 1px solid rgba(255,255,255,.35); color: #fff; font-size: 12px; font-weight: 700; padding: 6px 12px; border-radius: 999px; }
+.nurse-duty-pill { background: #DCFCE7; color: #15803D; font-size: 12px; font-weight: 800; padding: 6px 12px; border-radius: 999px; }
+.nurse-banner-left h2 { margin: 14px 0 4px; font-size: 30px; line-height: 1.1; }
+.nurse-banner-sub { margin: 0; font-size: 14px; opacity: .92; }
+.nurse-banner-stats { display: flex; gap: 18px; flex-wrap: wrap; margin-top: 14px; font-size: 13.5px; }
+.nurse-banner-stats b { font-weight: 800; }
+.nurse-edit-btn { flex-shrink: 0; border: none; background: #fff; color: #2563EB; border-radius: 10px; padding: 11px 20px; font-size: 14px; font-weight: 800; cursor: pointer; font-family: inherit; }
+@media (max-width: 700px) { .nurse-profile-banner { flex-direction: column; } .nurse-banner-left { flex-direction: column; }}
+
+/* No photo: initials in the banner circle */
+.nurse-banner-initials {
+  display: grid; place-items: center;
+  background: linear-gradient(135deg, #008C83, #2563EB);
+  color: #fff; font-size: 36px; font-weight: 800; box-sizing: border-box;
+}

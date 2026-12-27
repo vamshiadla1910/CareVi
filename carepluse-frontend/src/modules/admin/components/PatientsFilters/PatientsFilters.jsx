@@ -1,6 +1,7 @@
 import React from 'react';
 import { REQUEST_STATUS, PAYMENT_STATUS } from '../../../../app/config/statuses';
 import { SYMBOLS } from '../../../../app/config/symbols';
+import './PatientsFilters.css';
 
 /** Search and status tabs. */
 export function PatientsFilters({ filter, search, setFilter, setSearch }) {

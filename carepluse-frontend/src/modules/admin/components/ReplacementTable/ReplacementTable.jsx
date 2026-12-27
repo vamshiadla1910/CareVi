@@ -2,6 +2,7 @@ import React from 'react';
 import Card from '../../../../components/Shared/Card/Card';
 import { RefreshCw, ShieldCheck, Phone, Eye } from 'lucide-react';
 import Button from '../../../../components/Button/Button';
+import './ReplacementTable.css';
 
 /** The nurse change requests table. */
 export function ReplacementTable({ getStatusClass, handleOpenModal, loading, requests }) {

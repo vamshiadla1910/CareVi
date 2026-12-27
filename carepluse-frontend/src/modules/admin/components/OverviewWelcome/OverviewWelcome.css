@@ -1,0 +1,4 @@
+/* Component styles split from the page stylesheet (modules/admin/pages/Overview.css). */
+.overview-welcome-banner { display:flex; align-items:center; justify-content:space-between; background:#fff; padding:1.5rem 1.75rem; border-radius:12px; border:1px solid #E2E8F0; box-shadow:0 2px 8px rgba(18,59,93,.04); flex-wrap:wrap; gap:1rem; }
+.overview-welcome-banner h2 { font-size:1.5rem; font-weight:800; margin-bottom:.25rem; }
+.overview-welcome-banner p { font-size:.875rem; margin:0; font-weight:600; }

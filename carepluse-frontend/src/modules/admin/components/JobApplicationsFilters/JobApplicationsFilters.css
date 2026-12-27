@@ -1,0 +1,7 @@
+/* Component styles split from the page stylesheet (modules/admin/pages/JobApplications.css). */
+.ja-search { width: 100%; max-width: 580px; border: 1px solid #E2E8F0; background: #F8FAFC; border-radius: 10px; padding: 11px 14px; font-size: 13.5px; outline: none; font-family: inherit; }
+.ja-search:focus { border-color: #2563EB; background: #fff; }
+.ja-filter-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-top: 14px; }
+.ja-pills { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.ja-pill { border: 1px solid #E2E8F0; background: #fff; color: #475569; border-radius: 999px; padding: 8px 14px; font-size: 13px; font-weight: 600; cursor: pointer; font-family: inherit; }
+.ja-pill-active { background: #123B5D !important; color: #fff !important; border-color: #123B5D !important; }

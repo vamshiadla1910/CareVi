@@ -1,6 +1,7 @@
 import React from 'react';
 import { REQUEST_STATUS } from '../../../../app/config/statuses';
 import { SYMBOLS } from '../../../../app/config/symbols';
+import './PatientRequestPopup.css';
 
 /** Patient request details: accept / reject and payment request. */
 export function PatientRequestPopup({ adminNote, amountError, dateError, decisionSaving, isPaid, isPaymentPending, isPendingApproval, isRejected, openDecision, payAmount, payDesc, payDue, payError, payNotes, selected, setAdminNote, setAmountError, setDateError, setPayAmount, setPayDesc, setPayDue, setPayError, setPayNotes, setSelected }) {
