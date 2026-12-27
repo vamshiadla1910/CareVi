@@ -1,46 +1,49 @@
-import React from 'react';
+import React, { Suspense, lazy } from 'react';
 import { Routes, Route, Navigate } from 'react-router-dom';
 import PublicWebsiteLayout from './PublicWebsiteLayout/PublicWebsiteLayout';
 import ScrollToTop from './ScrollToTop/ScrollToTop';
+import RouteFallback from '../../components/Shared/RouteFallback/RouteFallback';
 
-// Public Pages
+// Keep landing page (and Services, which Home renders directly) eager so initial paint is instant and Home/ServiceCard/Card CSS order stays intact.
 import Home from '../../modules/website/home/pages/Home';
-import About from '../../modules/website/about/pages/About';
 import Services from '../../modules/website/services/pages/Services';
-import Contact from '../../modules/website/contact/pages/Contact';
-import BookAppointment from '../../modules/website/booking/pages/BookAppointment';
-import Jobs from '../../modules/website/jobs/pages/Jobs';
-import TrackApplication from '../../modules/website/jobs/pages/TrackApplication';
-
-// User Auth & Profile Pages
-import UserRegister from '../../modules/authentication/pages/UserRegister';
-import UserLogin from '../../modules/authentication/pages/UserLogin';
-import UserProfile from '../../modules/website/account/pages/UserProfile';
-import UserRequests from '../../modules/website/account/pages/UserRequests';
-import BookingHistory from '../../modules/website/booking/pages/BookingHistory';
-import NurseReplacement from '../../modules/website/booking/pages/NurseReplacement';
-
-// Admin Auth & Protected Routes
-import AdminLogin from '../../modules/authentication/pages/AdminLogin';
-import ForgotPassword from '../../modules/authentication/pages/ForgotPassword';
-import ResetPassword from '../../modules/authentication/pages/ResetPassword';
 import ProtectedRoute from '../../modules/authentication/components/ProtectedRoute/ProtectedRoute';
 
-// Admin Layout & Pages
-import AdminLayout from '../../modules/admin/components/AdminLayout/AdminLayout';
-import Overview from '../../modules/admin/pages/Overview';
-import Patients from '../../modules/admin/pages/Patients';
-import Ratings from '../../modules/admin/pages/Ratings';
-import NurseChangeRequests from '../../modules/admin/pages/NurseChangeRequests';
-import JobApplications from '../../modules/admin/pages/JobApplications';
-import NewNurse from '../../modules/admin/pages/NewNurse';
-import Profile from '../../modules/admin/pages/Profile';
+// Lazy-loaded Public Pages
+const About = lazy(() => import('../../modules/website/about/pages/About'));
+const Contact = lazy(() => import('../../modules/website/contact/pages/Contact'));
+const BookAppointment = lazy(() => import('../../modules/website/booking/pages/BookAppointment'));
+const Jobs = lazy(() => import('../../modules/website/jobs/pages/Jobs'));
+const TrackApplication = lazy(() => import('../../modules/website/jobs/pages/TrackApplication'));
 
-// Nurse Dashboard Layout & Pages
-import NurseLayout from '../../modules/nurse/components/NurseLayout/NurseLayout';
-import NurseOverview from '../../modules/nurse/pages/NurseOverview';
-import AssignedPatients from '../../modules/nurse/pages/AssignedPatients';
-import NurseProfile from '../../modules/nurse/pages/NurseProfile';
+// Lazy-loaded User Auth & Profile Pages
+const UserRegister = lazy(() => import('../../modules/authentication/pages/UserRegister'));
+const UserLogin = lazy(() => import('../../modules/authentication/pages/UserLogin'));
+const UserProfile = lazy(() => import('../../modules/website/account/pages/UserProfile'));
+const UserRequests = lazy(() => import('../../modules/website/account/pages/UserRequests'));
+const BookingHistory = lazy(() => import('../../modules/website/booking/pages/BookingHistory'));
+const NurseReplacement = lazy(() => import('../../modules/website/booking/pages/NurseReplacement'));
+
+// Lazy-loaded Admin Auth Pages
+const AdminLogin = lazy(() => import('../../modules/authentication/pages/AdminLogin'));
+const ForgotPassword = lazy(() => import('../../modules/authentication/pages/ForgotPassword'));
+const ResetPassword = lazy(() => import('../../modules/authentication/pages/ResetPassword'));
+
+// Lazy-loaded Admin Layout & Pages
+const AdminLayout = lazy(() => import('../../modules/admin/components/AdminLayout/AdminLayout'));
+const Overview = lazy(() => import('../../modules/admin/pages/Overview'));
+const Patients = lazy(() => import('../../modules/admin/pages/Patients'));
+const Ratings = lazy(() => import('../../modules/admin/pages/Ratings'));
+const NurseChangeRequests = lazy(() => import('../../modules/admin/pages/NurseChangeRequests'));
+const JobApplications = lazy(() => import('../../modules/admin/pages/JobApplications'));
+const NewNurse = lazy(() => import('../../modules/admin/pages/NewNurse'));
+const Profile = lazy(() => import('../../modules/admin/pages/Profile'));
+
+// Lazy-loaded Nurse Dashboard Layout & Pages
+const NurseLayout = lazy(() => import('../../modules/nurse/components/NurseLayout/NurseLayout'));
+const NurseOverview = lazy(() => import('../../modules/nurse/pages/NurseOverview'));
+const AssignedPatients = lazy(() => import('../../modules/nurse/pages/AssignedPatients'));
+const NurseProfile = lazy(() => import('../../modules/nurse/pages/NurseProfile'));
 
 import { ROUTES } from '../config/routes';
 
@@ -48,7 +51,8 @@ export function AppRoutes() {
   return (
     <>
       <ScrollToTop />
-      <Routes>
+      <Suspense fallback={<RouteFallback />}>
+        <Routes>
         {/* Public Website Routes */}
         <Route element={<PublicWebsiteLayout />}>
           <Route path={ROUTES.HOME} element={<Home />} />
@@ -144,7 +148,8 @@ export function AppRoutes() {
 
         {/* Fallback to Home */}
         <Route path="*" element={<Navigate to={ROUTES.HOME} replace />} />
-      </Routes>
+        </Routes>
+      </Suspense>
     </>
   );
 }
