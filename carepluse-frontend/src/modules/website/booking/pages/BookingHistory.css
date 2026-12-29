@@ -138,7 +138,13 @@
   color: #047857;
 }
 
+.status-nurse-response-pending {
+  background-color: #FEF3C7;
+  color: #92400E;
+}
+
 .status-rejected,
+.status-nurse-rejected,
 .status-cancelled {
   background-color: #FEE2E2;
   color: #B91C1C;

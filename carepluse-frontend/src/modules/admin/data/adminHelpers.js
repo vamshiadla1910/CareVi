@@ -136,13 +136,17 @@ export function patientToRow(p) {
     treatment: p.treatmentTime + (p.preferredDate ? ` (start ${p.preferredDate})` : ""),
     date: p.requestDate,
     status: p.status || REQUEST_STATUS.PENDING_APPROVAL,
+    nurseAssignmentStatus: p.nurseAssignmentStatus || null,
+    bookingStatus: p.bookingStatus,
     payment: p.paymentStatus || PAYMENT_STATUS.NOT_INITIATED,
     amount: p.numericAmount || 0,
     paymentDescription: p.paymentDescription || "",
     paymentDueDate: p.paymentDueDate || "",
     paymentNotes: p.paymentNotes || "",
     txn: p.transactionId || "—",
-    nurse: p.assignedAgent?.name || "Not yet assigned",
+    nurse: p.nurse || p.assignedAgent?.name || "Not yet assigned",
+    nurseId: p.nurseId || p.assignedAgent?.id || null,
+    assignedAgent: p.assignedAgent || null,
     notes: p.adminNotes || "—",
   };
 }
@@ -161,12 +165,17 @@ export function mergeRequests(current, saved) {
     return {
       ...r,
       status: row.status,
+      nurseAssignmentStatus: row.nurseAssignmentStatus,
       notes: row.notes,
       payment: row.payment,
       amount: row.amount || r.amount,
       paymentDescription: row.paymentDescription || r.paymentDescription,
       paymentDueDate: row.paymentDueDate || r.paymentDueDate,
       paymentNotes: row.paymentNotes || r.paymentNotes,
+      bookingStatus: row.bookingStatus || r.bookingStatus,
+      nurse: row.nurse,
+      nurseId: row.nurseId,
+      assignedAgent: row.assignedAgent,
     };
   });
   return [...fresh, ...updated];

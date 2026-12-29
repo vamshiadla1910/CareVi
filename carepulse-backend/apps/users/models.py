@@ -1,4 +1,4 @@
-"""One account table for everyone (patients, nurses, admins), with a role."""
+"""Shared identity rows; nurse account and profile details live in nurse_credentials."""
 from django.contrib.auth.models import AbstractBaseUser, PermissionsMixin
 from django.db import models
 from django.utils import timezone
@@ -11,10 +11,11 @@ from .managers import UserManager
 
 
 class User(UUIDModel, AbstractBaseUser, PermissionsMixin):
-    email = models.EmailField(unique=True)
+    # Nurse identity rows leave personal fields blank; NurseCredential is their source of truth.
+    email = models.EmailField(unique=True, null=True, blank=True)
     # Stored as E.164, e.g. +919876543210
-    phone = models.CharField(max_length=13, unique=True)
-    full_name = models.CharField(max_length=120)
+    phone = models.CharField(max_length=13, unique=True, null=True, blank=True)
+    full_name = models.CharField(max_length=120, blank=True, default="")
     role = models.CharField(max_length=10, choices=Role.choices, default=Role.PATIENT, db_index=True)
     # Small data-URL image for now; moves to the documents app (private storage) later.
     avatar = models.TextField(blank=True, validators=[validate_avatar_data_url])
@@ -34,6 +35,8 @@ class User(UUIDModel, AbstractBaseUser, PermissionsMixin):
         ordering = ["-date_joined"]
 
     def __str__(self):
+        if self.role == Role.NURSE:
+            return f"Nurse identity {self.pk}"
         return f"{self.full_name} <{self.email}>"
 
 

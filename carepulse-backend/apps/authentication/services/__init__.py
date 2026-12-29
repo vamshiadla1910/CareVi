@@ -8,7 +8,7 @@ sessions       JWT access + refresh tokens, HttpOnly cookies, rotation, sign-out
 """
 from .login import login_admin, login_with_password
 from .password_links import NEW_ACCOUNT_SUBJECT, password_email_body, reset_link_token_generator, send_password_email
-from .passwords import change_password, request_password_reset, reset_password, reset_password_by_email
+from .passwords import change_password, request_password_reset, reset_password
 from .registration import register_patient
 from .sessions import (
     clear_auth_cookies,
@@ -35,7 +35,6 @@ __all__ = [
     "request_password_reset",
     "reset_link_token_generator",
     "reset_password",
-    "reset_password_by_email",
     "rotate_session",
     "send_password_email",
     "set_auth_cookies",

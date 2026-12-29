@@ -39,7 +39,7 @@ export function ReplacementTable({ getStatusClass, handleOpenModal, loading, req
               {requests.map((req) => (
                 <tr key={req.id}>
                   <td data-label="Request ID">
-                    <span className="req-id-tag">{req.id}</span>
+                    <span className="req-id-tag">{req.reference || req.id}</span>
                   </td>
                   <td data-label="Patient Details">
                     <div className="patient-col">

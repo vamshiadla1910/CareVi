@@ -8,3 +8,5 @@
 .np-stop-time b { font-size: 26px; color: #123B5D; }
 .np-stop-time small { font-size: 12px; color: #64748B; }
 .np-btn-stop { flex: 1.4; border: none; background: #DC2626; color: #fff; border-radius: 10px; padding: 12px; font-size: 14px; font-weight: 800; cursor: pointer; font-family: inherit; }
+.np-visit-notes { display: flex; flex-direction: column; gap: 6px; margin: 14px 0; text-align: left; color: #123B5D; font-size: 13px; font-weight: 700; }
+.np-visit-notes textarea { width: 100%; box-sizing: border-box; resize: vertical; border: 1px solid #CBD5E1; border-radius: 9px; padding: 10px; color: #123B5D; font: inherit; font-weight: 400; }

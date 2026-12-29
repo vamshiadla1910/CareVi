@@ -1,11 +1,22 @@
 /* Page state and actions for NewNurse.jsx (kept in data/ so pages stay thin). */
 import { useEffect, useState } from 'react';
+import { createNurseCredentials } from '../../../services/applicationService';
 import { createNurse, listNurses } from '../../../services/nurseAdminService';
 import { VALIDATION_PATTERNS } from '../../../app/config/validation';
 import { ADMIN_MESSAGES, ADMIN_PAGE_MESSAGES, INITIAL_NEW_NURSE_FORM, NAME_VALID } from './adminData';
 
-export function useNewNurse() {
-  const [form, setForm] = useState(INITIAL_NEW_NURSE_FORM);
+export function useNewNurse(application = null) {
+  const [form, setForm] = useState(() => application ? {
+    ...INITIAL_NEW_NURSE_FORM,
+    name: application.name || '',
+    phone: application.phone || '',
+    email: application.email || '',
+    exp: application.experience || '',
+    service: application.job || '',
+    city: application.location || '',
+    shift: '',
+    qualification: application.qualification || '',
+  } : INITIAL_NEW_NURSE_FORM);
   const [errors, setErrors] = useState({});
   const [success, setSuccess] = useState('');
   const [saveError, setSaveError] = useState('');
@@ -22,8 +33,23 @@ export function useNewNurse() {
     setErrors({}); setSuccess(''); setSaveError('');
   };
 
-  const handleAdd = async () => {
-    if (saving) return;
+  const saveApplicationCredentials = async (email, password) => {
+    if (!application?.id || saving) return false;
+    setSaving(true);
+    setSaveError('');
+    try {
+      const result = await createNurseCredentials(application.id, email, password);
+      setSuccess(result.message);
+      loadCount();
+      return true;
+    } catch (err) {
+      throw err;
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const validateManualForm = () => {
     const e = {};
     if (form.name.trim().length < 3 || !NAME_VALID.test(form.name.trim())) e.name = ADMIN_PAGE_MESSAGES.NURSE_NAME_INVALID;
     if (!VALIDATION_PATTERNS.INDIAN_MOBILE.test(form.phone.trim())) e.phone = ADMIN_MESSAGES.PHONE_INVALID;
@@ -32,19 +58,22 @@ export function useNewNurse() {
     if (!form.service) e.service = ADMIN_PAGE_MESSAGES.SERVICE_REQUIRED;
     if (!form.city.trim()) e.city = ADMIN_PAGE_MESSAGES.CITY_REQUIRED;
     setErrors(e);
-    if (Object.keys(e).length) return;
+    return Object.keys(e).length === 0;
+  };
 
+  const saveManualNurse = async (email, password) => {
+    if (saving || !validateManualForm()) return false;
     setSaving(true);
     setSaveError('');
     try {
-      // Saved in the backend as a nurse account; the nurse gets an email link to set their own password
       const res = await createNurse({
-        fullName: form.name.trim(), email: form.email.trim(), phone: form.phone.trim(), experience: form.exp,
+        fullName: form.name.trim(), email: email.trim(), phone: form.phone.trim(), experience: form.exp,
         specialization: form.service, city: form.city.trim(), preferredShift: form.shift, registrationNumber: form.cert.trim(),
+        password, confirmPassword: password,
       });
-      setSuccess(`✓ ${res.message}`);
-      setForm(INITIAL_NEW_NURSE_FORM);
+      setSuccess(res.message);
       loadCount();
+      return true;
     } catch (err) {
       const fieldErrors = err.errors || {};
       setErrors({
@@ -52,6 +81,7 @@ export function useNewNurse() {
         email: fieldErrors.email?.join(' ') || '', city: fieldErrors.city?.join(' ') || '',
       });
       setSaveError(err.message || ADMIN_PAGE_MESSAGES.ADD_NURSE_FAILED);
+      throw err;
     } finally {
       setSaving(false);
     }
@@ -60,12 +90,14 @@ export function useNewNurse() {
   return {
     errors,
     form,
-    handleAdd,
     handleReset,
     nurseCount,
+    saveManualNurse,
+    saveApplicationCredentials,
     saveError,
     saving,
     set,
     success,
+    validateManualForm,
   };
 }

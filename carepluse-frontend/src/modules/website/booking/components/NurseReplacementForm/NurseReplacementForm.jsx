@@ -5,7 +5,7 @@ import Button from '../../../../../components/Button/Button';
 import './NurseReplacementForm.css';
 
 /** Request a different nurse: reason and details. */
-export function NurseReplacementForm({ activeBooking, details, error, handleSubmit, lastSubmittedId, reason, setDetails, setError, setReason, submitting }) {
+export function NurseReplacementForm({ activeBooking, activeBookings, setActiveBooking, details, error, handleSubmit, lastSubmittedId, reason, setDetails, setError, setReason, submitting }) {
   return (
     <form onSubmit={handleSubmit} className="nr-form" noValidate>
       {lastSubmittedId && (
@@ -18,8 +18,16 @@ export function NurseReplacementForm({ activeBooking, details, error, handleSubm
       )}
     
       {/* Current nurse */}
+      {activeBookings.length > 1 && (
+        <label className="nr-field">
+          Booking to update
+          <select value={activeBooking.bookingId} onChange={(event) => setActiveBooking(activeBookings.find((booking) => booking.bookingId === event.target.value))}>
+            {activeBookings.map((booking) => <option key={booking.bookingId} value={booking.bookingId}>{booking.id} — {booking.patientName}</option>)}
+          </select>
+        </label>
+      )}
       <div className="nr-nurse">
-        <img src={activeBooking.nursePhoto} alt={activeBooking.nurseName} className="nr-nurse-photo" />
+        {activeBooking.nursePhoto && <img src={activeBooking.nursePhoto} alt={activeBooking.nurseName} className="nr-nurse-photo" />}
         <div className="nr-nurse-info">
           <span className="nr-nurse-tag"><span className="nr-dot" aria-hidden="true" /> Currently assigned nurse</span>
           <h3>{activeBooking.nurseName}</h3>

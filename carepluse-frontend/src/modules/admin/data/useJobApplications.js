@@ -164,14 +164,17 @@ export function useJobApplications() {
   const actions = viewApp ? NEXT_ACTIONS[viewApp.statusCode] || [] : [];
   // Set-password mail: until the nurse sets a password. Shortlist / reject mail: only if the last try failed.
   const lastEmailFailed = viewApp?.emailLogs?.[0]?.deliveryStatus === 'failed';
-  const canResend = viewApp && (viewApp.accountStatus === 'pending_setup'
-    || ([APPLICATION_STATUS.SHORTLISTED, APPLICATION_STATUS.REJECTED].includes(viewApp.statusCode) && lastEmailFailed));
+  const canCreateCredentials = viewApp?.accountStatus === 'pending_setup';
+  const canResend = viewApp
+    && [APPLICATION_STATUS.SHORTLISTED, APPLICATION_STATUS.REJECTED].includes(viewApp.statusCode)
+    && lastEmailFailed;
 
   return {
     actions,
     apps,
     askConfirm,
     busy,
+    canCreateCredentials,
     canResend,
     closeView,
     confirm,

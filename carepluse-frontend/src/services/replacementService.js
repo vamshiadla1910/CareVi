@@ -1,167 +1,156 @@
-import { apiClient, isBackendConnected } from './api';
-import authService from './authService';
-import { loadList, saveList, onOtherTabChange, nextIdNumber } from './sharedStore';
-import { STORAGE_KEYS, APP_EVENTS } from '../app/config/storageKeys';
+import { backendRequest } from './authService';
+import { getAvailableNurses } from './nurseAssignmentService';
+import { APP_EVENTS } from '../app/config/storageKeys';
 
-// Saved in this browser so nurse change requests reach the admin dashboard
-const STORAGE_KEY = STORAGE_KEYS.REPLACEMENTS_DB;
-
-let memoryReplacements = loadList(STORAGE_KEY, []);
-let replacementCounter = nextIdNumber(memoryReplacements, 102);
-
-onOtherTabChange(STORAGE_KEY, () => {
-  memoryReplacements = loadList(STORAGE_KEY, []);
-  replacementCounter = nextIdNumber(memoryReplacements, 102);
-  window.dispatchEvent(new CustomEvent(APP_EVENTS.REPLACEMENTS_UPDATED));
-});
-
-const notifyReplacementListeners = () => {
-  saveList(STORAGE_KEY, memoryReplacements);
-  if (typeof window !== 'undefined') {
-    window.dispatchEvent(new CustomEvent(APP_EVENTS.REPLACEMENTS_UPDATED));
-  }
+const STATUS_LABELS = {
+  pending: 'Pending Review',
+  approved: 'Approved',
+  rejected: 'Rejected',
+  completed: 'Resolved',
 };
 
-/**
- * Submit Nurse Replacement Request from User Profile
- */
-export async function submitReplacementRequest(data) {
-  if (isBackendConnected()) {
-    return await apiClient('/api/replacements', {
-      method: 'POST',
-      body: JSON.stringify(data),
-    });
+function notifyReplacementListeners() {
+  if (typeof window !== 'undefined') {
+    window.dispatchEvent(new CustomEvent(APP_EVENTS.REPLACEMENTS_UPDATED));
+    window.dispatchEvent(new CustomEvent(APP_EVENTS.PATIENTS_UPDATED));
   }
-
-  await new Promise((r) => setTimeout(r, 600));
-
-  const currentUser = authService.getCurrentUser();
-  const now = new Date();
-  const formattedDate = `${now.toISOString().split('T')[0]} ${now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}`;
-
-  // A new patient has no booking of their own yet, so the page shows the demo booking.
-  // Then the request must carry the signed-in patient's own name and phone, not the demo ones.
-  const userName = currentUser?.name || currentUser?.fullName || '';
-  const usesDemoBooking = Boolean(currentUser && data.bookingUserId && data.bookingUserId !== currentUser.id);
-
-  const newRequest = {
-    id: `REP-${replacementCounter++}`,
-    userId: currentUser?.id || null,
-    userName: userName || 'Verified Patient',
-    patientName: (usesDemoBooking ? userName : data.patientName) || data.patientName || 'Assigned Family Member',
-    patientPhone: (usesDemoBooking ? currentUser.phone : data.patientPhone) || data.patientPhone || currentUser?.phone || '+91 98201 55667',
-    bookingId: data.bookingId || 'BK-8001',
-    currentNurseId: data.currentNurseId || 'agt-1',
-    currentNurseName: data.currentNurseName.trim(),
-    currentNursePhoto: data.currentNursePhoto || 'https://images.unsplash.com/photo-1579684385127-1ef15d508118?auto=format&fit=crop&w=400&q=80',
-    serviceName: data.serviceName.trim(),
-    reason: data.reason.trim(),
-    requestDate: formattedDate,
-    createdAt: now.toISOString(),
-    status: 'Pending Review',
-    adminNotes: '',
-    replacementNurse: null,
-  };
-
-  memoryReplacements.unshift(newRequest);
-  notifyReplacementListeners();
-  return { success: true, request: newRequest };
 }
 
-/**
- * Get Replacement Requests for logged-in user
- */
+function formatDate(iso) {
+  if (!iso) return '—';
+  const date = new Date(iso);
+  if (Number.isNaN(date.getTime())) return iso;
+  return `${date.toISOString().split('T')[0]} ${date.toLocaleTimeString('en-IN', {
+    hour: '2-digit', minute: '2-digit',
+  })}`;
+}
+
+function toReplacementRecord(record) {
+  return {
+    id: record.id,
+    reference: record.reference || record.id,
+    bookingId: record.booking_reference || record.booking_id,
+    bookingUuid: record.booking_id || record.booking,
+    userName: record.user_name || 'Verified Patient',
+    patientName: record.patient_name || 'Assigned Patient',
+    patientPhone: record.patient_phone || '—',
+    currentNurseId: record.current_nurse_id || null,
+    currentNurseName: record.current_nurse_name || 'Assigned Nurse',
+    currentNursePhoto: record.current_nurse_photo || '',
+    serviceName: record.service_name || 'Nursing Care',
+    reason: record.reason || '',
+    requestDate: formatDate(record.created_at),
+    createdAt: record.created_at,
+    status: STATUS_LABELS[record.status] || record.status_label || record.status,
+    rawStatus: record.status,
+    adminNotes: record.admin_note || '',
+    replacementNurse: record.new_nurse_id ? {
+      id: record.new_nurse_id,
+      name: record.new_nurse_name || 'Replacement Nurse',
+      dept: record.new_nurse_specialization || 'Nursing',
+    } : null,
+  };
+}
+
+async function fetchAllPages(url) {
+  const results = [];
+  let page = 1;
+  while (true) {
+    const data = await backendRequest(`${url}${url.includes('?') ? '&' : '?'}page=${page}`);
+    results.push(...(data.results || []));
+    if (!data.next) return results;
+    page += 1;
+  }
+}
+
+export async function submitReplacementRequest(payload) {
+  const response = await backendRequest('/api/v1/replacements/', {
+    method: 'POST',
+    body: {
+      booking_id: payload.bookingId || payload.booking_id,
+      reason: (payload.reason || '').trim(),
+    },
+  });
+  notifyReplacementListeners();
+  return {
+    success: true,
+    message: response.message,
+    request: toReplacementRecord(response.replacement),
+  };
+}
+
 export async function getUserReplacements() {
-  if (isBackendConnected()) {
-    return await apiClient('/api/replacements/my');
-  }
-
-  await new Promise((r) => setTimeout(r, 250));
-  const currentUser = authService.getCurrentUser();
-  if (!currentUser) return [];
-
-  // Only this user's own requests (admins see all)
-  return memoryReplacements.filter((rep) => rep.userId === currentUser.id || currentUser.role === 'admin');
+  const records = await fetchAllPages('/api/v1/replacements/my-requests/');
+  return records.map(toReplacementRecord);
 }
 
-/**
- * Get all Replacement Requests for Admin Dashboard
- */
 export async function getAllReplacements(filter = {}) {
-  if (isBackendConnected()) {
-    const query = new URLSearchParams(filter).toString();
-    return await apiClient(`/api/replacements${query ? `?${query}` : ''}`);
-  }
-
-  await new Promise((r) => setTimeout(r, 300));
-  let results = [...memoryReplacements];
-
+  const params = new URLSearchParams();
   if (filter.status && filter.status !== 'All') {
-    results = results.filter((r) => r.status === filter.status);
+    const statuses = {
+      'Pending Review': 'pending',
+      'Under Review': 'pending',
+      Pending: 'pending',
+      Approved: 'completed',
+      Resolved: 'completed',
+      Completed: 'completed',
+      Rejected: 'rejected',
+    };
+    params.set('status', statuses[filter.status] || filter.status.toLowerCase());
   }
-
-  if (filter.search) {
-    const q = filter.search.toLowerCase();
-    results = results.filter(
-      (r) =>
-        r.patientName.toLowerCase().includes(q) ||
-        r.currentNurseName.toLowerCase().includes(q) ||
-        r.serviceName.toLowerCase().includes(q) ||
-        r.bookingId.toLowerCase().includes(q) ||
-        r.id.toLowerCase().includes(q)
-    );
-  }
-
-  return results;
+  if (filter.search) params.set('search', filter.search);
+  const query = params.toString();
+  const records = await fetchAllPages(`/api/v1/admin/replacements/${query ? `?${query}` : ''}`);
+  return records.map(toReplacementRecord);
 }
 
-/**
- * Update Replacement Request Status & optionally assign replacement nurse
- */
+export async function getReplacementCandidates() {
+  const nurses = await getAvailableNurses();
+  return nurses.map((nurse) => ({ id: nurse.id, name: nurse.name, dept: nurse.skill }));
+}
+
+export async function approveReplacementRequest(id, { newNurseId, adminNote = '' }) {
+  if (!newNurseId) throw new Error('Please choose a replacement nurse before approving.');
+  const response = await backendRequest(`/api/v1/admin/replacements/${id}/approve/`, {
+    method: 'PATCH',
+    body: { new_nurse_id: newNurseId, admin_note: adminNote },
+  });
+  notifyReplacementListeners();
+  return toReplacementRecord(response.replacement);
+}
+
+export async function rejectReplacementRequest(id, { adminNote = '' }) {
+  const response = await backendRequest(`/api/v1/admin/replacements/${id}/reject/`, {
+    method: 'PATCH',
+    body: { admin_note: adminNote },
+  });
+  notifyReplacementListeners();
+  return toReplacementRecord(response.replacement);
+}
+
 export async function updateReplacementStatus(id, newStatus, adminNotes = '', replacementNurse = null) {
-  if (isBackendConnected()) {
-    return await apiClient(`/api/replacements/${id}/status`, {
-      method: 'PATCH',
-      body: JSON.stringify({ status: newStatus, adminNotes, replacementNurse }),
-    });
+  if (newStatus === 'Rejected' || newStatus === 'rejected') {
+    return rejectReplacementRequest(id, { adminNote: adminNotes });
   }
-
-  await new Promise((r) => setTimeout(r, 350));
-  const idx = memoryReplacements.findIndex((r) => r.id === id);
-  if (idx === -1) throw new Error('Replacement request not found');
-
-  memoryReplacements[idx] = {
-    ...memoryReplacements[idx],
-    status: newStatus,
-    adminNotes: adminNotes || memoryReplacements[idx].adminNotes,
-    replacementNurse: replacementNurse || memoryReplacements[idx].replacementNurse,
-  };
-
-  notifyReplacementListeners();
-  return memoryReplacements[idx];
+  return approveReplacementRequest(id, {
+    newNurseId: replacementNurse?.id || replacementNurse,
+    adminNote: adminNotes,
+  });
 }
 
-/**
- * Delete (withdraw) one of the user's replacement requests
- */
 export async function deleteReplacementRequest(id) {
-  if (isBackendConnected()) {
-    return await apiClient(`/api/replacements/${id}`, { method: 'DELETE' });
-  }
-
-  await new Promise((r) => setTimeout(r, 300));
-  const idx = memoryReplacements.findIndex((r) => r.id === id);
-  if (idx === -1) throw new Error('Replacement request not found');
-
-  memoryReplacements.splice(idx, 1);
+  const response = await backendRequest(`/api/v1/replacements/${id}/`, { method: 'DELETE' });
   notifyReplacementListeners();
-  return { success: true, id };
+  return response;
 }
 
 export default {
   submitReplacementRequest,
   getUserReplacements,
   getAllReplacements,
+  getReplacementCandidates,
+  approveReplacementRequest,
+  rejectReplacementRequest,
   updateReplacementStatus,
   deleteReplacementRequest,
 };

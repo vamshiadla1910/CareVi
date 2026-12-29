@@ -6,12 +6,9 @@
  * unchanged. Records now come from the server, so a request made on one computer shows up in the
  * admin dashboard on any computer.
  *
- * Payment requests and booking decisions are stored on the backend. Nurse assignment still uses
- * the existing browser workflow until its API is connected.
+ * Payment requests, booking decisions, and nurse assignments are stored on the backend.
  */
-import { AVAILABLE_AGENTS } from './mockData';
-import { assignNurse } from './nurseAssignmentService';
-import { createBookingFromPatientAssignment } from './bookingService';
+import { getAvailableNurses, assignNurse, changeNurse } from './nurseAssignmentService';
 import { createPaymentRequest, getPaymentHistory, verifyPaymentRequest } from './paymentService';
 import authService, { backendRequest } from './authService';
 import { onOtherTabChange } from './sharedStore';
@@ -138,16 +135,36 @@ function toPatientRecord(b) {
   const service = b.service_name;
   const purpose = b.purpose && b.purpose !== service ? `${service} (${b.purpose})` : service;
 
+  const rejected = b.status === BOOKING_CODES.REJECTED;
+  const nurseAssignmentStatus = b.nurse_assignment_status || null;
+  const hasAssignedNurse = Boolean(b.nurse_id);
+  const nurseAccepted = nurseAssignmentStatus === 'accepted';
+  const assignedAgent = hasAssignedNurse ? {
+    id: b.nurse_id,
+    name: b.nurse_name || 'Nurse',
+    agentId: b.nurse_staff_id || '',
+    qualification: b.nurse_qualification || '',
+    phone: b.nurse_phone || '',
+    avatar: b.nurse_photo || '',
+    specialization: b.nurse_specialization || '',
+    experience: b.nurse_experience || '',
+    shift: b.nurse_preferred_shift || '',
+    assignedAt: b.assigned_at || null,
+  } : null;
+
   let status = STATUS_TEXT[b.status] || b.status;
   if (b.status === BOOKING_CODES.APPROVED) {
-    if (paymentStatus === PAYMENT_STATUS.PENDING || paymentStatus === PAYMENT_STATUS.SUCCESSFUL || paymentStatus === PAYMENT_STATUS.FAILED || paymentStatus === 'Payment Expired') {
+    if (nurseAssignmentStatus === 'pending') {
+      status = 'Nurse Response Pending';
+    } else if (nurseAccepted) {
+      status = REQUEST_STATUS.NURSE_ASSIGNED;
+    } else if (nurseAssignmentStatus === 'rejected') {
+      status = 'Nurse Rejected';
+    } else if (paymentStatus === PAYMENT_STATUS.PENDING || paymentStatus === PAYMENT_STATUS.SUCCESSFUL || paymentStatus === PAYMENT_STATUS.FAILED || paymentStatus === 'Payment Expired') {
       status = paymentStatus;
-    } else if (paymentStatus === PAYMENT_STATUS.NOT_INITIATED && extra.assignmentStatus === REQUEST_STATUS.NURSE_ASSIGNED) {
-      status = extra.status || REQUEST_STATUS.ACCEPTED;
     }
   }
 
-  const rejected = b.status === BOOKING_CODES.REJECTED;
   const numericAmount = payment ? Number(payment.amount ?? payment.numericAmount ?? payment.numeric_amount) : null;
   return {
     acceptedDate: null,
@@ -178,9 +195,15 @@ function toPatientRecord(b) {
     requestStatus: status,
     bookingStatus: b.status,
     paymentStatus,
+    nurseAssignmentStatus,
     assignmentStatus: rejected ? 'Not Assigned'
-      : paymentStatus === PAYMENT_STATUS.SUCCESSFUL ? extra.assignmentStatus || 'Ready for Assignment' : 'Not Assigned',
-    assignedAgent: paymentStatus === PAYMENT_STATUS.SUCCESSFUL ? extra.assignedAgent || null : null,
+      : nurseAssignmentStatus === 'pending' ? 'Nurse Response Pending'
+        : nurseAssignmentStatus === 'rejected' ? 'Nurse Rejected'
+          : hasAssignedNurse && nurseAccepted ? REQUEST_STATUS.NURSE_ASSIGNED
+        : paymentStatus === PAYMENT_STATUS.SUCCESSFUL ? 'Ready for Assignment' : 'Not Assigned',
+    assignedAgent,
+    nurseId: b.nurse_id || null,
+    nurse: b.nurse_name || 'Not yet assigned',
     paymentAmount: numericAmount == null ? null : `₹${numericAmount.toLocaleString('en-IN', { minimumFractionDigits: 2 })}`,
     numericAmount,
     paymentRequestId: payment?.id || payment?.payment_request_id || null,
@@ -466,43 +489,26 @@ export async function updatePatientStatus(id, newStatus, note = '') {
   return getPatientById(id);
 }
 
-/**
- * Assign a certified nurse to a patient. Browser-only step, see the note at the top.
- * Only after the payment is "Payment Successful".
- */
-export async function assignAgentToPatient(id, agent) {
+/** Assign or change a nurse on an approved booking with confirmed payment. */
+export async function assignAgentToPatient(id, nurse, mode = 'assign') {
   const current = await getPatientById(id);
+  if (current.bookingStatus !== BOOKING_CODES.APPROVED) {
+    throw new Error('A nurse can only be assigned to an approved booking.');
+  }
   if (current.paymentStatus !== PAYMENT_STATUS.SUCCESSFUL) {
     throw new Error('Cannot assign a nurse until payment is confirmed as "Payment Successful".');
   }
 
-  const assignedAt = nowStamp();
-  const assignedAgent = {
-    id: agent.id,
-    name: agent.name,
-    agentId: agent.agentId || 'CP-AGT-01',
-    qualification: agent.qualification || 'B.Sc Nursing',
-    phone: agent.phone || '+91 98765 43210',
-    specialization: agent.specialization || 'Clinical Care',
-    rating: agent.rating || '4.9 / 5.0',
-    experience: agent.experience || '5 Years',
-    avatar: agent.avatar || 'https://images.unsplash.com/photo-1622253692010-333f2da6031d?auto=format&fit=crop&w=400&q=80',
-    assignedAt,
-  };
-  saveWorkflow(id, { status: REQUEST_STATUS.NURSE_ASSIGNED, assignmentStatus: REQUEST_STATUS.NURSE_ASSIGNED, assignedAgent }, {
-    date: assignedAt, action: `Assigned to Registered Nurse: ${agent.name} (${agent.agentId || 'CP-AGT'})`, actor: 'Admin',
-  });
-
-  const updated = await getPatientById(id);
-  await assignNurse({ patientId: id, nurseId: agent.id, nurse: assignedAgent, patientRequest: updated });
-  await createBookingFromPatientAssignment(updated, assignedAgent);
+  if (!nurse?.id) throw new Error('Choose a nurse before assigning.');
+  const assign = mode === 'reassign' ? changeNurse : assignNurse;
+  const response = await assign({ bookingId: current.bookingId, nurseId: nurse.id });
   notifyListeners();
-  return updated;
+  return toPatientRecord(response.booking);
 }
 
-/** Nurses that can be assigned (sample list until the nurses API is connected here). */
+/** Active nurses approved for assignment by the backend. */
 export async function getAvailableAgents() {
-  return AVAILABLE_AGENTS.map((a) => ({ ...a }));
+  return getAvailableNurses();
 }
 
 /** The signed-in patient's own requests (admins get all of them). */

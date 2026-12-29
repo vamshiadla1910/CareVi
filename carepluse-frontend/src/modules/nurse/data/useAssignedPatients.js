@@ -1,28 +1,86 @@
-/* Page state and actions for AssignedPatients.jsx (kept in data/ so pages stay thin). */
-import { useState, useRef, useEffect } from 'react';
-import { VISIT_STATUS } from '../../../app/config/statuses';
-import { ASSIGNED_PATIENTS as PATIENTS } from './nurseDemoData';
+import { useState, useRef, useEffect, useCallback } from 'react';
+import { APP_EVENTS } from '../../../app/config/storageKeys';
+import {
+  endVisit,
+  getAssignmentRequests,
+  getAssignedPatientDetail,
+  getAssignedPatients,
+  respondToAssignment,
+  startVisit,
+} from '../../../services/nurseService';
 import { fmtTime } from './nurseHelpers';
-import { ASSIGNED_PATIENT_STATUS, NURSE_MESSAGES } from './nurseData';
+import { NURSE_MESSAGES } from './nurseData';
 
 export function useAssignedPatients() {
   const [search, setSearch] = useState('');
   const [visitStatus, setVisitStatus] = useState('All Statuses');
-  const [patients, setPatients] = useState(PATIENTS);
-
+  const [patients, setPatients] = useState([]);
+  const [assignmentRequests, setAssignmentRequests] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState('');
+  const [assignmentError, setAssignmentError] = useState('');
+  const [respondingId, setRespondingId] = useState('');
   const [startPatient, setStartPatient] = useState(null);
   const [detailPatient, setDetailPatient] = useState(null);
   const [stopPatient, setStopPatient] = useState(null);
-
   const [photo, setPhoto] = useState(null);
+  const [notes, setNotes] = useState('');
   const [photoError, setPhotoError] = useState('');
   const [cameraOn, setCameraOn] = useState(false);
   const [cameraError, setCameraError] = useState('');
-
   const [running, setRunning] = useState({});
   const videoRef = useRef(null);
   const canvasRef = useRef(null);
   const streamRef = useRef(null);
+
+  const refreshPatients = useCallback(async () => {
+    setLoadError('');
+    try {
+      const [rows, requests] = await Promise.all([
+        getAssignedPatients(),
+        getAssignmentRequests(),
+      ]);
+      setPatients(rows);
+      setAssignmentRequests(requests);
+      setRunning(Object.fromEntries(rows
+        .filter((patient) => patient.rawVisitStatus === 'in_progress')
+        .map((patient) => {
+          const startedAt = new Date(patient.rawVisitStartIso).getTime();
+          return [patient.id, {
+            bookingId: patient.bookingId,
+            startedAt,
+            elapsed: Math.max(0, Math.floor((Date.now() - startedAt) / 1000)),
+            photo: patient.visitPhotoUrl,
+          }];
+        })));
+    } catch (error) {
+      setLoadError(error.message || 'Could not load assigned patients.');
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    refreshPatients();
+    window.addEventListener(APP_EVENTS.NURSE_UPDATED, refreshPatients);
+    const timer = setInterval(() => {
+      if (document.visibilityState === 'visible') refreshPatients();
+    }, 15000);
+    return () => {
+      window.removeEventListener(APP_EVENTS.NURSE_UPDATED, refreshPatients);
+      clearInterval(timer);
+    };
+  }, [refreshPatients]);
+
+  useEffect(() => {
+    if (!Object.keys(running).length) return undefined;
+    const timer = setInterval(() => {
+      setRunning((previous) => Object.fromEntries(Object.entries(previous).map(([id, run]) => [
+        id, { ...run, elapsed: Math.max(0, Math.floor((Date.now() - run.startedAt) / 1000)) },
+      ])));
+    }, 1000);
+    return () => clearInterval(timer);
+  }, [Object.keys(running).length]);
 
   useEffect(() => {
     const open = startPatient || stopPatient || detailPatient;
@@ -30,76 +88,137 @@ export function useAssignedPatients() {
     return () => { document.body.style.overflow = ''; };
   }, [startPatient, stopPatient, detailPatient]);
 
-  useEffect(() => {
-    if (!Object.keys(running).length) return;
-    const t = setInterval(() => {
-      setRunning((prev) => {
-        const next = { ...prev };
-        Object.keys(next).forEach((id) => {
-          next[id] = { ...next[id], elapsed: Math.floor((Date.now() - next[id].startedAt) / 1000) };
-        });
-        return next;
-      });
-    }, 1000);
-    return () => clearInterval(t);
-  }, [Object.keys(running).length]);
+  const stopCamera = () => {
+    if (streamRef.current) streamRef.current.getTracks().forEach((track) => track.stop());
+    streamRef.current = null;
+    setCameraOn(false);
+  };
 
   const startCamera = async () => {
-    setCameraError(''); setPhoto(null);
+    setCameraError('');
+    setPhoto(null);
     try {
       const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user' }, audio: false });
-      streamRef.current = stream; setCameraOn(true);
+      streamRef.current = stream;
+      setCameraOn(true);
       setTimeout(() => { if (videoRef.current) videoRef.current.srcObject = stream; }, 50);
-    } catch { setCameraError(NURSE_MESSAGES.CAMERA_ERROR); setCameraOn(false); }
+    } catch {
+      setCameraError(NURSE_MESSAGES.CAMERA_ERROR);
+      setCameraOn(false);
+    }
   };
-  const stopCamera = () => {
-    if (streamRef.current) streamRef.current.getTracks().forEach((tr) => tr.stop());
-    streamRef.current = null; setCameraOn(false);
-  };
+
   const capturePhoto = () => {
-    const video = videoRef.current, canvas = canvasRef.current;
+    const video = videoRef.current;
+    const canvas = canvasRef.current;
     if (!video || !canvas) return;
-    canvas.width = video.videoWidth || 640; canvas.height = video.videoHeight || 480;
+    canvas.width = video.videoWidth || 640;
+    canvas.height = video.videoHeight || 480;
     canvas.getContext('2d').drawImage(video, 0, 0, canvas.width, canvas.height);
     setPhoto(canvas.toDataURL('image/jpeg', 0.85));
-    setPhotoError(''); stopCamera();
+    setPhotoError('');
+    stopCamera();
   };
-  const retakePhoto = () => { setPhoto(null); startCamera(); };
 
-  const openStart = (p) => { setStartPatient(p); setPhoto(null); setPhotoError(''); setCameraError(''); setCameraOn(false); };
+  const retakePhoto = () => { setPhoto(null); startCamera(); };
+  const openStart = (patient) => {
+    setStartPatient(patient);
+    setPhoto(null);
+    setPhotoError('');
+    setCameraError('');
+  };
   const closeStart = () => { stopCamera(); setStartPatient(null); setPhoto(null); };
 
-  const submitAndStart = () => {
+  const submitAndStart = async () => {
     if (!photo) { setPhotoError(NURSE_MESSAGES.START_SELFIE_REQUIRED); return; }
-    setRunning((prev) => ({ ...prev, [startPatient.id]: { startedAt: Date.now(), elapsed: 0, photo } }));
-    closeStart();
+    try {
+      await startVisit(startPatient.bookingId, photo);
+      closeStart();
+      await refreshPatients();
+    } catch (error) {
+      setPhotoError(error.message || 'Could not start the visit.');
+    }
   };
 
-  // Stopping also needs a selfie: the timer stops only after the end photo is submitted
-  const openStop = (p) => { setStopPatient(p); setPhoto(null); setPhotoError(''); setCameraError(''); setCameraOn(false); };
-  const closeStop = () => { stopCamera(); setStopPatient(null); setPhoto(null); setPhotoError(''); };
+  const openStop = (patient) => {
+    setStopPatient(patient);
+    setPhoto(null);
+    setNotes('');
+    setPhotoError('');
+    setCameraError('');
+  };
+  const closeStop = () => {
+    stopCamera();
+    setStopPatient(null);
+    setPhoto(null);
+    setPhotoError('');
+    setNotes('');
+  };
 
-  const confirmStop = () => {
+  const confirmStop = async () => {
     if (!photo) { setPhotoError(NURSE_MESSAGES.STOP_SELFIE_REQUIRED); return; }
-    const run = running[stopPatient.id];
-    const mins = Math.max(1, Math.round(run.elapsed / 60));
-    const durText = Math.floor(mins / 60) > 0 ? `${Math.floor(mins / 60)} hr ${mins % 60} mins` : `${mins} mins`;
-    const summary = `Visit Completed (${durText}) — Started: ${fmtTime(new Date(run.startedAt))} | Ended: ${fmtTime(new Date())}`;
-    setPatients((prev) => prev.map((p) => p.id === stopPatient.id ? { ...p, lastVisit: summary, status: ASSIGNED_PATIENT_STATUS.COMPLETED, visitPhoto: run.photo, endPhoto: photo } : p));
-    setRunning((prev) => { const n = { ...prev }; delete n[stopPatient.id]; return n; });
-    closeStop();
+    if (!notes.trim()) { setPhotoError('Enter visit notes before ending the visit.'); return; }
+    try {
+      await endVisit(stopPatient.bookingId, { photo, notes });
+      closeStop();
+      await refreshPatients();
+    } catch (error) {
+      setPhotoError(error.message || 'Could not end the visit.');
+    }
   };
 
-  const filtered = patients.filter((p) => {
-    const q = search.toLowerCase();
-    const matchQ = !q || p.name.toLowerCase().includes(q) || p.id.toLowerCase().includes(q) || p.phone.includes(q) || p.service.toLowerCase().includes(q);
-    const matchS = visitStatus === 'All Statuses' || (visitStatus === VISIT_STATUS.COMPLETED && p.status === ASSIGNED_PATIENT_STATUS.COMPLETED) || (visitStatus === VISIT_STATUS.IN_PROGRESS && running[p.id]);
-    return matchQ && matchS;
+  const openDetails = async (patient) => {
+    setDetailPatient(patient);
+    try {
+      const detail = await getAssignedPatientDetail(patient.bookingId);
+      setDetailPatient({ ...detail.patient, visits: detail.visits });
+    } catch (error) {
+      setLoadError(error.message || 'Could not load patient details.');
+    }
+  };
+
+  const openAssignmentDetails = (assignment) => {
+    setDetailPatient({
+      ...assignment.booking,
+      assignmentId: assignment.id,
+      assignmentStatus: assignment.status,
+      visits: [],
+    });
+  };
+
+  const respondToAssignmentRequest = async (assignmentId, decision) => {
+    setRespondingId(assignmentId);
+    setAssignmentError('');
+    try {
+      await respondToAssignment(assignmentId, decision);
+      setDetailPatient((current) => (
+        current?.assignmentId === assignmentId ? null : current
+      ));
+      await refreshPatients();
+    } catch (error) {
+      setAssignmentError(error.message || 'Could not update this assignment.');
+    } finally {
+      setRespondingId('');
+    }
+  };
+
+  const filtered = patients.filter((patient) => {
+    const query = search.toLowerCase();
+    const matchesQuery = !query
+      || patient.name.toLowerCase().includes(query)
+      || patient.id.toLowerCase().includes(query)
+      || patient.phone.toLowerCase().includes(query)
+      || patient.service.toLowerCase().includes(query);
+    const matchesStatus = visitStatus === 'All Statuses'
+      || patient.visitStatus === visitStatus;
+    return matchesQuery && matchesStatus;
   });
 
   return {
     cameraError,
     cameraOn,
+    assignmentError,
+    assignmentRequests,
     canvasRef,
     capturePhoto,
     closeStart,
@@ -107,14 +226,22 @@ export function useAssignedPatients() {
     confirmStop,
     detailPatient,
     filtered,
+    loading,
+    loadError,
+    notes,
+    openDetails,
+    openAssignmentDetails,
     openStart,
     openStop,
     photo,
     photoError,
     retakePhoto,
     running,
+    respondingId,
+    respondToAssignmentRequest,
     search,
     setDetailPatient,
+    setNotes,
     setSearch,
     setVisitStatus,
     startCamera,

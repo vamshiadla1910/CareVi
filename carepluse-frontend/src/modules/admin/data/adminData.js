@@ -9,6 +9,7 @@ export const ADMIN_MENU = [
   { to: ROUTES.ADMIN_RATINGS, label: 'Ratings' },
   { to: ROUTES.ADMIN_NURSE_CHANGE_REQUESTS, label: 'Nurse Change Requests' },
   { to: ROUTES.ADMIN_JOB_APPLICATIONS, label: 'Job Applications' },
+  { to: ROUTES.ADMIN_NURSE_DETAILS, label: 'Nurse Details' },
   { to: ROUTES.ADMIN_NEW_NURSE, label: 'New Nurse' },
   { to: ROUTES.ADMIN_PROFILE, label: 'Profile' },
 ];
@@ -20,6 +21,7 @@ export const ADMIN_PAGE_TITLES = {
   [ROUTES.ADMIN_RATINGS]: ['Ratings', 'CareVi Clinical Portal > Ratings'],
   [ROUTES.ADMIN_NURSE_CHANGE_REQUESTS]: ['Nurse Change Requests', 'CareVi Clinical Portal > Nurse Change Requests'],
   [ROUTES.ADMIN_JOB_APPLICATIONS]: ['Nursing Recruitment Portal', 'CareVi Clinical Portal > Nursing Recruitment Portal'],
+  [ROUTES.ADMIN_NURSE_DETAILS]: ['Nurse Details', 'CareVi Clinical Portal > Nurse Details'],
   [ROUTES.ADMIN_NEW_NURSE]: ['New Nurse', 'CareVi Clinical Portal > New Nurse'],
   [ROUTES.ADMIN_PROFILE]: ['Profile', 'CareVi Clinical Portal > Profile'],
 };
@@ -101,6 +103,7 @@ export const INITIAL_NEW_NURSE_FORM = {
   city: '',
   shift: 'Morning Shift',
   cert: '',
+  qualification: '',
 };
 
 // Used by useRatings.js

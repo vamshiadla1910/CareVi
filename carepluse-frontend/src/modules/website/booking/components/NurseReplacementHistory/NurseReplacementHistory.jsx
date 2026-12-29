@@ -17,7 +17,7 @@ export function NurseReplacementHistory({ confirmDeleteId, deletingId, handleDel
           {myRequests.map((req) => (
             <li key={req.id} className="nr-ticket">
               <div className="nr-ticket-top">
-                <strong>{req.id}</strong>
+                <strong>{req.reference || req.id}</strong>
                 <span className={`nr-badge ${statusClass(req.status)}`}>
                   {req.status === 'Pending Review' ? <Clock size={12} aria-hidden="true" /> : <CheckCircle2 size={12} aria-hidden="true" />}
                   {req.status}
@@ -41,13 +41,13 @@ export function NurseReplacementHistory({ confirmDeleteId, deletingId, handleDel
               )}
               <div className="nr-ticket-foot">
                 <span className="nr-ticket-date"><Clock size={12} aria-hidden="true" /> Submitted {req.requestDate}</span>
-                {confirmDeleteId !== req.id && (
+                {req.rawStatus === 'pending' && confirmDeleteId !== req.id && (
                   <button type="button" className="nr-delete" onClick={() => setConfirmDeleteId(req.id)} aria-label={`Delete request ${req.id}`}>
                     <Trash2 size={14} aria-hidden="true" /> Delete
                   </button>
                 )}
               </div>
-              {confirmDeleteId === req.id && (
+              {req.rawStatus === 'pending' && confirmDeleteId === req.id && (
                 <div className="nr-confirm" role="alertdialog" aria-labelledby={`nr-confirm-${req.id}`}>
                   <span id={`nr-confirm-${req.id}`}><strong>Delete this request?</strong> This can't be undone.</span>
                   <div className="nr-confirm-actions">

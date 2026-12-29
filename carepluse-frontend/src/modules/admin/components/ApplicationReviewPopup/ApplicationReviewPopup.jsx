@@ -1,12 +1,34 @@
 import React from 'react';
+import { useNavigate } from 'react-router-dom';
 import { isPdf, formatSize } from '../../data/adminHelpers';
 import { ACCOUNT_STATUS_LABELS, formatDateTime } from '../../../../services/applicationService';
 import { APPLICATION_ACTIONS as ACTIONS } from '../../data/adminData';
 import { SYMBOLS } from '../../../../app/config/symbols';
+import { ROUTES } from '../../../../app/config/routes';
 import './ApplicationReviewPopup.css';
 
 /** Application details, resume and decision buttons. */
-export function ApplicationReviewPopup({ actions, askConfirm, busy, canResend, closeView, downloadResume, resend, resumeDoc, resumeError, setShowResume, showResume, viewApp }) {
+export function ApplicationReviewPopup({ actions, askConfirm, busy, canCreateCredentials, canResend, closeView, downloadResume, resend, resumeDoc, resumeError, setShowResume, showResume, viewApp }) {
+  const navigate = useNavigate();
+
+  const openNewNurse = () => {
+    navigate(ROUTES.ADMIN_NEW_NURSE, {
+      state: {
+        application: {
+          id: viewApp.id,
+          name: viewApp.name,
+          phone: viewApp.phone,
+          email: viewApp.email,
+          location: viewApp.location,
+          job: viewApp.job,
+          qualification: viewApp.qualification,
+          experience: viewApp.experience,
+          nurseId: viewApp.nurseId,
+        },
+      },
+    });
+  };
+
   return (
     <div className="ja-overlay" onClick={closeView}>
       <div className={`ja-modal ja-view-modal${showResume && resumeDoc && isPdf(viewApp) ? ' ja-view-modal--wide' : ''}`} onClick={(e) => e.stopPropagation()}>
@@ -76,6 +98,7 @@ export function ApplicationReviewPopup({ actions, askConfirm, busy, canResend, c
           {actions.map((status) => (
             <button key={status} type="button" className={ACTIONS[status].className} onClick={() => askConfirm(status)} disabled={busy}>{ACTIONS[status].button}</button>
           ))}
+          {canCreateCredentials && <button type="button" className="ja-review" onClick={openNewNurse} disabled={busy}>{SYMBOLS.LOCK_KEY} Create Login Credentials</button>}
           {canResend && <button type="button" className="ja-review" onClick={resend} disabled={busy}>{busy ? 'Sending…' : `${SYMBOLS.EMAIL} Resend Email`}</button>}
         </div>
       </div>

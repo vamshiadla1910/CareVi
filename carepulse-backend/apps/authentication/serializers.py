@@ -54,38 +54,13 @@ def _with_aliases(data, aliases):
 
 
 class ForgotPasswordSerializer(serializers.Serializer):
-    """{"email": "..."} (or the website's {"identifier": email or mobile number})."""
-
-    email = serializers.EmailField(max_length=254, required=False, error_messages={
-        "invalid": "Enter a valid email address.", "blank": "Please enter your registered email address."})
-    identifier = serializers.CharField(max_length=254, required=False, error_messages={
-        "blank": "Please enter your registered email or mobile number."})
-
-    def validate(self, attrs):
-        value = (attrs.get("email") or attrs.get("identifier") or "").strip()
-        if not value:
-            raise serializers.ValidationError({"email": "Please enter your registered email address."})
-        return {"identifier": value}
-
-
-class DirectPasswordResetSerializer(serializers.Serializer):
-    """Forgot password without email: registered email + new password, typed twice."""
+    """Only the registered email is required to request a reset link."""
 
     email = serializers.EmailField(max_length=254, error_messages={
-        "blank": "Please enter your registered email address.",
-        "invalid": "Enter a valid email address."})
-    new_password = serializers.CharField(write_only=True, trim_whitespace=False, max_length=128, error_messages={
-        "blank": "Please enter a new password."})
-    confirm_password = serializers.CharField(write_only=True, trim_whitespace=False, error_messages={
-        "blank": "Please confirm the new password."})
+        "invalid": "Enter a valid email address.", "blank": "Please enter your registered email address."})
 
     def validate_email(self, value):
         return value.strip().lower()
-
-    def validate(self, attrs):
-        if attrs["new_password"] != attrs["confirm_password"]:
-            raise serializers.ValidationError({"confirm_password": "Passwords do not match."})
-        return attrs
 
 
 class ResetPasswordSerializer(serializers.Serializer):

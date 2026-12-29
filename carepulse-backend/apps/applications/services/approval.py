@@ -7,6 +7,7 @@ from django.db import transaction
 
 from apps.audit.services import log_action
 from apps.common.rules import check_rules
+from apps.nurses.models import has_account_password
 from apps.nurses.services import create_nurse_account
 
 from .. import messages
@@ -50,12 +51,12 @@ def approve(change):
 
 
 RESEND_RULES = (
-    (lambda application: hasattr(application, "nurse_profile"), messages.RESEND_NO_ACCOUNT),
-    (lambda application: not application.nurse_profile.user.has_usable_password(), messages.RESEND_ALREADY_SET),
+    (lambda application: application.user_id is not None, messages.RESEND_NO_ACCOUNT),
+    (lambda application: not has_account_password(application.user), messages.RESEND_ALREADY_SET),
 )
 
 
 def resend_account_email(application):
     """Returns (application, sent). Only for a nurse who has not set a password yet."""
     check_rules(RESEND_RULES, application)
-    return _deliver_account_email(application, application.nurse_profile.user)
+    return _deliver_account_email(application, application.user)

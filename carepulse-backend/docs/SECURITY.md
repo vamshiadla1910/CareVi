@@ -29,7 +29,7 @@ Run `python manage.py flushexpiredtokens` daily in production to clear expired t
 
 Kept in `.env`, which is not in Git. Never put them in code, chat or screenshots.
 
-## Known gap
+## Password reset
 
-`POST /api/v1/auth/forgot-password/` sets a new password for anyone who knows the account's email, with no proof
-that they own it. It must be replaced by the emailed link (`/auth/password/forgot/`) before the site is public.
+`POST /api/v1/auth/password/forgot/` emails a one-time reset link. A password can be changed only by submitting
+the link's `uid` and `token` to `POST /api/v1/auth/password/reset/`. There is no email-only password reset endpoint.

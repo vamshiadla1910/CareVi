@@ -41,7 +41,7 @@ export function NurseProfileEditModal({ form, handlePhotoChange, onChange, onSav
                 </button>
               )}
             </div>
-            <small className="nurse-photo-hint">JPG, PNG or WEBP · max 5 MB</small>
+            <small className="nurse-photo-hint">JPG, PNG or WEBP · max 500 KB</small>
           </div>
           <input
             ref={photoInputRef}
@@ -58,15 +58,15 @@ export function NurseProfileEditModal({ form, handlePhotoChange, onChange, onSav
         <label>Full Name</label>
         <input name="name" value={form.name} onChange={onChange} required />
         <label>Official Email</label>
-        <input name="email" type="email" value={form.email} onChange={onChange} required />
+        <input name="email" type="email" value={form.email} readOnly />
         <label>Contact Phone</label>
-        <input name="phone" value={form.phone} onChange={onChange} required />
+        <input name="phone" value={form.phone} readOnly />
         <label>Specialization</label>
         <input name="specialization" value={form.specialization} onChange={onChange} />
         <label>Qualifications</label>
         <input name="qualification" value={form.qualification} onChange={onChange} />
-        <label>Clinical Department</label>
-        <input name="department" value={form.department} onChange={onChange} />
+        <label>City / Location</label>
+        <input name="city" value={form.city || ''} onChange={onChange} />
         <div className="nurse-modal-actions">
           <button type="button" className="nurse-cancel" onClick={() => setEditOpen(false)}>Cancel</button>
           <button type="submit" className="nurse-save" disabled={saving || photoBusy}>{saving ? "Saving…" : "Save Changes"}</button>

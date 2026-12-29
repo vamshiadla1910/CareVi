@@ -17,14 +17,13 @@ export function NurseProfileBanner({ openEdit, saved }) {
           <div className="nurse-banner-badges">
             <span className="nurse-id-pill">{saved.nurseId}</span>
             <span className="nurse-role-pill">{SYMBOLS.SHIELD} Registered Clinical Staff Nurse</span>
-            <span className="nurse-duty-pill">On Duty</span>
+            <span className="nurse-duty-pill">Registered Nurse</span>
           </div>
           <h2>{saved.name}</h2>
           <p className="nurse-banner-sub">{saved.qualification} • {saved.specialization}</p>
           <div className="nurse-banner-stats">
-            <span>{SYMBOLS.STAR} <b>4.9 / 5.0</b> Clinical Rating</span>
-            <span>{SYMBOLS.MEDAL} <b>5 Years Experience</b></span>
-            <span>{SYMBOLS.CLOCK_OUTLINE} <b>Morning / 12-Hour Day</b> Preferred Shift</span>
+            <span>{SYMBOLS.MEDAL} <b>{saved.experience || '—'}</b> Experience</span>
+            <span>{SYMBOLS.CLOCK_OUTLINE} <b>{saved.preferredShift || '—'}</b> Preferred Shift</span>
           </div>
         </div>
       </div>

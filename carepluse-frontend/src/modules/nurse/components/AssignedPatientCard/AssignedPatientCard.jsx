@@ -4,7 +4,7 @@ import { SYMBOLS } from '../../../../app/config/symbols';
 import './AssignedPatientCard.css';
 
 /** One assigned patient, with the start/stop visit buttons. */
-export function AssignedPatientCard({ openStart, openStop, p, run, setDetailPatient }) {
+export function AssignedPatientCard({ openStart, openStop, openDetails, p, run }) {
   return (
     <div className="patient-card">
       <div className="patient-card-top">
@@ -32,9 +32,9 @@ export function AssignedPatientCard({ openStart, openStop, p, run, setDetailPati
       )}
     
       <div className="patient-footer">
-        <div className="visit-done"><span className="check">{SYMBOLS.CHECK}</span><span>{p.lastVisit}</span><span className="photo-verified">{SYMBOLS.CAMERA} Photo Verified</span></div>
+        <div className="visit-done"><span className="check">{SYMBOLS.CHECK}</span><span>{p.lastVisit}</span>{p.visitPhotoUrl && <span className="photo-verified">{SYMBOLS.CAMERA} Photo Verified</span>}</div>
         <div className="patient-actions">
-          <button type="button" className="btn-view" onClick={() => setDetailPatient(p)}>{SYMBOLS.EYE} View Details</button>
+          <button type="button" className="btn-view" onClick={() => openDetails(p)}>{SYMBOLS.EYE} View Details</button>
           {/* while a visit runs, its only Stop button is in the timer bar above */}
           {!run && <button type="button" className="btn-start" onClick={() => openStart(p)}>{SYMBOLS.PLAY} Start Follow-up Visit</button>}
         </div>

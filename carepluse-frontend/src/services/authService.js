@@ -58,7 +58,7 @@ function refreshSession() {
 }
 
 // Endpoints where a 401 means "wrong details", not "session expired"
-const NO_REFRESH = ['/login/', '/admin/login/', '/forgot-password/', '/password/forgot/', '/password/reset/', '/register/', '/refresh/', '/logout/', '/csrf/'];
+const NO_REFRESH = ['/login/', '/admin/login/', '/password/forgot/', '/password/reset/', '/register/', '/refresh/', '/logout/', '/csrf/'];
 
 /** Calls any backend URL with the session cookie, CSRF token and one automatic session refresh. */
 export async function backendRequest(url, { method = 'GET', body, retry = true, noRefresh = false } = {}) {
@@ -194,16 +194,6 @@ export async function adminLogin(identifier, password, rememberMe = false) {
 }
 
 // ---------------------------------------------------------------- passwords
-
-/** Forgot password (no email): registered email + new password typed twice. */
-/** Forgot password without email: registered email + new password + confirm. */
-export async function resetPasswordByEmail({ email, newPassword, confirmPassword }) {
-  const data = await authRequest('/forgot-password/', {
-    method: 'POST',
-    body: { email, new_password: newPassword, confirm_password: confirmPassword },
-  });
-  return data.message;
-}
 
 /** Emails a one-time "set a new password" link (valid 1 hour). Same answer whether or not the account exists. */
 export async function forgotPassword(email) {
@@ -344,7 +334,6 @@ export default {
   login,
   adminLogin,
   forgotPassword,
-  resetPasswordByEmail,
   resetPassword,
   changePassword,
   logout,

@@ -62,9 +62,13 @@ export function useBookingHistory() {
     const handleUpdate = () => loadHistory(true);
     window.addEventListener(APP_EVENTS.PATIENTS_UPDATED, handleUpdate);
     window.addEventListener(APP_EVENTS.BOOKINGS_UPDATED, handleUpdate);
+    const timer = setInterval(() => {
+      if (document.visibilityState === 'visible') loadHistory(true);
+    }, 15000);
     return () => {
       window.removeEventListener(APP_EVENTS.PATIENTS_UPDATED, handleUpdate);
       window.removeEventListener(APP_EVENTS.BOOKINGS_UPDATED, handleUpdate);
+      clearInterval(timer);
     };
   }, [loadHistory]);
 

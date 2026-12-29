@@ -15,6 +15,7 @@ import { useNurseReplacement } from '../data/useNurseReplacement';
 export function NurseReplacement() {
   const {
     activeBooking,
+    activeBookings,
     confirmDeleteId,
     deletingId,
     details,
@@ -29,6 +30,7 @@ export function NurseReplacement() {
     setConfirmDeleteId,
     setDetails,
     setError,
+    setActiveBooking,
     setReason,
     submitting,
   } = useNurseReplacement();
@@ -60,7 +62,7 @@ export function NurseReplacement() {
               <Button variant="outline" size="sm" onClick={() => navigate(ROUTES.SERVICES)}>View Nursing Services</Button>
             </div>
           ) : (
-            <NurseReplacementForm activeBooking={activeBooking} details={details} error={error} handleSubmit={handleSubmit} lastSubmittedId={lastSubmittedId} reason={reason} setDetails={setDetails} setError={setError} setReason={setReason} submitting={submitting} />
+            <NurseReplacementForm activeBooking={activeBooking} activeBookings={activeBookings} setActiveBooking={setActiveBooking} details={details} error={error} handleSubmit={handleSubmit} lastSubmittedId={lastSubmittedId} reason={reason} setDetails={setDetails} setError={setError} setReason={setReason} submitting={submitting} />
           )}
         </section>
 

@@ -1,9 +1,8 @@
 /* Page state and actions for NurseChangeRequests.jsx (kept in data/ so pages stay thin). */
 import { useState, useEffect } from 'react';
-import { getAllReplacements, updateReplacementStatus } from '../../../services/replacementService';
+import { getAllReplacements, getReplacementCandidates, updateReplacementStatus } from '../../../services/replacementService';
 import { useNotification } from '../../../context/NotificationContext';
 import { APP_EVENTS } from '../../../app/config/storageKeys';
-import { REPLACEMENT_CANDIDATES } from './adminDemoData';
 import { useLockBackground } from './useLockBackground';
 import { ADMIN_PAGE_MESSAGES, REPLACEMENT_STATUS } from './adminData';
 
@@ -11,6 +10,7 @@ export function useNurseChangeRequests() {
   const { addToast } = useNotification();
 
   const [requests, setRequests] = useState([]);
+  const [availableNurses, setAvailableNurses] = useState([]);
   const [loading, setLoading] = useState(true);
 
   // Filters
@@ -27,8 +27,12 @@ export function useNurseChangeRequests() {
   const fetchRequests = async () => {
     setLoading(true);
     try {
-      const data = await getAllReplacements({ search, status: statusFilter });
+      const [data, nurses] = await Promise.all([
+        getAllReplacements({ search, status: statusFilter }),
+        getReplacementCandidates(),
+      ]);
       setRequests(data);
+      setAvailableNurses(nurses);
     } catch (err) {
       console.error(err);
       addToast(ADMIN_PAGE_MESSAGES.LOAD_REPLACEMENTS_FAILED, 'error');
@@ -53,33 +57,22 @@ export function useNurseChangeRequests() {
   const handleOpenModal = (req) => {
     setSelectedRequest(req);
     setActionNotes(req.adminNotes || '');
-    setChosenReplacementNurse(req.replacementNurse?.name || '');
+    setChosenReplacementNurse(req.replacementNurse?.id || '');
   };
 
   const handleStatusUpdate = async (newStatus) => {
     if (!selectedRequest) return;
     setUpdating(true);
     try {
-      let replacementObj = null;
-      if (chosenReplacementNurse) {
-        const found = REPLACEMENT_CANDIDATES.find((n) => n.name === chosenReplacementNurse);
-        replacementObj = found ? { id: found.id, name: found.name, dept: found.dept } : { name: chosenReplacementNurse };
-      }
-
-      await updateReplacementStatus(
+      const updated = await updateReplacementStatus(
         selectedRequest.id,
         newStatus,
         actionNotes,
-        replacementObj
+        chosenReplacementNurse ? { id: chosenReplacementNurse } : null,
       );
 
       addToast(`Replacement request marked as "${newStatus}"!`, 'success');
-      setSelectedRequest((prev) => ({
-        ...prev,
-        status: newStatus,
-        adminNotes: actionNotes,
-        replacementNurse: replacementObj,
-      }));
+      setSelectedRequest(updated);
       fetchRequests();
     } catch (err) {
       addToast(err.message || ADMIN_PAGE_MESSAGES.REPLACEMENT_UPDATE_FAILED, 'error');
@@ -107,6 +100,7 @@ export function useNurseChangeRequests() {
 
   return {
     actionNotes,
+    availableNurses,
     chosenReplacementNurse,
     fetchRequests,
     getStatusClass,

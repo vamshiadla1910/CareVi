@@ -26,5 +26,6 @@ def email_is_delivered():
 def send_email(*, to, subject, body):
     """Send one email to one address. Raises if the mail server refuses it (callers decide what to show)."""
     sent = send_mail(subject, body, settings.DEFAULT_FROM_EMAIL, [to], fail_silently=False)
-    logger.info("Email sent: %s", subject)  # subject only: no address, no body, no link
+    if sent and email_is_delivered():
+        logger.info("Email sent: %s", subject)  # subject only: no address, no body, no link
     return sent

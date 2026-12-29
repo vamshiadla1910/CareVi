@@ -33,6 +33,7 @@ from .serializers import (
     ApplicationSubmitSerializer,
     ApplicationTrackSerializer,
     EmailPreviewQuerySerializer,
+    NurseCredentialsSerializer,
     StatusChangeSerializer,
     TrackRequestSerializer,
 )
@@ -109,7 +110,7 @@ class ApplicationTrackView(PublicAPIView):
 
 class ApplicationDetailView(AdminAPIView):
     def get(self, request, pk):
-        application = get_object_or_404(NurseApplication, pk=pk)
+        application = get_object_or_404(NurseApplication, pk=pk, is_manual=False)
         return Response({"success": True, "application": _detail(application)})
 
 
@@ -147,6 +148,30 @@ class ApplicationResendEmailView(AdminAPIView):
         application, sent = services.resend_email(application_id=pk, admin=request.user, request=request)
         return Response({"success": sent, "message": messages.RESENT[sent].format(email=application.email),
                          "emailSent": sent, "application": _detail(application)}, status=self.STATUS_CODES[sent])
+
+
+class ApplicationCreateCredentialsView(AdminAPIView):
+    def post(self, request, pk):
+        application = get_object_or_404(
+            NurseApplication.objects.filter(is_manual=False).select_related("user"), pk=pk
+        )
+        s = NurseCredentialsSerializer(
+            data=request.data,
+            context={"user": application.user},
+        )
+        s.is_valid(raise_exception=True)
+        application = services.create_nurse_credentials(
+            application_id=pk,
+            email=s.validated_data["email"],
+            password=s.validated_data["password"],
+            admin=request.user,
+            request=request,
+        )
+        return Response({
+            "success": True,
+            "message": messages.CREDENTIALS_CREATED,
+            "application": _detail(application),
+        })
 
 
 class ApplicationResumeView(AdminAPIView):

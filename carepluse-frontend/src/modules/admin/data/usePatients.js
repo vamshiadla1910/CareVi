@@ -7,7 +7,7 @@ import {
   assignAgentToPatient,
 } from '../../../services/patientService';
 import { APP_EVENTS } from '../../../app/config/storageKeys';
-import { PAYMENT_STATUS, REQUEST_STATUS, LEGACY_REQUEST_STATUS } from '../../../app/config/statuses';
+import { BOOKING_CODES, PAYMENT_STATUS, REQUEST_STATUS, LEGACY_REQUEST_STATUS } from '../../../app/config/statuses';
 import { patientToRow as toRow, mergeRequests } from './adminHelpers';
 import { useLockBackground } from './useLockBackground';
 import { ADMIN_MESSAGES, ADMIN_PAGE_MESSAGES } from './adminData';
@@ -21,7 +21,14 @@ export function usePatients() {
     const load = () => getPatients().then((saved) => { if (alive) setPatients((cur) => mergeRequests(cur, saved)); }).catch(() => {});
     load();
     window.addEventListener(APP_EVENTS.PATIENTS_UPDATED, load);
-    return () => { alive = false; window.removeEventListener(APP_EVENTS.PATIENTS_UPDATED, load); };
+    const timer = setInterval(() => {
+      if (document.visibilityState === 'visible') load();
+    }, 15000);
+    return () => {
+      alive = false;
+      window.removeEventListener(APP_EVENTS.PATIENTS_UPDATED, load);
+      clearInterval(timer);
+    };
   }, []);
 
   const [search, setSearch] = useState('');
@@ -44,6 +51,11 @@ export function usePatients() {
   useLockBackground(!!selected || !!confirmAction || !!assignPatient);
 
   const openAssign = (p, mode) => {
+    if (p.bookingStatus !== BOOKING_CODES.APPROVED) {
+      setAssignToast('A nurse can only be assigned to an approved booking.');
+      setTimeout(() => setAssignToast(''), 4000);
+      return;
+    }
     if (p.payment !== PAYMENT_STATUS.SUCCESSFUL) {
       setAssignToast(ADMIN_PAGE_MESSAGES.ASSIGN_REQUIRES_PAYMENT);
       setTimeout(() => setAssignToast(''), 4000);
@@ -55,18 +67,9 @@ export function usePatients() {
 
   const handleAssignConfirm = async (nurse) => {
     try {
-      const agent = {
-        id: nurse.id,
-        agentId: nurse.id,
-        name: nurse.name,
-        qualification: nurse.qual,
-        specialization: nurse.skill,
-        rating: nurse.rating,
-        experience: nurse.exp,
-        phone: nurse.phone,
-      };
-      await assignAgentToPatient(assignPatient.id, agent);
-      setPatients((prev) => prev.map((x) => x.id === assignPatient.id ? { ...x, nurse: nurse.name, status: REQUEST_STATUS.NURSE_ASSIGNED } : x));
+      const updated = await assignAgentToPatient(assignPatient.id, nurse, assignMode);
+      const row = toRow(updated);
+      setPatients((prev) => prev.map((x) => x.id === assignPatient.id ? { ...x, ...row } : x));
       setAssignToast(`${assignMode === 'reassign' ? 'Reassigned' : 'Assigned'}: ${nurse.name} → ${assignPatient.name} (${assignPatient.id})`);
     } catch (err) {
       setAssignToast(err.message || ADMIN_PAGE_MESSAGES.ASSIGN_FAILED);

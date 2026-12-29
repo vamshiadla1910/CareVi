@@ -9,3 +9,7 @@
 .ja-job-pill { background: #EFF6FF; border: 1px solid #DBEAFE; color: #2563EB; border-radius: 999px; padding: 5px 10px; font-size: 12px; font-weight: 600; }
 .ja-view { border: none; background: #E0F2FE; color: #0369A1; border-radius: 8px; padding: 7px 13px; font-size: 12.5px; font-weight: 700; cursor: pointer; font-family: inherit; }
 .ja-empty { text-align: center; color: #94A3B8; padding: 24px !important; }
+.ja-status-stack { display: flex; flex-direction: column; align-items: flex-start; gap: 5px; }
+.ja-account-active, .ja-account-pending { border-radius: 999px; padding: 4px 8px; font-size: 10px; font-weight: 800; }
+.ja-account-active { background: #DCFCE7; color: #15803D; }
+.ja-account-pending { background: #FEF3C7; color: #92400E; }

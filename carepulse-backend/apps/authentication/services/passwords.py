@@ -4,7 +4,7 @@ import logging
 from apps.audit.services import log_action
 from apps.common.exceptions import ServiceError
 from apps.common.rules import ensure
-from apps.users.models import User
+from apps.nurses.models import account_email, check_account_password, set_account_password
 from apps.users.selectors import user_by_identifier
 
 from ..serializers import check_password_rules
@@ -21,8 +21,7 @@ INVALID_LINK_MESSAGE = "This password link is invalid or has expired. Please req
 
 def _apply_new_password(user, password, field):
     check_password_rules(password, user, field=field)
-    user.set_password(password)  # stores a salted hash, never the password itself
-    user.save(update_fields=["password"])
+    set_account_password(user, password)
     end_all_sessions(user)
 
 
@@ -43,28 +42,13 @@ def reset_password(*, uid, token, password, request=None):
     ensure(link_is_valid(user, token), INVALID_LINK_MESSAGE)
     _apply_new_password(user, password, field="password")
     # Proving ownership of the email ends any sign-in lockout on the account.
-    record_attempt(key=user.email, user=user, success=True, request=request)
+    record_attempt(key=account_email(user), user=user, success=True, request=request)
     log_action(actor=user, action="auth.password_reset", target=user, request=request)
     return user
 
 
-def reset_password_by_email(*, email, new_password, request=None):
-    """Forgot password without email verification (chosen by the project owner on 16 Dec 2026):
-    sets a new password for the account with this email. Anyone who knows the email can do this.
-
-    Only the password changes (email, role and profile stay the same). Every signed-in device is
-    signed out, any sign-in lockout is cleared, and an audit entry is written.
-    """
-    user = User.objects.filter(email__iexact=email, is_active=True).first()
-    ensure(user, "No account found with this email address.")
-    _apply_new_password(user, new_password, field="new_password")
-    record_attempt(key=user.email, user=user, success=True, request=request)
-    log_action(actor=user, action="auth.password_reset_direct", target=user, request=request)
-    return user
-
-
 def change_password(*, user, current_password, new_password, request=None):
-    if not user.check_password(current_password):
+    if not check_account_password(user, current_password):
         log_action(actor=user, action="auth.password_change_failed", target=user, request=request)
         raise ServiceError("Your current password is incorrect.")
     _apply_new_password(user, new_password, field="newPassword")

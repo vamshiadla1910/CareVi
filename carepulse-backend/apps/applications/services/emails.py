@@ -10,6 +10,7 @@ from django.conf import settings
 from apps.authentication.services import NEW_ACCOUNT_SUBJECT, password_email_body, send_password_email
 from apps.common.rules import ensure
 from apps.notifications.services import email_is_delivered, send_email
+from apps.nurses.models import account_email
 
 from .. import messages
 from ..models import ApplicationStatus as S
@@ -50,7 +51,7 @@ PREVIEWS = {
 
 def preview_email(*, application_id, new_status):
     """The email an admin is about to send. Nothing is saved or sent."""
-    application = NurseApplication.objects.filter(pk=application_id).first()
+    application = NurseApplication.objects.filter(pk=application_id, is_manual=False).first()
     ensure(application, messages.NOT_FOUND)
     check_transition(application.status, new_status)
     subject, body = PREVIEWS[new_status](application)
@@ -84,10 +85,9 @@ def send_template(application, email_type, **values):
 
 def send_account_email(application, user):
     """The set-password email, with the staff ID and sign-in steps added."""
-    profile = user.nurse_profile
-    details = _account_details(profile.nurse_id, user.email)
+    details = _account_details(application.nurse_id, account_email(user))
     return _send_logged(
-        application=application, nurse=profile, email_type=EmailType.ACCOUNT_CREATION,
+        application=application, nurse=user, email_type=EmailType.ACCOUNT_CREATION,
         subject=NEW_ACCOUNT_SUBJECT,
         send=lambda: send_password_email(user, new_account=True, intro=messages.ACCOUNT_INTRO, details=details),
     )

@@ -4,7 +4,7 @@ import { useNavigate } from 'react-router-dom';
 import { getPatients } from '../../../services/patientService';
 import { listApplications } from '../../../services/applicationService';
 import { APP_EVENTS } from '../../../app/config/storageKeys';
-import { LEGACY_REQUEST_STATUS } from '../../../app/config/statuses';
+import { LEGACY_REQUEST_STATUS, REQUEST_STATUS } from '../../../app/config/statuses';
 
 export function useOverview() {
   const navigate = useNavigate();
@@ -31,7 +31,7 @@ export function useOverview() {
   const totalPatients = patients.length;
   const newPatientRequests = patients.filter((p) => p.status === LEGACY_REQUEST_STATUS.NEW_REQUEST).length;
   const confirmedPatients = patients.filter((p) => p.status === LEGACY_REQUEST_STATUS.CONFIRMED).length;
-  const assignedPatients = patients.filter((p) => p.status === LEGACY_REQUEST_STATUS.ASSIGNED_TO_AGENT || p.status === LEGACY_REQUEST_STATUS.ASSIGNED).length;
+  const assignedPatients = patients.filter((p) => p.status === REQUEST_STATUS.NURSE_ASSIGNED || p.status === LEGACY_REQUEST_STATUS.ASSIGNED_TO_AGENT || p.status === LEGACY_REQUEST_STATUS.ASSIGNED).length;
   const totalJobApps = jobApplications.length;
   const recentPatients = patients.slice(0, 5);
   const recentJobApplications = jobApplications.slice(0, 5);

@@ -13,6 +13,7 @@ export default function JobApplications() {
     apps,
     askConfirm,
     busy,
+    canCreateCredentials,
     canResend,
     closeView,
     confirm,
@@ -50,7 +51,7 @@ export default function JobApplications() {
       <JobApplicationsTable apps={apps} filtered={filtered} load={load} loadError={loadError} loading={loading} openView={openView} />
 
       {viewApp && !confirm && (
-        <ApplicationReviewPopup actions={actions} askConfirm={askConfirm} busy={busy} canResend={canResend} closeView={closeView} downloadResume={downloadResume} resend={resend} resumeDoc={resumeDoc} resumeError={resumeError} setShowResume={setShowResume} showResume={showResume} viewApp={viewApp} />
+        <ApplicationReviewPopup actions={actions} askConfirm={askConfirm} busy={busy} canCreateCredentials={canCreateCredentials} canResend={canResend} closeView={closeView} downloadResume={downloadResume} resend={resend} resumeDoc={resumeDoc} resumeError={resumeError} setShowResume={setShowResume} showResume={showResume} viewApp={viewApp} />
       )}
       {confirm && (
         <ApplicationDecisionConfirm askConfirm={askConfirm} busy={busy} confirm={confirm} decide={decide} mail={mail} mailError={mailError} reason={reason} reasonError={reasonError} setConfirm={setConfirm} setReason={setReason} setReasonError={setReasonError} viewApp={viewApp} />

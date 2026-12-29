@@ -10,6 +10,7 @@ from apps.authentication.tests.helpers import make_user, sign_in
 from apps.bookings.models import Booking
 from apps.catalog.models import Service
 from apps.common.constants import Role
+from apps.nurses.models import account_email
 
 pytestmark = pytest.mark.django_db
 
@@ -23,7 +24,7 @@ def tomorrow(days=1):
 
 def client_for(user):
     client = APIClient()
-    assert sign_in(client, user.email).status_code == 200
+    assert sign_in(client, account_email(user)).status_code == 200
     return client
 
 

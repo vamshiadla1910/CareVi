@@ -40,9 +40,19 @@ export function UserRequestCard({ isAccepted, isNurseAssigned, isPaymentPending,
               <Receipt size={14} /> Payment Pending
             </span>
           )}
-          {isPaymentSuccessful && !isNurseAssigned && (
+          {isPaymentSuccessful && !isNurseAssigned && !req.nurseAssignmentStatus && (
             <span className="lifecycle-badge badge-paid">
               <CheckCircle2 size={14} /> Payment Successful
+            </span>
+          )}
+          {req.nurseAssignmentStatus === 'pending' && (
+            <span className="lifecycle-badge badge-payment-pending">
+              <Clock size={14} /> Nurse Response Pending
+            </span>
+          )}
+          {req.nurseAssignmentStatus === 'rejected' && (
+            <span className="lifecycle-badge badge-rejected">
+              <XCircle size={14} /> Nurse Rejected
             </span>
           )}
           {isNurseAssigned && (
@@ -199,7 +209,7 @@ export function UserRequestCard({ isAccepted, isNurseAssigned, isPaymentPending,
       )}
     
       {/* ================= STAGE 5: PAYMENT SUCCESSFUL ================= */}
-      {isPaymentSuccessful && (
+      {isPaymentSuccessful && !req.nurseAssignmentStatus && (
         <div className="stage-card stage-payment-cleared">
           <div className="stage-icon-col">
             <CheckCircle2 size={28} className="stage-icon-green" />
@@ -216,6 +226,24 @@ export function UserRequestCard({ isAccepted, isNurseAssigned, isPaymentPending,
               <span>Payment Date: {req.paymentDate || 'Verified'}</span>
               <span>Method: {req.paymentMethod || 'Online Payment'}</span>
             </div>
+          </div>
+        </div>
+      )}
+      {req.nurseAssignmentStatus === 'pending' && (
+        <div className="stage-card stage-payment-cleared">
+          <div className="stage-icon-col"><Clock size={28} className="stage-icon-green" /></div>
+          <div className="stage-text-col">
+            <h4>Waiting for nurse response</h4>
+            <p>Your payment is confirmed. The assigned nurse is reviewing your booking.</p>
+          </div>
+        </div>
+      )}
+      {req.nurseAssignmentStatus === 'rejected' && (
+        <div className="stage-card stage-payment-cleared">
+          <div className="stage-icon-col"><XCircle size={28} className="stage-icon-green" /></div>
+          <div className="stage-text-col">
+            <h4>The nurse declined this assignment</h4>
+            <p>The care team has been notified and can assign another nurse.</p>
           </div>
         </div>
       )}

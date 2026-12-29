@@ -237,57 +237,6 @@ export const SAMPLE_JOBS = [
   }
 ];
 
-export const AVAILABLE_AGENTS = [
-  {
-    id: "agt-1",
-    name: "Staff Nurse Rajesh K.",
-    agentId: "CP-AGT-01",
-    qualification: "B.Sc Nursing, BLS/ACLS Certified",
-    specialization: "Critical & Post-Operative Care",
-    experience: "5 Years",
-    phone: "+91 98765 43210",
-    rating: "4.9 / 5.0",
-    status: "Available",
-    shiftPreference: "Morning / 12-Hour Day"
-  },
-  {
-    id: "agt-2",
-    name: "Sister Sunita Patel",
-    agentId: "CP-AGT-02",
-    qualification: "GNM, Geriatric Care Trained",
-    specialization: "Elderly & Chronic Disease Care",
-    experience: "6 Years",
-    phone: "+91 98765 43211",
-    rating: "4.8 / 5.0",
-    status: "Available",
-    shiftPreference: "24-Hour Residential / Night"
-  },
-  {
-    id: "agt-3",
-    name: "Staff Nurse Arun Varghese",
-    agentId: "CP-AGT-03",
-    qualification: "B.Sc Nursing, ICU Specialist",
-    specialization: "Tracheostomy & Ventilator Care",
-    experience: "7 Years",
-    phone: "+91 98765 43212",
-    rating: "5.0 / 5.0",
-    status: "Available",
-    shiftPreference: "12-Hour Night Shift"
-  },
-  {
-    id: "agt-4",
-    name: "Sister Neha Kapoor",
-    agentId: "CP-AGT-04",
-    qualification: "M.Sc Nursing, Pediatric Certified",
-    specialization: "Neonatal & Pediatric Home Nursing",
-    experience: "4 Years",
-    phone: "+91 98765 43213",
-    rating: "4.9 / 5.0",
-    status: "Available",
-    shiftPreference: "Day Shift (8 AM - 4 PM)"
-  }
-];
-
 export const INITIAL_PATIENTS = [
   {
     id: "PT-1001",

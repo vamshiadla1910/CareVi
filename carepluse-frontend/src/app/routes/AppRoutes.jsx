@@ -36,6 +36,7 @@ const Patients = lazy(() => import('../../modules/admin/pages/Patients'));
 const Ratings = lazy(() => import('../../modules/admin/pages/Ratings'));
 const NurseChangeRequests = lazy(() => import('../../modules/admin/pages/NurseChangeRequests'));
 const JobApplications = lazy(() => import('../../modules/admin/pages/JobApplications'));
+const NurseDetails = lazy(() => import('../../modules/admin/pages/NurseDetails'));
 const NewNurse = lazy(() => import('../../modules/admin/pages/NewNurse'));
 const Profile = lazy(() => import('../../modules/admin/pages/Profile'));
 
@@ -126,6 +127,7 @@ export function AppRoutes() {
           <Route path="ratings" element={<Ratings />} />
           <Route path="nurse-change-requests" element={<NurseChangeRequests />} />
           <Route path="job-applications" element={<JobApplications />} />
+          <Route path="nurse-details" element={<NurseDetails />} />
           <Route path="new-nurse" element={<NewNurse />} />
           <Route path="profile" element={<Profile />} />
         </Route>

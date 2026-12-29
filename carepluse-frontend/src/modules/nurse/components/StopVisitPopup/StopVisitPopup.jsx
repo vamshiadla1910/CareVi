@@ -4,7 +4,7 @@ import { SYMBOLS } from '../../../../app/config/symbols';
 import './StopVisitPopup.css';
 
 /** Stop visit pop-up. */
-export function StopVisitPopup({ cameraError, cameraOn, canvasRef, capturePhoto, closeStop, confirmStop, photo, photoError, retakePhoto, running, startCamera, stopPatient, videoRef }) {
+export function StopVisitPopup({ cameraError, cameraOn, canvasRef, capturePhoto, closeStop, confirmStop, notes, setNotes, photo, photoError, retakePhoto, running, startCamera, stopPatient, videoRef }) {
   return (
     <div className="np-overlay" onClick={closeStop}>
       <div className="np-modal np-stop-modal" onClick={(e) => e.stopPropagation()}>
@@ -27,6 +27,10 @@ export function StopVisitPopup({ cameraError, cameraOn, canvasRef, capturePhoto,
         </div>
         {cameraError && <p className="np-error">{cameraError}</p>}
         {photoError && <p className="np-error">{photoError}</p>}
+        <label className="np-visit-notes">
+          Visit notes
+          <textarea maxLength={2000} rows={3} value={notes} onChange={(event) => setNotes(event.target.value)} placeholder="Record observations, care given, and patient status." />
+        </label>
         <div className="np-modal-actions">
           <button type="button" className="np-btn-cancel" onClick={closeStop}>Continue Visit</button>
           <button type="button" className="np-btn-stop" onClick={confirmStop}>{SYMBOLS.SQUARE} Submit &amp; Stop Timer</button>

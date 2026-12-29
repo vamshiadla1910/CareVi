@@ -17,8 +17,8 @@ export function NurseProfileDetails({ saved }) {
           <div><label>CONTACT PHONE</label><b className="plain">{saved.phone}</b></div>
           <div><label>SPECIALIZATION</label><b>{saved.specialization}</b></div>
           <div><label>QUALIFICATIONS</label><b>{saved.qualification}</b></div>
-          <div><label>CLINICAL DEPARTMENT</label><b>{saved.department}</b></div>
-          <div><label>MEMBER SINCE</label><b>March 2024</b></div>
+          <div><label>CITY / LOCATION</label><b>{saved.city}</b></div>
+          <div><label>MEMBER SINCE</label><b>{saved.joinedDate || '—'}</b></div>
         </div>
       </div>
     
@@ -27,10 +27,10 @@ export function NurseProfileDetails({ saved }) {
         <div className="nurse-compliance-card">
           <h3>{SYMBOLS.CHECK} Clinical Compliance</h3>
           <ul>
-            <li>{SYMBOLS.CHECK} Background Verified &amp; Police Cleared</li>
-            <li>{SYMBOLS.CHECK} State Nursing Council Reg. Valid</li>
-            <li>{SYMBOLS.CHECK} BLS / ACLS Emergency Life Support Active</li>
-            <li>{SYMBOLS.CHECK} Annual Infection Control Audit Passed</li>
+            <li>{SYMBOLS.CHECK} Qualification: {saved.qualification || 'Not provided'}</li>
+            <li>{SYMBOLS.CHECK} Specialization: {saved.specialization || 'Not provided'}</li>
+            <li>{SYMBOLS.CHECK} Experience: {saved.experience || 'Not provided'}</li>
+            <li>{SYMBOLS.CHECK} Preferred shift: {saved.preferredShift || 'Not provided'}</li>
           </ul>
         </div>
     
