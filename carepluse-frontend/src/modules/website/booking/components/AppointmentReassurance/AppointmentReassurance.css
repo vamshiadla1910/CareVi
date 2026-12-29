@@ -1,0 +1,83 @@
+/* Component styles split from the page stylesheet (modules/website/booking/pages/BookAppointment.css). */
+/* 3. Reassurance Section */
+.appointment-reassurance-section {
+  background-color: var(--color-white);
+  border-top: 1px solid var(--border-color);
+}
+
+.reassurance-header {
+  max-width: 680px;
+  margin: 0 auto 3rem;
+}
+
+.workflow-steps-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 1.5rem;
+}
+
+.step-card {
+  background-color: var(--color-light-bg);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-lg);
+  padding: 1.75rem 1.5rem;
+  position: relative;
+  transition: transform var(--transition-normal);
+}
+
+.step-card:hover {
+  transform: translateY(-4px);
+  border-color: rgba(41, 152, 216, 0.4);
+}
+
+.step-number {
+  font-family: var(--font-heading);
+  font-size: 1.75rem;
+  font-weight: 900;
+  color: var(--color-primary-blue);
+  opacity: 0.7;
+  margin-bottom: 0.5rem;
+}
+
+.step-card h3 {
+  font-family: var(--font-heading);
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: var(--color-dark-blue);
+  margin-bottom: 0.5rem;
+}
+
+.step-card p {
+  font-size: 0.875rem;
+  color: var(--color-text-muted);
+  line-height: 1.5;
+  margin: 0;
+}
+
+/* Responsive */
+@media (max-width: 860px) {
+
+  .workflow-steps-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }}
+
+@media (max-width: 576px) {
+
+  .workflow-steps-grid {
+    grid-template-columns: 1fr;
+  }}
+
+/* Reassurance */
+.appointment-reassurance-section{ background:#fff; }
+.reassurance-header{ margin-bottom:22px; }
+.section-subtitle{ color:#5b6b7c; max-width:640px; margin:0 auto; line-height:1.6; }
+.workflow-steps-grid{ display:grid; grid-template-columns:repeat(4,1fr); gap:16px; }
+.step-card{ background:#F4FBF4; border:1px solid #e2eef6; border-radius:18px; padding:18px; box-shadow:0 8px 20px rgba(18,59,93,.05); }
+.step-number{ font-size:26px; font-weight:800; background:linear-gradient(90deg,#008C83,#2563EB); -webkit-background-clip:text; background-clip:text; color:transparent; }
+.step-card h3{ font-size:15px; margin:8px 0 6px; color:#123B5D; }
+.step-card p{ font-size:13.5px; color:#5b6b7c; line-height:1.6; margin:0; }
+
+@media(max-width:860px){
+  .workflow-steps-grid{ grid-template-columns:1fr 1fr; }}
+@media(max-width:520px){
+  .workflow-steps-grid{ grid-template-columns:1fr; }}

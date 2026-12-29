@@ -1,0 +1,6 @@
+/* Component styles split from the page stylesheet (modules/admin/pages/JobApplications.css). */
+.ja-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; margin-bottom: 14px; }
+.ja-head h2 { margin: 0; font-size: 21px; font-weight: 800; background: linear-gradient(90deg, #008C83, #2563EB); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.ja-head p { margin: 6px 0 0; font-size: 13px; color: #64748B; }
+.ja-refresh { flex-shrink: 0; border: none; background: linear-gradient(90deg, #008C83, #2563EB); color: #fff; border-radius: 8px; padding: 10px 16px; font-size: 13px; font-weight: 700; cursor: pointer; font-family: inherit; }
+@media (max-width: 600px) { .ja-head { flex-direction: column; }}

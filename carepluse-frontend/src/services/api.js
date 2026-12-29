@@ -1,9 +1,9 @@
 /**
  * Centralized API Client Configuration
- * Handles environment-based URL configuration and standard HTTP request helpers.
+ * Provides the legacy mock-mode request helpers.
  */
 
-const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || '';
+const API_BASE_URL = '';
 
 export const isBackendConnected = () => Boolean(API_BASE_URL);
 

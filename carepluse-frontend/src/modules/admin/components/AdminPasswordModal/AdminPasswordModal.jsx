@@ -1,5 +1,6 @@
 import React from 'react';
 import { SYMBOLS } from '../../../../app/config/symbols';
+import './AdminPasswordModal.css';
 
 /** Change password pop-up. */
 export function AdminPasswordModal({ changePassword, pwd, pwdError, pwdSaving, setPwd, setShowPassword }) {

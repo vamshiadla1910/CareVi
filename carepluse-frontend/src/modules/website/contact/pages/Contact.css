@@ -1,0 +1,28 @@
+* { box-sizing: border-box; }
+
+.contact-page{
+   background:
+    radial-gradient(ellipse at 88% 8%, rgba(129, 219, 207, 0.3), transparent 34%),
+    linear-gradient(125deg, #e9f7f6 0%, #f5fbfb 54%, #e6f3f5 100%);
+
+  font-family:Inter, system-ui, Arial, sans-serif;
+  color:#0A2540;
+  padding-bottom:0; /* no extra white gap before footer */
+  overflow-x:hidden;
+  width:100%;
+}
+
+.contact-card:hover 
+/* Find Us card - soft lift on hover */
+.find-card{
+  transition:transform .35s ease, box-shadow .35s ease;
+}
+
+/* ===== KEYFRAMES ===== */
+@keyframes cardUp{
+  from{ opacity:0; transform:translateY(22px) scale(.98); }
+  to{ opacity:1; transform:translateY(0) scale(1); }
+}
+@keyframes cardShine{
+  to{ left:120%; }
+}

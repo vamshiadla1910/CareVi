@@ -56,6 +56,7 @@ LOCAL_APPS = [
     "apps.bookings",
     "apps.payments",
     "apps.reviews",
+    "apps.replacements",
     # Support
     "apps.notifications",
     "apps.audit",

@@ -1,12 +1,8 @@
-/* Helper functions for the nurse module (no React, no fixed content). */
-import { DEFAULT_NURSE } from '../../../services/mockExtendedData';
-
-// Used by AssignedPatients.jsx
+/* Helper functions for nurse-facing profile and visit display. */
 export function fmtTime(d) {
   return d.toLocaleString("en-IN", { year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hour12: true });
 }
 
-// Used by AssignedPatients.jsx
 export function fmtElapsed(sec) {
   const h = String(Math.floor(sec / 3600)).padStart(2, "0");
   const m = String(Math.floor((sec % 3600) / 60)).padStart(2, "0");
@@ -14,11 +10,18 @@ export function fmtElapsed(sec) {
   return `${h} : ${m} : ${s}`;
 }
 
-/**
- * The nurse details shown across the nurse portal (top bar, side menu, profile).
- * Uses the signed-in nurse's saved account so profile edits show everywhere;
- * anyone else viewing the portal (e.g. an admin) sees the demo nurse.
- */
 export function getNurseProfile(user) {
-  return { ...DEFAULT_NURSE, ...(user?.role === 'nurse' ? user : {}) };
+  const nurse = user?.role === 'nurse' ? user : {};
+  return {
+    ...nurse,
+    name: nurse.fullName || nurse.name || '',
+    nurseId: nurse.nurseId || '',
+    qualification: nurse.qualification || '',
+    specialization: nurse.specialization || '',
+    experience: nurse.experience || '',
+    city: nurse.city || '',
+    department: nurse.city || '',
+    preferredShift: nurse.preferredShift || '',
+    avatar: nurse.avatar || '',
+  };
 }

@@ -9,6 +9,8 @@ _INDIAN_MOBILE = re.compile(r"^[6-9]\d{9}$")
 _PHONE_TYPED = re.compile(r"^[0-9\s+\-()]*$")
 _DATA_IMAGE = re.compile(r"^data:image/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$")
 MAX_AVATAR_CHARS = 700_000  # ~500 KB image as base64
+MAX_IMAGE_UPLOAD_BYTES = 5 * 1024 * 1024
+_IMAGE_SIGNATURES = (b"\xff\xd8\xff", b"\x89PNG\r\n\x1a\n")
 _NAME_PUNCTUATION = set(" .'-")
 NAME_ERROR = "Name may contain letters, spaces, dots, hyphens and apostrophes only."
 
@@ -57,3 +59,17 @@ def validate_avatar_data_url(value):
         raise ValidationError("Profile photo is too large.")
     if not _DATA_IMAGE.match(value):
         raise ValidationError("Profile photo must be a JPG, PNG or WEBP image.")
+
+
+def validate_image_upload(file_obj):
+    """Validate an uploaded JPG, PNG or WEBP image by size and content."""
+    if not file_obj:
+        raise ValidationError("An image file is required.")
+    if file_obj.size > MAX_IMAGE_UPLOAD_BYTES:
+        raise ValidationError("Image size must be 5 MB or smaller.")
+    position = file_obj.tell()
+    header = file_obj.read(16)
+    file_obj.seek(position)
+    is_webp = header[:4] == b"RIFF" and header[8:12] == b"WEBP"
+    if not (is_webp or any(header.startswith(signature) for signature in _IMAGE_SIGNATURES)):
+        raise ValidationError("Unsupported image format. Please upload a JPG, PNG, or WEBP image.")

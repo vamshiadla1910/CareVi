@@ -7,18 +7,18 @@ from .models import OPEN_STATUSES, ApplicationStatus, NurseApplication
 
 
 def has_open_application(email, phone):
-    return (NurseApplication.objects.filter(status__in=OPEN_STATUSES)
+    return (NurseApplication.objects.filter(is_manual=False, status__in=OPEN_STATUSES)
             .filter(Q(email__iexact=email) | Q(phone=phone)).exists())
 
 
 def status_counts():
     """{"submitted": 3, "shortlisted": 0, ...}: every status, including the empty ones."""
-    found = NurseApplication.objects.order_by().values_list("status").annotate(Count("id"))
+    found = NurseApplication.objects.filter(is_manual=False).order_by().values_list("status").annotate(Count("id"))
     return {**dict.fromkeys(ApplicationStatus.values, 0), **dict(found)}
 
 
 def applications_for_admin(*, status=None, search=None):
-    qs = NurseApplication.objects.select_related("reviewed_by", "nurse_profile__user").order_by("-created_at")
+    qs = NurseApplication.objects.filter(is_manual=False).select_related("reviewed_by", "user").order_by("-created_at")
     if status:
         qs = qs.filter(status=status)
     if search:
@@ -35,11 +35,12 @@ def application_for_applicant(application_id, email):
         application_id = uuid.UUID(str(application_id))
     except (TypeError, ValueError):
         return None
-    return NurseApplication.objects.filter(pk=application_id, email__iexact=email).first()
+    return NurseApplication.objects.filter(pk=application_id, is_manual=False, email__iexact=email).first()
 
 
 def application_detail(application_id):
     return (NurseApplication.objects
-            .select_related("reviewed_by", "nurse_profile__user")
+            .filter(is_manual=False)
+            .select_related("reviewed_by", "user")
             .prefetch_related("email_logs")
             .filter(pk=application_id).first())

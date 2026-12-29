@@ -1,17 +1,17 @@
 import React from 'react';
 import Modal from '../../../../components/Shared/Modal/Modal';
-import { UserCheck, CheckCircle } from 'lucide-react';
-import { REPLACEMENT_CANDIDATES } from '../../data/adminDemoData';
+import { UserCheck, CheckCircle, XCircle } from 'lucide-react';
 import Button from '../../../../components/Button/Button';
 import { REPLACEMENT_STATUS } from '../../data/adminData';
+import './ReplacementReviewModal.css';
 
 /** Review a request and choose a replacement nurse. */
-export function ReplacementReviewModal({ actionNotes, chosenReplacementNurse, getStatusClass, handleStatusUpdate, selectedRequest, setActionNotes, setChosenReplacementNurse, setSelectedRequest, updating }) {
+export function ReplacementReviewModal({ actionNotes, availableNurses, chosenReplacementNurse, getStatusClass, handleStatusUpdate, selectedRequest, setActionNotes, setChosenReplacementNurse, setSelectedRequest, updating }) {
   return (
     <Modal
       isOpen={Boolean(selectedRequest)}
       onClose={() => setSelectedRequest(null)}
-      title={`Review Nurse Replacement Request - ${selectedRequest.id}`}
+      title={`Review Nurse Replacement Request - ${selectedRequest.reference || selectedRequest.id}`}
       maxWidth="700px"
       footer={null}
     >
@@ -81,8 +81,8 @@ export function ReplacementReviewModal({ actionNotes, chosenReplacementNurse, ge
               className="modal-select"
             >
               <option value="">-- Choose Qualified Replacement Staff Nurse --</option>
-              {REPLACEMENT_CANDIDATES.filter((n) => n.name !== selectedRequest.currentNurseName).map((cand) => (
-                <option key={cand.id} value={cand.name}>
+              {availableNurses.filter((nurse) => nurse.id !== selectedRequest.currentNurseId).map((cand) => (
+                <option key={cand.id} value={cand.id}>
                   {cand.name} - {cand.dept}
                 </option>
               ))}
@@ -100,7 +100,6 @@ export function ReplacementReviewModal({ actionNotes, chosenReplacementNurse, ge
             />
           </div>
     
-          {/* ONLY APPROVE BUTTON */}
           <div className="status-buttons-row">
             <Button
               variant="primary"
@@ -110,6 +109,15 @@ export function ReplacementReviewModal({ actionNotes, chosenReplacementNurse, ge
               onClick={() => handleStatusUpdate(REPLACEMENT_STATUS.APPROVED)}
             >
               Approve Replacement
+            </Button>
+            <Button
+              variant="ghost"
+              size="sm"
+              loading={updating}
+              icon={XCircle}
+              onClick={() => handleStatusUpdate(REPLACEMENT_STATUS.REJECTED)}
+            >
+              Reject Request
             </Button>
           </div>
         </div>

@@ -1,5 +1,6 @@
 import React from 'react';
 import { SYMBOLS } from '../../../../app/config/symbols';
+import './PatientsHeader.css';
 
 /** Page title and refresh. */
 export function PatientsHeader() {

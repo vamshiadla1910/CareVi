@@ -1,6 +1,7 @@
 import React from 'react';
 import { getInitials } from '../../../../utils/image';
 import { SYMBOLS } from '../../../../app/config/symbols';
+import './AdminProfileDetails.css';
 
 /** Profile card and account details. */
 export function AdminProfileDetails({ logout, openEdit, profile, setPwd, setPwdError, setShowPassword }) {

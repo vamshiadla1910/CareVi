@@ -4,29 +4,23 @@ import { ArrowLeft } from 'lucide-react';
 import ForgotPasswordHeader from '../components/ForgotPasswordHeader/ForgotPasswordHeader';
 import ForgotPasswordForm from '../components/ForgotPasswordForm/ForgotPasswordForm';
 import './UserLogin.css';
-import './Password.css';
 import { useForgotPassword } from '../data/useForgotPassword';
+import './ForgotPassword.css';
 
 /**
- * Forgot password: registered email + new password + confirm. No email is sent.
+ * Request a one-time password reset link by email.
  * Used from the user sign-in (/forgot-password) and the admin sign-in (/admin/forgot-password).
  */
 export function ForgotPassword({ admin = false }) {
   const {
     loginPath,
     clear,
-    confirmPassword,
     email,
     error,
     errors,
     handleSubmit,
     loading,
-    newPassword,
-    setConfirmPassword,
     setEmail,
-    setNewPassword,
-    setShowPassword,
-    showPassword,
   } = useForgotPassword(admin);
 
   return (
@@ -46,7 +40,7 @@ export function ForgotPassword({ admin = false }) {
             </div>
           )}
 
-          <ForgotPasswordForm clear={clear} confirmPassword={confirmPassword} email={email} errors={errors} handleSubmit={handleSubmit} loading={loading} newPassword={newPassword} setConfirmPassword={setConfirmPassword} setEmail={setEmail} setNewPassword={setNewPassword} setShowPassword={setShowPassword} showPassword={showPassword} />
+          <ForgotPasswordForm clear={clear} email={email} errors={errors} handleSubmit={handleSubmit} loading={loading} setEmail={setEmail} />
         </div>
       </div>
     </div>

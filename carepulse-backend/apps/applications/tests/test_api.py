@@ -11,13 +11,16 @@ from apps.applications.models import EmailNotificationLog, NurseApplication
 from apps.audit.models import AuditLog
 from apps.authentication.tests.helpers import PASSWORD, link_params, make_user, sign_in
 from apps.common.constants import Role
-from apps.nurses.models import NurseProfile
-from apps.users.models import User
+from apps.nurses.models import NurseCredential
 
 pytestmark = pytest.mark.django_db
 
 URL = "/api/v1/applications/"
 PDF = b"%PDF-1.4\n%fake test resume\n"
+
+
+def nurse_user(email):
+    return NurseCredential.objects.select_related("user").get(email=email).user
 
 
 @pytest.fixture(autouse=True)
@@ -61,6 +64,11 @@ def test_full_workflow_from_application_to_nurse_sign_in(admin_client):
     assert application.status == "submitted"
     assert application.email == "sunita@example.com" and application.phone == "+919123456780"
     assert application.resume_name == "Sunita CV.pdf"
+    pending_user = nurse_user("sunita@example.com")
+    assert application.user_id == pending_user.pk
+    assert pending_user.role == Role.NURSE and not pending_user.is_active
+    assert not pending_user.has_usable_password()
+    assert admin_client.get("/api/v1/nurses/").data["nurses"] == []
     assert mail.outbox[-1].subject == "We received your CarePulse application"
 
     # Step 3-4: admin shortlists, and the applicant is emailed (the admin screen's labels are accepted too)
@@ -79,12 +87,14 @@ def test_full_workflow_from_application_to_nurse_sign_in(admin_client):
     assert [e["emailType"] for e in detail["emailLogs"]] == [
         "account_creation", "shortlisted", "application_received"]
 
-    user = User.objects.get(email="sunita@example.com")
+    user = nurse_user("sunita@example.com")
     assert user.role == Role.NURSE and not user.has_usable_password()
-    profile = NurseProfile.objects.get(user=user)
-    assert profile.application_id == application.pk
+    assert user.pk == pending_user.pk and user.is_active
+    profile = NurseApplication.objects.get(pk=app_id)
+    assert profile.user_id == user.pk
     assert profile.specialization == "ICU & Critical Care" and profile.city == "Hyderabad"
-    assert profile.qualification == "B.Sc Nursing" and profile.experience == "3 Years in ICU / Surgical Ward"
+    assert profile.nurse_qualification == "B.Sc Nursing"
+    assert profile.nurse_experience == "3 Years in ICU / Surgical Ward"
 
     welcome = mail.outbox[-1]
     assert welcome.subject == "Set your CarePulse password"  # the existing send_password_email
@@ -107,6 +117,64 @@ def test_full_workflow_from_application_to_nurse_sign_in(admin_client):
     assert admin_client.get(f"{URL}{app_id}/").data["application"]["accountStatus"] == "active"
 
     assert AuditLog.objects.filter(action="application.approved").exists()
+
+
+def test_admin_creates_credentials_for_approved_nurse(admin_client):
+    app_id = submit().data["application"]["id"]
+    shortlisted = move(admin_client, app_id, "shortlisted")
+    assert shortlisted.status_code == 200
+    approved = move(admin_client, app_id, "approved")
+    assert approved.status_code == 200
+    nurse = nurse_user("sunita@example.com")
+    assert not nurse.has_usable_password()
+    login_email = "sunita.sharma@carevi.in"
+
+    res = admin_client.post(
+        f"{URL}{app_id}/create-credentials/",
+        {"email": login_email, "password": PASSWORD, "confirmPassword": PASSWORD},
+        format="json",
+    )
+    assert res.status_code == 200, res.data
+    assert res.data["application"]["accountStatus"] == "active"
+    nurse.refresh_from_db()
+    assert nurse.nurse_credentials.email == login_email
+    assert not nurse.has_usable_password()
+    assert nurse.nurse_credentials.email == login_email
+    assert nurse.nurse_credentials.check_password(PASSWORD)
+    assert nurse.password != PASSWORD
+    assert str(NurseApplication.objects.get(pk=app_id).user_id) == str(nurse.pk)
+    roster = admin_client.get("/api/v1/nurses/").data["nurses"]
+    assert len(roster) == 1
+    assert roster[0]["applicationId"] == app_id
+    assert roster[0]["email"] == login_email
+    assert roster[0]["hasPassword"] is True
+    application_record = NurseApplication.objects.get(pk=app_id)
+    assert application_record.email == "sunita@example.com"
+    assert sign_in(APIClient(), login_email, PASSWORD).status_code == 200
+    assert AuditLog.objects.filter(action="nurse.credentials_created", target_id=str(nurse.pk)).exists()
+
+    repeated = admin_client.post(
+        f"{URL}{app_id}/create-credentials/",
+        {"email": login_email, "password": "Other-Valid-Password-2026",
+         "confirmPassword": "Other-Valid-Password-2026"},
+        format="json",
+    )
+    assert repeated.status_code == 400
+    nurse.refresh_from_db()
+    assert nurse.nurse_credentials.check_password(PASSWORD)
+
+
+def test_admin_cannot_create_credentials_before_approval(admin_client):
+    app_id = submit().data["application"]["id"]
+    nurse = nurse_user("sunita@example.com")
+    res = admin_client.post(
+        f"{URL}{app_id}/create-credentials/",
+        {"email": "sunita.sharma@carevi.in", "password": PASSWORD, "confirmPassword": PASSWORD},
+        format="json",
+    )
+    assert res.status_code == 400
+    nurse.refresh_from_db()
+    assert not nurse.is_active and not nurse.has_usable_password()
 
 
 def test_admin_lists_filters_and_downloads_resume(admin_client):
@@ -145,7 +213,9 @@ def test_reject_needs_a_reason_and_emails_the_applicant(admin_client):
 
     # Rejected is final
     assert move(admin_client, app_id, "shortlisted").status_code == 400
-    assert not User.objects.filter(email="sunita@example.com").exists()
+    nurse = nurse_user("sunita@example.com")
+    assert not nurse.is_active and not nurse.has_usable_password()
+    assert NurseApplication.objects.get(pk=app_id).user_id == nurse.pk
 
 
 # ---------------------------------------------------------------- rules
@@ -154,7 +224,8 @@ def test_cannot_skip_steps(admin_client):
     app_id = submit().data["application"]["id"]
     res = move(admin_client, app_id, "approved")
     assert res.status_code == 400
-    assert not User.objects.filter(email="sunita@example.com").exists()
+    nurse = nurse_user("sunita@example.com")
+    assert not nurse.is_active and not nurse.has_usable_password()
     assert move(admin_client, app_id, "email_sent").status_code == 400
 
 
@@ -212,23 +283,25 @@ def test_failed_account_email_keeps_approved_and_can_be_resent(admin_client):
     assert res.data["application"]["status"] == "approved"
     log = EmailNotificationLog.objects.get(email_type="account_creation")
     assert log.delivery_status == "failed" and "SMTP down" in log.error_message
-    assert User.objects.filter(email="sunita@example.com", role=Role.NURSE).exists()  # account kept
+    assert NurseCredential.objects.filter(email="sunita@example.com").exists()  # account kept
 
     res = admin_client.post(f"{URL}{app_id}/resend-email/")
     assert res.status_code == 200 and res.data["emailSent"] is True
     assert NurseApplication.objects.get(pk=app_id).status == "email_sent"
 
 
-def test_approval_rolls_back_if_account_cannot_be_created(admin_client):
+def test_rejected_applicant_can_reapply_with_same_pending_account(admin_client):
     app_id = submit().data["application"]["id"]
-    move(admin_client, app_id, "shortlisted")
-    # Someone registered with the same email while the application was being reviewed
-    make_user(Role.PATIENT, email="sunita@example.com", phone="9876500040")
+    previous_user = nurse_user("sunita@example.com")
+    move(admin_client, app_id, "rejected", rejectionReason="Missing required qualification.")
+    assert not previous_user.is_active and not previous_user.has_usable_password()
 
-    res = move(admin_client, app_id, "approved")
-    assert res.status_code == 400 and "already exists" in res.data["message"]
-    assert NurseApplication.objects.get(pk=app_id).status == "shortlisted"
-    assert not NurseProfile.objects.exists()
+    res = submit(resume=SimpleUploadedFile("updated-cv.pdf", PDF))
+    assert res.status_code == 201, res.data
+    new_application = NurseApplication.objects.get(pk=res.data["application"]["id"])
+    assert new_application.user_id == previous_user.pk
+    assert NurseApplication.objects.get(pk=app_id).user_id is None
+    assert NurseCredential.objects.filter(email="sunita@example.com").count() == 1
 
 
 # ---------------------------------------------------------------- email preview (the popup before Send Mail)
@@ -256,14 +329,18 @@ def test_preview_is_exactly_the_email_that_is_sent(admin_client, status):
     assert mail.outbox[-1].body == email["body"].replace(email["reasonSlot"], "Licence {expired}.")
 
 
-def test_approval_preview_creates_no_account_and_matches_the_email(admin_client):
+def test_approval_preview_does_not_change_pending_account_and_matches_email(admin_client):
     app_id = submit().data["application"]["id"]
+    pending_user = nurse_user("sunita@example.com")
     assert preview(admin_client, app_id, "approved").status_code == 400  # not shortlisted yet
     move(admin_client, app_id, "shortlisted")
     email = preview(admin_client, app_id, "approved").data["email"]
-    assert not User.objects.filter(email="sunita@example.com").exists()
+    pending_user.refresh_from_db()
+    assert not pending_user.is_active and not pending_user.has_usable_password()
 
     move(admin_client, app_id, "approved")
+    pending_user.refresh_from_db()
+    assert pending_user.is_active and not pending_user.has_usable_password()
     sent = mail.outbox[-1]
     assert sent.subject == email["subject"]
     # Same text, apart from the two lines that need the account: the link and the staff ID
@@ -344,7 +421,11 @@ def test_track_is_rate_limited():
 def test_double_click_is_stopped_by_the_database():
     """Two identical forms at the same moment both pass the rule check; the unique constraint stops the second."""
     assert submit().status_code == 201
-    with mock.patch("apps.applications.services.submission.has_open_application", return_value=False):
+    with (
+        mock.patch("apps.applications.services.submission.has_open_application", return_value=False),
+        mock.patch("apps.applications.services.submission.email_is_registered", return_value=False),
+        mock.patch("apps.applications.services.submission.phone_is_registered", return_value=False),
+    ):
         res = submit()
     assert res.status_code == 400 and "already have an application" in res.data["message"]
     assert NurseApplication.objects.count() == 1

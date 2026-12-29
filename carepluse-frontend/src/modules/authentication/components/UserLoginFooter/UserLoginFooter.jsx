@@ -1,6 +1,7 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { ROUTES } from '../../../../app/config/routes';
+import './UserLoginFooter.css';
 
 /** Links under the sign-in form. */
 export function UserLoginFooter({ location }) {

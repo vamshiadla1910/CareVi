@@ -100,6 +100,14 @@ export async function resendEmail(id) {
   return backendRequest(`${BASE}${id}/resend-email/`, { method: 'POST' });
 }
 
+/** Admin: set an initial password for the nurse account created when this application was approved. */
+export async function createNurseCredentials(id, email, password) {
+  return backendRequest(`${BASE}${id}/create-credentials/`, {
+    method: 'POST',
+    body: { email, password, confirmPassword: password },
+  });
+}
+
 /**
  * Admin: the uploaded résumé as a Blob (for preview or download).
  * Résumés are private files, so they come through the API with the admin's session, never a public URL.
@@ -135,6 +143,7 @@ export default {
   previewEmail,
   changeApplicationStatus,
   resendEmail,
+  createNurseCredentials,
   fetchResume,
   trackApplication,
 };

@@ -1,5 +1,6 @@
 import React from 'react';
 import { ShieldCheck } from 'lucide-react';
+import './AdminLoginFooter.css';
 
 /** Note under the admin sign-in form. */
 export function AdminLoginFooter() {

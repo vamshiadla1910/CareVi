@@ -4,6 +4,7 @@ from django.db import IntegrityError, transaction
 from apps.audit.services import log_action
 from apps.common.constants import AdminRole, Role
 from apps.common.exceptions import ServiceError
+from apps.nurses.models import NurseCredential
 from apps.patients.models import PatientProfile
 
 from .models import AdminProfile
@@ -46,7 +47,11 @@ def update_profile(*, user, data, request=None):
     account = {column: data[name] for name, column in ACCOUNT_FIELDS.items() if name in data}
     try:
         with transaction.atomic():
-            changed = _save_changes(user, account) + _update_role_profile(user, data)
+            if user.role == Role.NURSE:
+                credential = NurseCredential.objects.select_for_update().get(user=user)
+                changed = _save_changes(credential, account) + _update_role_profile(user, data)
+            else:
+                changed = _save_changes(user, account) + _update_role_profile(user, data)
     except IntegrityError:
         # Another account took this email or mobile number at the same moment.
         raise ServiceError("This email address or mobile number is already used by another account.") from None

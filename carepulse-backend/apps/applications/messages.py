@@ -15,6 +15,9 @@ TRACK_NOT_FOUND = "No application matches this Application ID and email address.
 RESEND_NOTHING = "There is no email to send again for this application."
 RESEND_NO_ACCOUNT = "No nurse account is linked to this application."
 RESEND_ALREADY_SET = "This nurse has already set a password. They can use 'Forgot password' if needed."
+CREDENTIALS_NOT_READY = "Approve this application before creating nurse login credentials."
+CREDENTIALS_ALREADY_CREATED = "Login credentials have already been created for this nurse."
+CREDENTIALS_CREATED = "Login credentials created. Share them directly with the nurse."
 
 # ---- answers to the admin
 SUBMITTED = "Application submitted successfully. We will email you once it has been reviewed."

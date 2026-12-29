@@ -4,9 +4,9 @@ import { ArrowLeft } from 'lucide-react';
 import ResetPasswordHeader from '../components/ResetPasswordHeader/ResetPasswordHeader';
 import ResetPasswordForm from '../components/ResetPasswordForm/ResetPasswordForm';
 import './UserLogin.css';
-import './Password.css';
 import { ROUTES } from '../../../app/config/routes';
 import { useResetPassword } from '../data/useResetPassword';
+import './ResetPassword.css';
 
 /** Opened from the emailed link: /reset-password?uid=...&token=... (also used by new nurses). */
 export function ResetPassword() {

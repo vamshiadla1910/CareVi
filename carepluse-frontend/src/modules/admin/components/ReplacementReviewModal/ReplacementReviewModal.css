@@ -1,0 +1,24 @@
+/* Component styles split from the page stylesheet (modules/admin/pages/NurseChangeRequests.css). */
+.review-modal-content { display:flex; flex-direction:column; gap:20px; font-family:Inter,system-ui,Arial,sans-serif; }
+.modal-banner { display:flex; justify-content:space-between; align-items:flex-start; padding:16px 20px; background:#F8FBFE; border:1px solid #DFF3FF; border-radius:12px; }
+.banner-sub { font-size:.8rem; font-weight:700; }
+.banner-patient { font-size:1.3rem; font-weight:800; margin:4px 0 2px; }
+.banner-phone { font-size:.85rem; color:#2563EB; font-weight:700; }
+.banner-status-box { display:flex; flex-direction:column; align-items:flex-end; gap:4px; }
+.banner-status-label { font-size:.75rem; text-transform:uppercase; font-weight:800; }
+.modal-info-grid { display:grid; grid-template-columns:1fr 1fr; gap:12px 18px; background:#fff; padding:16px; border-radius:10px; border:1px solid #E2E8F0; }
+.info-cell { display:flex; flex-direction:column; gap:2px; }
+.cell-label { font-size:.76rem; text-transform:uppercase; font-weight:800; }
+.cell-value { font-size:.92rem; color:#123B5D; font-weight:600; }
+.cell-highlight { color:#2563EB; }
+.modal-reason-box { display:flex; flex-direction:column; gap:6px; }
+.section-label { font-size:.85rem; font-weight:800; }
+.reason-content { background:#FEF2F2; border-left:4px solid #EF4444; padding:14px 16px; border-radius:6px; color:#991B1B; font-size:.92rem; line-height:1.5; }
+.replacement-assigned-banner { display:flex; align-items:center; gap:10px; background:#ECFDF5; border:1px solid #A7F3D0; padding:12px 16px; border-radius:8px; color:#065F46; font-size:.9rem; }
+.check-icon { color:#059669; flex-shrink:0; }
+.admin-action-section { display:flex; flex-direction:column; gap:14px; padding-top:16px; border-top:1px solid #E2E8F0; }
+.action-heading { font-size:1.05rem; font-weight:800; margin:0; }
+.modal-select,.modal-textarea { width:100%; padding:10px 12px; border:1.5px solid #CBD5E1; border-radius:8px; font-size:.9rem; outline:none; background:#fff; color:#123B5D; }
+.modal-select:focus,.modal-textarea:focus { border-color:#2563EB; }
+.status-buttons-row { display:flex; gap:10px; flex-wrap:wrap; margin-top:8px; }
+@media (max-width:640px){ .modal-info-grid{grid-template-columns:1fr;}}

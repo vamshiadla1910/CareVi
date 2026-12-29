@@ -1,4 +1,5 @@
 import React from 'react';
+import './ResetPasswordHeader.css';
 
 /** Title of the set-new-password page. */
 export function ResetPasswordHeader() {

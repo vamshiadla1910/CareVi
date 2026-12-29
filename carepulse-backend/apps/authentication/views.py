@@ -18,7 +18,6 @@ from . import services
 from .backends import enforce_csrf
 from .serializers import (
     ChangePasswordSerializer,
-    DirectPasswordResetSerializer,
     ForgotPasswordSerializer,
     LoginSerializer,
     RegisterSerializer,
@@ -126,22 +125,8 @@ class ForgotPasswordView(PublicAPIView):
     def post(self, request):
         s = ForgotPasswordSerializer(data=request.data)
         s.is_valid(raise_exception=True)
-        message = services.request_password_reset(identifier=s.validated_data["identifier"], request=request)
+        message = services.request_password_reset(identifier=s.validated_data["email"], request=request)
         return Response({"success": True, "message": message})
-
-
-class DirectForgotPasswordView(PublicAPIView):
-    """POST email, new_password, confirm_password: sets a new password for that account (no email sent)."""
-
-    throttle_classes = (PasswordResetThrottle,)
-
-    def post(self, request):
-        s = DirectPasswordResetSerializer(data=request.data)
-        s.is_valid(raise_exception=True)
-        services.reset_password_by_email(email=s.validated_data["email"],
-                                         new_password=s.validated_data["new_password"], request=request)
-        return Response({"success": True, "message": "Your password has been updated. Please sign in."})
-
 
 class ResetPasswordView(PublicAPIView):
     """Sets a new password from an emailed link (also used by new nurses to set their first password)."""
@@ -196,4 +181,4 @@ class MeView(APIView):
 
 def _fresh(user):
     """The user with their patient / admin profile loaded from the database (latest saved values)."""
-    return User.objects.select_related("patient_profile", "admin_profile").get(pk=user.pk)
+    return User.objects.select_related("patient_profile", "admin_profile", "nurse_application").get(pk=user.pk)

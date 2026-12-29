@@ -1,0 +1,15 @@
+/* Component styles split from the page stylesheet (modules/admin/pages/NurseChangeRequests.css). */
+.replacement-table-card { background:#fff; border-radius:14px; border:1px solid #E2E8F0; overflow:hidden; box-shadow:0 2px 10px rgba(0,0,0,.03); }
+.replacement-table { width:100%; border-collapse:collapse; text-align:left; }
+.replacement-table th { background:#F8FAFC; padding:14px 18px; font-size:.82rem; font-weight:800; color:#123B5D; text-transform:uppercase; letter-spacing:.04em; border-bottom:1px solid #E2E8F0; white-space:nowrap; }
+.replacement-table td { padding:14px 18px; font-size:.88rem; color:#334155; border-bottom:1px solid #F1F5F9; vertical-align:middle; }
+.replacement-table tr:hover { background:#F8FBFE; }
+.patient-col { display:flex; flex-direction:column; gap:2px; }
+.patient-phone { display:flex; align-items:center; gap:4px; font-size:.78rem; color:#64748B; }
+.booking-badge { font-family:monospace; font-weight:600; color:#475569; background:#F1F5F9; padding:2px 6px; border-radius:4px; font-size:.82rem; }
+.nurse-name { font-weight:700; }
+.service-name { color:#475569; }
+.reason-summary { max-width:220px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; margin:0; color:#475569; font-size:.85rem; }
+.date-text { font-size:.82rem; color:#64748B; white-space:nowrap; }
+.loading-state,.empty-state { padding:60px 20px; text-align:center; display:flex; flex-direction:column; align-items:center; gap:12px; }
+.empty-state h3 { font-size:1.2rem; }

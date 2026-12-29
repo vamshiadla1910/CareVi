@@ -4,6 +4,9 @@ from django.conf import settings
 from django.core import mail
 from rest_framework.test import APIClient
 
+from apps.common.constants import Role
+from apps.nurses.models import account_email
+
 from .helpers import PASSWORD, link_params, make_user, sign_in
 
 pytestmark = pytest.mark.django_db
@@ -20,13 +23,24 @@ def patient():
 
 
 def test_forgot_password_same_answer_for_known_and_unknown(api, patient):
-    known = api.post(FORGOT, {"identifier": "9876543210"}, format="json")
-    unknown = api.post(FORGOT, {"identifier": "nobody@example.com"}, format="json")
+    known = api.post(FORGOT, {"email": "ananya@example.com"}, format="json")
+    unknown = api.post(FORGOT, {"email": "nobody@example.com"}, format="json")
     assert known.status_code == unknown.status_code == 200
     assert known.data["message"] == unknown.data["message"]
     assert len(mail.outbox) == 1  # only the real account gets an email
     assert mail.outbox[0].to == ["ananya@example.com"]
     assert f"{settings.FRONTEND_URL}/reset-password?uid=" in mail.outbox[0].body
+
+
+def test_email_only_password_reset_endpoint_is_removed(api, patient):
+    response = api.post(
+        "/api/v1/auth/forgot-password/",
+        {"email": patient.email, "new_password": NEW_PASSWORD, "confirm_password": NEW_PASSWORD},
+        format="json",
+    )
+    assert response.status_code == 404
+    patient.refresh_from_db()
+    assert patient.check_password(PASSWORD)
 
 
 def test_reset_password_by_link_ends_old_sessions_and_link_works_once(patient):
@@ -35,7 +49,7 @@ def test_reset_password_by_link_ends_old_sessions_and_link_works_once(patient):
     old_refresh = device.cookies[settings.AUTH_COOKIE_REFRESH].value
 
     api = APIClient()
-    api.post(FORGOT, {"identifier": "ananya@example.com"}, format="json")
+    api.post(FORGOT, {"email": "ananya@example.com"}, format="json")
     uid, token = link_params(mail.outbox[0].body)
     body = {"uid": uid, "token": token, "password": NEW_PASSWORD, "confirmPassword": NEW_PASSWORD}
     res = api.post(RESET, body, format="json")
@@ -52,11 +66,41 @@ def test_reset_password_by_link_ends_old_sessions_and_link_works_once(patient):
     assert again.status_code == 400  # link already used
 
 
+def test_nurse_password_reset_uses_separate_nurse_credentials():
+    nurse = make_user(
+        role=Role.NURSE,
+        email="nurse@example.com",
+        phone="9876543211",
+        full_name="Test Nurse",
+    )
+    assert not nurse.has_usable_password()
+    assert nurse.nurse_credentials.email == account_email(nurse)
+    assert nurse.nurse_credentials.password != PASSWORD
+    assert nurse.nurse_credentials.check_password(PASSWORD)
+
+    api = APIClient()
+    api.post(FORGOT, {"email": account_email(nurse)}, format="json")
+    uid, token = link_params(mail.outbox[-1].body)
+    response = api.post(
+        RESET,
+        {"uid": uid, "token": token, "password": NEW_PASSWORD, "confirmPassword": NEW_PASSWORD},
+        format="json",
+    )
+
+    assert response.status_code == 200, response.data
+    nurse.refresh_from_db()
+    nurse.nurse_credentials.refresh_from_db()
+    assert not nurse.has_usable_password()
+    assert nurse.nurse_credentials.check_password(NEW_PASSWORD)
+    assert sign_in(APIClient(), account_email(nurse), password=NEW_PASSWORD).status_code == 200
+    assert sign_in(APIClient(), account_email(nurse), password=PASSWORD).status_code == 400
+
+
 def test_reset_password_rejects_bad_link_and_weak_password(api, patient):
     bad = {"uid": "bm90LWEtdXNlcg", "token": "abc-123", "password": NEW_PASSWORD, "confirmPassword": NEW_PASSWORD}
     assert api.post(RESET, bad, format="json").status_code == 400
 
-    api.post(FORGOT, {"identifier": "ananya@example.com"}, format="json")
+    api.post(FORGOT, {"email": "ananya@example.com"}, format="json")
     uid, token = link_params(mail.outbox[0].body)
     weak = api.post(RESET, {"uid": uid, "token": token, "password": "12345678", "confirmPassword": "12345678"},
                     format="json")
@@ -69,7 +113,7 @@ def test_reset_password_clears_lockout(api, patient):
         sign_in(api, "ananya@example.com", password="wrong-pass")
     assert sign_in(api, "ananya@example.com").status_code == 429
 
-    api.post(FORGOT, {"identifier": "ananya@example.com"}, format="json")
+    api.post(FORGOT, {"email": "ananya@example.com"}, format="json")
     uid, token = link_params(mail.outbox[0].body)
     api.post(RESET, {"uid": uid, "token": token, "password": NEW_PASSWORD, "confirmPassword": NEW_PASSWORD},
              format="json")
@@ -120,6 +164,7 @@ def test_forgot_rejects_an_invalid_email(api):
     res = api.post(FORGOT, {"email": "not-an-email"}, format="json")
     assert res.status_code == 400 and "email" in res.data["errors"]
     assert api.post(FORGOT, {}, format="json").status_code == 400
+    assert api.post(FORGOT, {"identifier": "ananya@example.com"}, format="json").status_code == 400
 
 
 def test_reset_with_spec_field_names_old_password_fails_new_works(patient):

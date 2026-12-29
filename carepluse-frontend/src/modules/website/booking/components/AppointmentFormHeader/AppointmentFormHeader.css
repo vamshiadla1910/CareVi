@@ -1,0 +1,41 @@
+/* Component styles split from the page stylesheet (modules/website/booking/pages/BookAppointment.css). */
+.appointment-form-header {
+  display: flex;
+  align-items: flex-start;
+  gap: 1.25rem;
+  padding-bottom: 1.25rem;
+  border-bottom: 1px solid var(--border-color);
+  margin-bottom: 1.5rem;
+}
+
+.form-title {
+  font-family: var(--font-heading);
+  font-size: 1.65rem;
+  font-weight: 800;
+  color: var(--color-dark-blue);
+  margin-bottom: 0.35rem;
+}
+
+.form-subtitle {
+  font-size: 0.95rem;
+  color: var(--color-text-muted);
+  line-height: 1.5;
+  margin: 0;
+}
+
+@media (max-width: 576px) {
+
+  .appointment-form-header {
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+
+  .form-title {
+    font-size: 1.4rem;
+  }}
+.appointment-form-header{ margin-bottom:20px; }
+.form-title{ font-size:30px; margin:0 0 8px; text-align:center; background:linear-gradient(90deg,#008C83,#2563EB); -webkit-background-clip:text; background-clip:text; color:transparent; }
+.form-subtitle{ text-align:center; color:#5b6b7c; font-size:14.5px; line-height:1.6; max-width:640px; margin:0 auto; }
+
+@media(max-width:860px){
+  .form-title{ font-size:26px; }}

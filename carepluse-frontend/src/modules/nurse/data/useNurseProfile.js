@@ -1,14 +1,15 @@
 /* Page state and actions for NurseProfile.jsx (kept in data/ so pages stay thin). */
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useAuth } from '../../../context/AuthContext';
 import { ALLOWED_IMAGE_TYPES, MAX_IMAGE_BYTES, resizeImageToDataUrl } from '../../../utils/image';
 import { VALIDATION_MESSAGES } from '../../../app/config/validation';
 import { getNurseProfile } from './nurseHelpers';
 import { NURSE_MESSAGES } from './nurseData';
+import { getMyNurseProfile, updateMyNurseProfile } from '../../../services/nurseService';
 
 export function useNurseProfile() {
-  const { user, updateProfile } = useAuth();
-  const saved = getNurseProfile(user);
+  const { user, refreshUser } = useAuth();
+  const [saved, setSaved] = useState(() => getNurseProfile(user));
 
   const [editOpen, setEditOpen] = useState(false);
   const [form, setForm] = useState(saved);
@@ -17,6 +18,18 @@ export function useNurseProfile() {
   const [photoBusy, setPhotoBusy] = useState(false);
   const [photoError, setPhotoError] = useState('');
   const photoInputRef = useRef(null);
+
+  useEffect(() => {
+    let active = true;
+    getMyNurseProfile()
+      .then((profile) => {
+        if (active) setSaved(getNurseProfile({ ...profile, role: 'nurse' }));
+      })
+      .catch((error) => { if (active) setPhotoError(error.message || NURSE_MESSAGES.PROFILE_SAVE_FAILED); });
+    return () => { active = false; };
+  }, []);
+
+  useEffect(() => { setForm(saved); }, [saved]);
 
   const onChange = (e) => setForm((p) => ({ ...p, [e.target.name]: e.target.value }));
 
@@ -58,8 +71,12 @@ export function useNurseProfile() {
     }
     setSaving(true);
     try {
-      const { name, email, phone, specialization, qualification, department, avatar } = form;
-      await updateProfile({ name, email, phone, specialization, qualification, department, avatar });
+      const { name, specialization, qualification, city, experience, preferredShift, registrationNumber, avatar } = form;
+      const profile = await updateMyNurseProfile({
+        name, specialization, qualification, city, experience, preferredShift, registrationNumber, avatar,
+      });
+      setSaved(getNurseProfile({ ...profile, role: 'nurse' }));
+      await refreshUser();
       setEditOpen(false);
       setSavedMsg(true);
       setTimeout(() => setSavedMsg(false), 2500);

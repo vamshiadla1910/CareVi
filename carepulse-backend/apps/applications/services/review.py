@@ -2,10 +2,12 @@
 from dataclasses import dataclass
 from typing import Any
 
-from django.db import transaction
+from django.db import IntegrityError, transaction
 
 from apps.audit.services import log_action
+from apps.common.exceptions import ServiceError
 from apps.common.rules import ensure
+from apps.nurses.models import account_email, has_account_password, set_account_password
 
 from .. import messages
 from ..models import ApplicationStatus as S
@@ -32,6 +34,7 @@ def _move(change, **fields):
     """Save an allowed status change and its audit entry."""
     with transaction.atomic():
         application = lock_application(change.application_id)
+        ensure(not application.is_manual, messages.NOT_FOUND)
         previous = application.status
         check_transition(previous, change.new_status)
         set_status(application, change.new_status, changed_by=change.admin, **fields)
@@ -87,10 +90,30 @@ RESENDERS = {
 
 
 def resend_email(*, application_id, admin, request=None):
-    application = NurseApplication.objects.select_related("nurse_profile__user").filter(pk=application_id).first()
+    application = NurseApplication.objects.filter(is_manual=False).select_related("user").filter(pk=application_id).first()
     ensure(application, messages.NOT_FOUND)
     ensure(application.status in RESENDERS, messages.RESEND_NOTHING)
     application, sent = RESENDERS[application.status](application)
     log_action(actor=admin, action="application.email_resent", target=application, request=request,
                metadata={"status": application.status, "sent": sent})
     return application, sent
+
+
+def create_nurse_credentials(*, application_id, email, password, admin, request=None):
+    """Set the nurse's login email and initial password on an approved application account."""
+    try:
+        with transaction.atomic():
+            application = lock_application(application_id)
+            ensure(application.status in (S.APPROVED, S.EMAIL_SENT), messages.CREDENTIALS_NOT_READY)
+            user = application.user
+            ensure(user, messages.RESEND_NO_ACCOUNT)
+            ensure(not has_account_password(user), messages.CREDENTIALS_ALREADY_CREATED)
+            user.nurse_credentials.email = email
+            user.nurse_credentials.save(update_fields=["email", "updated_at"])
+            set_account_password(user, password)
+    except IntegrityError:
+        raise ServiceError("This login email is already in use.") from None
+
+    log_action(actor=admin, action="nurse.credentials_created", target=user, request=request,
+               metadata={"application": str(application.pk), "login_email": account_email(user)})
+    return application

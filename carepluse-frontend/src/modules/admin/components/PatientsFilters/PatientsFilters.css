@@ -1,0 +1,11 @@
+/* Component styles split from the page stylesheet (modules/admin/pages/Patients.css). */
+.pt-filter-card{background:#fff;border-radius:16px;box-shadow:0 4px 14px rgba(0,0,0,.05);padding:16px;margin-bottom:14px}
+.pt-search{display:flex;align-items:center;gap:10px;border:1px solid #CBD5E1;border-radius:10px;padding:10px 13px;max-width:560px;margin-bottom:14px}
+.pt-search span{font-size:15px}
+.pt-search input{border:none;outline:none;flex:1;font-size:13px;font-family:inherit;color:#123B5D}
+.pt-search input::placeholder{color:#94A3B8}
+.pt-clear{border:none;background:#F1F5F9;color:#475569;border-radius:8px;padding:6px 10px;font-size:12px;font-weight:600;cursor:pointer;font-family:inherit}
+.pt-tabs{display:flex;flex-wrap:wrap;gap:10px}
+.pt-tab{border:1px solid #E2E8F0;background:#fff;color:#334155;border-radius:999px;padding:8px 16px;font-size:12.5px;font-weight:600;cursor:pointer;font-family:inherit;white-space:nowrap}
+.pt-tab:hover{border-color:#2563EB;color:#2563EB}
+.pt-tab-active{background:linear-gradient(90deg,#008C83,#2563EB)!important;color:#fff!important;border-color:transparent!important;box-shadow:0 4px 12px rgba(37,99,235,.25)}

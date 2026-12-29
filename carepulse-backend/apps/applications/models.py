@@ -1,7 +1,4 @@
-"""Nurse job applications: the application and the emails sent about it.
-
-The nurse account made on approval lives in apps.nurses (NurseProfile.application links back here).
-"""
+"""Nurse job applications and nurse records, plus the emails sent about them."""
 import os
 import uuid
 
@@ -32,19 +29,20 @@ def resume_upload_path(instance, filename):
 
 
 class NurseApplication(BaseModel):
-    """nurse_applications: what the nurse typed in the job application form, plus its current status."""
+    """Application history and nurse professional details in one record."""
 
     full_name = models.CharField(max_length=120)
     email = models.EmailField(db_index=True)
     phone = models.CharField(max_length=13, db_index=True)  # E.164, e.g. +919876543210
-    qualification = models.CharField(max_length=120)
-    experience = models.CharField(max_length=120)  # free text, e.g. "3 Years in ICU"
-    location = models.CharField(max_length=80)
+    qualification = models.CharField(max_length=120, blank=True, default="")
+    experience = models.CharField(max_length=120, blank=True, default="")
+    location = models.CharField(max_length=80, blank=True, default="")
     job_id = models.CharField(max_length=60, blank=True)
     job_title = models.CharField(max_length=160, blank=True)
 
-    resume = models.FileField(upload_to=resume_upload_path, storage=private_storage, max_length=255)
-    resume_name = models.CharField(max_length=255)  # original file name, for the download
+    resume = models.FileField(upload_to=resume_upload_path, storage=private_storage, max_length=255,
+                              blank=True, default="")
+    resume_name = models.CharField(max_length=255, blank=True, default="")  # original file name, for the download
     resume_size = models.PositiveIntegerField(default=0)
 
     status = models.CharField(max_length=20, choices=ApplicationStatus.choices,
@@ -52,6 +50,24 @@ class NurseApplication(BaseModel):
     rejection_reason = models.TextField(blank=True)
     reviewed_by = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, blank=True,
                                     on_delete=models.SET_NULL, related_name="+")
+    user = models.OneToOneField(
+        settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.SET_NULL,
+        related_name="nurse_application",
+    )
+    is_manual = models.BooleanField(default=False, db_index=True)
+    nurse_id = models.CharField(max_length=20, null=True, blank=True, unique=True)
+    nurse_qualification = models.CharField(max_length=120, blank=True, default="")
+    nurse_experience = models.CharField(max_length=120, blank=True, default="")
+    specialization = models.CharField(max_length=120, blank=True, default="")
+    city = models.CharField(max_length=80, blank=True, default="")
+    preferred_shift = models.CharField(max_length=40, blank=True, default="")
+    registration_number = models.CharField(max_length=60, blank=True, default="")
+    nurse_created_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.SET_NULL, related_name="+"
+    )
+    legacy_profile_id = models.UUIDField(null=True, blank=True, unique=True)
+    nurse_profile_created_at = models.DateTimeField(null=True, blank=True)
+    nurse_profile_updated_at = models.DateTimeField(null=True, blank=True)
 
     class Meta:
         db_table = "nurse_applications"
@@ -87,7 +103,7 @@ class EmailNotificationLog(UUIDModel):
     """
 
     application = models.ForeignKey(NurseApplication, on_delete=models.CASCADE, related_name="email_logs")
-    nurse = models.ForeignKey("nurses.NurseProfile", null=True, blank=True, on_delete=models.SET_NULL,
+    nurse = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.SET_NULL,
                               related_name="email_logs")
     email = models.EmailField()
     subject = models.CharField(max_length=200)

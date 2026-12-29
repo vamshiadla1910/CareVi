@@ -1,0 +1,248 @@
+/* Component styles split from the page stylesheet (modules/website/jobs/pages/Jobs.css). */
+.jobs-hero-section {
+  position: relative;
+  display: flex;
+  align-items: center;
+  overflow: hidden;
+  min-height: calc(100vh - var(--navbar-height, 76px) - 28px);
+  min-height: calc(100svh - var(--navbar-height, 76px) - 28px);
+  padding: clamp(30px, 4vw, 52px) 0 24px;
+  background:
+    radial-gradient(ellipse at 88% 8%, rgba(129, 219, 207, 0.3), transparent 34%),
+    linear-gradient(125deg, #e9f7f6 0%, #f5fbfb 54%, #e6f3f5 100%);
+}
+
+.jobs-hero-content {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+  align-items: center;
+  gap: 24px 36px;
+}
+
+.jobs-hero-copy {
+  min-width: 0;
+}
+
+.jobs-hero-title {
+  max-width: 780px;
+  margin: 16px 0 12px;
+  color: #123044;
+  font-size: clamp(2.45rem, 5vw, 4.25rem);
+  font-weight: 750;
+  letter-spacing: -0.045em;
+  line-height: 1.08;
+  font-family: Inter, system-ui, sans-serif;
+}
+
+.jobs-hero-sub {
+  max-width: 760px;
+  margin: 0;
+  color: #506875;
+  font-size: clamp(1rem, 1.5vw, 1.13rem);
+  line-height: 1.6;
+}
+
+.jobs-hero-actions {
+  display: flex;
+  margin-top: 22px;
+}
+
+.jobs-hero-carousel {
+  width: 100%;
+  max-width: 620px;
+  justify-self: end;
+}
+
+.jobs-carousel-stage {
+  position: relative;
+  width: 100%;
+  height: 410px;
+  perspective: 1100px;
+  transform-style: preserve-3d;
+}
+
+.jobs-carousel-card {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: min(290px, 56%);
+  height: 370px;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.8);
+  border-radius: 20px;
+  background: #d7e9e9;
+  box-shadow: 0 18px 38px rgba(20, 61, 70, 0.2);
+  transform-style: preserve-3d;
+  transition:
+    transform 550ms cubic-bezier(0.2, 0.75, 0.25, 1),
+    opacity 550ms ease,
+    box-shadow 550ms ease;
+}
+
+.jobs-carousel-card::after {
+  position: absolute;
+  inset: 20% 0 0;
+  background: linear-gradient(180deg, transparent 0%, rgba(7, 31, 42, 0.12) 34%, rgba(7, 31, 42, 0.84) 100%);
+  content: "";
+}
+
+.jobs-carousel-card img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.jobs-carousel-card-copy {
+  position: absolute;
+  z-index: 1;
+  right: 16px;
+  bottom: 17px;
+  left: 16px;
+  color: #fff;
+}
+
+.jobs-carousel-card-copy span {
+  display: block;
+  margin-bottom: 5px;
+  color: rgba(255, 255, 255, 0.82);
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+}
+
+.jobs-carousel-card-copy h2 {
+  margin: 0;
+  color: #fff; /* global h2 colour otherwise makes this dark-on-dark */
+  font-size: 1.15rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.jobs-carousel-controls {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  margin-top: -1px;
+}
+
+.jobs-carousel-arrow {
+  display: inline-flex;
+  width: 34px;
+  height: 34px;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid rgba(8, 127, 140, 0.18);
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.82);
+  color: var(--jobs-primary-dark);
+  cursor: pointer;
+  transition: background-color 160ms ease, transform 160ms ease;
+}
+
+.jobs-carousel-arrow:hover {
+  background: #fff;
+  transform: translateY(-2px);
+}
+
+.jobs-carousel-arrow:focus-visible,
+.jobs-carousel-dot:focus-visible {
+  outline: 3px solid rgba(8, 127, 140, 0.35);
+  outline-offset: 3px;
+}
+
+.jobs-carousel-dots {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.jobs-carousel-dot {
+  width: 7px;
+  height: 7px;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: #a9c5c8;
+  cursor: pointer;
+  transition: width 180ms ease, background-color 180ms ease;
+}
+
+.jobs-perks-row {
+  display: flex;
+  grid-column: 1 / -1;
+  flex-wrap: wrap;
+  gap: 14px 30px;
+  margin-top: 0;
+  padding-top: 0;
+}
+
+.perk-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  color: #3f5967;
+  font-size: 0.91rem;
+  font-weight: 600;
+}
+
+.perk-item svg {
+  flex: 0 0 auto;
+  color: var(--jobs-primary);
+}
+
+@media (max-width: 980px) {
+  .jobs-hero-content {
+    grid-template-columns: 1fr;
+    gap: 22px;
+  }
+
+  .jobs-hero-carousel {
+    justify-self: center;
+  }
+
+  .jobs-hero-copy {
+    max-width: 780px;
+  }}
+
+@media (max-width: 600px) {
+
+  .jobs-hero-section {
+    padding: 36px 0 24px;
+  }
+
+  .jobs-carousel-stage {
+    height: 340px;
+  }
+
+  .jobs-carousel-card {
+    width: min(270px, 68%);
+    height: 300px;
+  }
+
+  .jobs-hero-title {
+    margin-top: 14px;
+    font-size: clamp(2.2rem, 11vw, 3rem);
+  }
+
+  .jobs-perks-row {
+    gap: 13px;
+    margin-top: 0;
+    padding-top: 14px;
+  }
+
+  .perk-item {
+    width: 100%;
+    font-size: 0.86rem;
+  }}
+
+@media (prefers-reduced-motion: reduce) {
+  .jobs-carousel-card,
+  .jobs-carousel-arrow,
+  .jobs-carousel-dot {
+    transition: none;
+  }}

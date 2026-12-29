@@ -1,0 +1,4 @@
+/* Component styles split from the page stylesheet (modules/admin/pages/NurseChangeRequests.css). */
+.replacement-header { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:16px; }
+.replacement-title { font-size:1.65rem; font-weight:800; margin-bottom:4px; }
+.replacement-subtitle { font-size:.92rem; margin:0; font-weight:600; }

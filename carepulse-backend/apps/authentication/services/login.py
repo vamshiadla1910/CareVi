@@ -13,6 +13,7 @@ from apps.common.exceptions import ServiceError, TooManyRequests
 from apps.common.rules import ensure
 from apps.common.utils import client_ip
 from apps.common.validators import normalize_indian_mobile
+from apps.nurses.models import account_email, check_account_password
 from apps.users.selectors import user_by_identifier
 
 from ..models import LoginAttempt
@@ -40,7 +41,7 @@ def _normalise_identifier(identifier):
 
 def _lock_key(user, typed):
     """Failures count per account (email and phone share one counter); unknown identifiers count as typed."""
-    return user.email if user else _normalise_identifier(typed)
+    return account_email(user) if user else _normalise_identifier(typed)
 
 
 def is_locked(key, ip):
@@ -71,7 +72,7 @@ def _password_matches(user, password):
     if user is None:
         make_password(password)  # same work as a real check, so timing does not reveal unknown accounts
         return False
-    return user.check_password(password)
+    return check_account_password(user, password)
 
 
 def login_with_password(*, identifier, password, request=None):

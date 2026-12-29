@@ -1,6 +1,7 @@
 import React from 'react';
 import Button from '../../../../components/Button/Button';
 import { RefreshCw } from 'lucide-react';
+import './ReplacementHeader.css';
 
 /** Page title and refresh. */
 export function ReplacementHeader({ fetchRequests, loading }) {

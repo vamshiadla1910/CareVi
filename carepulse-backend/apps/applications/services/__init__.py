@@ -7,7 +7,14 @@ emails      writes, previews and sends each email, and logs whether it was sent 
 status      locks the application and saves its new status
 """
 from .emails import preview_email
-from .review import StatusChange, change_status, resend_email
+from .review import StatusChange, change_status, create_nurse_credentials, resend_email
 from .submission import submit_application
 
-__all__ = ["StatusChange", "change_status", "preview_email", "resend_email", "submit_application"]
+__all__ = [
+    "StatusChange",
+    "change_status",
+    "create_nurse_credentials",
+    "preview_email",
+    "resend_email",
+    "submit_application",
+]

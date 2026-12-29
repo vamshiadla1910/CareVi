@@ -1,5 +1,6 @@
 import React from 'react';
 import { SYMBOLS } from '../../../../app/config/symbols';
+import './NurseProfileTop.css';
 
 /** Page title row. */
 export function NurseProfileTop() {

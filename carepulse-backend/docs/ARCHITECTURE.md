@@ -13,7 +13,8 @@ CarePulse is a **modular monolith**: one Django project and one database, split 
 | `nurses` | nurse profiles, creating nurse accounts | applications |
 | `applications` | nurse job applications, from form to account | - |
 | `catalog` | the services patients can book | bookings, reviews |
-| `bookings` | appointment requests | - |
+| `bookings` | appointment requests, nurse assignments, visits | - |
+| `replacements` | patient nurse-replacement requests and admin decisions | bookings, nurses |
 | `reviews` | ratings and reviews | - |
 | `notifications` | sending email | authentication, applications |
 | `audit` | who did what, and when | every module that changes data |

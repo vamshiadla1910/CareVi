@@ -43,10 +43,8 @@ export const AUTH_MESSAGES = {
   REGISTER_SUCCESS: 'Account created! Please sign in to continue.',
   REGISTER_FAILED: 'Registration failed',
   FORGOT_EMAIL_REQUIRED: 'Please enter your registered email address',
-  FORGOT_NEW_PASSWORD_REQUIRED: 'Please enter a new password',
-  FORGOT_CONFIRM_REQUIRED: 'Please confirm the new password',
-  FORGOT_SUCCESS: 'Your password has been updated. Please sign in.',
-  FORGOT_FAILED: 'Could not update the password. Please try again.',
+  FORGOT_SUCCESS: 'If that account exists, we sent a password reset link.',
+  FORGOT_FAILED: 'Could not request a reset link. Please try again.',
   RESET_SUCCESS: 'Your password has been set. Please sign in.',
   RESET_FAILED: 'Could not set the password. Please try again.',
 };

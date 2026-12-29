@@ -1,0 +1,58 @@
+/* Component styles split from the page stylesheet (modules/website/booking/pages/BookingHistory.css). */
+.request-history-message {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.65rem;
+  padding: 0.9rem 1rem;
+  border: 1px solid #CFE1EA;
+  border-radius: var(--radius-md);
+  background: linear-gradient(110deg, rgba(0, 140, 131, 0.08), rgba(37, 99, 235, 0.08));
+  color: #123B5D;
+  font-size: 0.9rem;
+  font-weight: 600;
+  line-height: 1.5;
+}
+
+.request-history-message svg {
+  flex: 0 0 auto;
+  color: #008C83;
+}
+
+.payment-action-hint {
+  color: var(--color-text-muted);
+  font-size: 0.8rem;
+  line-height: 1.4;
+}
+
+.booking-assigned-nurse {
+  display: flex;
+  align-items: flex-start;
+  gap: 1rem;
+  padding: 1rem;
+  border: 1px solid #B7E4D2;
+  border-radius: var(--radius-md);
+  background: #F0FDF7;
+}
+
+.booking-assigned-nurse-details {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+}
+
+.booking-assigned-nurse-id {
+  color: #047857;
+  font-family: monospace;
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+.booking-assigned-nurse-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem 0.85rem;
+  margin-top: 0.35rem;
+  color: var(--color-text-muted);
+  font-size: 0.78rem;
+}

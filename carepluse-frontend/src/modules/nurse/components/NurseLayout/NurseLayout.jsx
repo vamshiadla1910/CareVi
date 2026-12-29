@@ -2,7 +2,7 @@ import React, { useEffect } from 'react';
 import { Outlet, useLocation } from 'react-router-dom';
 import NurseSidebar from '../NurseSidebar/NurseSidebar';
 import NurseHeader from '../NurseHeader/NurseHeader';
-import useDashboardMenu from '../../../../components/Dashboard/useDashboardMenu';
+import useDashboardMenu from '../../../../hooks/useDashboardMenu';
 import './NurseLayout.css';
 import '../NurseSidebar/NurseSidebar.css';
 import '../NurseHeader/NurseHeader.css';

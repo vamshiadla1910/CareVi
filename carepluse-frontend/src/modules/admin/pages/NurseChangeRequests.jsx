@@ -9,6 +9,7 @@ import { useNurseChangeRequests } from '../data/useNurseChangeRequests';
 export function NurseChangeRequests() {
   const {
     actionNotes,
+    availableNurses,
     chosenReplacementNurse,
     fetchRequests,
     getStatusClass,
@@ -40,7 +41,7 @@ export function NurseChangeRequests() {
 
       {/* Details & Review Action Modal */}
       {selectedRequest && (
-        <ReplacementReviewModal actionNotes={actionNotes} chosenReplacementNurse={chosenReplacementNurse} getStatusClass={getStatusClass} handleStatusUpdate={handleStatusUpdate} selectedRequest={selectedRequest} setActionNotes={setActionNotes} setChosenReplacementNurse={setChosenReplacementNurse} setSelectedRequest={setSelectedRequest} updating={updating} />
+        <ReplacementReviewModal actionNotes={actionNotes} availableNurses={availableNurses} chosenReplacementNurse={chosenReplacementNurse} getStatusClass={getStatusClass} handleStatusUpdate={handleStatusUpdate} selectedRequest={selectedRequest} setActionNotes={setActionNotes} setChosenReplacementNurse={setChosenReplacementNurse} setSelectedRequest={setSelectedRequest} updating={updating} />
       )}
     </div>
   );

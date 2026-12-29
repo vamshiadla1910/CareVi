@@ -1,0 +1,19 @@
+/* Round profile photo / initials used in the website navbar */
+.navbar__avatar {
+  display: block;
+  flex-shrink: 0;
+  border-radius: 50%;
+  object-fit: cover;
+  background: #E8F7F5;
+}
+
+.navbar__avatar--initials {
+  display: grid;
+  place-items: center;
+  background: linear-gradient(135deg, #008C83, #2563EB);
+  color: #fff;
+  font-family: "Inter", sans-serif;
+  font-size: 14px;
+  font-weight: 800;
+  letter-spacing: .3px;
+}

@@ -2,6 +2,7 @@ import React from 'react';
 import Card from '../../../../components/Shared/Card/Card';
 import { RefreshCw, ShieldCheck, Phone, Eye } from 'lucide-react';
 import Button from '../../../../components/Button/Button';
+import './ReplacementTable.css';
 
 /** The nurse change requests table. */
 export function ReplacementTable({ getStatusClass, handleOpenModal, loading, requests }) {
@@ -38,7 +39,7 @@ export function ReplacementTable({ getStatusClass, handleOpenModal, loading, req
               {requests.map((req) => (
                 <tr key={req.id}>
                   <td data-label="Request ID">
-                    <span className="req-id-tag">{req.id}</span>
+                    <span className="req-id-tag">{req.reference || req.id}</span>
                   </td>
                   <td data-label="Patient Details">
                     <div className="patient-col">

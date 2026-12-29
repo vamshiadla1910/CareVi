@@ -1,0 +1,18 @@
+/* Component styles split from the page stylesheet (modules/website/services/pages/Services.css). */
+/* ---------- Cards glide up on scroll ----------
+   The outer box stays still (it is what we watch); the inner box moves.
+   Kept off .svc-card itself so its hover lift still works. */
+.svc-reveal,
+.svc-reveal-inner { display: grid; min-width: 0; }
+.svc-reveal-inner {
+  opacity: 0;
+  transform: translateY(70px);
+  transition: opacity .9s ease, transform .9s cubic-bezier(.2, .8, .2, 1);
+}
+/* two per row: the right-hand card follows just after the left */
+@media (min-width: 1101px) {
+  .svc-reveal:nth-child(even) .svc-reveal-inner { transition-delay: .15s; }}
+@media (max-width: 640px) {
+  .svc-reveal-inner { transform: translateY(45px); }}
+@media (prefers-reduced-motion: reduce) {
+  .svc-reveal-inner { opacity: 1; transform: none; transition: none; }}

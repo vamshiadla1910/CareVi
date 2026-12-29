@@ -1,0 +1,20 @@
+/* Component styles split from the page stylesheet (modules/nurse/pages/NurseProfile.css). */
+.nurse-profile-grid { display: grid; grid-template-columns: 1fr 360px; gap: 18px; margin-top: 18px; align-items: stretch; }
+.nurse-cred-card { background: #fff; border: 1px solid #E2E8F0; border-radius: 16px; padding: 24px; box-shadow: 0 2px 10px rgba(15,23,42,.04); height: 100%; box-sizing: border-box; }
+.nurse-cred-card h3 { margin: 0; font-size: 19px; color: #008C83; }
+.nurse-cred-sub { margin: 6px 0 0; font-size: 13.5px; color: #64748B; padding-bottom: 18px; border-bottom: 1px solid #F1F5F9; }
+.nurse-cred-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 22px 28px; margin-top: 20px; }
+.nurse-cred-grid label { display: block; font-size: 11px; font-weight: 800; letter-spacing: .6px; color: #64748B; margin-bottom: 6px; }
+.nurse-cred-grid b { font-size: 14.5px; color: #123B5D; font-weight: 700; }
+.nurse-cred-grid b.plain { color: #1E293B; font-weight: 600; }
+.nurse-right-col { display: flex; flex-direction: column; gap: 18px; height: 100%; }
+.nurse-compliance-card { background: #fff; border: 1px solid #E2E8F0; border-radius: 16px; padding: 22px; box-shadow: 0 2px 10px rgba(15,23,42,.04); flex: 1; }
+.nurse-compliance-card h3 { margin: 0 0 14px; font-size: 18px; color: #008C83; }
+.nurse-compliance-card ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 12px; }
+.nurse-compliance-card li { font-size: 13.5px; color: #334155; font-weight: 500; }
+.nurse-session-card { background: #fff; border: 1px solid #E2E8F0; border-top: 4px solid #F87171; border-radius: 16px; padding: 22px; box-shadow: 0 2px 10px rgba(15,23,42,.04); }
+.nurse-session-card h3 { margin: 0 0 8px; font-size: 18px; color: #008C83; }
+.nurse-session-card p { margin: 0 0 16px; font-size: 13.5px; line-height: 1.6; color: #64748B; }
+.nurse-signout-btn { width: 100%; border: none; background: #EF4444; color: #fff; border-radius: 10px; padding: 13px; font-size: 14px; font-weight: 800; cursor: pointer; font-family: inherit; }
+@media (max-width: 1000px) { .nurse-profile-grid { grid-template-columns: 1fr; } .nurse-right-col { flex-direction: row; } .nurse-compliance-card, .nurse-session-card { flex: 1; }}
+@media (max-width: 700px) { .nurse-cred-grid { grid-template-columns: 1fr; } .nurse-right-col { flex-direction: column; }}

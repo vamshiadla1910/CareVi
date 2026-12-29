@@ -1,0 +1,201 @@
+/* Home Page Styles */
+.home-page {
+  width: 100%;
+  overflow-x: hidden;
+  font-family: Inter, system-ui, sans-serif;
+}
+
+.container {
+  max-width: 1320px;
+  width: calc(100% - 40px);
+  margin: 0 auto;
+  box-sizing: border-box;
+}
+
+.home-services-section {
+  background-color: var(--color-light-bg);
+}
+
+.home-services-section .section-header-center,
+.home-nurses-section .section-header-center {
+  text-align: center;
+  max-width: 780px;
+  margin: 0 auto 3.5rem auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  transform: translateX(75px);
+}
+
+@media (max-width: 1024px) {
+  .home-services-section .section-header-center,
+  .home-nurses-section .section-header-center {
+    transform: translateX(30px);
+  }
+}
+
+@media (max-width: 768px) {
+  .home-services-section .section-header-center,
+  .home-nurses-section .section-header-center {
+    transform: translateX(0);
+  }
+}
+
+.home-services-section .section-header-center .section-badge,
+.home-nurses-section .section-header-center .section-badge {
+  align-self: center;
+  margin-bottom: 0.85rem;
+}
+
+.home-services-section .section-header-center .section-title,
+.home-nurses-section .section-header-center .section-title {
+  text-align: center;
+  width: 100%;
+  margin-left: auto;
+  margin-right: auto;
+  margin-bottom: 0.85rem;
+}
+
+.home-services-section .section-header-center .section-subtitle,
+.home-nurses-section .section-header-center .section-subtitle {
+  text-align: center;
+  margin-left: auto;
+  margin-right: auto;
+  margin-bottom: 0;
+}
+
+.view-services-cta {
+  margin-top: 2.75rem;
+  display: flex;
+  justify-content: center;
+}
+
+.services-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 1.75rem;
+}
+
+@media (max-width: 1024px) {
+  .services-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 640px) {
+  .services-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Home Nurses Section */
+.home-nurses-section {
+  background-color: var(--color-white);
+}
+
+.nurses-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 1.75rem;
+  margin-bottom: 2.5rem;
+}
+
+@media (max-width: 1024px) {
+  .nurses-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 640px) {
+  .nurses-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.view-team-cta {
+  padding-top: 1rem;
+}
+
+.section-badge {
+  display: inline-block;
+  background: linear-gradient(90deg, #008C83, #2563EB);
+  color: #fff;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 1.5px;
+  padding: 8px 16px;
+  border-radius: 999px;
+  box-shadow: 0 6px 16px rgba(0, 140, 131, 0.25);
+}
+
+.section-title {
+  font-size: 44px !important;
+  line-height: 1.1;
+  margin: 16px 0 14px;
+  letter-spacing: -1px;
+  font-weight: 800;
+  background: linear-gradient(90deg, #0a2540 0%, #008C83 45%, #2563EB 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  color: transparent;
+}
+
+.grad-text {
+  background: linear-gradient(90deg, #008C83, #2563EB, #00b8ad, #2563EB, #008C83);
+  background-size: 300% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  animation: gradMove 4s linear infinite;
+}
+
+@keyframes mattersUp {
+  from { opacity: 0; transform: translateY(30px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes mattersPop {
+  from { opacity: 0; transform: scale(0.9); }
+  to { opacity: 1; transform: scale(1); }
+}
+@keyframes mattersFloat {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-6px); }
+}
+@keyframes mattersBeat {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.25); }
+}
+@keyframes gradMove {
+  0% { background-position: 0% 50%; }
+  100% { background-position: 300% 50%; }
+}
+
+@media (max-width: 900px) {
+  .section-title { font-size: 32px !important; }
+}
+@media (max-width: 560px) {
+  .section-title { font-size: 28px !important; }
+}
+/* ===== FIX TITLE - Matters Not Far Right ===== */
+.why-care-matters-section h2,
+.matters-layout h2,
+.cp-nursing h2 {
+  text-align: left !important;
+  width: 100% !important;
+  max-width: 520px !important;
+  display: block !important;
+  white-space: normal !important;
+}
+
+.service-category-tag {
+  display: inline-block;
+  width: fit-content;
+  background: linear-gradient(90deg, #008C83, #2563EB);
+  color: #fff;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 1px;
+  padding: 6px 12px;
+  border-radius: 999px;
+}

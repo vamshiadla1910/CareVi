@@ -1,0 +1,135 @@
+.jobs-portal-page {
+  --jobs-ink: #172b3a;
+  --jobs-muted: #637582;
+  --jobs-primary: #087f8c;
+  --jobs-primary-dark: #066774;
+  --jobs-border: #dce7e9;
+  --jobs-surface: #ffffff;
+  --jobs-page:
+    radial-gradient(ellipse at 88% 8%, rgba(129, 219, 207, 0.3), transparent 34%),
+    linear-gradient(125deg, #e9f7f6 0%, #f5fbfb 54%, #e6f3f5 100%);
+  color: var(--jobs-ink);
+  background: var(--jobs-page);
+  font-family: inherit;
+}
+
+.jobs-portal-page * {
+  box-sizing: border-box;
+}
+
+.jobs-portal-page .container {
+  width: min(1160px, calc(100% - 48px));
+  margin-inline: auto;
+}
+
+.section-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 13px;
+  border: 1px solid rgba(8, 127, 140, 0.18);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.72);
+  color: var(--jobs-primary-dark);
+  font-size: 0.82rem;
+  font-weight: 700;
+  letter-spacing: 0.025em;
+}
+
+.jobs-carousel-card--0 {
+  z-index: 3;
+  opacity: 1;
+  box-shadow: 0 24px 44px rgba(20, 61, 70, 0.26);
+  transform: translate(-50%, -50%) translateZ(46px) scale(1);
+}
+
+.jobs-carousel-card--1 {
+  z-index: 2;
+  opacity: 0.88;
+  transform: translate(-50%, -50%) translateX(150px) translateZ(-68px) rotateY(-25deg) scale(0.82);
+}
+
+.jobs-carousel-card--2 {
+  z-index: 2;
+  opacity: 0.88;
+  transform: translate(-50%, -50%) translateX(-150px) translateZ(-68px) rotateY(25deg) scale(0.82);
+}
+
+.jobs-carousel-card--hidden {
+  z-index: 1;
+  opacity: 0;
+  pointer-events: none;
+  transform: translate(-50%, -50%) translateZ(-180px) scale(0.5);
+  visibility: hidden;
+}
+
+.jobs-carousel-dot.is-active {
+  width: 22px;
+  background: var(--jobs-primary);
+}
+
+.jobs-cards-grid > .jc { width: calc((100% - 52px) / 3); }
+
+@media (max-width: 1050px) {
+  .jobs-cards-grid > .jc { width: calc((100% - 26px) / 2); }
+}
+
+@media (max-width: 640px) {
+  .jobs-cards-grid > .jc { width: 100%; }
+}
+
+@media (max-width: 600px) {
+  .jobs-portal-page .container {
+    width: min(100% - 32px, 520px);
+  }
+
+  .jobs-carousel-card--1 {
+    transform: translate(-50%, -50%) translateX(90px) translateZ(-68px) rotateY(-25deg) scale(0.8);
+  }
+
+  .jobs-carousel-card--2 {
+    transform: translate(-50%, -50%) translateX(-90px) translateZ(-68px) rotateY(25deg) scale(0.8);
+  }
+}
+
+/* Clear dev's fixed floating navbar (18px top + 70px pill + 16px gap) */
+.jobs-portal-page { padding-top: 104px; }
+
+/* Hero sits right under the navbar: no full-screen height, small top gap */
+.jobs-portal-page .jobs-hero-section {
+  min-height: 0;
+  padding-top: 16px;
+}
+
+/* ===== MOBILE ===== */
+@media (max-width: 600px) {
+  /* global .container adds 24px padding on top of the width calc → 40px gutters */
+  .jobs-portal-page .container {
+    padding-inline: 0;
+  }
+
+  .jobs-portal-page { padding-top: 84px; }
+}
+
+/* ===== Heading above the job cards ===== */
+.jobs-portal-page .jobs-main-section {
+  padding-top: 48px;
+  scroll-margin-top: 72px; /* Explore Open Jobs: stop with the heading below the floating navbar */
+}
+
+@media (max-width: 600px) {
+  .jobs-portal-page .jobs-main-section { padding-top: 36px; }
+}
+
+/* Hero title in the website's teal-to-blue theme */
+.jobs-portal-page .jobs-hero-title {
+  padding-bottom: 0.12em; /* keeps the tail of "g" and "p" from being cut off */
+  background: linear-gradient(90deg, #007E76, #2563EB);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+@media (forced-colors: active) {
+  .jobs-portal-page .jobs-hero-title { background: none; color: CanvasText; }
+}

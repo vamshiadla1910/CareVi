@@ -1,5 +1,6 @@
 import React from 'react';
 import { SYMBOLS } from '../../../../app/config/symbols';
+import './StartVisitPopup.css';
 
 /** Start visit pop-up (selfie). */
 export function StartVisitPopup({ cameraError, cameraOn, canvasRef, capturePhoto, closeStart, photo, photoError, retakePhoto, startCamera, startPatient, submitAndStart, videoRef }) {

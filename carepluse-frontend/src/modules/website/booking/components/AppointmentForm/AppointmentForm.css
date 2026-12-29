@@ -1,0 +1,77 @@
+/* Component styles split from the page stylesheet (modules/website/booking/pages/BookAppointment.css). */
+/* Form Grid */
+.appointment-form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.15rem 1.5rem;
+}
+
+.appointment-form-grid > * { min-width: 0; }
+
+.form-group-full {
+  grid-column: span 2;
+}
+
+/* Submit row */
+.form-submit-full {
+  grid-column: span 2;
+  margin-top: 0.75rem;
+  /* centre the submit button instead of stretching it edge to edge */
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.appointment-submit-btn {
+  min-width: 300px;
+  padding-left: 2rem;
+  padding-right: 2rem;
+}
+
+/* Phones: hug the text so the button stays centred with space on both sides */
+@media (max-width: 640px) {
+  .appointment-submit-btn {
+    min-width: 0;
+    padding-left: 1.1rem;
+    padding-right: 1.1rem;
+    font-size: 0.86rem;
+  }}
+
+.submit-privacy-note {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  font-size: 0.8rem;
+  color: var(--color-text-light);
+  margin-top: 0.85rem;
+  text-align: center;
+}
+
+/* Responsive */
+@media (max-width: 860px) {
+  .appointment-form-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .form-group-full,
+  .form-submit-full {
+    grid-column: span 1;
+  }}
+
+@media (max-width: 576px) {
+
+  .appointment-form-grid {
+    gap: 1.15rem;
+  }}
+
+/* Grid */
+.appointment-form-grid{ display:grid; grid-template-columns:1fr 1fr; gap:18px 20px; }
+.form-group-full{ grid-column:1 / -1; }
+.phone-code{ font-weight:800; color:#123B5D; border-right:1px solid #dbe7f3; padding-right:10px; }
+.form-submit-full{ grid-column:1 / -1; text-align:center; margin-top:6px; }
+.appointment-submit-btn{ width:100%; max-width:420px; justify-content:center; }
+.submit-privacy-note{ display:flex; gap:6px; justify-content:center; align-items:center; color:#7a8a99; font-size:12.5px; margin-top:10px; }
+
+@media(max-width:860px){
+  .appointment-form-grid{ grid-template-columns:1fr; }}

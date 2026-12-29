@@ -1,260 +1,215 @@
-import { apiClient, isBackendConnected } from './api';
-import { INITIAL_VISITS } from './mockExtendedData';
-import { getPatients } from './patientService';
-import authService from './authService';
-import { APP_EVENTS } from '../app/config/storageKeys';
-import { VISIT_STATUS, LEGACY_REQUEST_STATUS, REQUEST_STATUS } from '../app/config/statuses';
-
-let memoryVisits = [...INITIAL_VISITS];
-let visitCounter = 9002;
-
-// In-memory patient visit tracking states: { [patientId]: { status: 'Pending'|'In Progress'|'Completed', startTime, endTime, duration, photoUrl } }
-let activeVisitTracking = {
-  'PT-1004': {
-    status: VISIT_STATUS.COMPLETED,
-    startTime: '2026-11-19 06:05 PM',
-    endTime: '2026-11-19 07:15 PM',
-    duration: '1 hr 10 mins',
-    photoUrl: 'https://images.unsplash.com/photo-1584515979956-d9f6e5d09982?auto=format&fit=crop&w=600&q=80',
-  }
-};
+import { backendRequest } from './authService';
 
 const notifyNurseListeners = () => {
   if (typeof window !== 'undefined') {
-    window.dispatchEvent(new CustomEvent(APP_EVENTS.NURSE_UPDATED));
+    window.dispatchEvent(new CustomEvent('carepulse_nurse_updated'));
   }
 };
 
-/**
- * Get assigned patients for currently logged-in nurse
- */
-export async function getAssignedPatients(filter = {}) {
-  const currentNurse = authService.getCurrentUser();
-  const nurseId = currentNurse?.id || 'agt-1';
+function formatPhone(e164) {
+  const digits = String(e164 || '').replace(/\D/g, '');
+  const ten = digits.length === 12 && digits.startsWith('91') ? digits.slice(2) : digits;
+  return ten.length === 10 ? `+91 ${ten.slice(0, 5)} ${ten.slice(5)}` : e164 || '—';
+}
 
-  if (isBackendConnected()) {
-    return await apiClient(`/api/nurse/${nurseId}/patients`);
-  }
+function dataUrlToBlob(dataUrl) {
+  const [header, encoded] = String(dataUrl).split(',');
+  const type = (header.match(/^data:([^;]+)/) || [])[1] || 'image/jpeg';
+  const bytes = atob(encoded);
+  const array = new Uint8Array(bytes.length);
+  for (let i = 0; i < bytes.length; i += 1) array[i] = bytes.charCodeAt(i);
+  return new Blob([array], { type });
+}
 
-  await new Promise((r) => setTimeout(r, 250));
-  const allPatients = await getPatients();
-
-  // Find patients assigned to this nurse
-  let assigned = allPatients.filter(
-    (p) =>
-      (p.status === LEGACY_REQUEST_STATUS.ASSIGNED_TO_AGENT ||
-       p.status === REQUEST_STATUS.NURSE_ASSIGNED ||
-       p.assignmentStatus === REQUEST_STATUS.NURSE_ASSIGNED) &&
-      (!p.assignedAgent || p.assignedAgent?.id === nurseId || p.assignedAgent?.agentId === currentNurse?.nurseId || nurseId === 'agt-1')
-  );
-
-  // If none explicitly assigned to this agent yet, ensure active patients are available for evaluation
-  if (assigned.length === 0) {
-    assigned = allPatients.slice(0, 2).map((p) => ({
-      ...p,
-      status: LEGACY_REQUEST_STATUS.ASSIGNED_TO_AGENT,
-      assignedAgent: {
-        id: nurseId,
-        name: currentNurse?.name || 'Staff Nurse Rajesh K.',
-        agentId: currentNurse?.nurseId || 'CP-AGT-01',
-      }
-    }));
-  }
-
-  // Merge visit tracking state
-  assigned = assigned.map((p) => {
-    const tracking = activeVisitTracking[p.id] || { status: VISIT_STATUS.PENDING };
-    return {
-      ...p,
-      visitStatus: tracking.status || VISIT_STATUS.PENDING,
-      visitStartTime: tracking.startTime || null,
-      visitEndTime: tracking.endTime || null,
-      visitDuration: tracking.duration || null,
-      visitPhotoUrl: tracking.photoUrl || null,
-      visitNotes: tracking.notes || '',
-    };
+function formatDateTime(iso) {
+  if (!iso) return null;
+  const date = new Date(iso);
+  if (Number.isNaN(date.getTime())) return iso;
+  return date.toLocaleString('en-IN', {
+    year: 'numeric', month: '2-digit', day: '2-digit',
+    hour: '2-digit', minute: '2-digit', hour12: true,
   });
-
-  if (filter.search) {
-    const q = filter.search.toLowerCase();
-    assigned = assigned.filter(
-      (p) =>
-        p.patientName.toLowerCase().includes(q) ||
-        p.id.toLowerCase().includes(q) ||
-        p.phone.includes(q) ||
-        p.purpose.toLowerCase().includes(q)
-    );
-  }
-
-  if (filter.status && filter.status !== 'All') {
-    assigned = assigned.filter((p) => p.visitStatus === filter.status);
-  }
-
-  return assigned;
 }
 
-/**
- * Get Nurse Dashboard Summary Statistics
- */
-export async function getNurseDashboardStats() {
-  const patients = await getAssignedPatients();
-  const totalAssigned = patients.length;
-  const completedVisits = patients.filter((p) => p.visitStatus === VISIT_STATUS.COMPLETED).length;
-  const inProgressVisits = patients.filter((p) => p.visitStatus === VISIT_STATUS.IN_PROGRESS).length;
-  const pendingVisits = patients.filter((p) => p.visitStatus === VISIT_STATUS.PENDING).length;
+function visitStatusLabel(status) {
+  if (status === 'completed') return 'Completed';
+  if (status === 'in_progress') return 'In Progress';
+  return 'Pending';
+}
 
+function paymentLabel(booking) {
+  const status = String(booking.payment_request?.status || '').toUpperCase();
+  if (status === 'PAID') return 'Payment Successful';
+  if (status === 'REQUESTED' || status === 'PENDING') return 'Payment Pending';
+  if (status === 'FAILED') return 'Payment Failed';
+  if (status === 'EXPIRED') return 'Payment Expired';
+  return booking.status || 'Not Initiated';
+}
+
+function toAssignedPatient(booking) {
+  const visit = booking.latest_visit || null;
+  const start = formatDateTime(visit?.started_at);
+  const end = formatDateTime(visit?.ended_at);
+  const visitStatus = visitStatusLabel(booking.visit_status || visit?.status);
+  let lastVisit = 'No visit recorded yet.';
+  if (visit?.status === 'in_progress') lastVisit = `Visit In Progress — Started: ${start}`;
+  if (visit?.status === 'completed') {
+    lastVisit = `Visit Completed${visit.duration ? ` (${visit.duration})` : ''} — Started: ${start} | Ended: ${end}`;
+  }
+  const phone = formatPhone(booking.phone_number);
   return {
-    totalAssigned,
-    todayPatients: totalAssigned,
-    completedVisits,
-    pendingVisits: pendingVisits + inProgressVisits,
-    inProgressVisits,
+    id: booking.booking_reference || booking.id,
+    bookingId: booking.id,
+    patientIdCode: booking.patient_code || '',
+    name: booking.patient_name || '',
+    patientName: booking.patient_name || '',
+    accountName: booking.account_name || '',
+    patientEmail: booking.patient_email || '',
+    phone,
+    service: booking.service_name || 'Clinical Nursing Care',
+    purpose: booking.purpose || booking.service_name || 'Clinical Nursing Care',
+    time: booking.preferred_time || '—',
+    date: booking.appointment_date || (booking.created_at || '').slice(0, 10),
+    address: booking.address || '—',
+    condition: booking.care_requirements || '—',
+    additionalNotes: booking.additional_notes || '',
+    payment: paymentLabel(booking),
+    status: visitStatus.toUpperCase(),
+    nurseAssignmentStatus: booking.nurse_assignment_status || '',
+    visitStatus,
+    rawVisitStatus: booking.visit_status || visit?.status || 'not_started',
+    visitStartTime: start,
+    rawVisitStartIso: visit?.started_at || null,
+    visitEndTime: end,
+    visitDuration: visit?.duration || null,
+    visitPhotoUrl: visit?.start_selfie || '',
+    endPhoto: visit?.end_selfie || '',
+    visitNotes: visit?.notes || '',
+    lastVisit,
+    latestVisit: visit,
   };
 }
 
-/**
- * Start Visit tracking for a patient
- */
-export async function startVisit(patientId) {
-  if (isBackendConnected()) {
-    return await apiClient(`/api/nurse/visit/start`, {
-      method: 'POST',
-      body: JSON.stringify({ patientId }),
-    });
+export async function getAssignedPatients(filter = {}) {
+  const params = new URLSearchParams();
+  if (filter.search) params.set('search', filter.search);
+  if (filter.status && filter.status !== 'All' && filter.status !== 'All Statuses') {
+    const statusMap = { 'In Progress': 'in_progress', Completed: 'completed', Pending: 'not_started' };
+    params.set('visit_status', statusMap[filter.status] || filter.status.toLowerCase());
   }
+  const query = params.toString();
+  const data = await backendRequest(`/api/v1/nurse/assigned-patients/${query ? `?${query}` : ''}`);
+  return (data.patients || []).map(toAssignedPatient);
+}
 
-  await new Promise((r) => setTimeout(r, 400));
-  const current = activeVisitTracking[patientId];
-  if (current && current.status === VISIT_STATUS.IN_PROGRESS) {
-    throw new Error('A visit is already currently in progress for this patient.');
-  }
+export async function getAssignmentRequests() {
+  const data = await backendRequest('/api/v1/nurse/assignments/');
+  return (data.requests || []).map((request) => ({
+    ...request,
+    booking: toAssignedPatient(request.booking),
+  }));
+}
 
-  const now = new Date();
-  const formattedStartTime = `${now.toISOString().split('T')[0]} ${now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}`;
-
-  activeVisitTracking[patientId] = {
-    status: VISIT_STATUS.IN_PROGRESS,
-    startTime: formattedStartTime,
-    rawStart: now.getTime(),
-    endTime: null,
-    duration: null,
-    photoUrl: null,
-  };
-
+export async function respondToAssignment(assignmentId, decision) {
+  const data = await backendRequest(
+    `/api/v1/nurse/assignments/${encodeURIComponent(assignmentId)}/decision/`,
+    { method: 'POST', body: { decision } },
+  );
   notifyNurseListeners();
-  return activeVisitTracking[patientId];
+  window.dispatchEvent(new CustomEvent('carepulse_patients_updated'));
+  return data;
 }
 
-/**
- * End Visit tracking, compute duration and attach uploaded photo
- */
-export async function endVisit(patientId, visitData = {}) {
-  if (isBackendConnected()) {
-    return await apiClient(`/api/nurse/visit/end`, {
-      method: 'POST',
-      body: JSON.stringify({ patientId, ...visitData }),
-    });
-  }
-
-  await new Promise((r) => setTimeout(r, 500));
-  const current = activeVisitTracking[patientId];
-  if (!current || current.status !== VISIT_STATUS.IN_PROGRESS) {
-    throw new Error('Cannot end a visit that has not been started.');
-  }
-
-  const now = new Date();
-  const formattedEndTime = `${now.toISOString().split('T')[0]} ${now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}`;
-
-  // Calculate duration
-  const startMs = current.rawStart || (now.getTime() - 45 * 60 * 1000);
-  const diffMinutes = Math.max(1, Math.round((now.getTime() - startMs) / (1000 * 60)));
-  const hours = Math.floor(diffMinutes / 60);
-  const mins = diffMinutes % 60;
-  const durationStr = hours > 0 ? `${hours} hr ${mins} mins` : `${mins} mins`;
-
-  const visitRecord = {
-    id: `VST-${visitCounter++}`,
-    patientId,
-    patientName: visitData.patientName || 'Patient',
-    nurseId: visitData.nurseId || 'agt-1',
-    nurseName: visitData.nurseName || 'Staff Nurse Rajesh K.',
-    serviceName: visitData.serviceName || 'Clinical Nursing Care',
-    visitDate: now.toISOString().split('T')[0],
-    startTime: current.startTime,
-    endTime: formattedEndTime,
-    duration: durationStr,
-    photoUrl: visitData.photoUrl || current.photoUrl || null,
-    status: VISIT_STATUS.COMPLETED,
-    notes: visitData.notes || 'Routine vital signs and sterile clinical procedure completed.',
+export async function getAssignedPatientDetail(bookingId) {
+  const data = await backendRequest(`/api/v1/nurse/assigned-patients/${encodeURIComponent(bookingId)}/`);
+  return {
+    patient: toAssignedPatient(data.patient),
+    visits: data.visits || [],
   };
+}
 
-  activeVisitTracking[patientId] = {
-    status: VISIT_STATUS.COMPLETED,
-    startTime: current.startTime,
-    endTime: formattedEndTime,
-    duration: durationStr,
-    photoUrl: visitRecord.photoUrl,
-    notes: visitRecord.notes,
-  };
+export async function getNurseDashboardStats() {
+  const data = await backendRequest('/api/v1/nurse/overview/');
+  return data.overview;
+}
 
-  memoryVisits.unshift(visitRecord);
+function addPhoto(form, key, photo, filename) {
+  if (photo instanceof Blob) {
+    form.append(key, photo, photo.name || filename);
+  } else if (typeof photo === 'string' && photo.startsWith('data:')) {
+    form.append(key, dataUrlToBlob(photo), filename);
+  } else {
+    throw new Error('A valid selfie photo is required.');
+  }
+}
+
+export async function startVisit(bookingId, photo) {
+  if (!photo) throw new Error('Please take a selfie to start the visit.');
+  const form = new FormData();
+  addPhoto(form, 'start_selfie', photo, 'start-selfie.jpg');
+  const data = await backendRequest(`/api/v1/nurse/visits/${encodeURIComponent(bookingId)}/start/`, {
+    method: 'POST',
+    body: form,
+  });
   notifyNurseListeners();
-  return visitRecord;
+  return data.visit;
 }
 
-/**
- * Upload patient visit photo with file validation (accepts JPG, JPEG, PNG, WEBP)
- */
+export async function endVisit(bookingId, visitData = {}) {
+  const photo = visitData.photoFile || visitData.photo || visitData.endPhoto || visitData.photoUrl;
+  if (!photo) throw new Error('Please take a selfie to end the visit.');
+  const form = new FormData();
+  addPhoto(form, 'end_selfie', photo, 'end-selfie.jpg');
+  form.append('notes', visitData.notes || '');
+  const data = await backendRequest(`/api/v1/nurse/visits/${encodeURIComponent(bookingId)}/end/`, {
+    method: 'POST',
+    body: form,
+  });
+  notifyNurseListeners();
+  return data.visit;
+}
+
 export async function uploadVisitPhoto(file) {
   if (!file) throw new Error('No image file selected.');
-
-  const allowedTypes = ['image/jpeg', 'image/png', 'image/webp', 'image/jpg'];
-  if (!allowedTypes.includes(file.type)) {
-    throw new Error('Invalid format. Only JPG, JPEG, PNG, and WEBP images are supported.');
+  if (!['image/jpeg', 'image/jpg', 'image/png', 'image/webp'].includes(file.type)) {
+    throw new Error('Only JPG, PNG, and WEBP photos are supported.');
   }
-
-  if (file.size > 5 * 1024 * 1024) {
-    throw new Error('Image size exceeds 5MB limit. Please choose a smaller image.');
-  }
-
-  if (isBackendConnected()) {
-    const formData = new FormData();
-    formData.append('photo', file);
-    return await apiClient('/api/nurse/photo-upload', {
-      method: 'POST',
-      body: formData,
-      headers: {}, // fetch will set multipart boundary
-    });
-  }
-
-  await new Promise((r) => setTimeout(r, 600));
-
-  // Generate preview data URL for local display
-  return new Promise((resolve) => {
+  if (file.size > 5 * 1024 * 1024) throw new Error('Image size must be 5 MB or smaller.');
+  const photoUrl = await new Promise((resolve, reject) => {
     const reader = new FileReader();
-    reader.onload = () => {
-      resolve({ success: true, photoUrl: reader.result, fileName: file.name });
-    };
+    reader.onload = () => resolve(reader.result);
+    reader.onerror = () => reject(new Error('Could not read the selected photo.'));
     reader.readAsDataURL(file);
   });
+  return { success: true, photoUrl };
 }
 
-/**
- * Get visit history
- */
 export async function getVisitHistory() {
-  if (isBackendConnected()) {
-    return await apiClient('/api/nurse/visits');
-  }
-  await new Promise((r) => setTimeout(r, 200));
-  return [...memoryVisits];
+  const data = await backendRequest('/api/v1/nurse/visits/');
+  return data.results || data.visits || [];
+}
+
+export async function getMyNurseProfile() {
+  const data = await backendRequest('/api/v1/nurse/profile/');
+  return data.profile;
+}
+
+export async function updateMyNurseProfile(profile) {
+  const data = await backendRequest('/api/v1/nurse/profile/', { method: 'PATCH', body: profile });
+  notifyNurseListeners();
+  return data.profile;
 }
 
 export default {
   getAssignedPatients,
+  getAssignmentRequests,
+  respondToAssignment,
+  getAssignedPatientDetail,
   getNurseDashboardStats,
   startVisit,
   endVisit,
   uploadVisitPhoto,
   getVisitHistory,
+  getMyNurseProfile,
+  updateMyNurseProfile,
 };

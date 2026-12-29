@@ -2,6 +2,7 @@ import React from 'react';
 import { getInitials } from '../../../../utils/image';
 import { Camera, X } from 'lucide-react';
 import { SYMBOLS } from '../../../../app/config/symbols';
+import './AdminProfileEditModal.css';
 
 /** Edit profile pop-up. */
 export function AdminProfileEditModal({ edit, handlePhotoChange, photoBusy, photoError, photoInputRef, saveProfile, saving, setEdit, setPhotoError, setShowEdit, signInChanged }) {

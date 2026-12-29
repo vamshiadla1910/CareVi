@@ -3,15 +3,23 @@ from datetime import timedelta
 from decimal import Decimal
 
 from django.core.exceptions import ValidationError as DjangoValidationError
+from django.urls import reverse
 from django.utils import timezone
 from rest_framework import serializers
 
 from apps.catalog.serializers import ServiceField
-from apps.common.validators import clean_person_name, normalize_indian_mobile
+from apps.common.constants import Role
+from apps.common.validators import (
+    clean_person_name,
+    format_indian_mobile,
+    normalize_indian_mobile,
+    validate_image_upload,
+)
+from apps.nurses.models import account_field, account_name, account_phone
 from apps.payments.models import PaymentRequest
 from apps.payments.serializers import PaymentRequestSerializer
 
-from .models import Booking
+from .models import Booking, NurseAssignment, Visit
 from .transitions import PATIENT_CANCELLABLE, allowed_next
 
 MAX_DAYS_AHEAD = 180  # appointments can be booked up to about six months ahead
@@ -101,11 +109,26 @@ class BookingSerializer(serializers.ModelSerializer):
     can_cancel = serializers.SerializerMethodField()
     next_statuses = serializers.SerializerMethodField()
     payment_request = serializers.SerializerMethodField()
+    patient_user_id = serializers.UUIDField(source="user.id", read_only=True)
+    patient_code = serializers.SerializerMethodField()
+    nurse_id = serializers.SerializerMethodField()
+    nurse_name = serializers.SerializerMethodField()
+    nurse_staff_id = serializers.SerializerMethodField()
+    nurse_phone = serializers.SerializerMethodField()
+    nurse_photo = serializers.SerializerMethodField()
+    nurse_specialization = serializers.SerializerMethodField()
+    nurse_qualification = serializers.SerializerMethodField()
+    nurse_experience = serializers.SerializerMethodField()
+    nurse_preferred_shift = serializers.SerializerMethodField()
+    assigned_at = serializers.SerializerMethodField()
+    nurse_assignment_status = serializers.SerializerMethodField()
+    visit_status = serializers.SerializerMethodField()
+    latest_visit = serializers.SerializerMethodField()
 
     class Meta:
         model = Booking
         fields = (
-            "id", "booking_reference",
+            "id", "booking_reference", "patient_user_id", "patient_code",
             "patient_name", "account_name", "patient_email", "phone_number",
             "service_id", "service_name", "purpose",
             "appointment_date", "preferred_time",
@@ -114,6 +137,11 @@ class BookingSerializer(serializers.ModelSerializer):
             "status", "status_label", "admin_notes",
             "can_cancel", "next_statuses",
             "payment_request",
+            "nurse_id", "nurse_name", "nurse_staff_id", "nurse_phone", "nurse_specialization",
+            "nurse_photo",
+            "nurse_qualification", "nurse_experience", "nurse_preferred_shift", "assigned_at",
+            "nurse_assignment_status",
+            "visit_status", "latest_visit",
             "created_at", "updated_at",
         )
         read_only_fields = fields
@@ -123,6 +151,9 @@ class BookingSerializer(serializers.ModelSerializer):
         if booking.latitude is None or booking.longitude is None:
             return ""
         return f"https://www.google.com/maps?q={booking.latitude:.6f},{booking.longitude:.6f}"
+
+    def get_patient_code(self, booking):
+        return f"PT-{str(booking.user_id).replace('-', '')[:6].upper()}"
 
     def get_can_cancel(self, booking):
         """True when the patient may still cancel it themselves."""
@@ -139,6 +170,156 @@ class BookingSerializer(serializers.ModelSerializer):
             return None
         return PaymentRequestSerializer(payment_request).data
 
+    def _visible_nurse(self, booking):
+        if not booking.nurse_id:
+            return None
+        request = self.context.get("request")
+        if request and getattr(request.user, "role", None) == Role.ADMIN:
+            return booking.nurse
+        if any(
+            assignment.nurse_id == booking.nurse_id
+            and assignment.is_active
+            and assignment.status == NurseAssignment.Status.ACCEPTED
+            for assignment in booking.nurse_assignments.all()
+        ):
+            return booking.nurse
+        return None
+
+    def _nurse_profile(self, booking):
+        nurse = self._visible_nurse(booking)
+        return nurse.nurse_credentials if nurse else None
+
+    def get_nurse_name(self, booking):
+        nurse = self._visible_nurse(booking)
+        return account_name(nurse) if nurse else ""
+
+    def get_nurse_staff_id(self, booking):
+        profile = self._nurse_profile(booking)
+        return (profile.nurse_id or "") if profile else ""
+
+    def get_nurse_phone(self, booking):
+        nurse = self._visible_nurse(booking)
+        return format_indian_mobile(account_phone(nurse)) if nurse else ""
+
+    def get_nurse_id(self, booking):
+        nurse = self._visible_nurse(booking)
+        return str(nurse.pk) if nurse else None
+
+    def get_nurse_photo(self, booking):
+        nurse = self._visible_nurse(booking)
+        return account_field(nurse, "avatar") if nurse else ""
+
+    def get_assigned_at(self, booking):
+        assigned_at = booking.assigned_at if self._visible_nurse(booking) else None
+        return assigned_at.isoformat() if assigned_at else None
+
+    def get_nurse_specialization(self, booking):
+        profile = self._nurse_profile(booking)
+        return profile.specialization if profile else ""
+
+    def get_nurse_qualification(self, booking):
+        profile = self._nurse_profile(booking)
+        return profile.qualification if profile else ""
+
+    def get_nurse_experience(self, booking):
+        profile = self._nurse_profile(booking)
+        return profile.experience if profile else ""
+
+    def get_nurse_preferred_shift(self, booking):
+        profile = self._nurse_profile(booking)
+        return profile.preferred_shift if profile else ""
+
+    def get_nurse_assignment_status(self, booking):
+        assignments = booking.nurse_assignments.all()
+        return assignments[0].status if assignments else None
+
+    def get_visit_status(self, booking):
+        visit = next(iter(booking.visits.all()), None)
+        return visit.status if visit else Visit.Status.NOT_STARTED
+
+    def get_latest_visit(self, booking):
+        visit = next(iter(booking.visits.all()), None)
+        return VisitSerializer(visit, context=self.context).data if visit else None
+
+
+class NurseAssignmentRequestSerializer(serializers.ModelSerializer):
+    booking = serializers.SerializerMethodField()
+    nurse_name = serializers.SerializerMethodField()
+
+    class Meta:
+        model = NurseAssignment
+        fields = ("id", "status", "assigned_at", "nurse_name", "booking")
+        read_only_fields = fields
+
+    def get_booking(self, assignment):
+        return BookingSerializer(assignment.booking, context=self.context).data
+
+    def get_nurse_name(self, assignment):
+        return account_name(assignment.nurse)
+
+
+class NurseAssignmentDecisionSerializer(serializers.Serializer):
+    decision = serializers.ChoiceField(
+        choices=(NurseAssignment.Status.ACCEPTED, NurseAssignment.Status.REJECTED)
+    )
+
+
+class VisitSerializer(serializers.ModelSerializer):
+    booking_id = serializers.UUIDField(source="booking.id", read_only=True)
+    booking_reference = serializers.CharField(source="booking.booking_reference", read_only=True)
+    patient_name = serializers.CharField(source="booking.patient_name", read_only=True)
+    service_name = serializers.CharField(source="booking.service.name", read_only=True)
+    nurse_id = serializers.UUIDField(source="nurse.id", read_only=True)
+    nurse_name = serializers.SerializerMethodField()
+    status_label = serializers.CharField(source="get_status_display", read_only=True)
+    duration_seconds = serializers.SerializerMethodField()
+    duration = serializers.SerializerMethodField()
+    start_selfie = serializers.SerializerMethodField()
+    end_selfie = serializers.SerializerMethodField()
+    end_photo = serializers.SerializerMethodField()
+
+    class Meta:
+        model = Visit
+        fields = (
+            "id", "booking", "booking_id", "booking_reference", "patient_name", "service_name",
+            "nurse_id", "nurse_name", "status", "status_label",
+            "started_at", "ended_at", "duration_seconds", "duration",
+            "start_selfie", "end_selfie", "end_photo", "notes", "created_at", "updated_at",
+        )
+        read_only_fields = fields
+
+    def get_duration_seconds(self, visit):
+        if not visit.started_at:
+            return None
+        end = visit.ended_at or timezone.now()
+        return max(0, int((end - visit.started_at).total_seconds()))
+
+    def get_nurse_name(self, visit):
+        return account_name(visit.nurse)
+
+    def get_duration(self, visit):
+        seconds = self.get_duration_seconds(visit)
+        if seconds is None or visit.ended_at is None:
+            return ""
+        minutes = max(1, round(seconds / 60))
+        hours, remainder = divmod(minutes, 60)
+        return f"{hours} hr {remainder} mins" if hours else f"{minutes} mins"
+
+    def _photo_url(self, visit, kind):
+        field = getattr(visit, f"{kind}_selfie")
+        if not field:
+            return ""
+        return reverse("nurse_portal:visit-photo", kwargs={"visit_id": visit.pk, "kind": kind})
+
+    def get_start_selfie(self, visit):
+        return self._photo_url(visit, "start")
+
+    def get_end_selfie(self, visit):
+        return self._photo_url(visit, "end")
+
+    def get_end_photo(self, visit):
+        return self.get_end_selfie(visit)
+
 
 class BookingStatusSerializer(serializers.Serializer):
     """Admin update: a new status, a note for the patient, or both."""
@@ -150,4 +331,40 @@ class BookingStatusSerializer(serializers.Serializer):
         if "status" not in data and "admin_notes" not in data:
             raise serializers.ValidationError("Send a new status, admin notes, or both.")
         return data
+
+
+class AssignNurseSerializer(serializers.Serializer):
+    nurse_id = serializers.CharField(max_length=64)
+
+
+class VisitStartSerializer(serializers.Serializer):
+    start_selfie = serializers.ImageField(
+        required=True, error_messages={"required": "Start selfie photo is required."}
+    )
+
+    def validate_start_selfie(self, value):
+        try:
+            validate_image_upload(value)
+        except DjangoValidationError as exc:
+            raise serializers.ValidationError(exc.messages) from None
+        return value
+
+
+class VisitEndSerializer(serializers.Serializer):
+    end_selfie = serializers.ImageField(required=True, error_messages={"required": "End selfie photo is required."})
+    notes = serializers.CharField(max_length=2000, trim_whitespace=True)
+
+    def validate_notes(self, value):
+        if not value:
+            raise serializers.ValidationError("Visit notes are required.")
+        return value
+
+    def validate_end_selfie(self, value):
+        if value is None:
+            return None
+        try:
+            validate_image_upload(value)
+        except DjangoValidationError as exc:
+            raise serializers.ValidationError(exc.messages) from None
+        return value
 

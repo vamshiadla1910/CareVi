@@ -35,6 +35,7 @@ export const ROUTES = {
   ADMIN_RATINGS: '/admin/ratings',
   ADMIN_NURSE_CHANGE_REQUESTS: '/admin/nurse-change-requests',
   ADMIN_JOB_APPLICATIONS: '/admin/job-applications',
+  ADMIN_NURSE_DETAILS: '/admin/nurse-details',
   ADMIN_NEW_NURSE: '/admin/new-nurse',
   ADMIN_PROFILE: '/admin/profile',
 

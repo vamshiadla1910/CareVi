@@ -1,0 +1,8 @@
+.track-app { background: var(--color-light-bg); min-height: 70vh; }
+.track-app-inner { max-width: 640px; }
+.track-app-title { color: var(--color-dark-blue); margin-bottom: 8px; }
+.track-app-sub { color: var(--color-text-muted); margin-bottom: 24px; }
+.track-app-pill-shortlisted, .track-app-pill-approved, .track-app-pill-email_sent { background: var(--color-success-bg); color: #047857; }
+.track-app-pill-rejected { background: #FEE2E2; color: #DC2626; }
+.track-app-progress li.done { color: var(--color-dark-blue); font-weight: 600; }
+.track-app-progress li.done .dot { background: var(--color-primary-blue); }

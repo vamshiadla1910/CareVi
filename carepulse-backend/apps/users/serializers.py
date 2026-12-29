@@ -11,6 +11,15 @@ from apps.common.validators import (
     normalize_indian_mobile,
     validate_avatar_data_url,
 )
+from apps.nurses.models import (
+    account_avatar,
+    account_email,
+    account_field,
+    account_name,
+    account_phone,
+    check_account_password,
+)
+from apps.users.selectors import email_is_registered, phone_is_registered
 
 from .models import User
 
@@ -40,22 +49,43 @@ PROFILE_OF_ROLE = {Role.PATIENT: "patient_profile", Role.ADMIN: "admin_profile"}
 class UserSerializer(serializers.ModelSerializer):
     """The signed-in user as the website sees it (camelCase, like the frontend)."""
 
-    name = serializers.CharField(source="full_name", read_only=True)
-    fullName = serializers.CharField(source="full_name", read_only=True)
+    name = serializers.SerializerMethodField()
+    fullName = serializers.SerializerMethodField()
+    email = serializers.SerializerMethodField()
+    avatar = serializers.SerializerMethodField()
     phone = serializers.SerializerMethodField()
     joinedDate = serializers.DateTimeField(source="date_joined", format="%B %Y", read_only=True)
     address = serializers.SerializerMethodField()
     department = serializers.SerializerMethodField()
     designation = serializers.SerializerMethodField()
+    nurseId = serializers.SerializerMethodField()
+    specialization = serializers.SerializerMethodField()
+    qualification = serializers.SerializerMethodField()
+    experience = serializers.SerializerMethodField()
+    city = serializers.SerializerMethodField()
+    preferredShift = serializers.SerializerMethodField()
 
     class Meta:
         model = User
         fields = ["id", "name", "fullName", "email", "phone", "role", "avatar", "joinedDate",
-                  "address", "department", "designation"]
+                  "address", "department", "designation", "nurseId", "specialization", "qualification",
+                  "experience", "city", "preferredShift"]
         read_only_fields = fields
 
     def get_phone(self, obj):
-        return format_indian_mobile(obj.phone)
+        return format_indian_mobile(account_phone(obj))
+
+    def get_email(self, obj):
+        return account_email(obj)
+
+    def get_name(self, obj):
+        return account_name(obj)
+
+    def get_fullName(self, obj):
+        return account_name(obj)
+
+    def get_avatar(self, obj):
+        return account_avatar(obj)
 
     def _profile_value(self, user, name):
         """A field from the profile of the user's own role; "" when that role does not have it."""
@@ -71,12 +101,40 @@ class UserSerializer(serializers.ModelSerializer):
     def get_designation(self, obj):
         return self._profile_value(obj, "designation")
 
+    def _nurse_value(self, user, field):
+        fields = {
+            "nurse_id": "nurse_id",
+            "specialization": "specialization",
+            "nurse_qualification": "qualification",
+            "nurse_experience": "experience",
+            "city": "city",
+            "preferred_shift": "preferred_shift",
+        }
+        return account_field(user, fields[field]) if user.role == Role.NURSE else ""
+
+    def get_nurseId(self, obj):
+        return self._nurse_value(obj, "nurse_id")
+
+    def get_specialization(self, obj):
+        return self._nurse_value(obj, "specialization")
+
+    def get_qualification(self, obj):
+        return self._nurse_value(obj, "nurse_qualification")
+
+    def get_experience(self, obj):
+        return self._nurse_value(obj, "nurse_experience")
+
+    def get_city(self, obj):
+        return self._nurse_value(obj, "city")
+
+    def get_preferredShift(self, obj):
+        return self._nurse_value(obj, "preferred_shift")
+
 
 class AvatarField(serializers.Field):
     """A profile photo sent as an uploaded file (multipart/form-data) or as a data URL string.
 
-    Either way the image is checked by its content (JPEG, PNG or WEBP only) and size, and kept as a
-    data URL in the existing User.avatar column. An empty string removes the photo.
+    Either way the image is checked by its content (JPEG, PNG or WEBP only) and size.
     """
 
     def to_internal_value(self, value):
@@ -149,7 +207,7 @@ class ProfileUpdateSerializer(serializers.Serializer):
     def validate_email(self, value):
         value = value.strip().lower()
         user = self.context["request"].user
-        if User.objects.filter(email__iexact=value).exclude(pk=user.pk).exists():
+        if email_is_registered(value, exclude_user=user):
             raise serializers.ValidationError("This email address is already used by another account.")
         return value
 
@@ -159,20 +217,20 @@ class ProfileUpdateSerializer(serializers.Serializer):
         except DjangoValidationError as exc:
             raise serializers.ValidationError(exc.messages[0]) from None
         user = self.context["request"].user
-        if User.objects.filter(phone=value).exclude(pk=user.pk).exists():
+        if phone_is_registered(value, exclude_user=user):
             raise serializers.ValidationError("This mobile number is already used by another account.")
         return value
 
     def validate(self, data):
         user = self.context["request"].user
-        changes_sign_in = (("email" in data and data["email"] != user.email)
-                           or ("phone" in data and data["phone"] != user.phone))
+        changes_sign_in = (("email" in data and data["email"] != account_email(user))
+                           or ("phone" in data and data["phone"] != account_phone(user)))
         if changes_sign_in:
             current = data.get("currentPassword") or ""
             if not current:
                 raise serializers.ValidationError(
                     {"currentPassword": "Enter your current password to change your email or mobile number."})
-            if not user.check_password(current):
+            if not check_account_password(user, current):
                 raise serializers.ValidationError({"currentPassword": "Your current password is incorrect."})
         data.pop("currentPassword", None)
         return data

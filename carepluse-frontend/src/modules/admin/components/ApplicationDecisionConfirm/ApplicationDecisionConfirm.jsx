@@ -2,6 +2,7 @@ import React from 'react';
 import { APPLICATION_ACTIONS as ACTIONS } from '../../data/adminData';
 import { APPLICATION_STATUS } from '../../../../app/config/statuses';
 import { SYMBOLS } from '../../../../app/config/symbols';
+import './ApplicationDecisionConfirm.css';
 
 /** Mail preview and send for shortlist / approve / reject. */
 export function ApplicationDecisionConfirm({ askConfirm, busy, confirm, decide, mail, mailError, reason, reasonError, setConfirm, setReason, setReasonError, viewApp }) {

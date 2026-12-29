@@ -1,0 +1,84 @@
+/* Component styles split from the page stylesheet (modules/website/booking/pages/BookingHistory.css). */
+/* Modal Booking Details */
+.modal-booking-details {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+.modal-nurse-highlight {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  background-color: var(--color-light-bg);
+  padding: 1rem;
+  border-radius: var(--radius-md);
+}
+
+.modal-nurse-photo {
+  width: 60px;
+  height: 60px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 2px solid var(--color-primary-blue);
+}
+
+.modal-nurse-role {
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: var(--color-primary-blue);
+  text-transform: uppercase;
+}
+
+.modal-nurse-highlight h4 {
+  font-size: 1.15rem;
+  color: var(--color-dark-blue);
+  margin: 0.15rem 0;
+}
+
+.modal-nurse-highlight p {
+  font-size: 0.85rem;
+  color: var(--color-text-muted);
+  margin: 0;
+}
+
+.modal-grid-two {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem;
+}
+
+.modal-box-full {
+  grid-column: 1 / -1;
+}
+
+.modal-info-box {
+  background-color: var(--color-white);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-sm);
+  padding: 0.75rem 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+}
+
+.m-label {
+  font-size: 0.725rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  color: var(--color-text-light);
+}
+
+.modal-info-box strong {
+  font-size: 0.95rem;
+  color: var(--color-dark-blue);
+}
+
+.modal-info-box p {
+  font-size: 0.875rem;
+  color: var(--color-text-main);
+  margin: 0;
+  line-height: 1.5;
+}
+
+.text-success { color: #059669; }

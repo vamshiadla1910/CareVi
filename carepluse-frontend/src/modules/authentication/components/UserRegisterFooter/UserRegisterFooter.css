@@ -1,0 +1,5 @@
+/* Component styles split from the page stylesheet (modules/authentication/pages/UserRegister.css). */
+.login-link {
+  font-weight: 700;
+  color: var(--color-primary-blue);
+}

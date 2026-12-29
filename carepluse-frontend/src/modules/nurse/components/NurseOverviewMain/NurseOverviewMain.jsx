@@ -1,9 +1,10 @@
 import React from 'react';
 import { ROUTES } from '../../../../app/config/routes';
 import { SYMBOLS } from '../../../../app/config/symbols';
+import './NurseOverviewMain.css';
 
 /** 3. Today's visits and the side panel. */
-export function NurseOverviewMain({ navigate }) {
+export function NurseOverviewMain({ navigate, patients, recentVisits }) {
   return (
     <section className="ov-main">
       {/* LEFT - TODAY'S PATIENTS */}
@@ -13,25 +14,24 @@ export function NurseOverviewMain({ navigate }) {
           <button type="button" onClick={() => navigate(ROUTES.NURSE_ASSIGNED_PATIENTS)}>View All Patients {SYMBOLS.ARROW_RIGHT}</button>
         </div>
     
-        <article className="ov-patient">
-          <div className="ov-patient-top">
-            <div className="ov-tags"><span className="ov-id">PT-1004</span><span className="ov-new">{SYMBOLS.SPARKLE} New Assignment</span></div>
-            <div className="ov-tags right"><span className="ov-pay">PAYMENT SUCCESSFUL</span><span className="ov-done">COMPLETED</span></div>
-          </div>
-    
-          <h4>Meenakshi Sundaram</h4>
-    
-          <div className="ov-patient-grid">
-            <div><span>{SYMBOLS.PHONE}</span><div><label>PHONE</label><b>+91 94440 33221</b></div></div>
-            <div><span>{SYMBOLS.HEART_OUTLINE}</span><div><label>SERVICE</label><b className="blue-text">Infusion / IV Therapy</b></div></div>
-            <div><span>{SYMBOLS.CLOCK_OUTLINE}</span><div><label>VISIT TIME</label><b>Evening 06:00 PM (Daily 1 Hour)</b></div></div>
-            <div><span>{SYMBOLS.LOCATION}</span><div><label>ADDRESS</label><b>24/B, Gandhi Nagar, Adyar, Chennai - 600020</b></div></div>
-          </div>
-    
-          <div className="ov-patient-btn">
-            <button type="button" onClick={() => navigate(ROUTES.NURSE_ASSIGNED_PATIENTS)}>{SYMBOLS.EYE} View Patient &amp; Track Visit</button>
-          </div>
-        </article>
+        {patients.length ? patients.map((patient) => (
+          <article className="ov-patient" key={patient.bookingId}>
+            <div className="ov-patient-top">
+              <div className="ov-tags"><span className="ov-id">{patient.patientIdCode || patient.id}</span><span className="ov-new">{SYMBOLS.SPARKLE} Assigned</span></div>
+              <div className="ov-tags right"><span className="ov-pay">{patient.payment}</span><span className="ov-done">{patient.visitStatus}</span></div>
+            </div>
+            <h4>{patient.name}</h4>
+            <div className="ov-patient-grid">
+              <div><span>{SYMBOLS.PHONE}</span><div><label>PHONE</label><b>{patient.phone}</b></div></div>
+              <div><span>{SYMBOLS.HEART_OUTLINE}</span><div><label>SERVICE</label><b className="blue-text">{patient.service}</b></div></div>
+              <div><span>{SYMBOLS.CLOCK_OUTLINE}</span><div><label>VISIT TIME</label><b>{patient.time}</b></div></div>
+              <div><span>{SYMBOLS.LOCATION}</span><div><label>ADDRESS</label><b>{patient.address}</b></div></div>
+            </div>
+            <div className="ov-patient-btn">
+              <button type="button" onClick={() => navigate(ROUTES.NURSE_ASSIGNED_PATIENTS)}>{SYMBOLS.EYE} View Patient &amp; Track Visit</button>
+            </div>
+          </article>
+        )) : <p>No patients are assigned for today.</p>}
       </div>
     
       {/* RIGHT - RECENT ACTIVITY */}
@@ -39,17 +39,19 @@ export function NurseOverviewMain({ navigate }) {
         <h3>Recent Clinical Activity</h3>
         <span className="ov-right-sub">Real-time updates on your visits and clinical logs</span>
     
-        <div className="ov-activity">
-          <span className="ov-act-ico">{SYMBOLS.CLIPBOARD}</span>
-          <div>
-            <b>Visit Completed for Meenakshi Sundaram</b>
-            <p>Infusion &amp; IV Antibiotic Therapy • Duration: 1 hr 10 mins</p>
-            <small>2026-11-19 07:15 PM</small>
+        {recentVisits.length ? recentVisits.map((visit) => (
+          <div className="ov-activity" key={visit.id}>
+            <span className="ov-act-ico">{SYMBOLS.CLIPBOARD}</span>
+            <div>
+              <b>Visit {visit.status_label || visit.status} for {visit.patient_name}</b>
+              <p>{visit.service_name || visit.booking_reference} {visit.duration ? `• Duration: ${visit.duration}` : ''}</p>
+              <small>{visit.ended_at ? new Date(visit.ended_at).toLocaleString() : visit.started_at ? new Date(visit.started_at).toLocaleString() : ''}</small>
+            </div>
           </div>
-        </div>
-    
+        )) : <p>No recent clinical activity.</p>}
+
         <div className="ov-success">
-          <b>{SYMBOLS.CHECK} Visit documentation completed — text record only, no image required.</b>
+          <b>{SYMBOLS.CHECK} Visit photos and notes are stored securely.</b>
         </div>
       </aside>
     </section>

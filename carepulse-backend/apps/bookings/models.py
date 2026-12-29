@@ -1,11 +1,14 @@
 """An appointment request made by a patient for one service from the catalogue."""
+import os
 import secrets
+import uuid
 
 from django.conf import settings
 from django.db import models
 from django.utils import timezone
 
 from apps.common.models import BaseModel
+from apps.common.storage import private_storage
 
 
 def new_booking_reference():
@@ -50,6 +53,21 @@ class Booking(BaseModel):
 
     status = models.CharField(max_length=10, choices=Status.choices, default=Status.PENDING, db_index=True)
     admin_notes = models.TextField(blank=True)
+    nurse = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        null=True,
+        blank=True,
+        on_delete=models.SET_NULL,
+        related_name="assigned_bookings",
+    )
+    assigned_at = models.DateTimeField(null=True, blank=True)
+    assigned_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        null=True,
+        blank=True,
+        on_delete=models.SET_NULL,
+        related_name="+",
+    )
 
     class Meta:
         db_table = "bookings"
@@ -75,3 +93,81 @@ class Booking(BaseModel):
                 reference = new_booking_reference()
             self.booking_reference = reference
         super().save(*args, **kwargs)
+
+
+class NurseAssignment(BaseModel):
+    """Current and historical nurse assignments for an approved, paid booking."""
+
+    class Status(models.TextChoices):
+        PENDING = "pending", "Pending"
+        ACCEPTED = "accepted", "Accepted"
+        REJECTED = "rejected", "Rejected"
+
+    booking = models.ForeignKey(Booking, on_delete=models.CASCADE, related_name="nurse_assignments")
+    nurse = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name="nurse_assignments"
+    )
+    assigned_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.SET_NULL, related_name="+"
+    )
+    assigned_at = models.DateTimeField(default=timezone.now)
+    ended_at = models.DateTimeField(null=True, blank=True)
+    is_active = models.BooleanField(default=True, db_index=True)
+    status = models.CharField(max_length=12, choices=Status.choices, default=Status.ACCEPTED, db_index=True)
+
+    class Meta:
+        db_table = "nurse_assignments"
+        ordering = ("-assigned_at", "-created_at")
+        constraints = [
+            models.UniqueConstraint(
+                fields=("booking",),
+                condition=models.Q(is_active=True),
+                name="one_active_nurse_assignment_per_booking",
+            ),
+        ]
+
+    def __str__(self):
+        state = "active" if self.is_active else "ended"
+        return f"{self.booking.booking_reference} - {self.nurse.nurse_credentials.full_name} ({state})"
+
+
+def visit_selfie_upload_path(instance, filename):
+    ext = os.path.splitext(filename)[1].lower() or ".jpg"
+    return f"visits/selfies/{timezone.now():%Y/%m}/{uuid.uuid4().hex}{ext}"
+
+
+class Visit(BaseModel):
+    """A nursing visit recorded by the nurse assigned to a booking."""
+
+    class Status(models.TextChoices):
+        NOT_STARTED = "not_started", "Not Started"
+        IN_PROGRESS = "in_progress", "In Progress"
+        COMPLETED = "completed", "Completed"
+
+    booking = models.ForeignKey(Booking, on_delete=models.CASCADE, related_name="visits")
+    nurse = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name="nurse_visits")
+    patient = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name="patient_visits")
+    status = models.CharField(max_length=20, choices=Status.choices, default=Status.NOT_STARTED, db_index=True)
+    started_at = models.DateTimeField(null=True, blank=True)
+    ended_at = models.DateTimeField(null=True, blank=True)
+    start_selfie = models.ImageField(
+        upload_to=visit_selfie_upload_path, storage=private_storage, null=True, blank=True, max_length=255
+    )
+    end_selfie = models.ImageField(
+        upload_to=visit_selfie_upload_path, storage=private_storage, null=True, blank=True, max_length=255
+    )
+    notes = models.TextField(blank=True)
+
+    class Meta:
+        db_table = "visits"
+        ordering = ("-started_at", "-created_at")
+        constraints = [
+            models.UniqueConstraint(
+                fields=("booking",),
+                condition=models.Q(status="in_progress"),
+                name="one_in_progress_visit_per_booking",
+            ),
+        ]
+
+    def __str__(self):
+        return f"Visit {self.booking.booking_reference} ({self.status})"

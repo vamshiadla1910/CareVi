@@ -2,8 +2,12 @@
 from django.core.exceptions import ValidationError as DjangoValidationError
 from rest_framework import serializers
 
+from apps.authentication.serializers import check_password_rules
 from apps.common.fields import PersonNameField, PhoneField
 from apps.common.validators import format_indian_mobile
+from apps.nurses.models import has_account_password
+from apps.users.models import User
+from apps.users.selectors import email_is_registered
 
 from .messages import APPLICANT_STATUS
 from .models import ApplicationStatus
@@ -69,6 +73,32 @@ class StatusChangeSerializer(serializers.Serializer):
     # Optional on approval: what the nurse profile lists as specialization (defaults to the job title).
     specialization = serializers.CharField(required=False, allow_blank=True, default="", max_length=120)
 
+class NurseCredentialsSerializer(serializers.Serializer):
+    """Login email and temporary password chosen by an admin for an approved nurse account."""
+
+    email = serializers.EmailField(max_length=254)
+    password = serializers.CharField(write_only=True, trim_whitespace=False, max_length=128)
+    confirmPassword = serializers.CharField(write_only=True, trim_whitespace=False, max_length=128)
+
+    def validate_email(self, value):
+        value = value.strip().lower()
+        user = self.context["user"]
+        if email_is_registered(value, exclude_user=user):
+            raise serializers.ValidationError("This login email is already in use.")
+        return value
+
+    def validate(self, attrs):
+        if attrs["password"] != attrs["confirmPassword"]:
+            raise serializers.ValidationError({"confirmPassword": "Passwords do not match."})
+        user = self.context["user"]
+        candidate = User(
+            email=attrs["email"],
+            full_name=user.nurse_credentials.full_name,
+            phone=user.nurse_credentials.phone,
+        )
+        check_password_rules(attrs["password"], candidate)
+        return attrs
+
 
 class EmailPreviewQuerySerializer(serializers.Serializer):
     status = StatusFilterField()
@@ -127,8 +157,7 @@ class ApplicationSerializer(serializers.Serializer):
         return obj.reviewed_by.full_name if obj.reviewed_by else None
 
     def get_nurseId(self, obj):
-        profile = getattr(obj, "nurse_profile", None)
-        return profile.nurse_id if profile else None
+        return obj.nurse_id or None
 
     def get_accountStatus(self, obj):
         """Read from the nurse's User (is_active + password set), never stored twice.
@@ -136,8 +165,8 @@ class ApplicationSerializer(serializers.Serializer):
         None: no account yet. pending_setup: approved, but the nurse has not set a password, so they
         cannot sign in. active: can sign in. inactive: switched off by an admin.
         """
-        profile = getattr(obj, "nurse_profile", None)
-        return profile and ACCOUNT_STATUS[profile.user.is_active, profile.user.has_usable_password()]
+        user = getattr(obj, "user", None)
+        return user and ACCOUNT_STATUS[user.is_active, has_account_password(user)]
 
 
 class EmailLogSerializer(serializers.Serializer):

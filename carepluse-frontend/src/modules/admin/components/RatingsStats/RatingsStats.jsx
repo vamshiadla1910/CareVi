@@ -2,6 +2,7 @@ import React from 'react';
 import Card from '../../../../components/Shared/Card/Card';
 import { MessageSquare, Star, Sparkles, AlertTriangle } from 'lucide-react';
 import { SYMBOLS } from '../../../../app/config/symbols';
+import './RatingsStats.css';
 
 /** Review counters. */
 export function RatingsStats({ stats }) {

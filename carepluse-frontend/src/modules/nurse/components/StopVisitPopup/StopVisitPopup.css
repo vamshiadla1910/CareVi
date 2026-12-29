@@ -1,0 +1,12 @@
+/* Component styles split from the page stylesheet (modules/nurse/pages/AssignedPatients.css). */
+.np-stop-modal { max-width: 440px; text-align: center; }
+.np-stop-icon { width: 54px; height: 54px; border-radius: 50%; background: #FEE2E2; color: #DC2626; font-size: 20px; display: flex; align-items: center; justify-content: center; margin: 10px auto; }
+.np-stop-modal h3 { margin: 0; font-size: 20px; color: #123B5D; }
+.np-stop-sub { font-size: 13px; color: #64748B; margin: 6px 0 0; }
+.np-stop-time { background: #F8FAFC; border-radius: 12px; padding: 14px; margin: 16px 0 0; display: flex; flex-direction: column; gap: 2px; }
+.np-stop-time span { font-size: 11px; font-weight: 800; letter-spacing: .6px; color: #64748B; }
+.np-stop-time b { font-size: 26px; color: #123B5D; }
+.np-stop-time small { font-size: 12px; color: #64748B; }
+.np-btn-stop { flex: 1.4; border: none; background: #DC2626; color: #fff; border-radius: 10px; padding: 12px; font-size: 14px; font-weight: 800; cursor: pointer; font-family: inherit; }
+.np-visit-notes { display: flex; flex-direction: column; gap: 6px; margin: 14px 0; text-align: left; color: #123B5D; font-size: 13px; font-weight: 700; }
+.np-visit-notes textarea { width: 100%; box-sizing: border-box; resize: vertical; border: 1px solid #CBD5E1; border-radius: 9px; padding: 10px; color: #123B5D; font: inherit; font-weight: 400; }

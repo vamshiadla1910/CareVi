@@ -1,0 +1,6 @@
+/* Component styles split from the page stylesheet (modules/admin/pages/NewNurse.css). */
+.nn-head{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap;margin-bottom:16px}
+.nn-head h2{margin:0 0 4px;font-size:21px;font-weight:800;background:linear-gradient(90deg,#008C83,#2563EB);-webkit-background-clip:text;background-clip:text;color:transparent}
+.nn-head p{margin:0;font-size:12.5px;color:#475569}
+.nn-head-btns{display:flex;gap:10px;flex-wrap:wrap}
+.nn-btn-outline{background:#fff!important;color:#2563EB!important;border:1px solid #BFDBFE!important}

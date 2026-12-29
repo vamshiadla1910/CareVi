@@ -3,6 +3,7 @@ import Modal from '../../../../components/Shared/Modal/Modal';
 import { REVIEW_CODES, REVIEW_STATUS } from '../../../../app/config/statuses';
 import Button from '../../../../components/Button/Button';
 import { Star } from 'lucide-react';
+import './ReviewDetailsModal.css';
 
 /** Review details pop-up with approve / hide. */
 export function ReviewDetailsModal({ changeStatus, saving, selectedReview, setSelectedReview }) {

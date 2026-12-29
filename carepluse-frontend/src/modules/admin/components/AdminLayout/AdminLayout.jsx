@@ -2,7 +2,7 @@ import React, { useEffect } from 'react';
 import { Outlet } from 'react-router-dom';
 import AdminSidebar from '../AdminSidebar/AdminSidebar';
 import AdminHeader from '../AdminHeader/AdminHeader';
-import useDashboardMenu from '../../../../components/Dashboard/useDashboardMenu';
+import useDashboardMenu from '../../../../hooks/useDashboardMenu';
 import './AdminLayout.css';
 
 export default function AdminLayout() {

@@ -22,6 +22,7 @@ export const ADMIN_SIDEBAR_LINKS = [
   { label: 'Ratings', path: ROUTES.ADMIN_RATINGS, icon: 'Star' },
   { label: 'Nurse Change Requests', path: ROUTES.ADMIN_NURSE_CHANGE_REQUESTS, icon: 'RefreshCw' },
   { label: 'Job Applications', path: ROUTES.ADMIN_JOB_APPLICATIONS, icon: 'Briefcase' },
+  { label: 'Nurse Details', path: ROUTES.ADMIN_NURSE_DETAILS, icon: 'Stethoscope' },
   { label: 'Settings', path: '/admin/settings', icon: 'Settings' },
   { label: 'Profile', path: ROUTES.ADMIN_PROFILE, icon: 'User' },
 ];
