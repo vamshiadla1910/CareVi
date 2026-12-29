@@ -7,7 +7,7 @@ from rest_framework.test import APIClient
 
 from apps.authentication.tests.helpers import PASSWORD, make_user, sign_in
 from apps.common.constants import AdminRole, Role
-from apps.users.models import User
+from apps.users.models import AdminProfile, User
 
 pytestmark = pytest.mark.django_db
 
@@ -21,12 +21,12 @@ ENV = {"ADMIN_EMAIL": "Boss@Example.com", "ADMIN_MOBILE": "98765 43219", "ADMIN_
 
 
 def test_creates_admin_who_can_sign_in():
-    user = script.create_superadmin(ENV)
-    assert user.email == "boss@example.com" and user.phone == "+919876543219"
-    assert user.role == Role.ADMIN and user.is_staff and user.is_superuser
-    assert user.admin_profile.admin_role == AdminRole.SUPER
-    assert user.check_password("Care-Pulse-Admin-2026")  # stored hashed
-    assert user.password != "Care-Pulse-Admin-2026"
+    account = script.create_superadmin(ENV)
+    assert account.email == "boss@example.com" and account.phone == "+919876543219"
+    assert account.role == Role.ADMIN and account.is_staff and account.is_superuser
+    assert account.admin_role == AdminRole.SUPER
+    assert account.check_password("Care-Pulse-Admin-2026")  # stored hashed
+    assert account.password != "Care-Pulse-Admin-2026"
 
     client = APIClient()
     res = sign_in(client, "boss@example.com", "Care-Pulse-Admin-2026", path="/api/v1/auth/admin/login/")
@@ -63,22 +63,27 @@ def test_second_run_does_not_create_another_admin():
     script.create_superadmin(ENV)
     with pytest.raises(script.AdminSetupError, match="already exists"):
         script.create_superadmin({**ENV, "ADMIN_EMAIL": "other@example.com", "ADMIN_MOBILE": "9876543218"})
-    assert User.objects.filter(role=Role.ADMIN).count() == 1
+    assert AdminProfile.objects.count() == 1
 
 
-def test_email_or_mobile_of_existing_patient_is_refused():
-    make_user(Role.PATIENT, email="boss@example.com", phone="9876500001")
-    with pytest.raises(script.AdminSetupError, match="already used"):
-        script.create_superadmin(ENV)
-    assert User.objects.get(email="boss@example.com").role == Role.PATIENT  # unchanged, not promoted
+def test_admin_may_share_email_and_phone_with_patient_accounts():
+    patient_email = make_user(Role.PATIENT, email="boss@example.com", phone="9876500001")
+    patient_phone = make_user(Role.PATIENT, email="other@example.com", phone="9876543219")
+
+    account = script.create_superadmin(ENV)
+
+    assert account.email == patient_email.email
+    assert account.phone == patient_phone.phone
+    assert User.objects.count() == 2
+    assert AdminProfile.objects.count() == 1
 
 
 def test_patient_cannot_use_admin_endpoints():
     make_user(Role.PATIENT, email="pat@example.com", phone="9876500001")
     client = APIClient()
     assert sign_in(client, "pat@example.com").status_code == 200
-    assert client.get("/api/v1/auth/admin/check/").status_code == 403
-    assert sign_in(APIClient(), "pat@example.com", path="/api/v1/auth/admin/login/").status_code == 403
+    assert client.get("/api/v1/auth/admin/check/").status_code in (401, 403)
+    assert sign_in(APIClient(), "pat@example.com", path="/api/v1/auth/admin/login/").status_code == 400
 
 
 def test_registration_cannot_create_an_admin():

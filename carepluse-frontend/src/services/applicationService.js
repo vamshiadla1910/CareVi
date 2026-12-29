@@ -9,6 +9,7 @@
  * work exactly like the rest of the site.
  */
 import { backendRequest } from './authService';
+import { adminBackendRequest } from './adminAuthService';
 import { APPLICATION_STATUS, APPLICATION_STATUS_LABELS } from '../app/config/statuses';
 
 const BASE = '/api/v1/applications/';
@@ -62,7 +63,8 @@ export async function listApplications({ status = 'All', search = '' } = {}) {
   if (status && status !== 'All') query.set('status', status);
   if (search.trim()) query.set('search', search.trim());
   const qs = query.toString();
-  const data = await backendRequest(`${BASE}${qs ? `?${qs}` : ''}`);
+  const querySuffix = { true: () => `?${qs}`, false: () => '' }[Boolean(qs)]();
+  const data = await adminBackendRequest(`${BASE}${querySuffix}`);
   return {
     count: data.count || 0,
     statusCounts: data.statusCounts || {},
@@ -72,7 +74,7 @@ export async function listApplications({ status = 'All', search = '' } = {}) {
 
 /** Admin: one application with emailLogs. */
 export async function getApplication(id) {
-  const data = await backendRequest(`${BASE}${id}/`);
+  const data = await adminBackendRequest(`${BASE}${id}/`);
   return data.application;
 }
 
@@ -82,7 +84,7 @@ export async function getApplication(id) {
  * reasonSlot marks where the rejection reason goes; delivered is false while the backend only prints emails.
  */
 export async function previewEmail(id, status) {
-  const data = await backendRequest(`${BASE}${id}/email-preview/?status=${encodeURIComponent(status)}`);
+  const data = await adminBackendRequest(`${BASE}${id}/email-preview/?status=${encodeURIComponent(status)}`);
   return data.email;
 }
 
@@ -92,12 +94,12 @@ export async function previewEmail(id, status) {
  * Returns { message, emailSent, application }.
  */
 export async function changeApplicationStatus(id, status, extra = {}) {
-  return backendRequest(`${BASE}${id}/status/`, { method: 'PATCH', body: { status, ...extra } });
+  return adminBackendRequest(`${BASE}${id}/status/`, { method: 'PATCH', body: { status, ...extra } });
 }
 
 /** Admin: send the email of the application's current status again. */
 export async function resendEmail(id) {
-  return backendRequest(`${BASE}${id}/resend-email/`, { method: 'POST' });
+  return adminBackendRequest(`${BASE}${id}/resend-email/`, { method: 'POST' });
 }
 
 /**
@@ -105,11 +107,14 @@ export async function resendEmail(id) {
  * Résumés are private files, so they come through the API with the admin's session, never a public URL.
  */
 export async function fetchResume(id) {
-  const get = () => fetch(`${BASE}${id}/resume/`, { credentials: 'same-origin' });
+  const get = () => fetch(`${BASE}${id}/resume/`, {
+    credentials: 'same-origin',
+    headers: { 'X-CareVi-Account': 'admin' },
+  });
   let res = await get();
   if (res.status === 401) {
     // Session expired: let backendRequest refresh it once (via a cheap admin call), then retry.
-    await backendRequest(`${BASE}${id}/`).catch(() => {});
+    await adminBackendRequest(`${BASE}${id}/`).catch(() => {});
     res = await get();
   }
   if (!res.ok) {

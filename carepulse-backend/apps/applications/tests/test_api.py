@@ -29,7 +29,8 @@ def _private_media(settings, tmp_path):
 def admin_client():
     make_user(Role.ADMIN, email="admin@example.com", phone="9876500010")
     client = APIClient()
-    assert sign_in(client, "admin@example.com").status_code == 200
+    assert sign_in(client, "admin@example.com", path="/api/v1/auth/admin/login/").status_code == 200
+    client.defaults["HTTP_X_CAREVI_ACCOUNT"] = "admin"
     return client
 
 
@@ -167,8 +168,8 @@ def test_only_admins_can_see_or_change_applications():
     make_user(Role.NURSE, email="n@example.com", phone="9876500020")
     nurse = APIClient()
     sign_in(nurse, "n@example.com")
-    assert nurse.get(URL).status_code == 403
-    assert move(nurse, app_id, "shortlisted").status_code == 403
+    assert nurse.get(URL).status_code in (401, 403)
+    assert move(nurse, app_id, "shortlisted").status_code in (401, 403)
 
 
 def test_duplicate_open_application_is_refused():

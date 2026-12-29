@@ -1,63 +1,102 @@
 import React, { createContext, useContext, useState, useEffect, useCallback } from 'react';
+import { useLocation } from 'react-router-dom';
 import authService from '../services/authService';
+import adminAuthService from '../services/adminAuthService';
 import { APP_EVENTS } from '../app/config/storageKeys';
 
 const AuthContext = createContext(null);
+const SESSION_SERVICES = {
+  true: {
+    getCurrent: adminAuthService.getCurrentAdmin,
+    fetchCurrent: adminAuthService.fetchCurrentAdmin,
+    logout: adminAuthService.logoutAdmin,
+    updateProfile: adminAuthService.updateAdminProfile,
+  },
+  false: {
+    getCurrent: authService.getCurrentUser,
+    fetchCurrent: authService.fetchCurrentUser,
+    logout: authService.logout,
+    updateProfile: authService.updateProfile,
+  },
+};
+
+function activeAuthService(adminRoute) {
+  return SESSION_SERVICES[adminRoute];
+}
 
 export function AuthProvider({ children }) {
-  // Start from the stored user so pages render immediately, then confirm with the backend.
-  const [user, setUser] = useState(authService.getCurrentUser());
+  const { pathname } = useLocation();
+  const isAdminRoute = pathname.startsWith('/admin');
+  const sessionService = activeAuthService(isAdminRoute);
+  const [user, setUser] = useState(sessionService.getCurrent());
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     let active = true;
-    if (!authService.getCurrentUser()) {
-      setLoading(false);
-      return undefined;
-    }
-    authService.fetchCurrentUser().then((current) => {
-      if (!active) return;
-      setUser(current);
-      setLoading(false);
-    });
+    setLoading(true);
+    sessionService.fetchCurrent().then((current) => {
+        ({ true: () => setUser(current), false: () => null })[active]();
+      }).finally(() => {
+        ({ true: () => setLoading(false), false: () => null })[active]();
+      });
     return () => { active = false; };
-  }, []);
+  }, [sessionService]);
 
   useEffect(() => {
-    const handleSessionExpired = () => setUser(null);
+    const handleSessionExpired = () => ({
+      true: () => null,
+      false: () => setUser(null),
+    }[isAdminRoute]());
+    const handleAdminSessionExpired = () => ({
+      true: () => setUser(null),
+      false: () => null,
+    }[isAdminRoute]());
     window.addEventListener(APP_EVENTS.SESSION_EXPIRED, handleSessionExpired);
-    return () => window.removeEventListener(APP_EVENTS.SESSION_EXPIRED, handleSessionExpired);
-  }, []);
+    window.addEventListener(APP_EVENTS.ADMIN_SESSION_EXPIRED, handleAdminSessionExpired);
+    return () => {
+      window.removeEventListener(APP_EVENTS.SESSION_EXPIRED, handleSessionExpired);
+      window.removeEventListener(APP_EVENTS.ADMIN_SESSION_EXPIRED, handleAdminSessionExpired);
+    };
+  }, [isAdminRoute]);
 
   const login = async (identifier, password, rememberMe) => {
-    const res = await authService.login(identifier, password, rememberMe);
-    setUser(res.user);
-    return res;
+    const response = await authService.login(identifier, password, rememberMe);
+    setUser(response.user);
+    return response;
   };
 
   const adminLogin = async (identifier, password, rememberMe) => {
-    const res = await authService.adminLogin(identifier, password, rememberMe);
-    setUser(res.user);
-    return res;
+    const response = await adminAuthService.adminLogin(identifier, password, rememberMe);
+    setUser(response.user);
+    return response;
   };
 
-  // Creates the account only; the person signs in afterwards on the Login page
   const register = async (userData) => authService.register(userData);
 
   const logout = useCallback(() => {
     setUser(null);
-    return authService.logout();
+    return sessionService.logout();
+  }, [sessionService]);
+
+  const adminLogout = useCallback(() => {
+    setUser(null);
+    return adminAuthService.logoutAdmin();
   }, []);
 
-  // Reload the signed-in user's profile from the server (e.g. when a profile page opens)
   const refreshUser = useCallback(async () => {
-    const current = await authService.fetchCurrentUser();
+    const current = await sessionService.fetchCurrent();
     setUser(current);
     return current;
-  }, []);
+  }, [sessionService]);
 
   const updateProfile = async (updatedData) => {
-    const updated = await authService.updateProfile(updatedData);
+    const updated = await sessionService.updateProfile(updatedData);
+    setUser(updated);
+    return updated;
+  };
+
+  const updateAdminProfile = async (updatedData) => {
+    const updated = await adminAuthService.updateAdminProfile(updatedData);
     setUser(updated);
     return updated;
   };
@@ -74,7 +113,9 @@ export function AuthProvider({ children }) {
         adminLogin,
         register,
         logout,
+        adminLogout,
         updateProfile,
+        updateAdminProfile,
         refreshUser,
         loading,
       }}
@@ -86,8 +127,8 @@ export function AuthProvider({ children }) {
 
 export function useAuth() {
   const context = useContext(AuthContext);
-  if (!context) {
-    throw new Error('useAuth must be used within an AuthProvider');
-  }
-  return context;
+  return {
+    true: () => context,
+    false: () => { throw new Error('useAuth must be used within an AuthProvider'); },
+  }[Boolean(context)]();
 }

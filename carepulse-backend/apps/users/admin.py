@@ -24,12 +24,6 @@ class UserEditForm(_PhoneCleanMixin, UserChangeForm):
         fields = "__all__"
 
 
-class AdminProfileInline(admin.StackedInline):
-    model = AdminProfile
-    can_delete = False
-    extra = 0
-
-
 @admin.register(User)
 class UserAdmin(BaseUserAdmin):
     form = UserEditForm
@@ -39,7 +33,6 @@ class UserAdmin(BaseUserAdmin):
     list_filter = ["role", "is_active", "is_staff"]
     search_fields = ["full_name", "email", "phone"]
     readonly_fields = ["date_joined", "last_login"]
-    inlines = [AdminProfileInline]
     fieldsets = (
         (None, {"fields": ("email", "phone", "password")}),
         ("Profile", {"fields": ("full_name", "role", "avatar")}),
@@ -48,6 +41,22 @@ class UserAdmin(BaseUserAdmin):
         ("Dates", {"fields": ("last_login", "date_joined")}),
     )
     add_fieldsets = (
-        (None, {"classes": ("wide",),
-                "fields": ("email", "phone", "full_name", "role", "password1", "password2")}),
+        (None, {
+            "classes": ("wide",),
+            "fields": ("email", "phone", "full_name", "role", "password1", "password2"),
+        }),
+    )
+
+
+@admin.register(AdminProfile)
+class AdminProfileAdmin(admin.ModelAdmin):
+    ordering = ["-date_joined"]
+    list_display = ["full_name", "email", "phone", "admin_role", "is_active", "date_joined"]
+    list_filter = ["admin_role", "is_active", "is_staff"]
+    search_fields = ["full_name", "email", "phone"]
+    readonly_fields = ["account_id", "password", "date_joined", "last_login", "updated_at"]
+    fields = (
+        "full_name", "email", "phone", "password", "avatar", "is_active", "is_staff", "is_superuser",
+        "admin_role", "department", "designation", "date_joined", "last_login", "updated_at",
+        "groups", "user_permissions",
     )

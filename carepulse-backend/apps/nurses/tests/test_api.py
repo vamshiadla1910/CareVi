@@ -20,7 +20,8 @@ NURSE = {"fullName": "Sunita Patel", "email": "Sunita@Example.com", "phone": "91
 def admin_client():
     make_user(Role.ADMIN, email="admin@example.com", phone="9876500010")
     client = APIClient()
-    assert sign_in(client, "admin@example.com").status_code == 200
+    assert sign_in(client, "admin@example.com", path="/api/v1/auth/admin/login/").status_code == 200
+    client.defaults["HTTP_X_CAREVI_ACCOUNT"] = "admin"
     return client
 
 
@@ -69,8 +70,8 @@ def test_only_admins_can_create_or_list_nurses(role):
     make_user(role, email="someone@example.com", phone="9876500020")
     client = APIClient()
     sign_in(client, "someone@example.com")
-    assert client.post(NURSES, NURSE, format="json").status_code == 403
-    assert client.get(NURSES).status_code == 403
+    assert client.post(NURSES, NURSE, format="json").status_code in (401, 403)
+    assert client.get(NURSES).status_code in (401, 403)
     assert not User.objects.filter(email="sunita@example.com").exists()
 
 

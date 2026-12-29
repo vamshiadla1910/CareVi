@@ -1,14 +1,20 @@
 import { backendRequest } from './authService';
+import { adminBackendRequest } from './adminAuthService';
 
 const PAYMENTS = '/api/v1/payments';
 const PAYMENT_REQUESTS = `${PAYMENTS}/request/`;
+
+function accountRequest(url, options) {
+  const isAdminRoute = window.location.pathname.startsWith('/admin');
+  return { true: adminBackendRequest, false: backendRequest }[isAdminRoute](url, options);
+}
 
 export async function createPaymentRequest({ patientId, amount, description, notes = '', dueDate = null }) {
   const numericAmount = Number(String(amount).replace(/[^0-9.]/g, ''));
   if (!Number.isFinite(numericAmount) || numericAmount <= 0) {
     throw new Error('Enter a valid payment amount.');
   }
-  const data = await backendRequest(PAYMENT_REQUESTS, {
+  const data = await accountRequest(PAYMENT_REQUESTS, {
     method: 'POST',
     body: {
       booking_reference: patientId,
@@ -25,12 +31,12 @@ export async function createPaymentRequest({ patientId, amount, description, not
 }
 
 export async function getPaymentById(paymentRequestId) {
-  const data = await backendRequest(`${PAYMENTS}/${paymentRequestId}/`);
+  const data = await accountRequest(`${PAYMENTS}/${paymentRequestId}/`);
   return data.payment_request || data.payment || null;
 }
 
 export async function getPaymentHistory() {
-  const data = await backendRequest(`${PAYMENTS}/`);
+  const data = await accountRequest(`${PAYMENTS}/`);
   const requests = Array.isArray(data)
     ? data
     : data.payment_requests || data.payments || data.results || [];
@@ -38,11 +44,11 @@ export async function getPaymentHistory() {
 }
 
 export async function createCashfreeCheckout(paymentRequestId) {
-  return backendRequest(`${PAYMENTS}/${paymentRequestId}/order/`, { method: 'POST', body: {} });
+  return accountRequest(`${PAYMENTS}/${paymentRequestId}/order/`, { method: 'POST', body: {} });
 }
 
 export async function verifyPaymentRequest(paymentRequestId) {
-  const data = await backendRequest(`${PAYMENTS}/${paymentRequestId}/verify/`, { method: 'POST', body: {} });
+  const data = await accountRequest(`${PAYMENTS}/${paymentRequestId}/verify/`, { method: 'POST', body: {} });
   return data.payment_request || data.payment || null;
 }
 

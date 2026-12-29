@@ -1,12 +1,12 @@
 """Everything other modules and the views may use from authentication, in one place.
 
 registration   new patient accounts
-login          email / mobile + password, lockout after repeated failures, admin-only sign-in
+login          patient and nurse email / mobile + password sign-in
 passwords      forgot, reset and change password
 password_links one-time links and the emails that carry them
 sessions       JWT access + refresh tokens, HttpOnly cookies, rotation, sign-out
 """
-from .login import login_admin, login_with_password
+from .login import login_with_password
 from .password_links import NEW_ACCOUNT_SUBJECT, password_email_body, reset_link_token_generator, send_password_email
 from .passwords import change_password, request_password_reset, reset_password, reset_password_by_email
 from .registration import register_patient
@@ -27,7 +27,6 @@ __all__ = [
     "end_all_sessions",
     "is_remembered",
     "issue_session",
-    "login_admin",
     "login_with_password",
     "logout",
     "password_email_body",

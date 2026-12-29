@@ -2,6 +2,7 @@
 from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.views import APIView
 
+from apps.authentication.admin_backends import AdminCookieJWTAuthentication
 from .permissions import IsAdmin
 
 
@@ -19,4 +20,5 @@ class PublicAPIView(APIView):
 class AdminAPIView(APIView):
     """Endpoints only a signed-in admin may call."""
 
+    authentication_classes = (AdminCookieJWTAuthentication,)
     permission_classes = (IsAuthenticated, IsAdmin)

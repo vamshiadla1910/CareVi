@@ -31,6 +31,8 @@ class Review(BaseModel):
     status = models.CharField(max_length=10, choices=Status.choices, default=Status.PENDING, db_index=True)
     reviewed_by = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.SET_NULL,
                                     related_name="+")
+    reviewed_by_admin = models.ForeignKey("users.AdminProfile", null=True, blank=True, on_delete=models.SET_NULL,
+                                          related_name="+")
     reviewed_at = models.DateTimeField(null=True, blank=True)
 
     class Meta:

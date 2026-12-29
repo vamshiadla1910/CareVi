@@ -7,6 +7,7 @@ from apps.authentication.tests.helpers import make_user, sign_in
 from apps.catalog.models import Service
 from apps.common.constants import Role
 from apps.reviews.models import Review
+from apps.users.models import AdminProfile
 
 pytestmark = pytest.mark.django_db
 
@@ -18,7 +19,12 @@ COMMENT = "The nurse was punctual, gentle and explained every step clearly."
 
 def client_for(user):
     client = APIClient()
-    assert sign_in(client, user.email).status_code == 200
+    path = {
+        True: "/api/v1/auth/admin/login/",
+        False: "/api/v1/auth/login/",
+    }[isinstance(user, AdminProfile)]
+    assert sign_in(client, user.email, path=path).status_code == 200
+    client.defaults.update({True: {"HTTP_X_CAREVI_ACCOUNT": "admin"}, False: {}}[isinstance(user, AdminProfile)])
     return client
 
 
@@ -130,7 +136,7 @@ def test_admin_lists_filters_and_approves(patient, admin, service):
     res = admin_client.patch(f"{REVIEWS}{target.id}/", {"status": "APPROVED"}, format="json")
     assert res.status_code == 200 and res.data["review"]["status"] == "APPROVED"
     target.refresh_from_db()
-    assert target.reviewed_by == admin and target.reviewed_at is not None
+    assert target.reviewed_by is None and target.reviewed_by_admin == admin and target.reviewed_at is not None
     assert AuditLog.objects.filter(action="review.status_changed").exists()
 
 
@@ -138,9 +144,9 @@ def test_patient_cannot_use_admin_endpoints(patient, service):
     client = client_for(patient)
     review(client, service)
     target = Review.objects.get()
-    assert client.get(REVIEWS).status_code == 403
-    assert client.get(STATS).status_code == 403
-    assert client.patch(f"{REVIEWS}{target.id}/", {"status": "APPROVED"}, format="json").status_code == 403
+    assert client.get(REVIEWS).status_code in (401, 403)
+    assert client.get(STATS).status_code in (401, 403)
+    assert client.patch(f"{REVIEWS}{target.id}/", {"status": "APPROVED"}, format="json").status_code in (401, 403)
     target.refresh_from_db()
     assert target.status == Review.Status.PENDING
 

@@ -10,6 +10,9 @@ class AuditLog(UUIDModel):
     actor = models.ForeignKey(
         settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.SET_NULL, related_name="audit_logs"
     )
+    admin_actor = models.ForeignKey(
+        "users.AdminProfile", null=True, blank=True, on_delete=models.SET_NULL, related_name="audit_logs"
+    )
     action = models.CharField(max_length=80, db_index=True)  # e.g. "auth.login", "user.registered"
     target_type = models.CharField(max_length=80, blank=True)
     target_id = models.CharField(max_length=64, blank=True)

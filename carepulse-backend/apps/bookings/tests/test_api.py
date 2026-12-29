@@ -10,6 +10,7 @@ from apps.authentication.tests.helpers import make_user, sign_in
 from apps.bookings.models import Booking
 from apps.catalog.models import Service
 from apps.common.constants import Role
+from apps.users.models import AdminProfile
 
 pytestmark = pytest.mark.django_db
 
@@ -23,7 +24,12 @@ def tomorrow(days=1):
 
 def client_for(user):
     client = APIClient()
-    assert sign_in(client, user.email).status_code == 200
+    path = {
+        True: "/api/v1/auth/admin/login/",
+        False: "/api/v1/auth/login/",
+    }[isinstance(user, AdminProfile)]
+    assert sign_in(client, user.email, path=path).status_code == 200
+    client.defaults.update({True: {"HTTP_X_CAREVI_ACCOUNT": "admin"}, False: {}}[isinstance(user, AdminProfile)])
     return client
 
 

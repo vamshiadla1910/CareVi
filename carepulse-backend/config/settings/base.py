@@ -123,7 +123,7 @@ PRIVATE_MEDIA_ROOT = Path(env("PRIVATE_MEDIA_ROOT", str(BASE_DIR / "private_medi
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
 REST_FRAMEWORK = {
-    "DEFAULT_AUTHENTICATION_CLASSES": ["apps.authentication.backends.CookieJWTAuthentication"],
+    "DEFAULT_AUTHENTICATION_CLASSES": ["apps.authentication.admin_backends.SplitAccountCookieJWTAuthentication"],
     "DEFAULT_PERMISSION_CLASSES": ["rest_framework.permissions.IsAuthenticated"],
     "DEFAULT_FILTER_BACKENDS": ["django_filters.rest_framework.DjangoFilterBackend"],
     "DEFAULT_PAGINATION_CLASS": "rest_framework.pagination.PageNumberPagination",
@@ -159,6 +159,9 @@ SIMPLE_JWT = {
 AUTH_COOKIE_ACCESS = "cp_access"
 AUTH_COOKIE_REFRESH = "cp_refresh"
 AUTH_COOKIE_REFRESH_PATH = "/api/v1/auth/"
+ADMIN_AUTH_COOKIE_ACCESS = "cp_admin_access"
+ADMIN_AUTH_COOKIE_REFRESH = "cp_admin_refresh"
+ADMIN_AUTH_COOKIE_REFRESH_PATH = "/api/v1/auth/admin/"
 AUTH_COOKIE_SECURE = env_bool("AUTH_COOKIE_SECURE", False)
 AUTH_COOKIE_SAMESITE = "Lax"
 

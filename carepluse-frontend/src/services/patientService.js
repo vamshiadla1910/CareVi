@@ -14,6 +14,7 @@ import { assignNurse } from './nurseAssignmentService';
 import { createBookingFromPatientAssignment } from './bookingService';
 import { createPaymentRequest, getPaymentHistory, verifyPaymentRequest } from './paymentService';
 import authService, { backendRequest } from './authService';
+import adminAuthService, { adminBackendRequest } from './adminAuthService';
 import { onOtherTabChange } from './sharedStore';
 import { STORAGE_KEYS, APP_EVENTS } from '../app/config/storageKeys';
 import { REQUEST_STATUS, PAYMENT_STATUS, PAYMENT_CODES, BOOKING_CODES, LEGACY_REQUEST_STATUS } from '../app/config/statuses';
@@ -83,7 +84,16 @@ function formatPhone(e164) {
 }
 
 function currentRole() {
-  return authService.getCurrentUser()?.role || null;
+  const isAdminRoute = window.location.pathname.startsWith('/admin');
+  return {
+    true: () => adminAuthService.getCurrentAdmin()?.role,
+    false: () => authService.getCurrentUser()?.role,
+  }[isAdminRoute]() || null;
+}
+
+function accountRequest(url, options) {
+  const isAdminRoute = window.location.pathname.startsWith('/admin');
+  return { true: adminBackendRequest, false: backendRequest }[isAdminRoute](url, options);
 }
 
 function paymentReference(payment) {
@@ -206,7 +216,7 @@ async function fetchAll(url) {
   let page = 1;
   for (;;) {
     const sep = url.includes('?') ? '&' : '?';
-    const data = await backendRequest(`${url}${sep}page=${page}`);
+    const data = await accountRequest(`${url}${sep}page=${page}`);
     all.push(...(data.results || []));
     if (!data.next) return all;
     page += 1;
@@ -217,7 +227,7 @@ async function fetchAll(url) {
 async function bookingIdFor(reference) {
   if (bookingIdByReference.has(reference)) return bookingIdByReference.get(reference);
   const list = currentRole() === 'admin' ? `${BOOKINGS}/` : `${BOOKINGS}/my-bookings/`;
-  const data = await backendRequest(`${list}?search=${encodeURIComponent(reference)}`);
+  const data = await accountRequest(`${list}?search=${encodeURIComponent(reference)}`);
   const match = (data.results || []).find((b) => b.booking_reference === reference);
   if (!match) throw new Error(`Patient request ${reference} not found.`);
   bookingIdByReference.set(reference, match.id);
@@ -229,7 +239,7 @@ async function changeStatus(reference, status, adminNotes) {
   const id = await bookingIdFor(reference);
   const body = { status };
   if (adminNotes !== undefined) body.admin_notes = adminNotes;
-  const res = await backendRequest(`${BOOKINGS}/${id}/status/`, { method: 'PATCH', body });
+  const res = await accountRequest(`${BOOKINGS}/${id}/status/`, { method: 'PATCH', body });
   return res.booking;
 }
 
@@ -283,7 +293,7 @@ export async function submitPatientRequest(data) {
   const hasPin = data.lat !== '' && data.lat != null && data.lng !== '' && data.lng != null;
   let res;
   try {
-    res = await backendRequest(`${BOOKINGS}/`, {
+    res = await accountRequest(`${BOOKINGS}/`, {
       method: 'POST',
       body: {
         patient_name: (data.patientName || '').trim(),
@@ -350,7 +360,7 @@ export async function getPatients(filter = {}) {
 /** One request by its reference (the owner or an admin). */
 export async function getPatientById(id) {
   const bookingId = await bookingIdFor(id);
-  const data = await backendRequest(`${BOOKINGS}/${bookingId}/`);
+  const data = await accountRequest(`${BOOKINGS}/${bookingId}/`);
   let booking = data.booking;
   if (!booking.payment_request) {
     const paymentRequests = await getPaymentHistory();

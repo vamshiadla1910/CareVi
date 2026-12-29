@@ -19,7 +19,7 @@ def _reset(client, email, new=NEW, confirm=None):
     return client.post(URL, {"email": email, "new_password": new, "confirm_password": confirm or new}, format="json")
 
 
-@pytest.mark.parametrize("role", [Role.PATIENT, Role.NURSE, Role.ADMIN])
+@pytest.mark.parametrize("role", [Role.PATIENT, Role.NURSE])
 def test_password_updated_for_every_role_and_nothing_else_changes(api, role):
     user = make_user(role, email="person@example.com", phone="9876500001", full_name="Ananya Rao")
     before = (user.email, user.role, user.full_name, user.phone, User.objects.count())
@@ -34,6 +34,33 @@ def test_password_updated_for_every_role_and_nothing_else_changes(api, role):
     assert (user.email, user.role, user.full_name, user.phone, User.objects.count()) == before
     assert len(mail.outbox) == 0  # no email sent
     assert sign_in(APIClient(), "person@example.com", password=NEW).status_code == 200
+
+
+def test_admin_only_account_is_not_reset_by_existing_password_apis(api):
+    admin = make_user(Role.ADMIN, email="person@example.com", phone="9876500001")
+
+    direct = _reset(api, admin.email)
+    emailed = api.post("/api/v1/auth/password/forgot/", {"identifier": admin.email}, format="json")
+
+    assert direct.status_code == 400
+    assert direct.data["message"] == "No account found with this email address."
+    assert emailed.status_code == 200
+    assert len(mail.outbox) == 0
+    admin.refresh_from_db()
+    assert admin.check_password(PASSWORD)
+
+
+def test_reset_with_shared_email_updates_only_the_patient_account(api):
+    patient = make_user(Role.PATIENT, email="shared@example.com", phone="9876500001")
+    admin = make_user(Role.ADMIN, email="shared@example.com", phone="9876500002")
+
+    response = _reset(api, patient.email)
+
+    assert response.status_code == 200
+    patient.refresh_from_db()
+    admin.refresh_from_db()
+    assert patient.check_password(NEW)
+    assert admin.check_password(PASSWORD)
 
 
 def test_unknown_email_rejected(api):

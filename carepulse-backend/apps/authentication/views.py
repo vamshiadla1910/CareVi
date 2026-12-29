@@ -10,6 +10,7 @@ from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from apps.common.views import AdminAPIView, PublicAPIView
+from apps.users.admin_serializers import AdminAccountSerializer
 from apps.users.models import User
 from apps.users.serializers import ProfileUpdateSerializer, UserSerializer
 from apps.users.services import update_profile
@@ -66,25 +67,11 @@ class LoginView(PublicAPIView):
         return _signed_in(user, s.validated_data["rememberMe"])
 
 
-class AdminLoginView(PublicAPIView):
-    """Admin portal sign-in: patients and nurses are refused before any session cookie is set."""
-
-    throttle_classes = (LoginThrottle,)
-
-    def post(self, request):
-        s = LoginSerializer(data=request.data)
-        s.is_valid(raise_exception=True)
-        user = services.login_admin(
-            identifier=s.validated_data["identifier"], password=s.validated_data["password"], request=request
-        )
-        return _signed_in(user, s.validated_data["rememberMe"])
-
-
 class AdminCheckView(AdminAPIView):
     """Admin-only endpoint: 200 for a signed-in admin, 403 for patients and nurses, 401 when signed out."""
 
     def get(self, request):
-        return Response({"success": True, "user": UserSerializer(request.user).data})
+        return Response({"success": True, "user": AdminAccountSerializer(request.user).data})
 
 
 class RefreshView(PublicAPIView):
@@ -195,5 +182,5 @@ class MeView(APIView):
 
 
 def _fresh(user):
-    """The user with their patient / admin profile loaded from the database (latest saved values)."""
-    return User.objects.select_related("patient_profile", "admin_profile").get(pk=user.pk)
+    """The patient or nurse account reloaded with any patient profile fields."""
+    return User.objects.select_related("patient_profile").get(pk=user.pk)

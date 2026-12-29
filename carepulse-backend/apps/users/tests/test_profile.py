@@ -14,6 +14,7 @@ from apps.users.models import AdminProfile, User
 pytestmark = pytest.mark.django_db
 
 ME = "/api/v1/auth/me/"
+ADMIN_ME = "/api/v1/auth/admin/me/"
 JPEG = b"\xff\xd8\xff\xe0" + b"\x00" * 200          # starts like a real JPEG file
 PNG = b"\x89PNG\r\n\x1a\n" + b"\x00" * 200
 JPEG_DATA_URL = "data:image/jpeg;base64," + base64.b64encode(JPEG).decode()
@@ -21,7 +22,11 @@ JPEG_DATA_URL = "data:image/jpeg;base64," + base64.b64encode(JPEG).decode()
 
 def client_for(user):
     client = APIClient()
-    assert sign_in(client, user.email).status_code == 200
+    path = {
+        True: "/api/v1/auth/admin/login/",
+        False: "/api/v1/auth/login/",
+    }[isinstance(user, AdminProfile)]
+    assert sign_in(client, user.email, path=path).status_code == 200
     return client
 
 
@@ -52,19 +57,19 @@ def test_patient_profile_is_saved_and_loaded_again(patient):
 
 def test_admin_department_and_designation_are_saved(admin):
     client = client_for(admin)
-    res = client.patch(ME, {"department": "Nursing Operations", "designation": "Clinical Administrator"},
+    res = client.patch(ADMIN_ME, {"department": "Nursing Operations", "designation": "Clinical Administrator"},
                        format="json")
     assert res.status_code == 200, res.data
-    profile = AdminProfile.objects.get(user=admin)
+    profile = AdminProfile.objects.get(pk=admin.pk)
     assert profile.department == "Nursing Operations" and profile.designation == "Clinical Administrator"
-    assert client_for(admin).get(ME).data["user"]["designation"] == "Clinical Administrator"
+    assert client_for(admin).get(ADMIN_ME).data["user"]["designation"] == "Clinical Administrator"
 
 
 def test_fields_of_other_roles_are_ignored(patient, admin):
     client_for(patient).patch(ME, {"department": "Hacked"}, format="json")
     assert client_for(patient).get(ME).data["user"]["department"] == ""
-    client_for(admin).patch(ME, {"address": "Somewhere 123"}, format="json")
-    assert not PatientProfile.objects.filter(user=admin).exists()
+    client_for(admin).patch(ADMIN_ME, {"address": "Somewhere 123"}, format="json")
+    assert not PatientProfile.objects.filter(user=patient, address="Somewhere 123").exists()
 
 
 def test_update_is_audited_without_values(patient):

@@ -52,6 +52,8 @@ class NurseApplication(BaseModel):
     rejection_reason = models.TextField(blank=True)
     reviewed_by = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, blank=True,
                                     on_delete=models.SET_NULL, related_name="+")
+    reviewed_by_admin = models.ForeignKey("users.AdminProfile", null=True, blank=True,
+                                          on_delete=models.SET_NULL, related_name="+")
 
     class Meta:
         db_table = "nurse_applications"

@@ -124,7 +124,11 @@ class ApplicationSerializer(serializers.Serializer):
         return bool(obj.resume)
 
     def get_reviewedBy(self, obj):
-        return obj.reviewed_by.full_name if obj.reviewed_by else None
+        reviewer = obj.reviewed_by or obj.reviewed_by_admin
+        return {
+            True: lambda: reviewer.full_name,
+            False: lambda: None,
+        }[bool(reviewer)]()
 
     def get_nurseId(self, obj):
         profile = getattr(obj, "nurse_profile", None)

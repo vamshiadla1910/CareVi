@@ -2,19 +2,19 @@
  * Admin-only nurse accounts — talks to the Django backend (/api/v1/nurses/).
  * Creating a nurse emails them a link to set their own password.
  */
-import { backendRequest } from './authService';
+import { adminBackendRequest } from './adminAuthService';
 
 const NURSES_URL = '/api/v1/nurses/';
 
 /** Every nurse account: { count, nurses: [...] } */
 export async function listNurses() {
-  const data = await backendRequest(NURSES_URL);
+  const data = await adminBackendRequest(NURSES_URL);
   return { count: data.count || 0, nurses: data.nurses || [] };
 }
 
 /** Create a nurse account. Returns { message, emailSent, nurse }. */
 export async function createNurse({ fullName, email, phone, experience, specialization, city, preferredShift, registrationNumber }) {
-  const data = await backendRequest(NURSES_URL, {
+  const data = await adminBackendRequest(NURSES_URL, {
     method: 'POST',
     body: { fullName, email, phone, experience, specialization, city, preferredShift, registrationNumber },
   });

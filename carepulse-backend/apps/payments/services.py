@@ -18,10 +18,18 @@ from django.utils import timezone
 from apps.audit.services import log_action
 from apps.bookings.models import Booking
 from apps.common.exceptions import ExternalServiceError, ServiceError
+from apps.users.models import AdminProfile, User
 
 from .models import CashfreeWebhookEvent, PaymentAttempt, PaymentRequest
 
 logger = logging.getLogger("carepulse")
+
+
+def _payment_actor_fields(admin):
+    return {
+        AdminProfile: {"requested_by": None, "requested_by_admin": admin},
+        User: {"requested_by": admin, "requested_by_admin": None},
+    }.get(type(admin), {"requested_by": None, "requested_by_admin": None})
 
 
 def _cashfree_base_url():
@@ -129,12 +137,13 @@ def create_payment_request(*, booking_reference, admin, amount, description="", 
             payment_request.notes = notes
             payment_request.due_at = due_at
             payment_request.status = PaymentRequest.Status.REQUESTED
-            payment_request.requested_by = admin
+            for name, value in _payment_actor_fields(admin).items():
+                setattr(payment_request, name, value)
             payment_request.save()
         else:
             payment_request = PaymentRequest.objects.create(
                 booking=booking,
-                requested_by=admin,
+                **_payment_actor_fields(admin),
                 amount=amount,
                 description=description,
                 notes=notes,

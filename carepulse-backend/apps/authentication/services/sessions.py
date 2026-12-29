@@ -7,6 +7,7 @@ refresh token  long-lived (7 days), sent only to /api/v1/auth/, and replaced eac
 Both live in HttpOnly cookies, so page scripts (and injected ones) can never read them.
 """
 from django.conf import settings
+from django.db import transaction
 from django.utils import timezone
 from rest_framework.exceptions import AuthenticationFailed
 from rest_framework_simplejwt.exceptions import TokenError
@@ -16,6 +17,7 @@ from rest_framework_simplejwt.tokens import RefreshToken
 
 from apps.audit.services import log_action
 from apps.users.models import User
+from apps.users.history import record_patient_account_event
 
 SESSION_ENDED_MESSAGE = "Your session has ended. Please sign in again."
 
@@ -62,7 +64,9 @@ def logout(*, raw_refresh, user=None, request=None):
     except TokenError:
         pass  # none sent, already expired, or already revoked
     if user is not None and user.is_authenticated:
-        log_action(actor=user, action="auth.logout", target=user, request=request)
+        with transaction.atomic():
+            log_action(actor=user, action="auth.logout", target=user, request=request)
+            record_patient_account_event(user, "logout", request=request)
 
 
 # ---- cookies

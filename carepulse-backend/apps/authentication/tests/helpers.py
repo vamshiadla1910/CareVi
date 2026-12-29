@@ -3,16 +3,25 @@ import re
 from urllib.parse import parse_qs, urlparse
 
 from apps.common.constants import Role
-from apps.users.models import User
+from apps.users.models import AdminProfile, User
 
 PASSWORD = "Care-Pulse-2026"
 
 
 def make_user(role=Role.PATIENT, email="patient@example.com", phone="9876500001", password=PASSWORD,
               full_name="Test Person"):
-    if role == Role.ADMIN:
-        return User.objects.create_superuser(email=email, phone=phone, password=password, full_name=full_name)
-    return User.objects.create_user(email=email, phone=phone, password=password, full_name=full_name, role=role)
+    creators = {
+        Role.ADMIN: lambda: AdminProfile.objects.create_superuser(
+            email=email, phone=phone, password=password, full_name=full_name,
+        ),
+        Role.PATIENT: lambda: User.objects.create_user(
+            email=email, phone=phone, password=password, full_name=full_name, role=role,
+        ),
+        Role.NURSE: lambda: User.objects.create_user(
+            email=email, phone=phone, password=password, full_name=full_name, role=role,
+        ),
+    }
+    return creators[role]()
 
 
 def sign_in(client, identifier, password=PASSWORD, path="/api/v1/auth/login/", **extra):

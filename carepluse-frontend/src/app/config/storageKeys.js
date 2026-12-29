@@ -4,6 +4,7 @@
 // localStorage / sessionStorage keys, and the IndexedDB database used for uploaded files
 export const STORAGE_KEYS = {
   SESSION_USER: 'carepulse_session_user',
+  SESSION_ADMIN_USER: 'carepulse_admin_session_user',
   PROFILE_EXTRAS: 'carepulse_profile_extras',
   BOOKING_DRAFT: 'carepulse_booking_draft',
   LATEST_REQUEST_ID: 'carepulse_latest_request_id',
@@ -22,6 +23,7 @@ export const STORAGE_KEYS = {
 // window events: one part of the website tells the others that something changed
 export const APP_EVENTS = {
   SESSION_EXPIRED: 'carepulse-session-expired',
+  ADMIN_SESSION_EXPIRED: 'carepulse-admin-session-expired',
   PATIENTS_UPDATED: 'carepulse_patients_updated',
   BOOKINGS_UPDATED: 'carepulse_bookings_updated',
   PAYMENTS_UPDATED: 'carepulse_payments_updated',

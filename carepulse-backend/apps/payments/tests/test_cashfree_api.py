@@ -18,6 +18,7 @@ from apps.common.exceptions import ExternalServiceError
 from apps.common.constants import Role
 from apps.payments.models import CashfreeWebhookEvent, PaymentAttempt, PaymentRequest
 from apps.payments.services import cashfree_api_request
+from apps.users.models import AdminProfile
 
 pytestmark = pytest.mark.django_db
 
@@ -28,7 +29,12 @@ WEBHOOK = f"{PAYMENTS}webhook/cashfree/"
 
 def client_for(user):
     client = APIClient()
-    assert sign_in(client, user.email).status_code == 200
+    path = {
+        True: "/api/v1/auth/admin/login/",
+        False: "/api/v1/auth/login/",
+    }[isinstance(user, AdminProfile)]
+    assert sign_in(client, user.email, path=path).status_code == 200
+    client.defaults.update({True: {"HTTP_X_CAREVI_ACCOUNT": "admin"}, False: {}}[isinstance(user, AdminProfile)])
     return client
 
 
@@ -68,7 +74,7 @@ def approved_booking(patient):
 def create_request(admin, booking, amount="1250.00"):
     return PaymentRequest.objects.create(
         booking=booking,
-        requested_by=admin,
+        **{True: {"requested_by_admin": admin}, False: {"requested_by": admin}}[isinstance(admin, AdminProfile)],
         amount=amount,
         description="Nursing service advance",
     )

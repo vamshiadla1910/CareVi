@@ -25,6 +25,9 @@ class NurseProfile(BaseModel):
     created_by = models.ForeignKey(
         settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.SET_NULL, related_name="+"
     )
+    created_by_admin = models.ForeignKey(
+        "users.AdminProfile", null=True, blank=True, on_delete=models.SET_NULL, related_name="+"
+    )
 
     class Meta:
         db_table = "nurse_profiles"

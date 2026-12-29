@@ -18,11 +18,18 @@ def create_review(*, user, data, request=None):
 def set_review_status(*, review, status, admin, request=None):
     """Admin: approve (show on the website), hide, or move back to pending."""
     old = review.status
-    if old != status:
-        review.status = status
-        review.reviewed_by = admin
-        review.reviewed_at = timezone.now()
-        review.save(update_fields=["status", "reviewed_by", "reviewed_at", "updated_at"])
-        log_action(actor=admin, action="review.status_changed", target=review, request=request,
-                   metadata={"reference": review.reference, "from": old, "to": status})
+    {
+        True: lambda: _save_review_status(review, status, admin, request, old),
+        False: lambda: None,
+    }[old != status]()
     return review
+
+
+def _save_review_status(review, status, admin, request, old):
+    review.status = status
+    review.reviewed_by = None
+    review.reviewed_by_admin = admin
+    review.reviewed_at = timezone.now()
+    review.save(update_fields=["status", "reviewed_by", "reviewed_by_admin", "reviewed_at", "updated_at"])
+    log_action(actor=admin, action="review.status_changed", target=review, request=request,
+               metadata={"reference": review.reference, "from": old, "to": status})

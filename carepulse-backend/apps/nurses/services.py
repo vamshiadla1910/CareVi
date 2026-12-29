@@ -9,12 +9,19 @@ from apps.authentication.services import send_password_email
 from apps.common.constants import Role
 from apps.common.exceptions import ServiceError
 from apps.common.rules import ensure
-from apps.users.models import User
+from apps.users.models import AdminProfile, User
 from apps.users.selectors import email_is_registered, phone_is_registered
 
 from .models import NurseProfile
 
 logger = logging.getLogger("carepulse")
+
+
+def _creator_fields(created_by):
+    return {
+        AdminProfile: {"created_by": None, "created_by_admin": created_by},
+        User: {"created_by": created_by, "created_by_admin": None},
+    }.get(type(created_by), {"created_by": None, "created_by_admin": None})
 
 
 def next_nurse_id():
@@ -56,7 +63,7 @@ def create_nurse_account(*, full_name, email, phone, specialization, city, creat
                 city=city,
                 preferred_shift=preferred_shift,
                 registration_number=registration_number,
-                created_by=created_by,
+                **_creator_fields(created_by),
             )
     except IntegrityError:
         raise ServiceError("An account with this email or mobile number already exists, "

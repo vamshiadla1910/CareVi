@@ -6,6 +6,7 @@
  * - The website shows only approved reviews (first name + initial, no contact details).
  */
 import { backendRequest } from './authService';
+import { adminBackendRequest } from './adminAuthService';
 import { STORAGE_KEYS, APP_EVENTS } from '../app/config/storageKeys';
 import { REVIEW_STATUS } from '../app/config/statuses';
 
@@ -82,7 +83,7 @@ export async function getReviews(filters = {}) {
   let page = 1;
   for (;;) {
     query.set('page', String(page));
-    const data = await backendRequest(`${REVIEWS}/?${query.toString()}`);
+    const data = await adminBackendRequest(`${REVIEWS}/?${query.toString()}`);
     all.push(...(data.results || []));
     if (!data.next) return all.map(toReview);
     page += 1;
@@ -91,7 +92,7 @@ export async function getReviews(filters = {}) {
 
 /** Admin: numbers for the dashboard cards */
 export async function getReviewStats() {
-  const s = await backendRequest(`${REVIEWS}/stats/`);
+  const s = await adminBackendRequest(`${REVIEWS}/stats/`);
   return {
     totalReviews: s.total_reviews,
     averageRating: s.average_rating,
@@ -103,7 +104,7 @@ export async function getReviewStats() {
 
 /** Admin: approve, hide, or move a review back to pending */
 export async function updateReviewStatus(reviewId, status) {
-  const res = await backendRequest(`${REVIEWS}/${reviewId}/`, { method: 'PATCH', body: { status } });
+  const res = await adminBackendRequest(`${REVIEWS}/${reviewId}/`, { method: 'PATCH', body: { status } });
   notifyReviewListeners();
   return { message: res.message, review: toReview(res.review) };
 }

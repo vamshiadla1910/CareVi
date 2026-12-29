@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../../../context/AuthContext';
 import { ALLOWED_IMAGE_TYPES, MAX_IMAGE_BYTES, resizeImageToDataUrl } from '../../../utils/image';
-import { changePassword as changeAccountPassword } from '../../../services/authService';
+import { changeAdminPassword as changeAccountPassword } from '../../../services/adminAuthService';
 import { ROUTES } from '../../../app/config/routes';
 import { VALIDATION_MESSAGES, VALIDATION_PATTERNS, PASSWORD_MIN_LENGTH } from '../../../app/config/validation';
 import { toProfileForm as toProfile } from './adminHelpers';

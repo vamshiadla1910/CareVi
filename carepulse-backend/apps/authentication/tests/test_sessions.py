@@ -74,8 +74,9 @@ def test_switched_off_or_deleted_account_cannot_continue():
     assert client.post(REFRESH).status_code == 401
 
 
-def test_refresh_for_a_removed_account_is_401_not_a_crash():
+def test_refresh_for_a_deactivated_account_is_401_not_a_crash():
     user = make_user()
     token = signed_in().cookies["cp_refresh"].value
-    user.delete()
+    user.is_active = False
+    user.save(update_fields=["is_active"])
     assert with_refresh_cookie(token).post(REFRESH).status_code == 401

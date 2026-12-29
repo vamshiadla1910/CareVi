@@ -34,7 +34,7 @@ def image_kind(data):
 
 
 # role -> the related profile that holds its extra fields
-PROFILE_OF_ROLE = {Role.PATIENT: "patient_profile", Role.ADMIN: "admin_profile"}
+PROFILE_OF_ROLE = {Role.PATIENT: "patient_profile"}
 
 
 class UserSerializer(serializers.ModelSerializer):
